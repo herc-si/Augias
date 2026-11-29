@@ -13,9 +13,23 @@ declare(strict_types=1);
 
 namespace Augias\CronBundle;
 
+use Augias\CronBundle\DependencyInjection\Compiler\StatefulSchedulePass;
+use Override;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 
 final class AugiasCronBundle extends Bundle
 {
     public const NAMESPACE = __NAMESPACE__;
+
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+
+        // After FrameworkBundle's AddScheduleMessengerPass, which builds the
+        // schedules out of the #[AsCronTask] attributes.
+        $container->addCompilerPass(new StatefulSchedulePass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, -10);
+    }
 }
