@@ -424,3 +424,16 @@ reset_password:
     message_text: "A password reset was requested for user %username%.\n\nIf you did not request your password to be reset, you can safely ignore this message.\n\nTo reset your password, please copy and paste the below link in your browser\n\n%confirmationUrl%\n"
     security: "If you didn't request a password reset, you can safely ignore this email. Your password won't be changed."
     subject: 'Reset your password for %username%'
+
+saas:
+    gift:
+        duration:
+            day: '{1}1 day|]1,Inf]%count% days'
+            week: '{1}1 week|]1,Inf]%count% weeks'
+            month: '{1}1 month|]1,Inf]%count% months'
+        subject: 'We are offering you %duration% on Augias'
+        heading: 'Time offered to %company%: %duration%'
+        payment_moved: 'Your next payment moves to %date%. The period you already paid for stays whole.'
+        trial_until: 'You can use Augias until %date%, without paying anything.'
+        nothing_to_do: 'There is nothing you need to do.'
+        cta: 'See my subscription'

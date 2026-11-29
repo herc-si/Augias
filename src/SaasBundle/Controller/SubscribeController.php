@@ -20,6 +20,7 @@ use Augias\CoreBundle\Telemetry\Telemetry;
 use Augias\CoreBundle\Telemetry\TelemetryEvent;
 use Augias\ElectronicInvoicingBundle\Onboarding\OnboardingProgressProviderInterface;
 use Augias\SaasBundle\Action\ChoosePlanAction;
+use Augias\SaasBundle\Gift\GiftedTimes;
 use Augias\SaasBundle\Payment\CheckoutGuard;
 use Augias\UserBundle\Entity\User;
 use DateInterval;
@@ -57,6 +58,7 @@ class SubscribeController extends AbstractController
         private readonly ClockInterface $clock,
         private readonly OnboardingProgressProviderInterface $einvoicingOnboarding,
         private readonly LoggerInterface $logger = new NullLogger(),
+        private readonly ?GiftedTimes $giftedTimes = null,
     ) {
     }
 
@@ -113,10 +115,12 @@ class SubscribeController extends AbstractController
         // higher plan for free. Read after the swap above, so the plan is the
         // one being paid for. Every other path (expired trial, cancelled,
         // already billed elsewhere) is charged at once as well.
+        // A trial offered on a plan (a trial invitation, time an operator
+        // gave) carries over the same way, on that plan only.
         $grantsTrialExtension = $subscription->getStatus() === SubscriptionStatus::TRIAL
             && ! $subscription->isExternallyBilled()
             && $subscription->getEndDate() > $this->clock->now()
-            && $subscription->getPlan()->getTrialDuration() instanceof DateInterval;
+            && ($subscription->getPlan()->getTrialDuration() instanceof DateInterval || $this->trialOfferedOnItsPlan($subscription));
 
         $options = Options::new()
             ->withEmail($user->getEmail())
@@ -171,5 +175,16 @@ class SubscribeController extends AbstractController
         }
 
         return $this->subscriptionManager->getSubscriptionFor($company);
+    }
+
+    private function trialOfferedOnItsPlan(Subscription $subscription): bool
+    {
+        if (! $this->giftedTimes instanceof GiftedTimes) {
+            return false;
+        }
+
+        $subscriber = $subscription->getSubscriber();
+
+        return $subscriber instanceof Company && $this->giftedTimes->coversTrialOn($subscriber, $subscription->getPlan(), $subscription->getEndDate());
     }
 }

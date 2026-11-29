@@ -3833,6 +3833,37 @@ quotes: Devis
 rate: Taux
 required: Obligatoire
 saas:
+    gift:
+        duration:
+            day: '{1}1 jour|]1,Inf]%count% jours'
+            week: '{1}1 semaine|]1,Inf]%count% semaines'
+            month: '{1}1 mois|]1,Inf]%count% mois'
+        reason:
+            promotion: 'Offre promotionnelle'
+            loyalty: 'Merci pour votre fidélité'
+            service_failure: 'Dédommagement après un incident de service'
+            commercial_gesture: 'Geste commercial'
+            other: 'Temps offert'
+        overview:
+            title: 'Temps offert'
+            granted_on: 'le %date%'
+            payment_moved: 'Prochain prélèvement repoussé au %date%.'
+            trial_until: 'Essai prolongé jusqu''au %date%.'
+    invitation:
+        title: 'Invitation à essayer Augias'
+        heading: 'L''offre %plan% offerte pendant %duration%'
+        lede: 'Créez votre compte : vous essayez l''offre %plan% pendant %duration%, sans engagement.'
+        no_card: 'Aucune carte bancaire demandée pour commencer.'
+        keep_rest: 'Abonnez-vous à %plan% avant la fin : le reste de votre essai est conservé.'
+        export: 'Vos données restent exportables à tout moment.'
+        register: 'Créer mon compte'
+        have_account: 'Vous avez déjà un compte ?'
+        login: 'Connectez-vous'
+        claimed: 'Invitation enregistrée : elle s''appliquera à la prochaine entreprise que vous créerez.'
+        invalid:
+            title: 'Cette invitation n''est plus valable'
+            message: 'Le lien a expiré, a été retiré ou a déjà servi autant de fois que prévu. Vous pouvez tout de même créer un compte avec l''essai habituel.'
+            register: 'Créer un compte'
     abandon:
         action: 'Abandonner cette société'
         confirm: 'Supprimer cette société ? Elle n''a jamais été activée ; rien d''autre n''est touché.'

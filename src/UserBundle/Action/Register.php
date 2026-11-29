@@ -34,6 +34,12 @@ use function assert;
 
 final class Register extends AbstractController
 {
+    /**
+     * Set in the session by a page that may open sign-up while it is closed to
+     * the public: a trial invitation, handed to someone on purpose.
+     */
+    public const string OPENED_BY_INVITATION = 'registration_opened_by_invitation';
+
     public function __construct(
         private readonly UserPasswordHasherInterface $userPasswordHasher,
         private readonly UserInvitationRepository $invitationRepository,
@@ -71,7 +77,9 @@ final class Register extends AbstractController
             }
         }
 
-        if (! $request->query->has('invitation') && ! $this->toggle->isActive('allow_registration')) {
+        $openedByInvitation = $request->hasSession() && $request->getSession()->get(self::OPENED_BY_INVITATION) === true;
+
+        if (! $request->query->has('invitation') && ! $openedByInvitation && ! $this->toggle->isActive('allow_registration')) {
             throw $this->createNotFoundException('Registration is disabled');
         }
 

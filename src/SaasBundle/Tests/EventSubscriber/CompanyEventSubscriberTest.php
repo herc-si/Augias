@@ -17,6 +17,7 @@ use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Entity\CompanyCoverage;
 use Augias\CoreBundle\Event\CompanyCreatedEvent;
 use Augias\SaasBundle\EventSubscriber\CompanyEventSubscriber;
+use Augias\SaasBundle\Gift\TrialInvitations;
 use Augias\SaasBundle\Plan\DefaultPlanProvider;
 use Augias\SaasBundle\Tests\Plan\BuildsFreePlanAllowance;
 use Augias\SaasBundle\Tests\Subscription\BuildsCoveredSubscriptionProvider;
@@ -36,6 +37,7 @@ use SolidWorx\Platform\SaasBundle\Repository\SubscriptionRepositoryInterface;
 use SolidWorx\Platform\SaasBundle\Subscription\SubscriptionManager;
 use SolidWorx\Platform\SaasBundle\Trial\TrialManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
@@ -202,6 +204,8 @@ final class CompanyEventSubscriberTest extends TestCase
             $router,
             $this->freePlanAllowance($manager),
             $this->coveredSubscriptionProvider($manager, [], $allowances, $user, $covers),
+            // No invitation followed: the repository stub finds no claim.
+            new TrialInvitations($this->createStub(EntityManagerInterface::class), $manager, $trials, new MockClock()),
         );
     }
 }

@@ -15,6 +15,7 @@ namespace Augias\SaasBundle\Action;
 
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Repository\CompanyRepository;
+use Augias\SaasBundle\Gift\GiftedTimes;
 use Augias\SaasBundle\Plan\PlanPeriods;
 use Augias\SaasBundle\Subscription\CoveredSubscriptionProvider;
 use Carbon\CarbonImmutable;
@@ -34,6 +35,7 @@ final class SubscriptionOverviewAction extends AbstractController
         private readonly PlanPeriods $periods,
         private readonly CompanyRepository $companyRepository,
         private readonly CompanySelector $companySelector,
+        private readonly GiftedTimes $giftedTimes,
     ) {
     }
 
@@ -76,6 +78,8 @@ final class SubscriptionOverviewAction extends AbstractController
             'companyAllowance' => $this->coverage->allowance($subscription->getPlan()),
             // A monthly subscriber whose offer has a yearly price: what it saves.
             'yearlyOffer' => $this->yearlyOffer($subscription),
+            // Days, weeks or months offered, and why.
+            'giftedTimes' => $this->giftedTimes->of($company),
         ]);
     }
 
