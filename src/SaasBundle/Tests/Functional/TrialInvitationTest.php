@@ -50,6 +50,7 @@ use Zenstruck\Browser\Test\HasBrowser;
 #[CoversClass(TrialInvitationAction::class)]
 #[CoversClass(TrialInvitationLoginListener::class)]
 #[CoversClass(CompanyEventSubscriber::class)]
+#[CoversClass(\Augias\UserBundle\Action\Register::class)]
 #[Group('functional')]
 #[Group('saas-kernel')]
 final class TrialInvitationTest extends WebTestCase
@@ -85,8 +86,20 @@ final class TrialInvitationTest extends WebTestCase
         $this->browser()
             ->visit('/try/' . $invitation->getCode())
             ->assertSuccessful()
-            ->assertSee('3 weeks of the Entreprise plan, on us')
+            ->assertSee('The Entreprise plan, free for 3 weeks')
             ->assertSee('No card needed to start.');
+    }
+
+    public function testTheLinkOpensSignUpEvenWhenItIsClosedToThePublic(): void
+    {
+        $_SERVER['AUGIAS_ALLOW_REGISTRATION'] = $_ENV['AUGIAS_ALLOW_REGISTRATION'] = '0';
+        $invitation = $this->invitation();
+
+        $browser = $this->browser()->visit('/register')->assertStatus(404);
+        $browser
+            ->visit('/try/' . $invitation->getCode())
+            ->visit('/register')
+            ->assertSuccessful();
     }
 
     public function testALinkThatCanNoLongerBeUsedSaysSo(): void
@@ -153,7 +166,7 @@ final class TrialInvitationTest extends WebTestCase
         $this->browser()
             ->actingAs($user)
             ->visit('/create-company')
-            ->assertSee('3 weeks of the Entreprise plan, on us')
+            ->assertSee('The Entreprise plan, free for 3 weeks')
             ->fillField('company[name]', 'Invited Co')
             ->click('Create Company')
             ->assertSuccessful();
@@ -191,7 +204,7 @@ final class TrialInvitationTest extends WebTestCase
     #[Override]
     protected function tearDown(): void
     {
-        unset($_SERVER['AUGIAS_PLATFORM'], $_ENV['AUGIAS_PLATFORM']);
+        unset($_SERVER['AUGIAS_PLATFORM'], $_ENV['AUGIAS_PLATFORM'], $_SERVER['AUGIAS_ALLOW_REGISTRATION'], $_ENV['AUGIAS_ALLOW_REGISTRATION']);
         parent::tearDown();
     }
 

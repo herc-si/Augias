@@ -15,6 +15,7 @@ namespace Augias\SaasBundle\EventSubscriber;
 
 use Augias\SaasBundle\Action\TrialInvitationAction;
 use Augias\SaasBundle\Gift\TrialInvitations;
+use Augias\UserBundle\Action\Register;
 use Augias\UserBundle\Entity\User;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
@@ -44,6 +45,7 @@ final readonly class TrialInvitationLoginListener
         }
 
         $session = $request->getSession();
+        $session->remove(Register::OPENED_BY_INVITATION);
         $code = $session->get(TrialInvitationAction::SESSION_KEY);
         $user = $event->getUser();
 

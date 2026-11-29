@@ -6,12 +6,25 @@
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
  #}
-{% extends '@AugiasCore/Layout/login.html.twig' %}
+{% extends '@AugiasCore/Layout/base.html.twig' %}
 
 {% block page_title %}{{ app_name }} - {{ 'saas.invitation.invalid.title'|trans }}{% endblock page_title %}
 
-{% block contents %}
-    <h2 class="h2 text-center mb-3">{{ 'saas.invitation.invalid.title'|trans }}</h2>
-    <p class="text-secondary text-center mb-4">{{ 'saas.invitation.invalid.message'|trans }}</p>
-    <a href="{{ path('_register') }}" class="btn btn-outline-primary w-100">{{ 'saas.invitation.invalid.register'|trans }}</a>
-{% endblock contents %}
+{% block body %}
+    <div class="page page-center">
+        <div class="container container-tight py-4">
+            <div class="text-center mb-4">
+                <span class="navbar-brand navbar-brand-autodark h1">
+                    {{ app_logo(showDefault: true, showOnlyAppIcon: true) }} {{ app_name }}
+                </span>
+            </div>
+            <div class="card card-md">
+                <div class="card-body">
+                    <h2 class="h2 text-center mb-3">{{ 'saas.invitation.invalid.title'|trans }}</h2>
+                    <p class="text-secondary text-center mb-4">{{ 'saas.invitation.invalid.message'|trans }}</p>
+                    <a href="{{ path('_register') }}" class="btn btn-outline-primary w-100">{{ 'saas.invitation.invalid.register'|trans }}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock body %}

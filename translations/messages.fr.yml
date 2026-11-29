@@ -3851,7 +3851,7 @@ saas:
             trial_until: 'Essai prolongé jusqu''au %date%.'
     invitation:
         title: 'Invitation à essayer Augias'
-        heading: '%duration% de l''offre %plan%, offerts'
+        heading: 'L''offre %plan% offerte pendant %duration%'
         lede: 'Créez votre compte : vous essayez l''offre %plan% pendant %duration%, sans engagement.'
         no_card: 'Aucune carte bancaire demandée pour commencer.'
         keep_rest: 'Abonnez-vous à %plan% avant la fin : le reste de votre essai est conservé.'

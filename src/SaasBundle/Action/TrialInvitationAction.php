@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\SaasBundle\Action;
 
 use Augias\SaasBundle\Gift\TrialInvitations;
+use Augias\UserBundle\Action\Register;
 use Augias\UserBundle\Entity\User;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -56,6 +57,8 @@ final class TrialInvitationAction extends AbstractController
         }
 
         $request->getSession()->set(self::SESSION_KEY, $invitation->getCode());
+        // Signing up is open to whoever holds the link, even while it is closed to the public.
+        $request->getSession()->set(Register::OPENED_BY_INVITATION, true);
 
         return $this->render('@AugiasSaas/trial_invitation/landing.html.twig', [
             'invitation' => $invitation,

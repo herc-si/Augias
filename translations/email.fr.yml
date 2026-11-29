@@ -432,7 +432,7 @@ saas:
             week: '{1}1 semaine|]1,Inf]%count% semaines'
             month: '{1}1 mois|]1,Inf]%count% mois'
         subject: 'Nous vous offrons %duration% sur Augias'
-        heading: '%duration% offerts à %company%'
+        heading: 'Du temps offert à %company% : %duration%'
         payment_moved: 'Votre prochain prélèvement est repoussé au %date%. La période déjà payée reste entière.'
         trial_until: 'Vous profitez d''Augias jusqu''au %date%, sans rien payer.'
         nothing_to_do: 'Vous n''avez rien à faire.'
