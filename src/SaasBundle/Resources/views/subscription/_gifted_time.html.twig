@@ -1,0 +1,35 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+{#
+ # The time offered to this company, and why. The operator's comment is not
+ # shown: it is written for the console.
+ #}
+{% if giftedTimes|default([]) is not empty %}
+    <twig:Ui:Card>
+        <div class="card-header">
+            <h3 class="card-title">{{ ux_icon('tabler:gift', {width: 20, height: 20, class: 'me-2'}) }}{{ 'saas.gift.overview.title'|trans }}</h3>
+        </div>
+        <div class="list-group list-group-flush">
+            {% for gift in giftedTimes %}
+                <div class="list-group-item">
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <div>
+                            <strong>{{ ('saas.gift.duration.' ~ gift.unit.value)|trans({'%count%': gift.amount}) }}</strong>
+                            <span class="badge bg-green-lt ms-1">{{ gift.reason.label|trans }}</span>
+                            <div class="text-secondary small">
+                                {{ (gift.billedByStripe ? 'saas.gift.overview.payment_moved' : 'saas.gift.overview.trial_until')|trans({'%date%': gift.newEnd|format_date('long')}) }}
+                            </div>
+                        </div>
+                        <div class="text-secondary small">{{ 'saas.gift.overview.granted_on'|trans({'%date%': gift.grantedAt|format_date('medium')}) }}</div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </twig:Ui:Card>
+{% endif %}

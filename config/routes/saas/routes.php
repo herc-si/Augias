@@ -19,4 +19,6 @@ return static function (RoutingConfigurator $routingConfigurator): void {
 
     $routingConfigurator->import('@AugiasSaasBundle/Resources/config/support_routing.php')
         ->prefix('/support');
+
+    $routingConfigurator->import('@AugiasSaasBundle/Resources/config/trial_invitation_routing.php');
 };

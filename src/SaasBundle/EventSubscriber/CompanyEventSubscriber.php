@@ -15,6 +15,8 @@ namespace Augias\SaasBundle\EventSubscriber;
 
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Event\CompanyCreatedEvent;
+use Augias\SaasBundle\Entity\TrialInvitation;
+use Augias\SaasBundle\Gift\TrialInvitations;
 use Augias\SaasBundle\Plan\DefaultPlanProvider;
 use Augias\SaasBundle\Plan\FreePlanAllowance;
 use Augias\SaasBundle\Subscription\CoveredSubscriptionProvider;
@@ -42,6 +44,8 @@ final class CompanyEventSubscriber
 
     private ?Company $company = null;
 
+    private ?TrialInvitation $invitation = null;
+
     public function __construct(
         private readonly DefaultPlanProvider $defaultPlanProvider,
         private readonly SubscriptionManager $subscriptionManager,
@@ -51,12 +55,17 @@ final class CompanyEventSubscriber
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly FreePlanAllowance $freePlanAllowance,
         private readonly CoveredSubscriptionProvider $coverage,
+        private readonly TrialInvitations $invitations,
     ) {
     }
 
     public function onCompanyCreated(CompanyCreatedEvent $event): void
     {
-        $plan = $this->defaultPlanProvider->get();
+        // An account that followed a trial invitation starts on its plan;
+        // the trial itself is taken once the company exists, in onResponse.
+        $user = $this->security->getUser();
+        $invitation = $user instanceof User ? $this->invitations->claimedBy($user) : null;
+        $plan = $invitation?->getPlan() ?? $this->defaultPlanProvider->get();
 
         if ($plan instanceof Plan) {
             $subscription = $this->subscriptionManager->createSubscription(
@@ -77,6 +86,7 @@ final class CompanyEventSubscriber
 
             $this->subscription = $subscription;
             $this->company = $event->company;
+            $this->invitation = $invitation;
         }
     }
 
@@ -85,6 +95,24 @@ final class CompanyEventSubscriber
         if ($this->subscription instanceof Subscription) {
             $user = $this->security->getUser();
             assert($user instanceof User);
+
+            if ($this->invitation instanceof TrialInvitation && $this->company instanceof Company) {
+                $invitation = $this->invitation;
+                $this->invitation = null;
+
+                if ($this->invitations->redeem($invitation, $user, $this->company, $this->subscription) !== null) {
+                    $this->subscription = null;
+
+                    return;
+                }
+
+                // Its last place went to someone else in the meantime, or it
+                // was revoked: the default plan, the usual way.
+                $default = $this->defaultPlanProvider->get();
+                if ($default instanceof Plan) {
+                    $this->subscriptionManager->changePlan($this->subscription, $default);
+                }
+            }
 
             $plan = $this->subscription->getPlan();
 

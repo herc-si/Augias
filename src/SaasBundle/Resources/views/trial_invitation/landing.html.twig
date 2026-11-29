@@ -1,0 +1,27 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+{% extends '@AugiasCore/Layout/login.html.twig' %}
+
+{% block page_title %}{{ app_name }} - {{ 'saas.invitation.title'|trans }}{% endblock page_title %}
+
+{% set duration = ('saas.gift.duration.' ~ invitation.unit.value)|trans({'%count%': invitation.amount}) %}
+
+{% block contents %}
+    <h2 class="h2 text-center mb-3">{{ 'saas.invitation.heading'|trans({'%plan%': invitation.plan.name, '%duration%': duration}) }}</h2>
+    <p class="text-secondary text-center mb-4">{{ 'saas.invitation.lede'|trans({'%plan%': invitation.plan.name, '%duration%': duration}) }}</p>
+    <ul class="list-unstyled text-secondary mb-4">
+        <li class="mb-1">{{ ux_icon('tabler:check', {width: 18, height: 18, class: 'text-success me-1'}) }}{{ 'saas.invitation.no_card'|trans }}</li>
+        <li class="mb-1">{{ ux_icon('tabler:check', {width: 18, height: 18, class: 'text-success me-1'}) }}{{ 'saas.invitation.keep_rest'|trans({'%plan%': invitation.plan.name}) }}</li>
+        <li>{{ ux_icon('tabler:check', {width: 18, height: 18, class: 'text-success me-1'}) }}{{ 'saas.invitation.export'|trans }}</li>
+    </ul>
+    <a href="{{ path('_register') }}" class="btn btn-primary w-100 mb-2">{{ 'saas.invitation.register'|trans }}</a>
+    <div class="text-center text-secondary">
+        {{ 'saas.invitation.have_account'|trans }} <a href="{{ path('_login_main') }}">{{ 'saas.invitation.login'|trans }}</a>
+    </div>
+{% endblock contents %}

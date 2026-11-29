@@ -1,0 +1,17 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+{% extends '@AugiasCore/Layout/login.html.twig' %}
+
+{% block page_title %}{{ app_name }} - {{ 'saas.invitation.invalid.title'|trans }}{% endblock page_title %}
+
+{% block contents %}
+    <h2 class="h2 text-center mb-3">{{ 'saas.invitation.invalid.title'|trans }}</h2>
+    <p class="text-secondary text-center mb-4">{{ 'saas.invitation.invalid.message'|trans }}</p>
+    <a href="{{ path('_register') }}" class="btn btn-outline-primary w-100">{{ 'saas.invitation.invalid.register'|trans }}</a>
+{% endblock contents %}

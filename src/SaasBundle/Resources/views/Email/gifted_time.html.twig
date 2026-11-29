@@ -1,0 +1,21 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+{% extends '@AugiasSaas/Email/Onboarding/_layout.html.twig' %}
+
+{% block title %}{{ 'saas.gift.subject'|trans({'%duration%': duration}, 'email') }}{% endblock %}
+
+{% block content %}
+    <span class="onb-eyebrow">{{ gift.reason.label|trans({}, 'messages') }}</span>
+    <h1 class="onb-h1">{{ 'saas.gift.heading'|trans({'%duration%': duration, '%company%': company_name}, 'email') }}</h1>
+    <p class="onb-p lede">
+        {{ (gift.billedByStripe ? 'saas.gift.payment_moved' : 'saas.gift.trial_until')|trans({'%date%': gift.newEnd|format_date('long')}, 'email') }}
+    </p>
+    <p class="onb-p">{{ 'saas.gift.nothing_to_do'|trans({}, 'email') }}</p>
+    <p class="onb-p"><a href="{{ subscription_url }}">{{ 'saas.gift.cta'|trans({}, 'email') }}</a></p>
+{% endblock %}

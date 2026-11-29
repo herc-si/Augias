@@ -424,3 +424,16 @@ reset_password:
     message_text: "Une réinitialisation de mot de passe a été demandée pour l'utilisateur %username%.\n\nSi vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce message en toute sécurité.\n\nPour réinitialiser votre mot de passe, veuillez copier-coller le lien ci-dessous dans votre navigateur\n\n%confirmationUrl%\n"
     security: "Si vous n'avez pas demandé de réinitialisation de mot de passe, vous pouvez ignorer cet e-mail en toute sécurité. Votre mot de passe ne sera pas modifié."
     subject: 'Réinitialisez votre mot de passe pour %username%'
+
+saas:
+    gift:
+        duration:
+            day: '{1}1 jour|]1,Inf]%count% jours'
+            week: '{1}1 semaine|]1,Inf]%count% semaines'
+            month: '{1}1 mois|]1,Inf]%count% mois'
+        subject: 'Nous vous offrons %duration% sur Augias'
+        heading: '%duration% offerts à %company%'
+        payment_moved: 'Votre prochain prélèvement est repoussé au %date%. La période déjà payée reste entière.'
+        trial_until: 'Vous profitez d''Augias jusqu''au %date%, sans rien payer.'
+        nothing_to_do: 'Vous n''avez rien à faire.'
+        cta: 'Voir mon abonnement'

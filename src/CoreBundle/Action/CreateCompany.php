@@ -16,6 +16,8 @@ namespace Augias\CoreBundle\Action;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Form\Type\CompanyType;
 use Augias\CoreBundle\Repository\CompanyRepository;
+use Augias\SaasBundle\Entity\TrialInvitation;
+use Augias\SaasBundle\Gift\TrialInvitations;
 use Augias\SaasBundle\Plan\DefaultPlanProvider;
 use Augias\SaasBundle\Plan\FreePlanAllowance;
 use Augias\UserBundle\Entity\User;
@@ -48,6 +50,7 @@ final class CreateCompany extends AbstractController
         private readonly ?DefaultPlanProvider $defaultPlanProvider = null,
         private readonly ?FreePlanAllowance $freePlanAllowance = null,
         private readonly ?PlanRepositoryInterface $planRepository = null,
+        private readonly ?TrialInvitations $trialInvitations = null,
     ) {
     }
 
@@ -58,7 +61,9 @@ final class CreateCompany extends AbstractController
 
         // A second company that could neither be free nor paid for would only
         // be left pending in the company list: it is not created at all.
-        $creationBlocked = $this->toggler->isActive('saas_enabled') && $this->hasNoPlanToOffer($user);
+        // A trial invitation followed brings its own plan: never blocked.
+        $invitation = $this->toggler->isActive('saas_enabled') ? $this->trialInvitations?->claimedBy($user) : null;
+        $creationBlocked = $this->toggler->isActive('saas_enabled') && ! $invitation instanceof TrialInvitation && $this->hasNoPlanToOffer($user);
 
         $form = $this->createForm(CompanyType::class);
         $form->handleRequest($request);
@@ -120,6 +125,7 @@ final class CreateCompany extends AbstractController
                 'planIsFree' => $planIsFree,
                 'freePlanTaken' => $freePlanTaken,
                 'creationBlocked' => $creationBlocked,
+                'invitation' => $invitation,
             ]
         );
     }

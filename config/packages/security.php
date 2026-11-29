@@ -129,6 +129,7 @@ $config = LoginExtension::defaultFormLoginConfig([
                 '/verify$|' .
                 '/logout$|' .
                 '/invite/accept/[a-zA-Z0-9-]{26}$|' .
+                '/try/[1-9A-HJ-NP-Za-km-z]{20}$|' .
                 '/payments/create/[a-zA-Z0-9-]{36}$|' .
                 '/payment/capture/(?:.*)|' .
                 '/payments/done$' .
