@@ -41,10 +41,13 @@ To add another contact while creating the client, click `+ Add Contact` at the b
 
 Addresses are optional — the section is marked `Optional`. Add one or more if you want billing or shipping addresses to appear on this client's invoices and quotes.
 
-Click `+ Add Address` to start a new address. Fields per address:
+Click `+ Add Address` to start a new address. The quickest way is `Search the address`: type the number, street and town, then pick the address offered. The street, postcode, city and country (France) are filled from the French national address base.
 
-- `Street 1`, `Street 2`, `City`, `State`, `Zip` — all optional free-text.
-- `Country` — a dropdown of countries; placeholder text reads `Select Country`.
+You can also fill in the fields yourself:
+
+- `Street 1`, `Street 2`, `State` — optional free text.
+- `Zip`, then `City` — for an address in France, the city is chosen from the postcode's towns; when there is only one, it is filled in. Any other city is refused. A CEDEX postcode, not in the list of towns, leaves the city free.
+- `Country` — a dropdown of countries; placeholder text reads `Select Country`. For a country other than France, postcode and city stay free.
 
 Addresses don't have a billing-vs-shipping type — they're a flat list, and the first one entered is treated as the default for new documents.
 

@@ -1,0 +1,30 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #
+ # Search a French address in the Base Adresse Nationale; the one picked fills
+ # the street, postcode and city of the address whose fields are named
+ # `prefix[street1]`, `prefix[zip]`, `prefix[city]` (Rémi, 30/11/2026). Not a
+ # field of the form: it has no name, and nothing of it is saved.
+ #
+ # Expects: prefix — the address form's full name, e.g. client[addresses][0].
+ #}
+{% set searchId = 'address-search-' ~ prefix|replace({'[': '-', ']': ''}) %}
+<div class="mb-3 address-search position-relative"
+     {{ stimulus_controller('address-search', {url: path('_clients_addresses'), prefix: prefix, empty: 'address_search.empty'|trans}) }}
+     data-live-ignore>
+    <label class="form-label" for="{{ searchId }}">{{ 'address_search.label'|trans }}</label>
+    <div class="input-icon">
+        <span class="input-icon-addon">{{ ux_icon('tabler:search', {width: 16, height: 16}) }}</span>
+        <input type="search" id="{{ searchId }}" class="form-control" autocomplete="off"
+               placeholder="{{ 'address_search.placeholder'|trans }}"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ searchId }}-list"
+               {{ stimulus_target('address-search', 'input') }}>
+    </div>
+    <div class="dropdown-menu w-100" id="{{ searchId }}-list" role="listbox" {{ stimulus_target('address-search', 'list') }}></div>
+    <div class="form-hint">{{ 'address_search.help'|trans }}</div>
+</div>

@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 
 use Augias\ClientBundle\Action\Add;
+use Augias\ClientBundle\Action\AddressSearch;
 use Augias\ClientBundle\Action\Delete;
 use Augias\ClientBundle\Action\Edit;
 use Augias\ClientBundle\Action\Import;
@@ -38,6 +39,12 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_clients_import_template', '/import/clients.csv')
         ->controller(ImportTemplate::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_clients_addresses', '/addresses')
+        ->controller(AddressSearch::class)
+        ->defaults(['_company_scope' => false])
         ->methods(['GET']);
 
     $routingConfigurator

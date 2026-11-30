@@ -74,6 +74,8 @@ final readonly class RequireAuthenticatorAppListener
         // before the app is set up: sent here instead, the answer was this
         // page, and no city was offered (Rémi, 30/11/2026).
         '_clients_towns',
+        // And, for the same address, the addresses typed (Base Adresse Nationale).
+        '_clients_addresses',
     ];
 
     public function __construct(

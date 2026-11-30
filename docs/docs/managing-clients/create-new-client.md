@@ -52,10 +52,13 @@ Sous `Autres identifiants`, `Ajouter un identifiant` ajoute une adresse électro
 
 Les adresses sont facultatives. Ajoutez-en si vous voulez une adresse de facturation ou de livraison sur les factures et les devis du client.
 
-Cliquez sur `Ajouter une adresse`. Chaque adresse comporte :
+Cliquez sur `Ajouter une adresse`. Le plus rapide est `Rechercher l'adresse` : tapez le numéro, la rue et la ville, puis choisissez l'adresse proposée. La rue, le code postal, la ville et le pays (France) se remplissent depuis la Base Adresse Nationale.
 
-- `Adresse 1`, `Adresse 2`, `Ville`, `Région`, `Code postal` : texte libre, facultatif ;
-- `Pays` : une liste déroulante (`Sélectionner un pays`).
+Vous pouvez aussi remplir les champs vous-même :
+
+- `Adresse 1`, `Adresse 2`, `Région` : texte libre, facultatif ;
+- `Code postal`, puis `Ville` : pour une adresse en France, la ville se choisit parmi les communes du code postal. S'il n'y en a qu'une, elle est remplie d'office. Une autre ville est refusée. Un code postal CEDEX, absent de la liste des communes, laisse la ville libre ;
+- `Pays` : une liste déroulante (`Sélectionner un pays`). Pour un autre pays que la France, code postal et ville restent libres.
 
 Les adresses ne sont pas typées facturation ou livraison : c'est une simple liste, et la première sert par défaut sur les nouveaux documents.
 

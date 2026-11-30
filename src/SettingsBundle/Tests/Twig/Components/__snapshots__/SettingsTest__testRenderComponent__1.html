@@ -333,6 +333,16 @@
                                     <label class="form-label fw-medium mb-2">Business Address</label>
                                         <div class="card bg-light border-0">
         <div class="card-body py-3">
+                        <div class="mb-3 address-search position-relative" data-controller="address-search" data-address-search-url-value="/clients/addresses" data-address-search-prefix-value="settings[company][contact_details][address]" data-address-search-empty-value="No address found: fill in the fields below." data-live-ignore>
+    <label class="form-label" for="address-search-settings-company-contact_details-address">Search the address</label>
+    <div class="input-icon">
+        <span class="input-icon-addon"><svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"></path></svg></span>
+        <input type="search" id="address-search-settings-company-contact_details-address" class="form-control" autocomplete="off" placeholder="Number, street, town&acirc;&#128;&brvbar;" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-search-settings-company-contact_details-address-list" data-address-search-target="input">
+    </div>
+    <div class="dropdown-menu w-100" id="address-search-settings-company-contact_details-address-list" role="listbox" data-address-search-target="list"></div>
+    <div class="form-hint">Pick it from the French national address base, or fill in the fields below.</div>
+</div>
+
             <div class="row g-3">
                 <div class="col-12">
                                     <div class="mb-3">    
