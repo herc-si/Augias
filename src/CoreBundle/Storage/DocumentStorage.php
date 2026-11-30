@@ -55,7 +55,7 @@ use function strlen;
  *
  * @see \Augias\AccountingBundle\Tests\Service\AttachmentStorageTest
  */
-final readonly class DocumentStorage
+final readonly class DocumentStorage implements CompanyFileLocations
 {
     /**
      * The types a supporting document may have, and the extension each is
@@ -123,16 +123,30 @@ final readonly class DocumentStorage
      */
     public function storeGenerated(string $pdf, string $filename, Company $company): StoredDocument
     {
+        return $this->storeContent($pdf, 'application/pdf', 'pdf', $filename, $company);
+    }
+
+    /**
+     * Writes a document the application already holds in memory — one it
+     * produced, or one it read and checked itself, such as a supplier's
+     * Factur-X — in the same layout as an upload.
+     *
+     * The extension is the caller's, who has established the type: unlike
+     * {@see store()}, nothing here comes from whoever sent the file.
+     */
+    public function storeContent(string $content, string $mimeType, string $extension, string $filename, Company $company): StoredDocument
+    {
         $path = sprintf(
-            '%s/%s/%s.pdf',
+            '%s/%s/%s.%s',
             (string) $company->getId(),
             new DateTimeImmutable('today')->format('Y'),
             new Ulid(),
+            $extension,
         );
 
-        $this->filesystem->dumpFile($this->root . '/' . $path, $pdf);
+        $this->filesystem->dumpFile($this->root . '/' . $path, $content);
 
-        return new StoredDocument($filename, 'application/pdf', strlen($pdf), hash('sha256', $pdf), $path);
+        return new StoredDocument($filename, $mimeType, strlen($content), hash('sha256', $content), $path);
     }
 
     /**
@@ -160,6 +174,11 @@ final readonly class DocumentStorage
         }
 
         return $absolute;
+    }
+
+    public function companyDirectories(Ulid $companyId): array
+    {
+        return [$this->root . '/' . $companyId];
     }
 
     /**

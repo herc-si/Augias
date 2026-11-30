@@ -15,9 +15,11 @@ namespace Augias\BillBundle\Tests\Import;
 
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Enum\BillStatus;
+use Augias\BillBundle\Export\BillDocumentsProvider;
 use Augias\BillBundle\Import\BillImporter;
 use Augias\BillBundle\Import\FacturXReader;
 use Augias\BillBundle\Import\UnreadableInvoice;
+use Augias\BillBundle\Storage\BillDocuments;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Test\Traits\DoctrineTestTrait;
@@ -31,8 +33,11 @@ use Mpdf\Mpdf;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Filesystem\Filesystem;
 use Zenstruck\Browser\Test\HasBrowser;
 use function file_put_contents;
+use function realpath;
+use function sprintf;
 use function sys_get_temp_dir;
 use function tempnam;
 
@@ -45,6 +50,8 @@ use function tempnam;
  */
 #[CoversClass(FacturXReader::class)]
 #[CoversClass(BillImporter::class)]
+#[CoversClass(BillDocuments::class)]
+#[CoversClass(BillDocumentsProvider::class)]
 #[Group('functional')]
 final class FacturXImportTest extends WebTestCase
 {
@@ -69,7 +76,39 @@ final class FacturXImportTest extends WebTestCase
         self::assertSame('EUR', $bill->getCurrencyCode());
         self::assertTrue($bill->getSupplier()->isSupplier());
         self::assertSame('application/pdf', $bill->getDocumentMimeType());
-        self::assertStringStartsWith('var/bills/', (string) $bill->getDocumentPath());
+        // With the supporting documents, on the attachments volume: not under
+        // var/, which a container redeploy replaces (30/11/2026).
+        self::assertStringStartsWith($this->companyRef()->getId() . '/', (string) $bill->getDocumentPath());
+        self::assertStringEqualsFile(self::attachmentsDir() . '/' . $bill->getDocumentPath(), $pdf);
+
+        $exported = [];
+        foreach (self::getContainer()->get(BillDocumentsProvider::class)->attachments() as $attachment) {
+            $exported[$attachment->path] = ($attachment->contents)();
+        }
+        self::assertSame([sprintf('bills/%s-FX-2026-001.pdf', $bill->getId()) => $pdf], $exported, 'In the company export, under bills/.');
+    }
+
+    /**
+     * A bill imported before 30/11/2026 points under var/bills/: still served
+     * from there, and nothing outside it.
+     */
+    public function testAFileImportedUnderTheOldDirectoryIsStillServed(): void
+    {
+        $projectDir = self::getContainer()->getParameter('kernel.project_dir');
+        self::assertIsString($projectDir);
+        $relative = 'var/bills/' . $this->companyRef()->getId()->toBase58() . '/old.pdf';
+        new Filesystem()->dumpFile($projectDir . '/' . $relative, '%PDF-old');
+
+        $bill = self::getContainer()->get(BillImporter::class)->import($this->companyRef(), $this->facturX('FX-2026-004', 1000));
+        $bill->setDocumentPath($relative);
+
+        $documents = self::getContainer()->get(BillDocuments::class);
+        self::assertSame(realpath($projectDir . '/' . $relative), $documents->path($bill));
+
+        $bill->setDocumentPath('var/bills/../../composer.json');
+        self::assertNull($documents->path($bill), 'Nothing outside var/bills/.');
+
+        new Filesystem()->remove($projectDir . '/var/bills');
     }
 
     public function testTheXmlOnItsOwnIsReadToo(): void
@@ -159,5 +198,13 @@ final class FacturXImportTest extends WebTestCase
         self::assertInstanceOf(Company::class, $company);
 
         return $company;
+    }
+
+    private static function attachmentsDir(): string
+    {
+        $directory = self::getContainer()->getParameter('kernel.project_dir') . '/var/cache/test/attachments';
+        self::assertIsString($directory);
+
+        return $directory;
     }
 }

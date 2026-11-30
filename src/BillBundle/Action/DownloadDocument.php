@@ -13,43 +13,32 @@ declare(strict_types=1);
 
 namespace Augias\BillBundle\Action;
 
-use const DIRECTORY_SEPARATOR;
 use const PATHINFO_EXTENSION;
 use Augias\BillBundle\Entity\Bill;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Augias\BillBundle\Storage\BillDocuments;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use function pathinfo;
-use function realpath;
 use function sprintf;
-use function str_starts_with;
 
 /**
  * Hands back the supplier's document attached to a bill. The path is read
- * off the bill, never the request, and must resolve inside the bills'
- * storage.
+ * off the bill, never the request, and resolved by {@see BillDocuments},
+ * which keeps it inside the documents' storage.
  */
 final readonly class DownloadDocument
 {
     public function __construct(
-        #[Autowire('%kernel.project_dir%')]
-        private string $projectDir,
+        private BillDocuments $documents,
     ) {
     }
 
     public function __invoke(Bill $bill): BinaryFileResponse
     {
-        $path = $bill->getDocumentPath();
+        $resolved = $this->documents->path($bill);
 
-        if (null === $path) {
-            throw new NotFoundHttpException();
-        }
-
-        $root = realpath($this->projectDir . '/var/bills');
-        $resolved = realpath($this->projectDir . '/' . $path);
-
-        if (false === $root || false === $resolved || ! str_starts_with($resolved, $root . DIRECTORY_SEPARATOR)) {
+        if (null === $resolved) {
             throw new NotFoundHttpException();
         }
 
