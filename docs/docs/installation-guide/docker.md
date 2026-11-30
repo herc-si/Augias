@@ -95,6 +95,8 @@ Montez un volume (ou un dossier) sur `/etc/augias` pour que les données survive
 docker run -d -p 8765:8765 -v augias_data:/etc/augias augias/augias
 ```
 
+L'application ne tourne pas en root, mais sous l'utilisateur `augias` (uid 10001). Un volume Docker neuf lui est attribué d'office. Si vous montez plutôt un dossier de l'hôte, rendez-le-lui d'abord : `sudo chown -R 10001:10001 /chemin/du/dossier`.
+
 ## Source de l'image
 
 L'image se récupère sur [Docker Hub](https://hub.docker.com/r/augias/augias).
@@ -109,3 +111,13 @@ Les tâches récurrentes et le travail en arrière-plan (envoi des e-mails) tour
 docker pull augias/augias:latest
 docker compose up -d   # ou `docker stop` puis `docker run` de nouveau
 ```
+
+:::warning[Volumes créés avant la 4.3.0]
+Jusqu'à la 4.2, le conteneur tournait en root, et ses volumes appartiennent donc à root. Avant de démarrer la nouvelle image, rendez-les une fois à l'utilisateur `augias`, conteneur arrêté :
+
+```bash
+docker run --rm -v augias_data:/v alpine chown -R 10001:10001 /v
+```
+
+Faites de même pour le volume des justificatifs si vous en avez un.
+:::
