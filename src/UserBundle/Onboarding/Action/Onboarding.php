@@ -20,6 +20,7 @@ use Augias\UserBundle\Onboarding\DTO\OnboardingData;
 use Augias\UserBundle\Onboarding\Form\Step\CompanySetupStep;
 use Augias\UserBundle\Onboarding\Journey\JourneyStep;
 use Augias\UserBundle\Onboarding\Journey\SetupJourney;
+use Augias\UserBundle\Onboarding\Journey\SetupStep;
 use Augias\UserBundle\Onboarding\Manager\OnboardingManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -27,6 +28,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use function assert;
+use function count;
 
 /**
  * Where the setup journey starts, and where it is resumed from: the company
@@ -80,7 +82,7 @@ final class Onboarding extends AbstractController
             'currentStep' => 'company',
             'steps' => [],
             'position' => 1,
-            'count' => 6,
+            'count' => count(SetupStep::cases()),
         ]);
     }
 

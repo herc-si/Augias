@@ -34,6 +34,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\UX\LiveComponent\Form\Type\LiveCollectionType;
 
 /**
@@ -137,12 +138,14 @@ class ClientType extends AbstractType
         $builder->add('siret', TextType::class, [
             'label' => 'client.form.siret',
             'required' => false,
-            'attr' => ['inputmode' => 'numeric', 'maxlength' => 14],
+            'attr' => ['inputmode' => 'numeric', 'data-controller' => 'digits-only', 'data-digits-only-max-value' => 14],
+            'constraints' => [new Regex(pattern: '/^(\s*\d){14}\s*$/', message: 'einvoicing.setup.identity.siret_invalid')],
         ]);
         $builder->add('siren', TextType::class, [
             'label' => 'client.form.siren',
             'required' => false,
-            'attr' => ['inputmode' => 'numeric', 'maxlength' => 9],
+            'attr' => ['inputmode' => 'numeric', 'data-controller' => 'digits-only', 'data-digits-only-max-value' => 9],
+            'constraints' => [new Regex(pattern: '/^(\s*\d){9}\s*$/', message: 'einvoicing.setup.identity.siren_invalid')],
         ]);
         $builder->add('vatNumber', TextType::class, [
             'label' => 'client.form.vat_number',

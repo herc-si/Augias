@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Augias\UserBundle\Onboarding\Journey;
 
 use const JSON_THROW_ON_ERROR;
-use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Company\CompanyBankDetails;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\ElectronicInvoicingBundle\Onboarding\ElectronicInvoicingOnboarding;
@@ -37,7 +36,7 @@ use function json_encode;
 
 /**
  * The setup journey a new account goes through, from creating its company to
- * its first invoice, so that nothing is left half done (Rémi, 23/11/2026):
+ * its second factor, so that nothing is left half done (Rémi, 23/11/2026):
  * signing up used to ask only for a name, leave the second factor to the
  * first page after, and never ask for the SIREN, the address or the VAT
  * regime outside the electronic invoicing setup.
@@ -78,8 +77,6 @@ final readonly class SetupJourney
                 SetupStep::Identity => $progress->identityDone ?? false,
                 SetupStep::Documents => $hasCompany && $this->bankDetails->get() !== null,
                 SetupStep::Security => $user->isTotpAuthenticationEnabled(),
-                SetupStep::ElectronicInvoicing => $progress->connected ?? false,
-                SetupStep::FirstInvoice => $hasCompany && $this->entityManager->getRepository(Client::class)->count([]) > 0,
             };
 
             $skippable = match ($step) {

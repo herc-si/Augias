@@ -106,14 +106,15 @@
                 <div class="col-12">
                     {{ form_row(form.street2, {label: 'settings.address.street2'|trans, attr: {placeholder: 'settings.address.street2_placeholder'|trans}}) }}
                 </div>
+                {# The postcode before the city: once typed, the city is offered. #}
+                <div class="col-md-6">
+                    {{ form_row(form.zip, {label: 'settings.address.zip'|trans, attr: {placeholder: 'settings.address.zip_placeholder'|trans, 'data-controller': 'postcode-city', 'data-postcode-city-url-value': path('_clients_towns', {postcode: '00000'}), autocomplete: 'postal-code', inputmode: 'numeric'}}) }}
+                </div>
                 <div class="col-md-6">
                     {{ form_row(form.city, {label: 'settings.address.city'|trans, attr: {placeholder: 'settings.address.city_placeholder'|trans}}) }}
                 </div>
                 <div class="col-md-6">
                     {{ form_row(form.state, {label: 'settings.address.state'|trans, attr: {placeholder: 'settings.address.state_placeholder'|trans}}) }}
-                </div>
-                <div class="col-md-6">
-                    {{ form_row(form.zip, {label: 'settings.address.zip'|trans, attr: {placeholder: 'settings.address.zip_placeholder'|trans}}) }}
                 </div>
                 <div class="col-md-6">
                     {{ form_row(form.country, {label: 'settings.address.country'|trans}) }}

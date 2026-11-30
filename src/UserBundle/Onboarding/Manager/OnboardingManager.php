@@ -158,30 +158,6 @@ final readonly class OnboardingManager
     }
 
     /**
-     * The journey's last step: a first client, and a first draft invoice
-     * when it was described. Null when there was no client to create.
-     */
-    public function createFirstInvoice(Company $company, OnboardingData $data): ?Invoice
-    {
-        if (! $data->clientName || ! $data->clientEmail) {
-            return null;
-        }
-
-        $client = $this->createClient($data, $company);
-
-        if (! $data->invoiceDescription || ! $data->invoiceAmount) {
-            $this->entityManager->flush();
-
-            return null;
-        }
-
-        $invoice = $this->createInvoice($data, $client, $company);
-        $this->entityManager->flush();
-
-        return $invoice;
-    }
-
-    /**
      * Start onboarding (called after registration)
      */
     public function startOnboarding(User $user): void

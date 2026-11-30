@@ -33,6 +33,7 @@ use function json_encode;
 use function ksort;
 use function sort;
 use function sprintf;
+use function usort;
 
 /**
  * Writes the towns list the company register search reads a town from.
@@ -59,6 +60,8 @@ final class UpdateTownsCommand extends Command
 
         /** @var array<string, list<string>> $postcodes */
         $postcodes = [];
+        /** @var array<string, list<string>> $names the towns' own names, per postcode */
+        $names = [];
 
         foreach ($towns as $town) {
             if (! is_array($town) || ! is_string($town['nom'] ?? null) || ! is_array($town['codesPostaux'] ?? null)) {
@@ -70,6 +73,10 @@ final class UpdateTownsCommand extends Command
             if ($codes !== []) {
                 $name = Towns::normalise($town['nom']);
                 $postcodes[$name] = array_merge($postcodes[$name] ?? [], $codes);
+
+                foreach ($codes as $code) {
+                    $names[$code][] = $town['nom'];
+                }
             }
         }
 
@@ -90,6 +97,18 @@ final class UpdateTownsCommand extends Command
 
         file_put_contents(Towns::FILE, json_encode($file, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
         $this->io->success(sprintf('%d town names written to %s.', count($file), Towns::FILE));
+
+        ksort($names, SORT_STRING);
+        $byPostcode = [];
+
+        foreach ($names as $code => $towns) {
+            $towns = array_values(array_unique($towns));
+            usort($towns, static fn (string $a, string $b): int => Towns::normalise($a) <=> Towns::normalise($b));
+            $byPostcode[(string) $code] = $towns;
+        }
+
+        file_put_contents(Towns::POSTCODES_FILE, json_encode($byPostcode, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+        $this->io->success(sprintf('%d postcodes written to %s.', count($byPostcode), Towns::POSTCODES_FILE));
 
         return self::SUCCESS;
     }

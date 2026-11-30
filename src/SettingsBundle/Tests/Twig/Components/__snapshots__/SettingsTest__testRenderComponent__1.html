@@ -346,6 +346,12 @@
 </div>
     
                 </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">    
+            <label class="control-label form-label" for="settings_company_contact_details_address_zip">Postal Code</label><input type="text" id="settings_company_contact_details_address_zip" name="settings[company][contact_details][address][zip]" placeholder="ZIP / Postal code" data-controller="postcode-city" data-postcode-city-url-value="/clients/towns/00000" autocomplete="postal-code" inputmode="numeric" class="form-control">
+</div>
+    
+                </div>
                 <div class="col-md-6">
                                     <div class="mb-3">    
             <label class="control-label form-label" for="settings_company_contact_details_address_city">City</label><input type="text" id="settings_company_contact_details_address_city" name="settings[company][contact_details][address][city]" placeholder="City" class="form-control">
@@ -355,12 +361,6 @@
                 <div class="col-md-6">
                                     <div class="mb-3">    
             <label class="control-label form-label" for="settings_company_contact_details_address_state">State / Province</label><input type="text" id="settings_company_contact_details_address_state" name="settings[company][contact_details][address][state]" placeholder="State or province" class="form-control">
-</div>
-    
-                </div>
-                <div class="col-md-6">
-                                    <div class="mb-3">    
-            <label class="control-label form-label" for="settings_company_contact_details_address_zip">Postal Code</label><input type="text" id="settings_company_contact_details_address_zip" name="settings[company][contact_details][address][zip]" placeholder="ZIP / Postal code" class="form-control">
 </div>
     
                 </div>
@@ -694,10 +694,10 @@
 
     <div class="row g-3 mb-3">
         <div class="col-md-4"><div class="mb-3">    
-            <label class="control-label form-label" for="company_tax_identifiers_siret">SIRET</label><input type="text" id="company_tax_identifiers_siret" name="company_tax_identifiers[siret]" inputmode="numeric" maxlength="14" class="form-control">
+            <label class="control-label form-label" for="company_tax_identifiers_siret">SIRET</label><input type="text" id="company_tax_identifiers_siret" name="company_tax_identifiers[siret]" inputmode="numeric" data-controller="digits-only" data-digits-only-max-value="14" class="form-control">
 </div></div>
         <div class="col-md-4"><div class="mb-3">    
-            <label class="control-label form-label" for="company_tax_identifiers_siren">SIREN</label><input type="text" id="company_tax_identifiers_siren" name="company_tax_identifiers[siren]" inputmode="numeric" maxlength="9" class="form-control">
+            <label class="control-label form-label" for="company_tax_identifiers_siren">SIREN</label><input type="text" id="company_tax_identifiers_siren" name="company_tax_identifiers[siren]" inputmode="numeric" data-controller="digits-only" data-digits-only-max-value="9" class="form-control">
 </div></div>
         <div class="col-md-4"><div class="mb-3">    
             <label class="control-label form-label" for="company_tax_identifiers_vatNumber">EU VAT number</label><input type="text" id="company_tax_identifiers_vatNumber" name="company_tax_identifiers[vatNumber]" class="form-control">

@@ -14,28 +14,18 @@ declare(strict_types=1);
 namespace Augias\UserBundle\Onboarding\Action;
 
 use Augias\CoreBundle\Company\CompanyBankDetails;
-use Augias\CoreBundle\Company\CompanySelector;
-use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Form\Type\BicType;
 use Augias\CoreBundle\Form\Type\IbanType;
 use Augias\CoreBundle\Form\Type\ImageUploadType;
-use Augias\ElectronicInvoicingBundle\Action\Setup\Connect;
 use Augias\ElectronicInvoicingBundle\Form\Type\CompanyIdentityType;
 use Augias\ElectronicInvoicingBundle\Onboarding\CompanyIdentity;
 use Augias\ElectronicInvoicingBundle\Onboarding\ElectronicInvoicingOnboarding;
-use Augias\ElectronicInvoicingBundle\Onboarding\PlatformConnectionGate;
-use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\SettingsBundle\SystemConfig;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Listener\RequireAuthenticatorAppListener;
-use Augias\UserBundle\Onboarding\DTO\OnboardingData;
-use Augias\UserBundle\Onboarding\Form\Step\ClientSetupStep;
-use Augias\UserBundle\Onboarding\Form\Step\InvoiceSetupStep;
 use Augias\UserBundle\Onboarding\Journey\JourneyStep;
 use Augias\UserBundle\Onboarding\Journey\SetupJourney;
 use Augias\UserBundle\Onboarding\Journey\SetupStep;
-use Augias\UserBundle\Onboarding\Manager\OnboardingManager;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\ClickableInterface;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -44,7 +34,6 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Uid\Ulid;
 use function array_search;
 use function assert;
 use function count;
@@ -53,8 +42,10 @@ use function trim;
 
 /**
  * One step of the setup journey, once the company exists: who it is, its
- * documents, the second factor, electronic invoicing, then a first client
- * and invoice (SetupJourney). Each step saved leads to the next one left.
+ * documents, then the second factor (SetupJourney). Each step saved leads to
+ * the next one left. Electronic invoicing and a first invoice are no longer
+ * part of it (Rémi, 30/11/2026): they made signing up long, and are set up
+ * from their own pages, which the dashboard points to.
  *
  * @see \Augias\UserBundle\Tests\Functional\SetupJourneyTest
  */
@@ -63,12 +54,8 @@ final class OnboardingStep extends AbstractController
 {
     public function __construct(
         private readonly SetupJourney $journey,
-        private readonly OnboardingManager $onboardingManager,
         private readonly ElectronicInvoicingOnboarding $einvoicing,
-        private readonly PlatformConnectionGate $platformGate,
         private readonly SystemConfig $systemConfig,
-        private readonly CompanySelector $companySelector,
-        private readonly EntityManagerInterface $entityManager,
     ) {
     }
 
@@ -97,8 +84,6 @@ final class OnboardingStep extends AbstractController
             SetupStep::Identity => $this->identity($request),
             SetupStep::Documents => $this->documents($request, $user),
             SetupStep::Security => $this->security($request, $user),
-            SetupStep::ElectronicInvoicing => $this->electronicInvoicing($request),
-            SetupStep::FirstInvoice => $this->firstInvoice($request, $user),
         };
 
         if ($view instanceof Response) {
@@ -224,72 +209,6 @@ final class OnboardingStep extends AbstractController
     }
 
     /**
-     * @return array<string, mixed>|Response
-     */
-    private function electronicInvoicing(Request $request): array | Response
-    {
-        $progress = $this->einvoicing->progress();
-
-        if ($request->isMethod('POST') && $progress->connected) {
-            $user = $this->getUser();
-            assert($user instanceof User);
-
-            return $this->carryOn($user);
-        }
-
-        return [
-            'progress' => $progress,
-            'waitsForCardUntil' => $this->platformGate->waitsForCardUntil(),
-            'connectReturn' => Connect::RETURN_TO_ONBOARDING,
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>|Response
-     */
-    private function firstInvoice(Request $request, User $user): array | Response
-    {
-        $companyId = $this->companySelector->getCompany();
-        $company = $companyId instanceof Ulid ? $this->entityManager->find(Company::class, $companyId) : null;
-        assert($company instanceof Company);
-
-        $data = new OnboardingData();
-        $form = $this->createFormBuilder($data, [
-            // The invoice is optional; the client is not, on this button.
-            // The amount starts at 0: only a description, or an amount, says
-            // an invoice is wanted.
-            'validation_groups' => static fn (FormInterface $form): array => self::wantsInvoice($data) ? ['client', 'invoice'] : ['client'],
-        ])
-            ->add('client', ClientSetupStep::class, ['inherit_data' => true, 'label' => false])
-            ->add('invoice', InvoiceSetupStep::class, ['inherit_data' => true, 'label' => false, 'currency' => $company->currency ?? 'EUR'])
-            ->add('save', SubmitType::class, ['label' => 'onboarding.first_invoice.save'])
-            ->getForm()
-            ->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            if (! self::wantsInvoice($data)) {
-                $data->invoiceDescription = null;
-                $data->invoiceAmount = null;
-            }
-
-            $invoice = $this->onboardingManager->createFirstInvoice($company, $data);
-            $this->journey->finish($user);
-
-            if ($invoice instanceof Invoice) {
-                $this->addFlash('success', 'onboarding.flash.invoice_created');
-
-                return $this->redirectToRoute('_invoices_view', ['id' => $invoice->getId()]);
-            }
-
-            $this->addFlash('success', $this->finishedMessage($user));
-
-            return $this->redirectToRoute('_dashboard');
-        }
-
-        return ['form' => $form->createView()];
-    }
-
-    /**
      * On to the first step left, or out of the journey once none is.
      */
     private function carryOn(User $user): Response
@@ -319,13 +238,6 @@ final class OnboardingStep extends AbstractController
         }
 
         return 'onboarding.flash.onboarding_complete';
-    }
-
-    private static function wantsInvoice(OnboardingData $data): bool
-    {
-        $amount = trim((string) $data->invoiceAmount);
-
-        return trim((string) $data->invoiceDescription) !== '' || ($amount !== '' && (float) $amount !== 0.0);
     }
 
     private function stepOf(User $user, SetupStep $step): JourneyStep

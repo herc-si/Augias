@@ -16,6 +16,7 @@ namespace Augias\ClientBundle\Tests\Registry;
 use Augias\ClientBundle\Registry\Towns;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use function count;
 
 #[CoversClass(Towns::class)]
 final class TownsTest extends TestCase
@@ -42,5 +43,21 @@ final class TownsTest extends TestCase
         self::assertSame('38200', $towns->postcodes('Vienne'));
         self::assertStringContainsString('75116', (string) $towns->postcodes('Paris'));
         self::assertStringContainsString('69009', (string) $towns->postcodes('Lyon'));
+    }
+
+    /**
+     * The other way round, with the towns' own names: what an address form
+     * offers once the postcode is typed.
+     */
+    public function testAPostcodeGivesItsTownsAsTheyAreWritten(): void
+    {
+        $towns = new Towns();
+
+        self::assertSame(['Paris'], $towns->townsOf('75001'));
+        self::assertSame(["Villeneuve-d'Ascq"], $towns->townsOf('59650'));
+        self::assertContains('Châtillon-sur-Chalaronne', $towns->townsOf('01400'));
+        self::assertGreaterThan(1, count($towns->townsOf('01400')));
+        self::assertSame([], $towns->townsOf('00000'));
+        self::assertSame([], $towns->townsOf('abc'));
     }
 }

@@ -30,6 +30,8 @@ use Money\Currency;
 use Override;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Component\Form\PreloadedExtension;
+use Symfony\Component\Validator\Validation;
+use function count;
 
 final class ClientTypeTest extends FormTestCase
 {
@@ -143,6 +145,40 @@ final class ClientTypeTest extends FormTestCase
         self::assertNull($client->getSiret());
         self::assertNull($client->getSiren());
         self::assertNull($client->getVatNumber());
+    }
+
+    /**
+     * A SIRET has 14 digits, a SIREN 9 (Rémi, 30/11/2026); written with
+     * spaces, as on a Kbis, they still count.
+     */
+    public function testASiretHasFourteenDigitsAndASirenNine(): void
+    {
+        $this->disabledFeatures = ['custom_fields'];
+
+        foreach ([['123 456 789 00012', '123456789', true], ['1234567890001299', '123456789', false], ['12345678900012', '1234567890', false]] as [$siret, $siren, $valid]) {
+            $client = new Client();
+            $client->setIsCompany(true);
+
+            $form = $this->factory->create(ClientType::class, $client);
+            $form->submit([
+                'isCompany' => '1',
+                'name' => 'Doe Consulting',
+                'currencyCode' => 'USD',
+                'contacts' => [
+                    ['firstName' => 'Jane', 'lastName' => 'Doe', 'email' => 'jane@example.com'],
+                ],
+                'addresses' => [],
+                'siret' => $siret,
+                'siren' => $siren,
+            ]);
+
+            // The form's own constraints, checked as the validator would.
+            $validator = Validation::createValidator();
+            $violations = count($validator->validate($siret, $form->get('siret')->getConfig()->getOption('constraints')))
+                + count($validator->validate($siren, $form->get('siren')->getConfig()->getOption('constraints')));
+
+            self::assertSame($valid, $violations === 0, $siret . ' / ' . $siren);
+        }
     }
 
     public function testChoosingBusinessMakesItACompany(): void
