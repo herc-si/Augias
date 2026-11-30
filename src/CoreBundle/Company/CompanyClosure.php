@@ -15,6 +15,7 @@ namespace Augias\CoreBundle\Company;
 
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Repository\CompanyRepository;
+use Augias\CoreBundle\Storage\CompanyFiles;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
@@ -47,6 +48,7 @@ final readonly class CompanyClosure
         private ?CompanyClosureNotifier $notifier = null,
         private CompanyPurgeContext $context = new CompanyPurgeContext(),
         private ?ClosureArchive $archive = null,
+        private ?CompanyFiles $files = null,
     ) {
     }
 
@@ -177,6 +179,9 @@ final readonly class CompanyClosure
 
             $this->context->during($company, fn () => $this->companies->deleteCompany($companyId));
             $this->archive?->removeFiles($companyId);
+            // The database cascades took the rows; the files they pointed at
+            // are removed here, or nothing ever would.
+            $this->files?->remove($companyId);
         } finally {
             if ($archivable) {
                 $filters->enable('archivable');

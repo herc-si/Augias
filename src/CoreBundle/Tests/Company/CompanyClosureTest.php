@@ -20,6 +20,7 @@ use Augias\CoreBundle\Company\CompanyPurgeContext;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Exception\DocumentMustBeKept;
 use Augias\CoreBundle\Repository\CompanyRepository;
+use Augias\CoreBundle\Storage\CompanyFiles;
 use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\InvoiceBundle\Entity\Invoice;
@@ -33,6 +34,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Filesystem\Filesystem;
 use Zenstruck\Mailer\Test\InteractsWithMailer;
 
 /**
@@ -40,6 +42,7 @@ use Zenstruck\Mailer\Test\InteractsWithMailer;
  * issued invoices included, the one deletion the retention guard lets pass.
  */
 #[CoversClass(CompanyClosure::class)]
+#[CoversClass(CompanyFiles::class)]
 final class CompanyClosureTest extends KernelTestCase
 {
     use EnsureApplicationInstalled;
@@ -79,6 +82,45 @@ final class CompanyClosureTest extends KernelTestCase
         $this->em()->clear();
         self::assertNull($this->em()->find(Company::class, $companyId));
         self::assertSame([], $this->em()->getRepository(Invoice::class)->findBy(['invoiceId' => 'CLOSE-1']));
+    }
+
+    /**
+     * The database cascades take the rows and no listener sees them go: the
+     * files they pointed at — supporting documents, received invoices, bills
+     * imported under the old directory — are removed by the purge itself.
+     * Another company's stay.
+     */
+    public function testThePurgeRemovesTheCompanysFiles(): void
+    {
+        $company = $this->shopWithAnIssuedInvoice();
+        $companyId = $company->getId();
+        $other = CompanyFactory::createOne(['name' => 'Other Shop'])->getId();
+        $projectDir = self::getContainer()->getParameter('kernel.project_dir');
+        self::assertIsString($projectDir);
+        $attachments = $projectDir . '/var/cache/test/attachments';
+
+        $theirs = [
+            $attachments . '/' . $companyId . '/2026/receipt.pdf',
+            $attachments . '/einvoicing/incoming/' . $companyId->toBase58() . '/ref.pdf',
+            $projectDir . '/var/bills/' . $companyId->toBase58() . '/old.xml',
+            $projectDir . '/var/einvoicing/incoming/' . $companyId->toBase58() . '/old.pdf',
+        ];
+        $kept = $attachments . '/' . $other . '/2026/receipt.pdf';
+        $filesystem = new Filesystem();
+        foreach ([...$theirs, $kept] as $file) {
+            $filesystem->dumpFile($file, 'x');
+        }
+
+        $company->scheduleClosure(new DateTimeImmutable('2026-10-26 10:00:00'));
+        $this->em()->flush();
+        $this->closure(new MockClock('2026-10-27 00:00:00'))->purgeDue();
+
+        foreach ($theirs as $file) {
+            self::assertFileDoesNotExist($file);
+        }
+        self::assertFileExists($kept);
+
+        $filesystem->remove([$projectDir . '/var/bills', $projectDir . '/var/einvoicing', $attachments . '/' . $other]);
     }
 
     /**
@@ -158,6 +200,8 @@ final class CompanyClosureTest extends KernelTestCase
             $container->get(CompanyClosureNotifier::class),
             // The one the retention guard asks.
             $container->get(CompanyPurgeContext::class),
+            null,
+            $container->get(CompanyFiles::class),
         );
     }
 

@@ -17,6 +17,7 @@ use Augias\CoreBundle\Company\CompanyPurgeContext;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Repository\CompanyRepository;
+use Augias\CoreBundle\Storage\CompanyFiles;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Enum\CompanyRole;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
@@ -47,6 +48,7 @@ final class AbandonCompanyAction extends AbstractController
         private readonly SubscriptionProviderInterface $subscriptionProvider,
         private readonly CompanyPurgeContext $purgeContext,
         private readonly TranslatorInterface $translator,
+        private readonly CompanyFiles $files,
     ) {
     }
 
@@ -69,7 +71,9 @@ final class AbandonCompanyAction extends AbstractController
         }
 
         $name = (string) $company->getName();
-        $this->purgeContext->during($company, fn () => $this->companyRepository->deleteCompany($company->getId()));
+        $deletedId = $company->getId();
+        $this->purgeContext->during($company, fn () => $this->companyRepository->deleteCompany($deletedId));
+        $this->files->remove($deletedId);
         $this->companySelector->reset();
         $request->getSession()->remove('company');
 

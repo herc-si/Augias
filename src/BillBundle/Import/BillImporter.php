@@ -17,6 +17,7 @@ use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Enum\BillStatus;
 use Augias\BillBundle\Manager\SupplierResolver;
 use Augias\CoreBundle\Entity\Company;
+use Augias\CoreBundle\Storage\DocumentStorage;
 use Augias\MoneyBundle\Currency\CurrencyScale;
 use Augias\MoneyBundle\Currency\SupportedCurrencies;
 use Augias\SettingsBundle\SystemConfig;
@@ -25,10 +26,6 @@ use Brick\Math\BigInteger;
 use Brick\Math\RoundingMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Money\Currency;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\Uid\Ulid;
-use function sprintf;
 use function str_starts_with;
 
 /**
@@ -36,7 +33,9 @@ use function str_starts_with;
  *
  * The bill is a draft — the figures are the supplier's, but whether it is a
  * payable of this company is for the user to confirm, as with any bill typed
- * in. The file itself is kept and attached.
+ * in. The file itself is kept and attached, with the other supporting
+ * documents on the attachments volume — not inside the application's own
+ * directory, which a container redeploy replaces.
  *
  * @see \Augias\BillBundle\Tests\Import\FacturXImportTest
  */
@@ -48,9 +47,7 @@ final readonly class BillImporter
         private EntityManagerInterface $entityManager,
         private SystemConfig $systemConfig,
         private SupportedCurrencies $currencies,
-        private Filesystem $filesystem,
-        #[Autowire('%kernel.project_dir%')]
-        private string $projectDir,
+        private DocumentStorage $storage,
         private CurrencyScale $scale = new CurrencyScale(),
     ) {
     }
@@ -92,9 +89,10 @@ final readonly class BillImporter
         }
 
         $pdf = str_starts_with($content, '%PDF');
-        $path = sprintf('var/bills/%s/%s.%s', $company->getId()->toBase58(), new Ulid(), $pdf ? 'pdf' : 'xml');
-        $this->filesystem->dumpFile($this->projectDir . '/' . $path, $content);
-        $bill->setDocumentPath($path)->setDocumentMimeType($pdf ? 'application/pdf' : 'application/xml');
+        $stored = $pdf
+            ? $this->storage->storeContent($content, 'application/pdf', 'pdf', 'invoice.pdf', $company)
+            : $this->storage->storeContent($content, 'application/xml', 'xml', 'invoice.xml', $company);
+        $bill->setDocumentPath($stored->storagePath)->setDocumentMimeType($stored->mimeType);
 
         $this->entityManager->persist($bill);
         $this->entityManager->flush();
