@@ -1241,6 +1241,22 @@ credit_note:
     totals:
         title: 'Totaux'
         credited: 'Montant de l''avoir'
+    modal:
+        send_confirm:
+            confirm: 'Envoyer'
+            confirm_issue: 'Émettre'
+            confirm_validate: 'Émettre et envoyer'
+            delivery: 'Il partira :'
+            electronic: 'par facturation électronique, via votre plateforme agréée'
+            email: 'par e-mail à'
+            heading: 'Envoyer l''avoir ?'
+            heading_issue: 'Émettre l''avoir ?'
+            heading_validate: 'Émettre et envoyer l''avoir ?'
+            no_recipients: 'Aucun contact sélectionné : l''avoir ne pourra pas être envoyé par e-mail.'
+            not_sent: 'Il n''est envoyé à personne pour l''instant : vous pourrez l''envoyer par e-mail ensuite.'
+            title: 'Envoyer l''avoir'
+            title_issue: 'Émettre l''avoir'
+            validated: 'L''avoir sera émis : il reçoit son numéro définitif et ne pourra plus être modifié.'
     save:
         draft: 'Enregistrer le brouillon'
         issue: 'Émettre'

@@ -21,6 +21,7 @@ use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Twig\Components\ManagesNoteLines;
 use Augias\InvoiceBundle\DTO\CreditNoteFormDTO;
 use Augias\InvoiceBundle\Email\CreditNoteEmail;
+use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoiceManagerInterface;
 use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Form\Type\CreditNoteType;
@@ -94,6 +95,7 @@ final class CreateCreditNote extends AbstractController
         private readonly Calculator $calculator,
         private readonly CurrencyScale $currencyScale,
         private readonly CreditNoteRepository $creditNoteRepository,
+        private readonly ElectronicInvoiceManagerInterface $electronicInvoiceManager,
     ) {
         $this->dto = new CreditNoteFormDTO();
     }
@@ -188,6 +190,40 @@ final class CreateCreditNote extends AbstractController
         }
 
         return $this->persist(true, true);
+    }
+
+    /**
+     * What issuing or sending is about to do, said before it does it: the
+     * credit note gets its final number, goes through the electronic
+     * invoicing platform as soon as it is issued (to an eligible business
+     * client), and, when sent, by email to the contacts.
+     *
+     * @return array{validates: bool, electronic: bool, emails: list<string>}
+     */
+    #[ExposeInTemplate]
+    public function sendSummary(): array
+    {
+        $validates = ! $this->creditNote instanceof CreditNote || ! $this->creditNote->isIssued();
+
+        $emails = [];
+
+        foreach ($this->dto->users as $contact) {
+            $email = $contact->getEmail();
+
+            if ($email !== null && $email !== '') {
+                $emails[] = $email;
+            }
+        }
+
+        $electronic = false;
+
+        if ($validates && $this->dto->client instanceof Client) {
+            $probe = new CreditNote();
+            $probe->setClient($this->dto->client);
+            $electronic = $this->electronicInvoiceManager->isEligible($probe);
+        }
+
+        return ['validates' => $validates, 'electronic' => $electronic, 'emails' => $emails];
     }
 
     /**

@@ -399,14 +399,14 @@
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li>
                             {# Issuing is what fixes the document. Nothing undoes it. #}
-                            <button type="button" class="dropdown-item" {{ live_action('saveIssue:prevent') }}>
+                            <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#credit-note-issue-confirm-modal">
                                 {{ ux_icon('tabler:check', {width: 16, height: 16}) }}
                                 {{ 'credit_note.save.issue'|trans }}
                             </button>
                         </li>
                         {% if not is_email_verification_gated() %}
                             <li>
-                                <button type="button" class="dropdown-item" {{ live_action('saveSend:prevent') }}>
+                                <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#credit-note-send-confirm-modal">
                                     {{ ux_icon('tabler:send', {width: 16, height: 16}) }}
                                     {{ 'credit_note.save.send'|trans }}
                                 </button>
@@ -417,6 +417,35 @@
             </div>
         </div>
     </div>
+
+    {# Says what issuing and sending do before they do it: the credit note is
+       validated, goes electronically on issue, and by email when sent (30/11/2026). #}
+    {% set summary = this.sendSummary %}
+    <twig:Ui:Modal id="credit-note-issue-confirm-modal" title="{{ 'credit_note.modal.send_confirm.title_issue'|trans }}" :centered="true">
+        {{ include('@AugiasInvoice/_send_confirmation.html.twig', summary|merge({emails: null, issue: true, prefix: 'credit_note.modal.send_confirm'})) }}
+
+        <twig:block name="footer">
+            <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">{{ 'invoice.view.toolbar.cancel'|trans }}</button>
+            <button type="button" class="btn btn-primary" data-bs-dismiss="modal" {{ live_action('saveIssue:prevent') }}>
+                {{ ux_icon('tabler:check', {width: 16, height: 16}) }}
+                {{ 'credit_note.modal.send_confirm.confirm_issue'|trans }}
+            </button>
+        </twig:block>
+    </twig:Ui:Modal>
+
+    {% if not is_email_verification_gated() %}
+        <twig:Ui:Modal id="credit-note-send-confirm-modal" title="{{ 'credit_note.modal.send_confirm.title'|trans }}" :centered="true">
+            {{ include('@AugiasInvoice/_send_confirmation.html.twig', summary|merge({prefix: 'credit_note.modal.send_confirm'})) }}
+
+            <twig:block name="footer">
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">{{ 'invoice.view.toolbar.cancel'|trans }}</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal" {{ live_action('saveSend:prevent') }}>
+                    {{ ux_icon('tabler:send', {width: 16, height: 16}) }}
+                    {{ (summary.validates ? 'credit_note.modal.send_confirm.confirm_validate' : 'credit_note.modal.send_confirm.confirm')|trans }}
+                </button>
+            </twig:block>
+        </twig:Ui:Modal>
+    {% endif %}
 
     {{ form_end(form) }}
 </div>

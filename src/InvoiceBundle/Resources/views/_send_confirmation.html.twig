@@ -1,41 +1,52 @@
 {#
- # What sending an invoice is about to do, said before it does it: whether it
- # gets validated, and the ways it leaves. Shared by "Save and send" on the
- # form and the send buttons on the invoice page.
+ # What sending (or issuing) a document is about to do, said before it does
+ # it: whether it gets validated, and the ways it leaves. Shared by the invoice
+ # and credit note forms and pages.
  #
- # validates  bool          the invoice is still a draft: sending validates it
- # electronic bool          it also goes through the electronic invoicing platform
- # emails     list<string>  the contacts it is emailed to
+ # validates  bool               still a draft: this validates it
+ # electronic bool               it goes through the electronic invoicing platform
+ # emails     list<string>|null  the contacts it is emailed to; null when it is
+ #                               issued without being emailed
+ # prefix     string             translation keys (invoice.modal.send_confirm by default)
+ # issue      bool               issued only, not emailed (credit notes)
  #}
+{% set prefix = prefix|default('invoice.modal.send_confirm') %}
+{% set issue = issue|default(false) %}
 <div class="text-center py-3">
     <div class="mb-3">
-        {{ ux_icon('tabler:send', {width: 48, height: 48, class: 'text-primary'}) }}
+        {{ ux_icon(issue ? 'tabler:check' : 'tabler:send', {width: 48, height: 48, class: 'text-primary'}) }}
     </div>
-    <h3>{{ (validates ? 'invoice.modal.send_confirm.heading_validate' : 'invoice.modal.send_confirm.heading')|trans }}</h3>
+    <h3>{{ (prefix ~ (issue ? '.heading_issue' : (validates ? '.heading_validate' : '.heading')))|trans }}</h3>
 
     {% if validates %}
-        <p class="text-muted">{{ 'invoice.modal.send_confirm.validated'|trans }}</p>
+        <p class="text-muted">{{ (prefix ~ '.validated')|trans }}</p>
     {% endif %}
 
-    <p class="text-sm text-muted mb-2">{{ 'invoice.modal.send_confirm.delivery'|trans }}</p>
-    <div class="d-flex flex-column gap-2 align-items-center">
-        {% if electronic %}
-            <div class="text-sm">
-                {{ ux_icon('tabler:building-broadcast-tower', {width: 14, height: 14}) }}
-                {{ 'invoice.modal.send_confirm.electronic'|trans }}
-            </div>
-        {% endif %}
-        {% if emails is not empty %}
-            <div class="text-sm">
-                {{ ux_icon('tabler:mail', {width: 14, height: 14}) }}
-                {{ 'invoice.modal.send_confirm.email'|trans }}
-                {{ emails|join(', ') }}
-            </div>
-        {% else %}
-            <div class="text-sm text-warning">
-                {{ ux_icon('tabler:alert-triangle', {width: 14, height: 14}) }}
-                {{ 'invoice.modal.send_confirm.no_recipients'|trans }}
-            </div>
-        {% endif %}
-    </div>
+    {% if electronic or emails is not null %}
+        <p class="text-sm text-muted mb-2">{{ (prefix ~ '.delivery')|trans }}</p>
+        <div class="d-flex flex-column gap-2 align-items-center">
+            {% if electronic %}
+                <div class="text-sm">
+                    {{ ux_icon('tabler:building-broadcast-tower', {width: 14, height: 14}) }}
+                    {{ (prefix ~ '.electronic')|trans }}
+                </div>
+            {% endif %}
+            {% if emails is not null %}
+                {% if emails is not empty %}
+                    <div class="text-sm">
+                        {{ ux_icon('tabler:mail', {width: 14, height: 14}) }}
+                        {{ (prefix ~ '.email')|trans }}
+                        {{ emails|join(', ') }}
+                    </div>
+                {% else %}
+                    <div class="text-sm text-warning">
+                        {{ ux_icon('tabler:alert-triangle', {width: 14, height: 14}) }}
+                        {{ (prefix ~ '.no_recipients')|trans }}
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% else %}
+        <p class="text-sm text-muted">{{ (prefix ~ '.not_sent')|trans }}</p>
+    {% endif %}
 </div>
