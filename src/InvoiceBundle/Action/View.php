@@ -67,6 +67,9 @@ final readonly class View
             'payments' => $this->paymentRepository->getPaymentsForInvoice($invoice),
             'documentTemplate' => $this->templateResolver->customTemplate($invoice, BillingTemplateChannel::View),
             'showElectronicInvoiceAction' => $this->electronicInvoiceManager->isEligible($invoice),
+            // What the issue and send confirmations announce: an invoice the
+            // platform does not have yet goes there when issued or sent.
+            'electronicPending' => $this->electronicInvoiceManager->isEligible($invoice) && ! $this->electronicInvoiceManager->wasAccepted($invoice),
             // What the client's open credit notes could still take off it.
             'availableCredit' => $client instanceof Client && $this->creditNoteApplier instanceof CreditNoteApplier ? (string) $this->creditNoteApplier->available($client) : '0',
         ];

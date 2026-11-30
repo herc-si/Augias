@@ -2652,15 +2652,19 @@ invoice:
     modal:
         send_confirm:
             confirm: 'Send'
-            confirm_validate: 'Validate and send'
+            confirm_issue: 'Issue'
+            confirm_validate: 'Issue and send'
             delivery: 'It will be sent:'
             electronic: 'through electronic invoicing, via your approved platform'
             email: 'by email to'
             heading: 'Send the invoice?'
-            heading_validate: 'Validate and send the invoice?'
+            heading_issue: 'Issue the invoice?'
+            heading_validate: 'Issue and send the invoice?'
             no_recipients: 'No contact selected: the invoice cannot be sent by email.'
+            not_sent: 'It is not sent to anyone yet: you can email it afterwards.'
             title: 'Send the invoice'
-            validated: 'The invoice will be validated: it gets its final number and can no longer be edited.'
+            title_issue: 'Issue the invoice'
+            validated: 'The invoice will be issued: it gets its final number and can no longer be edited.'
         send_paid:
             confirm: 'Send Invoice'
             heading: 'Send invoice receipt?'
@@ -2770,8 +2774,8 @@ invoice:
         cancel: Cancel
         draft: 'Save as Draft'
         enable: 'Save and Enable'
-        publish: 'Finalise without sending'
-        publish_hint: 'The client receives nothing; you can send it later.'
+        publish: 'Issue without email'
+        publish_hint: 'Sent through electronic invoicing when the client is concerned, without email: you can send it later.'
         send: 'Save and send to the client'
         update: Update
     send:

@@ -19,6 +19,7 @@ use Augias\InvoiceBundle\DTO\InvoiceFormDTO;
 use Augias\InvoiceBundle\Email\InvoiceEmail;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Form\Type\InvoiceType;
+use Augias\InvoiceBundle\Manager\ElectronicInvoiceDelivery;
 use Augias\InvoiceBundle\Manager\InvoiceFormManager;
 use Augias\InvoiceBundle\Model\Graph;
 use Brick\Math\Exception\MathException;
@@ -47,6 +48,7 @@ final readonly class Edit
         private MailerInterface $mailer,
         private TotalCalculator $totalCalculator,
         private InvoiceFormManager $formManager,
+        private ElectronicInvoiceDelivery $electronicInvoiceDelivery,
     ) {
     }
 
@@ -118,6 +120,15 @@ final readonly class Edit
             $session = $request->getSession();
             assert($session instanceof Session);
             $session->getFlashBag()->add('success', 'invoice.edit.success');
+
+            // Deposited on the platform when issued (SendIssuedInvoiceElectronicallyListener).
+            if ('send' === $action || 'publish' === $action) {
+                $electronicInvoiceFlash = $this->electronicInvoiceDelivery->sendIfEligible($invoice);
+
+                if ($electronicInvoiceFlash !== null) {
+                    $session->getFlashBag()->add(...$electronicInvoiceFlash);
+                }
+            }
 
             return new RedirectResponse($this->router->generate('_invoices_view', ['id' => $invoice->getId()]));
         }

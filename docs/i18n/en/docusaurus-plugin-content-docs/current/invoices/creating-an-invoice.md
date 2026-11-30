@@ -69,10 +69,16 @@ Click the dropdown arrow next to `Save as Draft` to see all save options:
 
 | Option | What it does |
 | --- | --- |
-| **Save as Draft** | Saves the invoice without sending it. Status is set to **Draft**. You can edit and publish it later. |
-| **Publish** | Saves and marks the invoice as **Pending**, ready to be paid. Does not send an email. |
-| **Save and Send** | Saves, marks as **Pending**, and immediately emails the invoice to all contacts on the client. |
+| **Save as Draft** | Saves the invoice without sending it. Status is set to **Draft**. You can edit and issue it later. |
+| **Save and send to the client** | Issues the invoice (it gets its number and becomes **Pending**), sends it through electronic invoicing when the client is concerned, and emails it to the selected contacts. |
+| **Issue without email** | In the menu next to the send button: issues the invoice and sends it through electronic invoicing when the client is concerned, without email. You can email it later. |
+
+Before issuing, Augias shows a summary: the invoice gets its final number and can no longer be edited, and it leaves through electronic invoicing, by email (with the addresses), or both.
+
+:::info Issuing is sending
+For a business client (**Company** ticked, SIREN or SIRET filled in), issuing an invoice is depositing it on the electronic invoicing platform: that copy is the one that counts. Augias therefore sends it as soon as it is issued, whichever button you use, and never deposits it twice. The email remains a copy for the client. Electronic invoicing must be turned on and a [SUPER PDP](../integrations/super-pdp.md) account connected.
+:::
 
 :::tip
-Use **Save as Draft** while you're still working on an invoice. Use **Publish** or **Save and Send** when it's ready for the client.
+Use **Save as Draft** while you're still working on an invoice. Once issued, an invoice is corrected with a [credit note](./credit-notes.md).
 :::

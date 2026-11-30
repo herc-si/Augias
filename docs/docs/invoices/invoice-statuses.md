@@ -26,9 +26,9 @@ Un brouillon n'est pas visible du client et n'a pas encore de numéro. Tout se m
 
 ![Un brouillon de facture avec le bouton d'envoi dans la barre d'outils](/img/invoices/invoice-view-draft.png)
 
-**Actions possibles :** Modifier, Envoyer au client, Finaliser sans envoyer, Dupliquer, Annuler.
+**Actions possibles :** Modifier, Envoyer au client, Émettre sans e-mail, Dupliquer, Annuler.
 
-`Envoyer au client` finalise la facture, qui prend son numéro et passe **En attente**, puis l'envoie par e-mail. `Finaliser sans envoyer`, dans le menu à côté, la finalise sans rien envoyer.
+`Envoyer au client` émet la facture, qui prend son numéro et passe **En attente**, puis l'envoie par e-mail. `Émettre sans e-mail`, dans le menu à côté, l'émet sans e-mail. Dans les deux cas, une facture à un client professionnel part aussitôt par facturation électronique.
 
 ## En attente
 
@@ -88,7 +88,7 @@ Une facture annulée peut être rouverte par `Rouvrir` : elle redevient un broui
 ## Les passages d'un statut à l'autre
 
 ```text
-Brouillon → En attente  (Envoyer au client ou Finaliser sans envoyer)
+Brouillon → En attente  (Envoyer au client ou Émettre sans e-mail)
 En attente → Payée      (paiement enregistré)
 En attente → En retard  (échéance passée, automatique)
 En retard → Payée       (paiement enregistré)

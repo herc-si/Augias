@@ -19,11 +19,15 @@ use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoiceManagerInterface;
 use Augias\InvoiceBundle\Entity\Invoice;
 use LogicException;
 use Psr\Log\LoggerInterface;
+use Symfony\Contracts\Service\ResetInterface;
+use function array_key_exists;
+use function spl_object_id;
 
 /**
- * Sends an invoice that has just been sent by email through the electronic
- * invoicing platform too, whichever button sent it: the Send action on the
- * invoice page, or "Save and send" on the invoice form.
+ * Sends an invoice through the electronic invoicing platform when it is
+ * issued (SendIssuedInvoiceElectronicallyListener), and tells the button that
+ * issued or sent it what happened: the Send action on the invoice page, "Save
+ * and send" or "Save and issue" on the form.
  *
  * Electronic invoicing only applies to eligible clients (setting enabled, an
  * active provider, client has a SIRET or a SIREN); sending an invoice to anyone
@@ -33,12 +37,35 @@ use Psr\Log\LoggerInterface;
  * @see \Augias\InvoiceBundle\Tests\Action\Transition\SendTest
  * @see \Augias\InvoiceBundle\Tests\Twig\Components\CreateInvoiceTest::testSaveSendAlsoSendsTheElectronicInvoice()
  */
-final readonly class ElectronicInvoiceDelivery
+final class ElectronicInvoiceDelivery implements ResetInterface
 {
+    /**
+     * What each invoice's delivery gave in this request: issuing sends it
+     * (SendIssuedInvoiceElectronicallyListener), then the button that issued
+     * it asks for the flash to show. A failure is not tried twice.
+     *
+     * @var array<int, array{string, string}|null>
+     */
+    private array $outcomes = [];
+
     public function __construct(
-        private ElectronicInvoiceManagerInterface $electronicInvoiceManager,
-        private LoggerInterface $logger,
+        private readonly ElectronicInvoiceManagerInterface $electronicInvoiceManager,
+        private readonly LoggerInterface $logger,
     ) {
+    }
+
+    public function reset(): void
+    {
+        $this->outcomes = [];
+    }
+
+    /**
+     * Whether the platform already has this invoice: emailing it again sends
+     * nothing electronically.
+     */
+    public function wasAccepted(Invoice $invoice): bool
+    {
+        return $this->electronicInvoiceManager->wasAccepted($invoice);
     }
 
     /**
@@ -54,6 +81,20 @@ final readonly class ElectronicInvoiceDelivery
      * @return array{string, string}|null the flash to show (type, message), null when not eligible
      */
     public function sendIfEligible(Invoice $invoice): ?array
+    {
+        $key = spl_object_id($invoice);
+
+        if (array_key_exists($key, $this->outcomes)) {
+            return $this->outcomes[$key];
+        }
+
+        return $this->outcomes[$key] = $this->send($invoice);
+    }
+
+    /**
+     * @return array{string, string}|null
+     */
+    private function send(Invoice $invoice): ?array
     {
         if (! $this->electronicInvoiceManager->isEligible($invoice)) {
             return null;

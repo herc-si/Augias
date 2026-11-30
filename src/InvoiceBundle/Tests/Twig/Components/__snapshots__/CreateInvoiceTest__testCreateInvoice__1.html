@@ -200,10 +200,10 @@ Fixed compensation for recovery costs: &acirc;&#130;&not;40 (French Commercial C
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li>
-                                    <button type="button" class="dropdown-item" data-action="live#action:prevent" data-live-action-param="savePublish">
+                                    <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#invoice-issue-confirm-modal">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12l5 5L20 7"></path></svg>
-                                        Finalise without sending
-                                        <div class="small text-muted">The client receives nothing; you can send it later.</div>
+                                        Issue without email
+                                        <div class="small text-muted">Sent through electronic invoicing when the client is concerned, without email: you can send it later.</div>
                                     </button>
                                 </li>
                             </ul>
@@ -213,7 +213,48 @@ Fixed compensation for recovery costs: &acirc;&#130;&not;40 (French Commercial C
         </div>
     </div>
 
-                    
+            
+
+
+    
+
+<div class="modal fade" tabindex="-1" aria-hidden="true" aria-labelledby="invoice-issue-confirm-modal-title" id="invoice-issue-confirm-modal" data-controller="solidworx--platform--modal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            
+                                                <div class="modal-header">
+                                                            <h5 class="modal-title">Issue the invoice</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            
+                                            </div>
+                
+                <div class="modal-body">
+                                            <div class="text-center py-3">
+    <div class="mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="48" height="48" class="text-primary" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12l5 5L20 7"></path></svg>
+    </div>
+    <h3>Issue the invoice?</h3>
+
+            <p class="text-muted">The invoice will be issued: it gets its final number and can no longer be edited.</p>
+    
+            <p class="text-sm text-muted">It is not sent to anyone yet: you can email it afterwards.</p>
+    </div>
+
+
+                                            </div>
+
+                                    <div class="modal-footer">
+                                    <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary" data-bs-dismiss="modal" data-action="live#action:prevent" data-live-action-param="savePublish">
+                <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12l5 5L20 7"></path></svg>
+                Issue
+            </button>
+                            </div>
+                                    </div>
+    </div>
+</div>
+
+            
 
 
     
@@ -233,9 +274,9 @@ Fixed compensation for recovery costs: &acirc;&#130;&not;40 (French Commercial C
     <div class="mb-3">
         <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="48" height="48" class="text-primary" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14L21 3m0 0l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z"></path></svg>
     </div>
-    <h3>Validate and send the invoice?</h3>
+    <h3>Issue and send the invoice?</h3>
 
-            <p class="text-muted">The invoice will be validated: it gets its final number and can no longer be edited.</p>
+            <p class="text-muted">The invoice will be issued: it gets its final number and can no longer be edited.</p>
     
             <p class="text-sm text-muted mb-2">It will be sent:</p>
         <div class="d-flex flex-column gap-2 align-items-center">
@@ -253,7 +294,7 @@ Fixed compensation for recovery costs: &acirc;&#130;&not;40 (French Commercial C
                                         <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary" data-bs-dismiss="modal" data-action="live#action:prevent" data-live-action-param="saveSend">
                     <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14L21 3m0 0l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z"></path></svg>
-                    Validate and send
+                    Issue and send
                 </button>
                                 </div>
                                     </div>

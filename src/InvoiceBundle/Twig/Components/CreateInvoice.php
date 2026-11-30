@@ -440,9 +440,7 @@ final class CreateInvoice extends AbstractController
 
             $this->entityManager->flush();
 
-            if ('send' === $action) {
-                $this->send($this->invoice);
-            }
+            $this->deliver($this->invoice, $action);
 
             $this->addFlash('success', 'invoice.edit.success');
 
@@ -488,9 +486,7 @@ final class CreateInvoice extends AbstractController
         }
 
         // Send the invoice only if the action is 'send'
-        if ('send' === $action) {
-            $this->send($invoice);
-        }
+        $this->deliver($invoice, $action);
 
         // Add flash message and redirect
         $this->addFlash('success', 'invoice.create.success');
@@ -500,28 +496,32 @@ final class CreateInvoice extends AbstractController
     }
 
     /**
-     * What the Send action on the invoice page does (Transition\Send): the
-     * email, then the electronic invoice. "Save and send" only emailed, so an
-     * invoice to a business client never reached the platform.
+     * Once the invoice is saved. Issuing it ("Save and issue", "Save and
+     * send") deposited it on the electronic invoicing platform, for an
+     * eligible client (SendIssuedInvoiceElectronicallyListener): this says
+     * how that went, and sends it if it did not go. Sending also emails it.
      */
-    private function send(Invoice $invoice): void
+    private function deliver(Invoice $invoice, string $action): void
     {
-        if ($invoice->getUsers()->isEmpty()) {
-            $this->addFlash('error', 'invoice.send.no_recipients');
-
+        if ('send' !== $action && 'publish' !== $action) {
             return;
         }
 
-        try {
-            $this->mailer->send(new InvoiceEmail($invoice));
-        } catch (TransportExceptionInterface $e) {
-            // A mail server down must not keep the invoice off the platform,
-            // where it is the copy that counts for the tax administration.
-            $this->logger->error('Failed to send invoice email: ' . $e->getMessage(), ['exception' => $e]);
-            $this->addFlash('error', 'invoice.email.send_failed');
-        }
-
         $electronicInvoiceFlash = $this->electronicInvoiceDelivery->sendIfEligible($invoice);
+
+        if ('send' === $action) {
+            if ($invoice->getUsers()->isEmpty()) {
+                $this->addFlash('error', 'invoice.send.no_recipients');
+            } else {
+                try {
+                    $this->mailer->send(new InvoiceEmail($invoice));
+                } catch (TransportExceptionInterface $e) {
+                    // The invoice is issued and on the platform either way.
+                    $this->logger->error('Failed to send invoice email: ' . $e->getMessage(), ['exception' => $e]);
+                    $this->addFlash('error', 'invoice.email.send_failed');
+                }
+            }
+        }
 
         if ($electronicInvoiceFlash !== null) {
             $this->addFlash(...$electronicInvoiceFlash);
@@ -529,9 +529,10 @@ final class CreateInvoice extends AbstractController
     }
 
     /**
-     * What "Save and send" is about to do, said before it does it: whether
-     * the invoice gets validated (numbered, no longer editable), and the ways
-     * it leaves — the electronic invoicing platform, email to the contacts.
+     * What "Save and issue" and "Save and send" are about to do, said before
+     * they do it: whether the invoice gets validated (numbered, no longer
+     * editable), and the ways it leaves — the electronic invoicing platform
+     * when it is not there yet, email to the contacts when sent.
      *
      * @return array{validates: bool, electronic: bool, emails: list<string>}
      */
@@ -566,8 +567,10 @@ final class CreateInvoice extends AbstractController
         }
 
         $electronic = false;
+        // Already on the platform: emailing it again sends nothing there.
+        $alreadyThere = $this->invoice instanceof Invoice && $this->electronicInvoiceDelivery->wasAccepted($this->invoice);
 
-        if ($client instanceof Client) {
+        if (! $alreadyThere && $client instanceof Client) {
             $probe = new Invoice();
             $probe->setClient($client);
             $electronic = $this->electronicInvoiceDelivery->isEligible($probe);

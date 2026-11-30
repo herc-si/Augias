@@ -28,7 +28,8 @@ use function in_array;
 /**
  * Central place for "can this invoice be sent electronically, and doing so" —
  * shared by the explicit "Send electronic invoice" action and the automatic
- * trigger fired when an invoice is published (see InvoiceBundle\Action\Transition\Send),
+ * transmission fired when an invoice or a credit note is issued (see the
+ * InvoiceBundle workflow listeners),
  * so eligibility and submission bookkeeping stay in one place.
  *
  * @see \Augias\ElectronicInvoicingBundle\Tests\Manager\ElectronicInvoiceManagerTest
@@ -67,6 +68,15 @@ final readonly class ElectronicInvoiceManager implements ElectronicInvoiceManage
 
     public function send(Invoice | CreditNote $invoice): ElectronicInvoiceSubmission
     {
+        // Issuing transmits, and so does sending by email, the manual "send
+        // electronically" action, and the subscription invoices: a document
+        // the platform already accepted is never deposited a second time.
+        $accepted = $this->acceptedSubmission($invoice);
+
+        if ($accepted instanceof ElectronicInvoiceSubmission) {
+            return $accepted;
+        }
+
         $activeSetting = $this->settingRepository->findActive();
 
         if ($this->hasOnlyDisbursements($invoice)) {
@@ -103,11 +113,30 @@ final readonly class ElectronicInvoiceManager implements ElectronicInvoiceManage
         return $submission;
     }
 
+    public function wasAccepted(Invoice | CreditNote $document): bool
+    {
+        return $this->acceptedSubmission($document) instanceof ElectronicInvoiceSubmission;
+    }
+
+    private function acceptedSubmission(Invoice | CreditNote $document): ?ElectronicInvoiceSubmission
+    {
+        foreach ($document->getElectronicInvoiceSubmissions() as $submission) {
+            if ($submission->isSuccess()) {
+                return $submission;
+            }
+        }
+
+        return null;
+    }
+
     private function submissionFor(Invoice | CreditNote $document): ElectronicInvoiceSubmission
     {
         $submission = new ElectronicInvoiceSubmission();
+        $document instanceof Invoice ? $submission->setInvoice($document) : $submission->setCreditNote($document);
+        // Kept on the document too, so a second send in the same request sees it.
+        $document->getElectronicInvoiceSubmissions()->add($submission);
 
-        return $document instanceof Invoice ? $submission->setInvoice($document) : $submission->setCreditNote($document);
+        return $submission;
     }
 
     private function hasOnlyDisbursements(Invoice | CreditNote $document): bool

@@ -21,6 +21,7 @@ use Augias\InvoiceBundle\Email\InvoiceEmail;
 use Augias\InvoiceBundle\Entity\Line;
 use Augias\InvoiceBundle\Enum\InvoiceClientMode;
 use Augias\InvoiceBundle\Form\Type\InvoiceType;
+use Augias\InvoiceBundle\Manager\ElectronicInvoiceDelivery;
 use Augias\InvoiceBundle\Manager\InvoiceFormManager;
 use Augias\InvoiceBundle\Model\Graph;
 use Augias\InvoiceBundle\Repository\InvoiceRepository;
@@ -55,6 +56,7 @@ final class Create extends AbstractController
         private readonly InvoiceRepository $invoiceRepository,
         private readonly FeatureGate $featureGate,
         private readonly ClockInterface $clock,
+        private readonly ElectronicInvoiceDelivery $electronicInvoiceDelivery,
     ) {
     }
 
@@ -129,6 +131,15 @@ final class Create extends AbstractController
             $session = $request->getSession();
             assert($session instanceof Session);
             $session->getFlashBag()->add('success', 'invoice.create.success');
+
+            // Deposited on the platform when issued (SendIssuedInvoiceElectronicallyListener).
+            if ('send' === $action || 'publish' === $action) {
+                $electronicInvoiceFlash = $this->electronicInvoiceDelivery->sendIfEligible($invoice);
+
+                if ($electronicInvoiceFlash !== null) {
+                    $session->getFlashBag()->add(...$electronicInvoiceFlash);
+                }
+            }
 
             return new RedirectResponse($this->router->generate('_invoices_view', ['id' => $invoice->getId()]));
         }
