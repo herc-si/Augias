@@ -22,6 +22,9 @@ services:
       retries: 12
   app:
     image: "augias/augias:latest"
+    # The image runs as an unprivileged user and needs no capability at all.
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
     depends_on:
       # The first-run wizard asks for database details, so the database has to
       # be accepting connections by the time someone reaches that screen —

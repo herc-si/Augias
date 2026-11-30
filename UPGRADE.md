@@ -1,3 +1,10 @@
+4.3.0 (not released yet)
+========================
+
+### Docker image
+
+* The `augias/augias` image runs as an unprivileged user, `augias` (uid 10001), instead of root. New volumes are created writable by it. A volume created by an earlier image belongs to root: hand it over once, with the container stopped, before starting the new image, e.g. `docker run --rm -v <volume>:/v alpine chown -R 10001:10001 /v` for the configuration volume (`/etc/augias`) and the attachments volume. The Helm chart already ran the container as a non-root user and is unaffected.
+
 4.0.0
 =====
 

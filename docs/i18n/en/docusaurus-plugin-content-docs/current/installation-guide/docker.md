@@ -95,6 +95,8 @@ Mount a volume (or bind mount) at `/etc/augias` so application data survives con
 docker run -d -p 8765:8765 -v augias_data:/etc/augias augias/augias
 ```
 
+The application does not run as root but as the `augias` user (uid 10001). A new Docker volume is handed to it automatically. If you mount a host directory instead, hand it over first: `sudo chown -R 10001:10001 /path/to/directory`.
+
 ## Image source
 
 Pull from [Docker Hub](https://hub.docker.com/r/augias/augias).
@@ -109,3 +111,13 @@ Recurring tasks and async work (email sending) run automatically inside the cont
 docker pull augias/augias:latest
 docker compose up -d   # or `docker stop` + `docker run` again
 ```
+
+:::warning[Volumes created before 4.3.0]
+Up to 4.2 the container ran as root, so its volumes belong to root. Before starting the new image, hand them over to the `augias` user once, with the container stopped:
+
+```bash
+docker run --rm -v augias_data:/v alpine chown -R 10001:10001 /v
+```
+
+Do the same for the supporting documents volume if you have one.
+:::

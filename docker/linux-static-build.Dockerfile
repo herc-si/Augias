@@ -1,6 +1,5 @@
 # syntax=docker/dockerfile:1
 #checkov:skip=CKV_DOCKER_2
-#checkov:skip=CKV_DOCKER_3
 #checkov:skip=CKV_DOCKER_7
 FROM golang-base AS builder
 
@@ -140,6 +139,22 @@ EXPOSE 8765
 VOLUME ["/etc/augias"]
 
 COPY --from=builder /go/src/app/frankenphp/dist/augias-${TARGETOS}-${TARGETARCH} /usr/local/bin/augias
+
+# The binary runs as an unprivileged user, not root. It unpacks the
+# application into its home directory and Caddy keeps its data there too, so
+# the user has one; the configuration and attachments directories are its own,
+# so a volume mounted on them starts out writable (Docker copies the ownership
+# into a new named volume). Port 8765 needs no privilege.
+#
+# A volume created by an image from before this change belongs to root:
+#   docker run --rm -v <volume>:/v alpine chown -R 10001:10001 /v
+ARG AUGIAS_UID=10001
+RUN addgroup -S -g ${AUGIAS_UID} augias \
+    && adduser -S -D -u ${AUGIAS_UID} -G augias -h /home/augias -s /sbin/nologin augias \
+    && mkdir -p /etc/augias /var/augias/attachments \
+    && chown -R augias:augias /etc/augias /var/augias
+
+USER augias
 
 ENTRYPOINT ["/usr/local/bin/augias"]
 
