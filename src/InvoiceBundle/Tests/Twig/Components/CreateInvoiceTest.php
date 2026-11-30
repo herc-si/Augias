@@ -355,8 +355,8 @@ final class CreateInvoiceTest extends LiveComponentTest
             ->toString();
 
         self::assertStringContainsString('data-bs-target="#invoice-send-confirm-modal"', $rendered);
-        self::assertStringContainsString('Validate and send the invoice?', $rendered);
-        self::assertStringContainsString('The invoice will be validated', $rendered);
+        self::assertStringContainsString('Issue and send the invoice?', $rendered);
+        self::assertStringContainsString('The invoice will be issued', $rendered);
         self::assertStringContainsString('through electronic invoicing', $rendered);
         self::assertStringContainsString('john@example.com', $rendered);
     }

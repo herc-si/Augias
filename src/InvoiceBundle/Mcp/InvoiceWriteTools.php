@@ -17,14 +17,15 @@ use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Entity\Contact;
 use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\CoreBundle\Billing\TotalCalculator;
+use Augias\CoreBundle\Response\FlashResponse;
 use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoiceManager;
-use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoiceManagerInterface;
 use Augias\InvoiceBundle\Cloner\InvoiceCloner;
 use Augias\InvoiceBundle\Email\InvoiceEmail;
 use Augias\InvoiceBundle\Email\ManualInvoiceReminderEmail;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\RecurringInvoice;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\InvoiceBundle\Manager\ElectronicInvoiceDelivery;
 use Augias\InvoiceBundle\Manager\InvoiceManager;
 use Augias\InvoiceBundle\Model\Graph;
 use Augias\InvoiceBundle\Repository\InvoiceRepository;
@@ -41,7 +42,6 @@ use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
-use LogicException;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Exception\ToolCallException;
 use Psr\Log\LoggerInterface;
@@ -71,7 +71,7 @@ final readonly class InvoiceWriteTools
         private LoggerInterface $logger,
         private McpScopeGuard $scopeGuard,
         private PlanLimits $planLimits,
-        private ElectronicInvoiceManagerInterface $electronicInvoiceManager,
+        private ElectronicInvoiceDelivery $electronicInvoiceDelivery,
     ) {
     }
 
@@ -482,19 +482,14 @@ final readonly class InvoiceWriteTools
 
         // The email and the electronic invoice are two deliveries of the same
         // invoice: a mail server down must not keep it off the platform.
-        $electronic = null;
-
-        if ($this->electronicInvoiceManager->isEligible($invoice)) {
-            try {
-                $submission = $this->electronicInvoiceManager->send($invoice);
-                $electronic = $submission->isSuccess()
-                    ? 'submitted'
-                    : ($submission->getMessage() === ElectronicInvoiceManager::ONLY_DISBURSEMENTS ? 'not_needed_disbursements_only' : 'failed');
-            } catch (LogicException $exception) {
-                $this->logger->error('Failed to send electronic invoice via MCP', ['invoice_id' => $invoice->getInvoiceId(), 'exception' => $exception]);
-                $electronic = 'failed';
-            }
-        }
+        // Deposited when issued (SendIssuedInvoiceElectronicallyListener);
+        // this reports what happened, and sends one never deposited.
+        $electronic = match ($this->electronicInvoiceDelivery->sendIfEligible($invoice)) {
+            null => null,
+            [FlashResponse::FLASH_SUCCESS, 'einvoicing.send.success'] => 'submitted',
+            [FlashResponse::FLASH_ERROR, ElectronicInvoiceManager::ONLY_DISBURSEMENTS] => 'not_needed_disbursements_only',
+            default => 'failed',
+        };
 
         return [
             'email_sent' => $emailSent,

@@ -20,10 +20,10 @@ use Augias\CoreBundle\Billing\TotalCalculator;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Generator\BillingIdGenerator;
-use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoiceManagerInterface;
 use Augias\InvoiceBundle\Email\InvoiceEmail;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\Line;
+use Augias\InvoiceBundle\Manager\ElectronicInvoiceDelivery;
 use Augias\InvoiceBundle\Manager\InvoiceManager;
 use Augias\InvoiceBundle\Model\Graph;
 use Augias\PaymentBundle\Entity\Payment;
@@ -38,7 +38,6 @@ use Augias\TaxBundle\Repository\TaxIdentifierRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
-use LogicException;
 use Psr\Log\LoggerInterface;
 use SolidWorx\Platform\SaasBundle\Entity\Plan;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
@@ -103,7 +102,7 @@ final readonly class SubscriptionInvoiceIssuer
         private WorkflowInterface $invoiceStateMachine,
         private EventDispatcherInterface $eventDispatcher,
         private MailerInterface $mailer,
-        private ElectronicInvoiceManagerInterface $electronicInvoiceManager,
+        private ElectronicInvoiceDelivery $electronicInvoiceDelivery,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
         private SubscriberPurchaseRecorder $subscriberPurchases,
@@ -481,15 +480,9 @@ final readonly class SubscriptionInvoiceIssuer
             }
         }
 
-        if (! $this->electronicInvoiceManager->isEligible($invoice)) {
-            return;
-        }
-
-        try {
-            $this->electronicInvoiceManager->send($invoice);
-        } catch (LogicException $e) {
-            $this->logger->error('Could not send a subscription invoice electronically.', ['exception' => $e, 'invoice' => $invoice->getInvoiceId()]);
-        }
+        // Already deposited when it was issued (SendIssuedInvoiceElectronicallyListener):
+        // this only makes sure it went, without sending it twice.
+        $this->electronicInvoiceDelivery->sendIfEligible($invoice);
     }
 
     private static function string(mixed $value): ?string

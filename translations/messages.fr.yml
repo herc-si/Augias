@@ -2652,15 +2652,19 @@ invoice:
     modal:
         send_confirm:
             confirm: 'Envoyer'
-            confirm_validate: 'Valider et envoyer'
+            confirm_issue: 'Émettre'
+            confirm_validate: 'Émettre et envoyer'
             delivery: 'Elle partira :'
             electronic: 'par facturation électronique, via votre plateforme agréée'
             email: 'par e-mail à'
             heading: 'Envoyer la facture ?'
-            heading_validate: 'Valider et envoyer la facture ?'
+            heading_issue: 'Émettre la facture ?'
+            heading_validate: 'Émettre et envoyer la facture ?'
             no_recipients: 'Aucun contact sélectionné : la facture ne pourra pas être envoyée par e-mail.'
+            not_sent: 'Elle n''est envoyée à personne pour l''instant : vous pourrez l''envoyer par e-mail ensuite.'
             title: 'Envoyer la facture'
-            validated: 'La facture sera validée : elle reçoit son numéro définitif et ne pourra plus être modifiée.'
+            title_issue: 'Émettre la facture'
+            validated: 'La facture sera émise : elle reçoit son numéro définitif et ne pourra plus être modifiée.'
         send_paid:
             confirm: 'Envoyer la facture'
             heading: 'Envoyer le reçu de facture ?'
@@ -2770,8 +2774,8 @@ invoice:
         cancel: Annuler
         draft: 'Enregistrer comme brouillon'
         enable: 'Enregistrer et activer'
-        publish: 'Finaliser sans envoyer'
-        publish_hint: 'Le client ne reçoit rien, vous pourrez l''envoyer plus tard.'
+        publish: 'Émettre sans e-mail'
+        publish_hint: 'Transmise par facturation électronique si le client est concerné, sans e-mail : vous pourrez l''envoyer plus tard.'
         send: 'Enregistrer et envoyer au client'
         update: 'Mettre à jour'
     send:

@@ -81,7 +81,7 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li>
-                                                                                            <a class="dropdown-item" href="/invoices/action/accept/0R3AQMM04Q27QSPS2T5KS1MNM0">
+                                                                                            <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#issue-invoice-modal">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12l5 5L20 7"></path></svg>
                                     Finalise without sending
                                     <div class="small text-muted">The client receives nothing; you can send it later.</div>
@@ -320,6 +320,47 @@
     </div>
 
         
+                
+
+
+    
+
+<div class="modal fade" tabindex="-1" aria-hidden="true" aria-labelledby="issue-invoice-modal-title" id="issue-invoice-modal" data-controller="solidworx--platform--modal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            
+                                                <div class="modal-header">
+                                                            <h5 class="modal-title">Issue the invoice</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            
+                                            </div>
+                
+                <div class="modal-body">
+                                            <div class="text-center py-3">
+    <div class="mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="48" height="48" class="text-primary" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12l5 5L20 7"></path></svg>
+    </div>
+    <h3>Issue the invoice?</h3>
+
+            <p class="text-muted">The invoice will be issued: it gets its final number and can no longer be edited.</p>
+    
+            <p class="text-sm text-muted">It is not sent to anyone yet: you can email it afterwards.</p>
+    </div>
+
+
+                                                </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+                <a href="/invoices/action/accept/0R3AQMM04Q27QSPS2T5KS1MNM0" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12l5 5L20 7"></path></svg>
+                    Issue
+                </a>
+                                </div>
+                                    </div>
+    </div>
+</div>
+    
                         
 
 
@@ -340,9 +381,9 @@
     <div class="mb-3">
         <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="48" height="48" class="text-primary" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14L21 3m0 0l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z"></path></svg>
     </div>
-    <h3>Validate and send the invoice?</h3>
+    <h3>Issue and send the invoice?</h3>
 
-            <p class="text-muted">The invoice will be validated: it gets its final number and can no longer be edited.</p>
+            <p class="text-muted">The invoice will be issued: it gets its final number and can no longer be edited.</p>
     
             <p class="text-sm text-muted mb-2">It will be sent:</p>
         <div class="d-flex flex-column gap-2 align-items-center">
@@ -360,7 +401,7 @@
                                         <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
                 <a href="/invoices/action/send/0R3AQMM04Q27QSPS2T5KS1MNM0" class="btn btn-primary">
                     <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14L21 3m0 0l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z"></path></svg>
-                    Validate and send
+                    Issue and send
                 </a>
                                 </div>
                                     </div>

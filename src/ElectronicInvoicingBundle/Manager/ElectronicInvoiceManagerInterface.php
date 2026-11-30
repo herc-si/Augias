@@ -28,7 +28,15 @@ interface ElectronicInvoiceManagerInterface
     public function isEligible(Invoice | CreditNote $invoice): bool;
 
     /**
+     * Returns the submission the platform already accepted, without sending
+     * again, when there is one: a document is deposited once.
+     *
      * @throws LogicException if no active provider is configured, or it is unknown
      */
     public function send(Invoice | CreditNote $invoice): ElectronicInvoiceSubmission;
+
+    /**
+     * Whether the platform has already accepted this document.
+     */
+    public function wasAccepted(Invoice | CreditNote $document): bool;
 }

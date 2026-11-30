@@ -69,9 +69,15 @@ En bas du formulaire :
 | Bouton | Effet |
 | --- | --- |
 | **Enregistrer comme brouillon** | Enregistre la facture sans l'envoyer, au statut **Brouillon**. Vous pourrez la modifier puis la finaliser plus tard. |
-| **Enregistrer et envoyer au client** | Finalise la facture (elle prend son numéro et passe **En attente**) et l'envoie par e-mail aux contacts choisis. |
-| **Finaliser sans envoyer** | Dans le menu à côté du bouton d'envoi : finalise la facture sans rien envoyer au client. Vous pourrez l'envoyer plus tard. |
+| **Enregistrer et envoyer au client** | Émet la facture (elle prend son numéro et passe **En attente**), la transmet par facturation électronique si le client est concerné, et l'envoie par e-mail aux contacts choisis. |
+| **Émettre sans e-mail** | Dans le menu à côté du bouton d'envoi : émet la facture et la transmet par facturation électronique si le client est concerné, sans e-mail. Vous pourrez l'envoyer par e-mail plus tard. |
+
+Avant d'émettre, Augias affiche un récapitulatif : la facture prendra son numéro définitif et ne pourra plus être modifiée, et elle partira par facturation électronique, par e-mail (avec les adresses), ou les deux.
+
+:::info Émettre, c'est transmettre
+Pour un client professionnel (case **Entreprise** cochée, SIREN ou SIRET renseigné), émettre une facture, c'est la déposer sur la plateforme de facturation électronique : c'est cette copie qui fait foi. Augias la transmet donc dès l'émission, quel que soit le bouton utilisé, et ne la dépose jamais deux fois. L'e-mail reste une copie pour le client. Il faut que la facturation électronique soit activée et un compte [SUPER PDP](../integrations/super-pdp.md) connecté.
+:::
 
 :::tip
-Gardez le brouillon tant que vous travaillez sur la facture. Une fois finalisée et remise au client, une facture se corrige par un [avoir](./credit-notes.md).
+Gardez le brouillon tant que vous travaillez sur la facture. Une fois émise, une facture se corrige par un [avoir](./credit-notes.md).
 :::

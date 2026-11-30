@@ -210,7 +210,7 @@
                             {{ 'invoice.view.toolbar.publish_and_send'|trans }}
                         </a>
                     {% elseif route_allowed('_action_invoice') %}
-                        <a href="{{ path('_action_invoice', {'action' : 'accept', 'id' : invoice.id}) }}" class="btn btn-primary btn-hero">
+                        <a href="#" data-bs-toggle="modal" data-bs-target="#issue-invoice-modal" class="btn btn-primary btn-hero">
                             {{ ux_icon('tabler:check', {width: 18, height: 18}) }}
                             {{ 'invoice.save.publish'|trans }}
                         </a>
@@ -222,7 +222,7 @@
                         <li>
                             {% if canSend %}
                                 {% if route_allowed('_action_invoice') %}
-                                <a class="dropdown-item" href="{{ path('_action_invoice', {'action' : 'accept', 'id' : invoice.id}) }}">
+                                <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#issue-invoice-modal">
                                     {{ ux_icon('tabler:check', {width: 16, height: 16}) }}
                                     {{ 'invoice.save.publish'|trans }}
                                     <div class="small text-muted">{{ 'invoice.save.publish_hint'|trans }}</div>
@@ -792,6 +792,27 @@
         </twig:Ui:Modal>
     {% endif %}
 
+    {# Issuing deposits the invoice on the electronic invoicing platform,
+       for an eligible client: said before it is done (30/11/2026). #}
+    {% if workflow_can(invoice, 'accept') and route_allowed('_action_invoice') %}
+        <twig:Ui:Modal id="issue-invoice-modal" title="{{ 'invoice.modal.send_confirm.title_issue'|trans }}" :centered="true">
+            {{ include('@AugiasInvoice/_send_confirmation.html.twig', {
+                validates: true,
+                electronic: electronicPending|default(false),
+                emails: null,
+                issue: true,
+            }) }}
+
+            <twig:block name="footer">
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">{{ 'invoice.view.toolbar.cancel'|trans }}</button>
+                <a href="{{ path('_action_invoice', {'action': 'accept', 'id': invoice.id}) }}" class="btn btn-primary">
+                    {{ ux_icon('tabler:check', {width: 16, height: 16}) }}
+                    {{ 'invoice.modal.send_confirm.confirm_issue'|trans }}
+                </a>
+            </twig:block>
+        </twig:Ui:Modal>
+    {% endif %}
+
     {# Says what sending does before it does it: validated (a draft), and
        sent electronically and/or by email (30/11/2026). #}
     {% if route_allowed('_send_invoice') and not is_email_verification_gated() and (workflow_can(invoice, 'pay') or workflow_can(invoice, 'accept')) %}
@@ -799,7 +820,7 @@
         <twig:Ui:Modal id="send-invoice-modal" title="{{ 'invoice.modal.send_confirm.title'|trans }}" :centered="true">
             {{ include('@AugiasInvoice/_send_confirmation.html.twig', {
                 validates: validates,
-                electronic: showElectronicInvoiceAction,
+                electronic: electronicPending|default(false),
                 emails: invoice.users.toArray|map(user => user.email)|filter(email => email is not empty),
             }) }}
 
