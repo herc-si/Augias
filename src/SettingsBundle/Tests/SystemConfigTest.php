@@ -69,7 +69,7 @@ final class SystemConfigTest extends KernelTestCase
             'credit_note/id_generation/strategy' => 'auto_increment',
             'design/accent_color' => null,
             'design/footer_text' => null,
-            'design/template' => 'default',
+            'design/template' => 'augias',
             'email/from_address' => 'no-reply@augias.example',
             'email/from_name' => 'Augias',
             'email/sending_options/provider' => null,

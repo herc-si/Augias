@@ -28,8 +28,9 @@ use SolidWorx\Toggler\ToggleInterface;
  *
  * The company-selected design template (the `design/template` setting) is
  * used as chosen on a self-hosted install. On the hosted service it only
- * takes effect when every gate passes at render time; otherwise the built-in
- * default template is used. Gating at render
+ * takes effect when every gate passes at render time; otherwise the house
+ * design, Augias ({@see BillingTemplateRegistry::HOUSE_SLUG}), is used — it is
+ * also what a company that chose nothing gets. Gating at render
  * time — the same pattern as `hide_powered_by` + `feature_enabled()` — means
  * a plan downgrade, an ended trial or a paused subscription automatically
  * falls back to the default without any state to clean up.
@@ -50,7 +51,7 @@ final readonly class BillingTemplateResolver
     }
 
     /**
-     * The template to render, falling back to the built-in default.
+     * The template to render, falling back to the built-in pages.
      */
     public function resolve(Invoice | Quote $document, BillingTemplateChannel $channel): string
     {
@@ -59,9 +60,10 @@ final readonly class BillingTemplateResolver
     }
 
     /**
-     * The company's custom template for this document/channel, or null when
-     * the default should be used (no selection, or — hosted — feature not on
-     * the plan or subscription not active, or the variant does not exist).
+     * The design template for this document/channel: the company's choice, or
+     * the house design when it chose nothing or — hosted — may not use the one
+     * it chose. Null only when not even the house design has this variant: the
+     * built-in pages are then used.
      */
     public function customTemplate(Invoice | Quote $document, BillingTemplateChannel $channel): ?string
     {
@@ -69,25 +71,20 @@ final readonly class BillingTemplateResolver
         $company = null === $document->getCompanyId() ? null : $document->getCompany();
         $slug = $this->systemConfig->get(self::TEMPLATE_SETTING_KEY, $company);
 
+        // Nothing chosen, or the old built-in "default": the house design.
         if (null === $slug || '' === $slug || BillingTemplateRegistry::DEFAULT_SLUG === $slug) {
-            return null;
+            $slug = BillingTemplateRegistry::HOUSE_SLUG;
         }
 
         // Self-hosted, the templates are on the disk and the choice is the
-        // owner's: no plan, no subscription to ask.
-        if (! $this->toggle->isActive('saas_enabled')) {
-            return $this->registry->templatePath($slug, $this->documentType($document), $channel);
+        // owner's: no plan, no subscription to ask. Hosted, any design but the
+        // house one needs both; without them the house design is used.
+        if (BillingTemplateRegistry::HOUSE_SLUG !== $slug && $this->toggle->isActive('saas_enabled') && ! $this->mayChoose($company)) {
+            $slug = BillingTemplateRegistry::HOUSE_SLUG;
         }
 
-        if (! $company instanceof Company || ! $this->subscriptionGate->isActive($company)) {
-            return null;
-        }
-
-        if (! $this->featureGate->isEnabled(Feature::CustomTemplates->value, $company)) {
-            return null;
-        }
-
-        return $this->registry->templatePath($slug, $this->documentType($document), $channel);
+        return $this->registry->templatePath($slug, $this->documentType($document), $channel)
+            ?? $this->registry->templatePath(BillingTemplateRegistry::HOUSE_SLUG, $this->documentType($document), $channel);
     }
 
     public static function defaultTemplate(BillingDocumentType $documentType, BillingTemplateChannel $channel): string
@@ -100,6 +97,13 @@ final readonly class BillingTemplateResolver
             [BillingDocumentType::Quote, BillingTemplateChannel::Email] => '@AugiasQuote/Email/quote.html.twig',
             [BillingDocumentType::Quote, BillingTemplateChannel::View] => '@AugiasQuote/quote_template.html.twig',
         };
+    }
+
+    private function mayChoose(?Company $company): bool
+    {
+        return $company instanceof Company
+            && $this->subscriptionGate->isActive($company)
+            && $this->featureGate->isEnabled(Feature::CustomTemplates->value, $company);
     }
 
     private function documentType(Invoice | Quote $document): BillingDocumentType

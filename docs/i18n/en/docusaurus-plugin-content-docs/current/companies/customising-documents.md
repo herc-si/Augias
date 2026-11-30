@@ -16,10 +16,12 @@ The logo, company name, address, email and phone number shown on documents come 
 
 Under `Invoice & Quote Template`, pick one of the designs. Each card shows a preview; click it to open a full preview with sample data. The design applies to your invoice and quote PDFs, the emails that send them and the page clients open from the link.
 
+The `Augias` design, in the application's colours, is the default: your documents use it until you choose another. It carries every mention the other designs do and takes your brand colour if you set one.
+
 Credit notes keep a layout of their own, matching the invoices they correct.
 
 :::info
-On the hosted service, the choice of design is part of the plans that include custom templates. On a self-hosted install it is always available.
+On the hosted service, the `Augias` design is included in every plan. Choosing another design is part of the plans that include custom templates. On a self-hosted install every design is always available.
 :::
 
 ## Brand colour
@@ -44,4 +46,4 @@ The value must be a hexadecimal colour code: `#` followed by three or six charac
 
 ### The design I chose is not used
 
-On the hosted service, the design applies only while your plan includes custom templates. If your plan changed, documents fall back to the default design until you choose a plan that includes them.
+On the hosted service, the design applies only while your plan includes custom templates. If your plan changed, documents fall back to the `Augias` design until you choose a plan that includes them.

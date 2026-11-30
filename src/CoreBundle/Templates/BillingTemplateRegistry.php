@@ -44,6 +44,13 @@ final class BillingTemplateRegistry
     public const string DEFAULT_SLUG = 'default';
 
     /**
+     * The house design, in the application's colours: what a company gets
+     * when it chose nothing, chose the old "default", or — hosted — may not
+     * use the design it chose. Never behind a plan.
+     */
+    public const string HOUSE_SLUG = 'augias';
+
+    /**
      * @var list<string>|null
      */
     private ?array $slugs = null;

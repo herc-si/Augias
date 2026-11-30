@@ -16,10 +16,12 @@ Le logo, le nom, l'adresse, l'e-mail et le téléphone imprimés sur les documen
 
 Sous `Modèle de facture & devis`, choisissez l'un des modèles. Chaque carte en montre un aperçu ; cliquez dessus pour l'ouvrir en grand avec des données d'exemple. Le modèle s'applique aux PDF de vos factures et devis, aux e-mails qui les envoient et à la page que le client ouvre depuis le lien.
 
+Le modèle `Augias`, aux couleurs de l'application, est celui par défaut : c'est lui qu'utilisent vos documents tant que vous n'en choisissez pas un autre. Il porte toutes les mentions des autres modèles et reprend votre couleur de marque si vous en avez réglé une.
+
 Les avoirs gardent une mise en page à eux, assortie aux factures qu'ils corrigent.
 
 :::info
-Sur le service hébergé, le choix du modèle fait partie des offres qui incluent les modèles personnalisés. En auto-hébergement, il est toujours disponible.
+Sur le service hébergé, le modèle `Augias` est inclus dans toutes les offres. Le choix d'un autre modèle fait partie des offres qui incluent les modèles personnalisés. En auto-hébergement, tous les modèles sont toujours disponibles.
 :::
 
 ## Couleur de marque
@@ -44,4 +46,4 @@ La valeur doit être un code couleur hexadécimal : `#` suivi de trois ou six ca
 
 ### Le modèle choisi n'est pas utilisé
 
-Sur le service hébergé, le modèle ne s'applique que tant que votre offre inclut les modèles personnalisés. Si votre offre a changé, les documents reprennent le modèle par défaut jusqu'à ce que vous choisissiez une offre qui les inclut.
+Sur le service hébergé, le modèle ne s'applique que tant que votre offre inclut les modèles personnalisés. Si votre offre a changé, les documents reprennent le modèle `Augias` jusqu'à ce que vous choisissiez une offre qui les inclut.

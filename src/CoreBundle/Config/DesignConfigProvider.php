@@ -50,7 +50,7 @@ final class DesignConfigProvider implements ProviderInterface
         return [
             new Config(
                 BillingTemplateResolver::TEMPLATE_SETTING_KEY,
-                BillingTemplateRegistry::DEFAULT_SLUG,
+                BillingTemplateRegistry::HOUSE_SLUG,
                 'settings.page.design.template.description',
                 InvoiceTemplateType::class,
                 ['feature_gated' => 'custom_templates'],

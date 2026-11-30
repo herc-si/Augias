@@ -1,0 +1,79 @@
+{# Augias preview — the house design in the browser. The parties and the
+   closing block come from the shared macros, as in the PDF, so the page shows
+   every mention the document carries. #}
+{% import '@AugiasQuote/Templates/_macros.html.twig' as q %}
+{% set currency = quote.client.currency %}
+{% set ink = brand_color() ?: '#1e4976' %}
+{% set inkText = brand_color() ? brand_text_color() : '#ffffff' %}
+{% set withTax = quote.tax.positive %}
+
+<div class="quote-template quote-template-augias">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4" style="border-bottom: 3px solid #a94e28;">
+                <div>
+                    {% if setting('system/company/logo') is not empty %}<div class="mb-2">{{ app_logo(56) }}</div>{% endif %}
+                    <div class="fs-3 fw-bold" style="color: {{ ink }};">{{ company_name() }}</div>
+                </div>
+                <div class="text-sm-end">
+                    <div class="fs-2 fw-bold text-uppercase" style="letter-spacing: 3px; color: {{ ink }};">{{ 'quote.pdf.title'|trans }}</div>
+                    <div class="fw-bold">#{{ quote.quoteId }}</div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">{{ q.from_block() }}</div>
+                <div class="col-md-4">{{ q.bill_to_block(quote) }}</div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded" style="background: #e4edf6;">
+                        {{ q.meta_pair('quote.pdf.date'|trans, quote.created|format_date('long')) }}
+                        {% if quote.due %}
+                            {{ q.meta_pair('quote.pdf.valid_until'|trans, quote.due|format_date('long')) }}
+                            {{ q.validity_indicator(quote) }}
+                        {% endif %}
+                        <div class="mt-2 p-2 rounded" style="background: {{ ink }}; color: {{ inkText }};">
+                            <div class="small text-uppercase" style="letter-spacing: 1px;">{{ 'quote.pdf.total'|trans }}</div>
+                            <div class="fs-3 fw-bold">{{ quote.total|formatCurrency(currency) }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{ include('@AugiasCore/Billing/_subject.html.twig', {subject: quote.subject}) }}
+
+            <table class="table doc-lines doc-lines-stacked">
+                <thead style="background: {{ ink }};">
+                    <tr>
+                        <th class="text-uppercase small" style="color: {{ inkText }};">{{ 'quote.item.heading.description'|trans }}</th>
+                        <th class="text-uppercase small text-end" style="color: {{ inkText }};">{{ 'quote.item.heading.price'|trans }}</th>
+                        <th class="text-uppercase small text-end" style="color: {{ inkText }};">{{ 'quote.item.heading.qty'|trans }}</th>
+                        {% if withTax %}<th class="text-uppercase small text-end" style="color: {{ inkText }};">{{ 'quote.item.heading.tax'|trans }}</th>{% endif %}
+                        <th class="text-uppercase small text-end" style="color: {{ inkText }};">{{ 'quote.item.heading.total'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in quote.lines %}
+                        {% if line.note|default(false) %}
+                            {# A line of text only: a heading over the lines that follow. #}
+                            <tr>
+                                <td class="doc-lines-note" colspan="{{ withTax ? 5 : 4 }}" style="color: {{ ink }};"><strong>{{ line.description|nl2br }}</strong></td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td class="doc-lines-description">{{ line.description|nl2br }}</td>
+                                <td class="text-end" data-label="{{ 'quote.item.heading.price'|trans }}">{{ line.price|formatCurrency(currency) }}</td>
+                                <td class="text-end" data-label="{{ 'quote.item.heading.qty'|trans }}">{{ line|line_quantity }}</td>
+                                {% if withTax %}
+                                    <td class="text-end small text-muted" data-label="{{ 'quote.item.heading.tax'|trans }}">{% for lineTax in line.taxes %}{{ lineTax.rateSnapshot }}%{% if not loop.last %}, {% endif %}{% endfor %}</td>
+                                {% endif %}
+                                <td class="text-end fw-bold" data-label="{{ 'quote.item.heading.total'|trans }}">{{ line.total|formatCurrency(currency) }}</td>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {{ q.closing_block(quote, currency, {totalBg: ink, totalColor: inkText, totalLabelColor: inkText}, {labelColor: ink}) }}
+        </div>
+    </div>
+</div>
