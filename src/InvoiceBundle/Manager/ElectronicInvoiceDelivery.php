@@ -42,6 +42,15 @@ final readonly class ElectronicInvoiceDelivery
     }
 
     /**
+     * Whether sending this invoice would also send it electronically: what
+     * the send confirmation tells the user before they confirm.
+     */
+    public function isEligible(Invoice $invoice): bool
+    {
+        return $this->electronicInvoiceManager->isEligible($invoice);
+    }
+
+    /**
      * @return array{string, string}|null the flash to show (type, message), null when not eligible
      */
     public function sendIfEligible(Invoice $invoice): ?array

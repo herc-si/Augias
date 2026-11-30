@@ -2634,6 +2634,17 @@ invoice:
             view: 'View Recurring Invoice'
         view: 'View Invoice'
     modal:
+        send_confirm:
+            confirm: 'Send'
+            confirm_validate: 'Validate and send'
+            delivery: 'It will be sent:'
+            electronic: 'through electronic invoicing, via your approved platform'
+            email: 'by email to'
+            heading: 'Send the invoice?'
+            heading_validate: 'Validate and send the invoice?'
+            no_recipients: 'No contact selected: the invoice cannot be sent by email.'
+            title: 'Send the invoice'
+            validated: 'The invoice will be validated: it gets its final number and can no longer be edited.'
         send_paid:
             confirm: 'Send Invoice'
             heading: 'Send invoice receipt?'

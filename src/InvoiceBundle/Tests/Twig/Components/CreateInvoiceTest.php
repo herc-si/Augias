@@ -331,6 +331,37 @@ final class CreateInvoiceTest extends LiveComponentTest
     }
 
     /**
+     * "Save and send" asks first, and says what it is about to do: a new
+     * invoice is validated, and leaves electronically and by email to the
+     * selected contacts (30/11/2026).
+     */
+    public function testTheSendConfirmationSaysHowTheInvoiceLeaves(): void
+    {
+        $client = ClientFactory::createOne(['name' => 'Tricatel', 'currencyCode' => 'EUR']);
+        ContactFactory::createOne(['firstName' => 'John', 'lastName' => 'Doe', 'email' => 'john@example.com', 'client' => $client]);
+
+        $manager = $this->createStub(ElectronicInvoiceManagerInterface::class);
+        $manager->method('isEligible')->willReturn(true);
+        self::getContainer()->set(ElectronicInvoiceManagerInterface::class, $manager);
+
+        $dto = new InvoiceFormDTO();
+        $dto->invoiceDate = CarbonImmutable::parse('2021-01-01');
+        $dto->client = $client;
+        $dto->lines->add(new Line()->setPrice(10000)->setQty(1));
+
+        $rendered = $this->createLiveComponent(name: CreateInvoice::class, data: ['dto' => $dto])
+            ->actingAs($this->getUser())
+            ->render()
+            ->toString();
+
+        self::assertStringContainsString('data-bs-target="#invoice-send-confirm-modal"', $rendered);
+        self::assertStringContainsString('Validate and send the invoice?', $rendered);
+        self::assertStringContainsString('The invoice will be validated', $rendered);
+        self::assertStringContainsString('through electronic invoicing', $rendered);
+        self::assertStringContainsString('john@example.com', $rendered);
+    }
+
+    /**
      * No client, no lines: they are priced in the client's currency and taxes,
      * and the totals wait for it (test instance, 05/10/2026).
      */

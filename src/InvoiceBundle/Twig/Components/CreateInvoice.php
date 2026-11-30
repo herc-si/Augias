@@ -28,11 +28,12 @@ use Augias\CoreBundle\Service\CustomField\CustomFieldFormWriter;
 use Augias\CoreBundle\Twig\Components\ManagesNoteLines;
 use Augias\InvoiceBundle\DTO\InvoiceFormDTO;
 use Augias\InvoiceBundle\Email\InvoiceEmail;
-use Augias\InvoiceBundle\Manager\ElectronicInvoiceDelivery;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\Line;
 use Augias\InvoiceBundle\Enum\InvoiceClientMode;
+use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\InvoiceBundle\Form\Type\InvoiceType;
+use Augias\InvoiceBundle\Manager\ElectronicInvoiceDelivery;
 use Augias\InvoiceBundle\Manager\InvoiceFormManager;
 use Augias\InvoiceBundle\Model\Graph;
 use Augias\MoneyBundle\Calculator;
@@ -47,11 +48,11 @@ use Brick\Math\Exception\MathException;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Money\Currency;
+use Psr\Log\LoggerInterface;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
@@ -525,6 +526,54 @@ final class CreateInvoice extends AbstractController
         if ($electronicInvoiceFlash !== null) {
             $this->addFlash(...$electronicInvoiceFlash);
         }
+    }
+
+    /**
+     * What "Save and send" is about to do, said before it does it: whether
+     * the invoice gets validated (numbered, no longer editable), and the ways
+     * it leaves — the electronic invoicing platform, email to the contacts.
+     *
+     * @return array{validates: bool, electronic: bool, emails: list<string>}
+     */
+    #[ExposeInTemplate]
+    public function sendSummary(): array
+    {
+        $validates = ! $this->isEdit
+            || ($this->invoice instanceof Invoice && in_array($this->invoice->getStatus(), [InvoiceStatus::New, InvoiceStatus::Draft], true));
+
+        $emails = [];
+        $client = $this->dto->client;
+
+        if (InvoiceClientMode::NewClient === $this->dto->clientMode) {
+            $client = new Client();
+            $client->setIsCompany($this->dto->newClientIsCompany);
+
+            if ($this->dto->newClientIsCompany) {
+                $client->setSiret($this->dto->newClientSiret);
+            }
+
+            if ($this->dto->newContactEmail !== null && $this->dto->newContactEmail !== '') {
+                $emails[] = $this->dto->newContactEmail;
+            }
+        } else {
+            foreach ($this->dto->users as $contact) {
+                $email = $contact->getEmail();
+
+                if ($email !== null && $email !== '') {
+                    $emails[] = $email;
+                }
+            }
+        }
+
+        $electronic = false;
+
+        if ($client instanceof Client) {
+            $probe = new Invoice();
+            $probe->setClient($client);
+            $electronic = $this->electronicInvoiceDelivery->isEligible($probe);
+        }
+
+        return ['validates' => $validates, 'electronic' => $electronic, 'emails' => $emails];
     }
 
     #[ExposeInTemplate]

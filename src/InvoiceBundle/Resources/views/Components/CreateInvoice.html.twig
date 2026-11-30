@@ -525,7 +525,9 @@
 
                     <div class="btn-group save-button-group">
                         {% if not is_email_verification_gated() %}
-                            <button type="button" class="btn btn-primary btn-save-primary" {{ live_action('saveSend:prevent') }}>
+                            {# Says what sending does before it does it: validated, and
+                               sent electronically and/or by email (30/11/2026). #}
+                            <button type="button" class="btn btn-primary btn-save-primary" data-bs-toggle="modal" data-bs-target="#invoice-send-confirm-modal">
                                 {{ ux_icon('tabler:send', {width: 18, height: 18}) }}
                                 {{ 'invoice.save.send'|trans }}
                             </button>
@@ -552,6 +554,21 @@
             </div>
         </div>
     </div>
+
+    {% if not is_email_verification_gated() %}
+        {% set summary = this.sendSummary %}
+        <twig:Ui:Modal id="invoice-send-confirm-modal" title="{{ 'invoice.modal.send_confirm.title'|trans }}" :centered="true">
+            {{ include('@AugiasInvoice/_send_confirmation.html.twig', summary) }}
+
+            <twig:block name="footer">
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">{{ 'invoice.view.toolbar.cancel'|trans }}</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal" {{ live_action('saveSend:prevent') }}>
+                    {{ ux_icon('tabler:send', {width: 16, height: 16}) }}
+                    {{ (summary.validates ? 'invoice.modal.send_confirm.confirm_validate' : 'invoice.modal.send_confirm.confirm')|trans }}
+                </button>
+            </twig:block>
+        </twig:Ui:Modal>
+    {% endif %}
 
     {{ form_end(form) }}
 </div>

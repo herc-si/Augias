@@ -22,6 +22,7 @@ use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\InvoiceBundle\Action\Transition\Send;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\InvoiceBundle\Manager\ElectronicInvoiceDelivery;
 use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
 use PHPUnit\Framework\Attributes\Group;
 use Psr\Log\NullLogger;
@@ -98,7 +99,7 @@ final class InvoiceSendGateTest extends KernelTestCase
         $workflow = $container->get('state_machine.invoice');
         self::assertInstanceOf(WorkflowInterface::class, $workflow);
 
-        $action = new Send($workflow, $mailer, $router, $gate, new NullLogger(), $container->get(ElectronicInvoiceManager::class));
+        $action = new Send($workflow, $mailer, $router, $gate, new NullLogger(), new ElectronicInvoiceDelivery($container->get(ElectronicInvoiceManager::class), new NullLogger()));
         $action->setDoctrine($container->get('doctrine'));
 
         return $action;
