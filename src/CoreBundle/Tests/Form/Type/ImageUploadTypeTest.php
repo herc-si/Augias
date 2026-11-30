@@ -23,6 +23,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Validation;
 use Symfony\UX\Dropzone\Form\DropzoneType;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(ImageUploadType::class)]
 final class ImageUploadTypeTest extends TestCase
 {
     private FormFactoryInterface $factory;
@@ -136,6 +137,29 @@ final class ImageUploadTypeTest extends TestCase
 
         self::assertTrue($form->isSynchronized());
         self::assertNull($form->getData());
+    }
+
+    /**
+     * Saving the settings without picking the image again keeps the logo: the
+     * form is given the stored value as a string.
+     */
+    public function testSubmittingNothingKeepsTheStoredImage(): void
+    {
+        $form = $this->factory->create(ImageUploadType::class, 'png|AAAA');
+        $form->submit(null);
+
+        self::assertTrue($form->isSynchronized());
+        self::assertSame('png|AAAA', $form->getData());
+    }
+
+    public function testANewImageReplacesTheStoredOne(): void
+    {
+        $form = $this->factory->create(ImageUploadType::class, 'png|AAAA');
+        $form->submit($this->createPngUpload('logo.png'));
+
+        self::assertTrue($form->isSynchronized(), (string) $form->getTransformationFailure()?->getMessage());
+        self::assertNotSame('png|AAAA', $form->getData());
+        self::assertStringStartsWith('png|', (string) $form->getData());
     }
 
     private function createPngUpload(string $name): UploadedFile
