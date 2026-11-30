@@ -16,14 +16,12 @@ namespace Augias\InvoiceBundle\Action\Transition;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\CoreBundle\Response\FlashResponse;
 use Augias\CoreBundle\Traits\SaveableTrait;
-use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoiceManager;
-use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoiceManagerInterface;
 use Augias\InvoiceBundle\Email\InvoiceEmail;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\InvoiceBundle\Manager\ElectronicInvoiceDelivery;
 use Augias\InvoiceBundle\Model\Graph;
 use Generator;
-use LogicException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -45,7 +43,7 @@ final class Send
         private readonly RouterInterface $router,
         private readonly EmailVerificationGateInterface $emailVerificationGate,
         private readonly LoggerInterface $logger,
-        private readonly ElectronicInvoiceManagerInterface $electronicInvoiceManager,
+        private readonly ElectronicInvoiceDelivery $electronicInvoiceDelivery,
     ) {
     }
 
@@ -89,7 +87,7 @@ final class Send
         // The email and the electronic invoice are two deliveries of the same
         // invoice: a mail server down must not keep it off the platform, where
         // it is the copy that counts for the tax administration.
-        $electronicInvoiceFlash = $this->sendElectronicInvoiceIfEligible($invoice);
+        $electronicInvoiceFlash = $this->electronicInvoiceDelivery->sendIfEligible($invoice);
 
         return new class($route, $emailSent, $electronicInvoiceFlash) extends RedirectResponse implements FlashResponse {
             /**
@@ -116,37 +114,5 @@ final class Send
                 }
             }
         };
-    }
-
-    /**
-     * Electronic invoicing only applies to eligible clients (setting enabled, an active
-     * provider, client has a SIRET or a SIREN) — publishing an invoice for anyone else is unaffected.
-     * A failure here must not undo the invoice having already been published and emailed,
-     * so it only adds a second flash rather than changing the response.
-     *
-     * @return array{string, string}|null
-     */
-    private function sendElectronicInvoiceIfEligible(Invoice $invoice): ?array
-    {
-        if (! $this->electronicInvoiceManager->isEligible($invoice)) {
-            return null;
-        }
-
-        try {
-            $submission = $this->electronicInvoiceManager->send($invoice);
-        } catch (LogicException $e) {
-            $this->logger->error('Failed to send electronic invoice: ' . $e->getMessage(), ['exception' => $e]);
-
-            return [FlashResponse::FLASH_ERROR, 'einvoicing.send.failed'];
-        }
-
-        if ($submission->isSuccess()) {
-            return [FlashResponse::FLASH_SUCCESS, 'einvoicing.send.success'];
-        }
-
-        return [
-            FlashResponse::FLASH_ERROR,
-            $submission->getMessage() === ElectronicInvoiceManager::ONLY_DISBURSEMENTS ? ElectronicInvoiceManager::ONLY_DISBURSEMENTS : 'einvoicing.send.failed',
-        ];
     }
 }
