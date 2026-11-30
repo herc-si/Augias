@@ -31,7 +31,9 @@ use Augias\InvoiceBundle\Email\InvoiceEmail;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\Line;
 use Augias\InvoiceBundle\Enum\InvoiceClientMode;
+use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\InvoiceBundle\Form\Type\InvoiceType;
+use Augias\InvoiceBundle\Manager\ElectronicInvoiceDelivery;
 use Augias\InvoiceBundle\Manager\InvoiceFormManager;
 use Augias\InvoiceBundle\Model\Graph;
 use Augias\MoneyBundle\Calculator;
@@ -46,10 +48,12 @@ use Brick\Math\Exception\MathException;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Money\Currency;
+use Psr\Log\LoggerInterface;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\RouterInterface;
@@ -124,6 +128,8 @@ final class CreateInvoice extends AbstractController
         private readonly CurrencyScale $currencyScale,
         private readonly SystemConfig $systemConfig,
         private readonly DefaultTerms $defaultTerms,
+        private readonly ElectronicInvoiceDelivery $electronicInvoiceDelivery,
+        private readonly LoggerInterface $logger,
     ) {
         $this->dto = new InvoiceFormDTO();
     }
@@ -435,11 +441,7 @@ final class CreateInvoice extends AbstractController
             $this->entityManager->flush();
 
             if ('send' === $action) {
-                if ($this->invoice->getUsers()->isEmpty()) {
-                    $this->addFlash('error', 'invoice.send.no_recipients');
-                } else {
-                    $this->mailer->send(new InvoiceEmail($this->invoice));
-                }
+                $this->send($this->invoice);
             }
 
             $this->addFlash('success', 'invoice.edit.success');
@@ -487,11 +489,7 @@ final class CreateInvoice extends AbstractController
 
         // Send the invoice only if the action is 'send'
         if ('send' === $action) {
-            if ($invoice->getUsers()->isEmpty()) {
-                $this->addFlash('error', 'invoice.send.no_recipients');
-            } else {
-                $this->mailer->send(new InvoiceEmail($invoice));
-            }
+            $this->send($invoice);
         }
 
         // Add flash message and redirect
@@ -499,6 +497,83 @@ final class CreateInvoice extends AbstractController
 
         $url = $this->router->generate('_invoices_view', ['id' => $invoice->getId()]);
         return $this->redirect($url);
+    }
+
+    /**
+     * What the Send action on the invoice page does (Transition\Send): the
+     * email, then the electronic invoice. "Save and send" only emailed, so an
+     * invoice to a business client never reached the platform.
+     */
+    private function send(Invoice $invoice): void
+    {
+        if ($invoice->getUsers()->isEmpty()) {
+            $this->addFlash('error', 'invoice.send.no_recipients');
+
+            return;
+        }
+
+        try {
+            $this->mailer->send(new InvoiceEmail($invoice));
+        } catch (TransportExceptionInterface $e) {
+            // A mail server down must not keep the invoice off the platform,
+            // where it is the copy that counts for the tax administration.
+            $this->logger->error('Failed to send invoice email: ' . $e->getMessage(), ['exception' => $e]);
+            $this->addFlash('error', 'invoice.email.send_failed');
+        }
+
+        $electronicInvoiceFlash = $this->electronicInvoiceDelivery->sendIfEligible($invoice);
+
+        if ($electronicInvoiceFlash !== null) {
+            $this->addFlash(...$electronicInvoiceFlash);
+        }
+    }
+
+    /**
+     * What "Save and send" is about to do, said before it does it: whether
+     * the invoice gets validated (numbered, no longer editable), and the ways
+     * it leaves — the electronic invoicing platform, email to the contacts.
+     *
+     * @return array{validates: bool, electronic: bool, emails: list<string>}
+     */
+    #[ExposeInTemplate]
+    public function sendSummary(): array
+    {
+        $validates = ! $this->isEdit
+            || ($this->invoice instanceof Invoice && in_array($this->invoice->getStatus(), [InvoiceStatus::New, InvoiceStatus::Draft], true));
+
+        $emails = [];
+        $client = $this->dto->client;
+
+        if (InvoiceClientMode::NewClient === $this->dto->clientMode) {
+            $client = new Client();
+            $client->setIsCompany($this->dto->newClientIsCompany);
+
+            if ($this->dto->newClientIsCompany) {
+                $client->setSiret($this->dto->newClientSiret);
+            }
+
+            if ($this->dto->newContactEmail !== null && $this->dto->newContactEmail !== '') {
+                $emails[] = $this->dto->newContactEmail;
+            }
+        } else {
+            foreach ($this->dto->users as $contact) {
+                $email = $contact->getEmail();
+
+                if ($email !== null && $email !== '') {
+                    $emails[] = $email;
+                }
+            }
+        }
+
+        $electronic = false;
+
+        if ($client instanceof Client) {
+            $probe = new Invoice();
+            $probe->setClient($client);
+            $electronic = $this->electronicInvoiceDelivery->isEligible($probe);
+        }
+
+        return ['validates' => $validates, 'electronic' => $electronic, 'emails' => $emails];
     }
 
     #[ExposeInTemplate]

@@ -14,8 +14,10 @@ declare(strict_types=1);
 namespace Augias\InvoiceBundle\Tests\Twig\Components;
 
 use Augias\ClientBundle\Test\Factory\ClientFactory;
+use Augias\ClientBundle\Test\Factory\ContactFactory;
 use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Test\LiveComponentTest;
+use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoiceManagerInterface;
 use Augias\InvoiceBundle\DTO\CreditNoteFormDTO;
 use Augias\InvoiceBundle\Entity\CreditNoteLine;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
@@ -216,6 +218,34 @@ final class CreateCreditNoteTest extends LiveComponentTest
         self::assertStringContainsString('Audit annuel', $html);
         self::assertStringContainsString('Formation', $html);
         self::assertStringContainsString('1200', $html, 'The price is shown in major units.');
+    }
+
+    /**
+     * Issuing and sending ask first, and say what they are about to do: the
+     * credit note is issued, goes through electronic invoicing on issue, and
+     * by email to the selected contacts when sent (30/11/2026).
+     */
+    public function testTheIssueAndSendConfirmationsSayHowTheCreditNoteLeaves(): void
+    {
+        $manager = $this->createStub(ElectronicInvoiceManagerInterface::class);
+        $manager->method('isEligible')->willReturn(true);
+        self::getContainer()->set(ElectronicInvoiceManagerInterface::class, $manager);
+
+        $dto = $this->dto();
+        $dto->users->add(ContactFactory::createOne(['email' => 'john@example.com', 'client' => $dto->client]));
+
+        $html = $this->createLiveComponent(CreateCreditNote::class, ['dto' => $dto])
+            ->actingAs($this->getUser())
+            ->render()
+            ->toString();
+
+        self::assertStringContainsString('data-bs-target="#credit-note-issue-confirm-modal"', $html);
+        self::assertStringContainsString('data-bs-target="#credit-note-send-confirm-modal"', $html);
+        self::assertStringContainsString('Issue the credit note?', $html);
+        self::assertStringContainsString('Issue and send the credit note?', $html);
+        self::assertStringContainsString('The credit note will be issued', $html);
+        self::assertStringContainsString('through electronic invoicing', $html);
+        self::assertStringContainsString('john@example.com', $html);
     }
 
     private function dto(): CreditNoteFormDTO

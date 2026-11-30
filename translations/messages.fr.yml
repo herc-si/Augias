@@ -1241,6 +1241,22 @@ credit_note:
     totals:
         title: 'Totaux'
         credited: 'Montant de l''avoir'
+    modal:
+        send_confirm:
+            confirm: 'Envoyer'
+            confirm_issue: 'Émettre'
+            confirm_validate: 'Émettre et envoyer'
+            delivery: 'Il partira :'
+            electronic: 'par facturation électronique, via votre plateforme agréée'
+            email: 'par e-mail à'
+            heading: 'Envoyer l''avoir ?'
+            heading_issue: 'Émettre l''avoir ?'
+            heading_validate: 'Émettre et envoyer l''avoir ?'
+            no_recipients: 'Aucun contact sélectionné : l''avoir ne pourra pas être envoyé par e-mail.'
+            not_sent: 'Il n''est envoyé à personne pour l''instant : vous pourrez l''envoyer par e-mail ensuite.'
+            title: 'Envoyer l''avoir'
+            title_issue: 'Émettre l''avoir'
+            validated: 'L''avoir sera émis : il reçoit son numéro définitif et ne pourra plus être modifié.'
     save:
         draft: 'Enregistrer le brouillon'
         issue: 'Émettre'
@@ -2634,6 +2650,17 @@ invoice:
             view: 'Voir la facture récurrente'
         view: 'Voir la facture'
     modal:
+        send_confirm:
+            confirm: 'Envoyer'
+            confirm_validate: 'Valider et envoyer'
+            delivery: 'Elle partira :'
+            electronic: 'par facturation électronique, via votre plateforme agréée'
+            email: 'par e-mail à'
+            heading: 'Envoyer la facture ?'
+            heading_validate: 'Valider et envoyer la facture ?'
+            no_recipients: 'Aucun contact sélectionné : la facture ne pourra pas être envoyée par e-mail.'
+            title: 'Envoyer la facture'
+            validated: 'La facture sera validée : elle reçoit son numéro définitif et ne pourra plus être modifiée.'
         send_paid:
             confirm: 'Envoyer la facture'
             heading: 'Envoyer le reçu de facture ?'

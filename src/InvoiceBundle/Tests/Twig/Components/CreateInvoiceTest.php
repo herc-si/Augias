@@ -20,6 +20,8 @@ use Augias\ClientBundle\Test\Factory\ContactFactory;
 use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Enum\QuantityUnit;
 use Augias\CoreBundle\Test\LiveComponentTest;
+use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceSubmission;
+use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoiceManagerInterface;
 use Augias\InvoiceBundle\DTO\InvoiceFormDTO;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\Line;
@@ -278,6 +280,85 @@ final class CreateInvoiceTest extends LiveComponentTest
         // The action must have produced a redirect (not a 422 / exception page).
         $response = $this->client->getResponse();
         self::assertInstanceOf(RedirectResponse::class, $response);
+    }
+
+    /**
+     * "Save and send" on the form only emailed: an invoice to a business client
+     * never reached the electronic invoicing platform, as the Send action on
+     * the invoice page does (test instance, 30/11/2026).
+     */
+    public function testSaveSendAlsoSendsTheElectronicInvoice(): void
+    {
+        $em = self::getContainer()->get('doctrine')->getManager();
+
+        $client = ClientFactory::createOne(['name' => 'Tricatel', 'currencyCode' => 'EUR']);
+        $contact = ContactFactory::createOne(['firstName' => 'Alice', 'lastName' => 'Smith', 'email' => 'alice@example.com', 'client' => $client]);
+
+        $invoice = new Invoice();
+        $invoice->setStatus(InvoiceStatus::Pending);
+        $invoice->setClient($client);
+        $invoice->setInvoiceId('INV-TEST-002');
+        $invoice->setInvoiceDate(CarbonImmutable::parse('2024-01-15'));
+        $invoice->addUser($contact);
+        $invoice->addLine(new Line()->setDescription('Consulting')->setPrice(10000)->setQty(1));
+        $em->persist($invoice);
+        $em->flush();
+
+        $submission = new ElectronicInvoiceSubmission();
+        $submission->setSuccess(true);
+        $sent = [];
+        $manager = $this->createStub(ElectronicInvoiceManagerInterface::class);
+        $manager->method('isEligible')->willReturn(true);
+        $manager->method('send')->willReturnCallback(static function (Invoice $sentInvoice) use (&$sent, $submission): ElectronicInvoiceSubmission {
+            $sent[] = (string) $sentInvoice->getId();
+
+            return $submission;
+        });
+
+        $this->client->disableReboot();
+        $this->client->getContainer()->set(ElectronicInvoiceManagerInterface::class, $manager);
+
+        $dto = self::getContainer()->get(InvoiceFormManager::class)->createDTOFromInvoice($invoice);
+
+        $this->createLiveComponent(
+            name: CreateInvoice::class,
+            data: ['dto' => $dto, 'isEdit' => true, 'invoice' => $invoice],
+            client: $this->client,
+        )->actingAs($this->getUser())->call('saveSend');
+
+        self::assertInstanceOf(RedirectResponse::class, $this->client->getResponse());
+        self::assertSame([(string) $invoice->getId()], $sent, 'Sent once, through the platform.');
+    }
+
+    /**
+     * "Save and send" asks first, and says what it is about to do: a new
+     * invoice is validated, and leaves electronically and by email to the
+     * selected contacts (30/11/2026).
+     */
+    public function testTheSendConfirmationSaysHowTheInvoiceLeaves(): void
+    {
+        $client = ClientFactory::createOne(['name' => 'Tricatel', 'currencyCode' => 'EUR']);
+        ContactFactory::createOne(['firstName' => 'John', 'lastName' => 'Doe', 'email' => 'john@example.com', 'client' => $client]);
+
+        $manager = $this->createStub(ElectronicInvoiceManagerInterface::class);
+        $manager->method('isEligible')->willReturn(true);
+        self::getContainer()->set(ElectronicInvoiceManagerInterface::class, $manager);
+
+        $dto = new InvoiceFormDTO();
+        $dto->invoiceDate = CarbonImmutable::parse('2021-01-01');
+        $dto->client = $client;
+        $dto->lines->add(new Line()->setPrice(10000)->setQty(1));
+
+        $rendered = $this->createLiveComponent(name: CreateInvoice::class, data: ['dto' => $dto])
+            ->actingAs($this->getUser())
+            ->render()
+            ->toString();
+
+        self::assertStringContainsString('data-bs-target="#invoice-send-confirm-modal"', $rendered);
+        self::assertStringContainsString('Validate and send the invoice?', $rendered);
+        self::assertStringContainsString('The invoice will be validated', $rendered);
+        self::assertStringContainsString('through electronic invoicing', $rendered);
+        self::assertStringContainsString('john@example.com', $rendered);
     }
 
     /**

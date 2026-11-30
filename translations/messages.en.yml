@@ -1241,6 +1241,22 @@ credit_note:
     totals:
         title: 'Totals'
         credited: 'Credited'
+    modal:
+        send_confirm:
+            confirm: 'Send'
+            confirm_issue: 'Issue'
+            confirm_validate: 'Issue and send'
+            delivery: 'It will be sent:'
+            electronic: 'through electronic invoicing, via your approved platform'
+            email: 'by email to'
+            heading: 'Send the credit note?'
+            heading_issue: 'Issue the credit note?'
+            heading_validate: 'Issue and send the credit note?'
+            no_recipients: 'No contact selected: the credit note cannot be sent by email.'
+            not_sent: 'It is not sent to anyone yet: you can email it afterwards.'
+            title: 'Send the credit note'
+            title_issue: 'Issue the credit note'
+            validated: 'The credit note will be issued: it gets its final number and can no longer be edited.'
     save:
         draft: 'Save draft'
         issue: 'Issue'
@@ -2634,6 +2650,17 @@ invoice:
             view: 'View Recurring Invoice'
         view: 'View Invoice'
     modal:
+        send_confirm:
+            confirm: 'Send'
+            confirm_validate: 'Validate and send'
+            delivery: 'It will be sent:'
+            electronic: 'through electronic invoicing, via your approved platform'
+            email: 'by email to'
+            heading: 'Send the invoice?'
+            heading_validate: 'Validate and send the invoice?'
+            no_recipients: 'No contact selected: the invoice cannot be sent by email.'
+            title: 'Send the invoice'
+            validated: 'The invoice will be validated: it gets its final number and can no longer be edited.'
         send_paid:
             confirm: 'Send Invoice'
             heading: 'Send invoice receipt?'

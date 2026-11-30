@@ -56,7 +56,7 @@ final readonly class View
     }
 
     /**
-     * @return array{creditNote: CreditNote, remaining: BigNumber, allocationForm: FormView|null}|Response
+     * @return array{creditNote: CreditNote, remaining: BigNumber, allocationForm: FormView|null, electronicOnIssue: bool, showElectronicInvoiceAction: bool}|Response
      * @throws LoaderError
      * @throws MathException
      * @throws MpdfException
@@ -90,6 +90,10 @@ final readonly class View
                 : null,
             // To a business client, an issued credit note is sent through the
             // platform; offered by hand when it has not gone through.
+            // What the issue and send confirmations announce: a draft goes
+            // through the platform as soon as it is issued.
+            'electronicOnIssue' => $creditNote->getStatus() === CreditNoteStatus::Draft
+                && $this->electronicInvoiceManager?->isEligible($creditNote) === true,
             'showElectronicInvoiceAction' => $creditNote->getStatus() !== CreditNoteStatus::Draft
                 && $this->electronicInvoiceManager?->isEligible($creditNote) === true
                 && ! $this->wasAccepted($creditNote),

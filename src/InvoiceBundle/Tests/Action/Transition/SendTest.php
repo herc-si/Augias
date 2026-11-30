@@ -22,6 +22,7 @@ use Augias\InvoiceBundle\Action\Transition\Send;
 use Augias\InvoiceBundle\Email\InvoiceEmail;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\InvoiceBundle\Manager\ElectronicInvoiceDelivery;
 use Augias\InvoiceBundle\Model\Graph;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
@@ -72,7 +73,7 @@ final class SendTest extends TestCase
             ->with('_invoices_view', self::anything())
             ->willReturn('/invoices/view/123');
 
-        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $this->createLogger(), $this->createIneligibleElectronicInvoiceManager());
+        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $this->createLogger(), new ElectronicInvoiceDelivery($this->createIneligibleElectronicInvoiceManager(), $this->createLogger()));
 
         $invoice = new Invoice();
         // No users added — getUsers()->isEmpty() === true
@@ -102,7 +103,7 @@ final class SendTest extends TestCase
             ->with('_invoices_view', self::anything())
             ->willReturn('/invoices/view/123');
 
-        $action = new Send($workflow, $mailer, $router, $this->createGate(true), $this->createLogger(), $this->createIneligibleElectronicInvoiceManager());
+        $action = new Send($workflow, $mailer, $router, $this->createGate(true), $this->createLogger(), new ElectronicInvoiceDelivery($this->createIneligibleElectronicInvoiceManager(), $this->createLogger()));
 
         $invoice = new Invoice();
         $invoice->addUser(new Contact()->setEmail('test@example.com'));
@@ -143,7 +144,7 @@ final class SendTest extends TestCase
         $doctrine = $this->createMock(ManagerRegistry::class);
         $doctrine->expects($this->once())->method('getManager')->willReturn($em);
 
-        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $this->createLogger(), $this->createIneligibleElectronicInvoiceManager());
+        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $this->createLogger(), new ElectronicInvoiceDelivery($this->createIneligibleElectronicInvoiceManager(), $this->createLogger()));
         $action->setDoctrine($doctrine);
 
         $response = $action(new Request(), $invoice);
@@ -187,7 +188,7 @@ final class SendTest extends TestCase
         $doctrine = $this->createMock(ManagerRegistry::class);
         $doctrine->expects($this->once())->method('getManager')->willReturn($em);
 
-        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $this->createLogger(), $this->createIneligibleElectronicInvoiceManager());
+        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $this->createLogger(), new ElectronicInvoiceDelivery($this->createIneligibleElectronicInvoiceManager(), $this->createLogger()));
         $action->setDoctrine($doctrine);
 
         $response = $action(new Request(), $invoice);
@@ -232,7 +233,7 @@ final class SendTest extends TestCase
         $doctrine = $this->createStub(ManagerRegistry::class);
         $doctrine->method('getManager')->willReturn($em);
 
-        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $this->createLogger(), $this->createIneligibleElectronicInvoiceManager());
+        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $this->createLogger(), new ElectronicInvoiceDelivery($this->createIneligibleElectronicInvoiceManager(), $this->createLogger()));
         $action->setDoctrine($doctrine);
 
         $response = $action(new Request(), $invoice);
@@ -274,7 +275,7 @@ final class SendTest extends TestCase
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects($this->once())->method('error');
 
-        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $logger, $this->createIneligibleElectronicInvoiceManager());
+        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $logger, new ElectronicInvoiceDelivery($this->createIneligibleElectronicInvoiceManager(), $logger));
         $action->setDoctrine($doctrine);
 
         $response = $action(new Request(), $invoice);
@@ -309,7 +310,7 @@ final class SendTest extends TestCase
         $electronicInvoiceManager->method('isEligible')->willReturn(true);
         $electronicInvoiceManager->expects($this->once())->method('send')->with($invoice)->willReturn($submission);
 
-        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $this->createLogger(), $electronicInvoiceManager);
+        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $this->createLogger(), new ElectronicInvoiceDelivery($electronicInvoiceManager, $this->createLogger()));
         $action->setDoctrine($doctrine);
 
         $response = $action(new Request(), $invoice);
@@ -348,7 +349,7 @@ final class SendTest extends TestCase
         $electronicInvoiceManager->method('isEligible')->willReturn(true);
         $electronicInvoiceManager->expects($this->once())->method('send')->with($invoice)->willReturn($submission);
 
-        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $this->createLogger(), $electronicInvoiceManager);
+        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $this->createLogger(), new ElectronicInvoiceDelivery($electronicInvoiceManager, $this->createLogger()));
         $action->setDoctrine($doctrine);
 
         $response = $action(new Request(), $invoice);
@@ -386,7 +387,7 @@ final class SendTest extends TestCase
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects($this->once())->method('error');
 
-        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $logger, $electronicInvoiceManager);
+        $action = new Send($workflow, $mailer, $router, $this->createGate(false), $logger, new ElectronicInvoiceDelivery($electronicInvoiceManager, $logger));
         $action->setDoctrine($doctrine);
 
         $response = $action(new Request(), $invoice);
