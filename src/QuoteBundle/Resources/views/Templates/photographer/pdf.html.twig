@@ -1,5 +1,5 @@
 {#
- # Photographer — industry-flavored, terracotta rail, serif headings, cream body.
+ # Photographer — industry-flavored, petrol rail, serif headings, cool off-white body.
  #}
 {% extends '@AugiasQuote/Templates/_pdf_base.html.twig' %}
 {% import '@AugiasQuote/Templates/_macros.html.twig' as q %}
@@ -7,11 +7,11 @@
 {% set currency = quote.client.currency %}
 
 {% block extra_styles %}
-    @page { margin-left: 26mm; background: linear-gradient(to right, #a2492b 14mm, #faf3e6 14mm); }
-    body { background-color: #faf3e6; color: #2a2418; }
+    @page { margin-left: 26mm; background: linear-gradient(to right, #3f5d66 14mm, #f6f7f5 14mm); }
+    body { background-color: #f6f7f5; color: #1f2a2e; }
 {% endblock %}
 
-{% block body_attrs %} style="background-color: #faf3e6;"{% endblock %}
+{% block body_attrs %} style="background-color: #f6f7f5;"{% endblock %}
 
 {% block body %}
 {# No table around the page: a table row cannot break, so with many lines
@@ -19,13 +19,13 @@
    page background instead, and repeats on every page. #}
 <div>
     {% if setting('system/company/logo') is not empty %}<div style="margin-bottom: 8px;">{{ app_logo(50) }}</div>{% endif %}
-    <div style="font-family: Georgia, serif; font-size: 22pt; color: #2a2418; line-height: 1.0; margin-bottom: 4px;">{{ company_name() }}</div>
-    <div style="font-size: 9pt; color: #7a6a4a; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px;">{{ 'invoice.template.photographer.subtitle'|trans }}</div>
+    <div style="font-family: Georgia, serif; font-size: 22pt; color: #1f2a2e; line-height: 1.0; margin-bottom: 4px;">{{ company_name() }}</div>
+    <div style="font-size: 9pt; color: #6f7d80; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px;">{{ 'invoice.template.photographer.subtitle'|trans }}</div>
 
     <table cellpadding="0" cellspacing="0" style="width: 100%; margin-bottom: 14px;">
         <tr>
             <td style="vertical-align: top;">
-                <div style="font-family: Georgia, serif; font-size: 18pt; color: #a2492b;">{{ 'invoice.number_prefix'|trans }} {{ quote.quoteId }}</div>
+                <div style="font-family: Georgia, serif; font-size: 18pt; color: #3f5d66;">{{ 'invoice.number_prefix'|trans }} {{ quote.quoteId }}</div>
             </td>
             <td style="vertical-align: top; text-align: right;">
                 {{ q.meta_pair('quote.pdf.date'|trans, quote.created|format_date('long')) }}
@@ -51,15 +51,15 @@
             {% if line.note|default(false) %}
                 {# A line of text only: a heading over the lines that follow. #}
                 <tr>
-                    <td style="padding: 6px 0; font-size: 10pt; color: #2a2418; border-bottom: 1px solid #e8d7b8; vertical-align: top;" colspan="2"><strong>{{ line.description|nl2br }}</strong></td>
+                    <td style="padding: 6px 0; font-size: 10pt; color: #1f2a2e; border-bottom: 1px solid #d9dfdc; vertical-align: top;" colspan="2"><strong>{{ line.description|nl2br }}</strong></td>
                 </tr>
             {% else %}
                 <tr>
-                    <td style="padding: 6px 0; font-size: 10pt; color: #2a2418; border-bottom: 1px solid #e8d7b8; vertical-align: top;">
+                    <td style="padding: 6px 0; font-size: 10pt; color: #1f2a2e; border-bottom: 1px solid #d9dfdc; vertical-align: top;">
                         <div style="font-family: Georgia, serif; font-size: 11pt;">{{ line.description|nl2br }}</div>
-                        <div style="font-size: 8pt; color: #7a6a4a; margin-top: 2px;">{{ line|line_quantity }} × {{ line.price|formatCurrency(currency) }}</div>
+                        <div style="font-size: 8pt; color: #6f7d80; margin-top: 2px;">{{ line|line_quantity }} × {{ line.price|formatCurrency(currency) }}</div>
                     </td>
-                    <td style="padding: 6px 0; font-size: 12pt; color: #a2492b; border-bottom: 1px solid #e8d7b8; text-align: right; font-family: Georgia, serif; font-weight: bold; width: 28%;">
+                    <td style="padding: 6px 0; font-size: 12pt; color: #3f5d66; border-bottom: 1px solid #d9dfdc; text-align: right; font-family: Georgia, serif; font-weight: bold; width: 28%;">
                         {{ line.total|formatCurrency(currency) }}
                     </td>
                 </tr>
@@ -67,6 +67,6 @@
         {% endfor %}
     </table>
 
-    {{ q.closing_block(quote, currency, {totalBg: '#a2492b', totalColor: '#faf3e6', totalLabelColor: '#faf3e6', mono: 'Georgia, serif', discountColor: '#a2492b'}, {labelColor: '#a2492b', borderColor: '#e8d7b8'}) }}
+    {{ q.closing_block(quote, currency, {totalBg: '#3f5d66', totalColor: '#f6f7f5', totalLabelColor: '#f6f7f5', mono: 'Georgia, serif', discountColor: '#3f5d66'}, {labelColor: '#3f5d66', borderColor: '#d9dfdc'}) }}
 </div>
 {% endblock %}
