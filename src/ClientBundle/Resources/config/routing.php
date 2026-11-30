@@ -17,6 +17,7 @@ use Augias\ClientBundle\Action\Edit;
 use Augias\ClientBundle\Action\Import;
 use Augias\ClientBundle\Action\ImportTemplate;
 use Augias\ClientBundle\Action\Index;
+use Augias\ClientBundle\Action\TownsOfPostcode;
 use Augias\ClientBundle\Action\View;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
@@ -37,6 +38,12 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_clients_import_template', '/import/clients.csv')
         ->controller(ImportTemplate::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_clients_towns', '/towns/{postcode}')
+        ->controller(TownsOfPostcode::class)
+        ->requirements(['postcode' => '\d{5}'])
         ->methods(['GET']);
 
     $routingConfigurator
