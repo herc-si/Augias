@@ -29,10 +29,10 @@ use Symfony\Component\Scheduler\Schedule;
 #[CoversClass(StatefulSchedulePass::class)]
 final class StatefulSchedulePassTest extends TestCase
 {
-    public function testEveryScheduleKeepsItsStateInTheApplicationCache(): void
+    public function testEveryScheduleKeepsItsStateOutsideTheCache(): void
     {
         $container = new ContainerBuilder();
-        $container->setDefinition('cache.app', new Definition(ArrayAdapter::class));
+        $container->setDefinition(StatefulSchedulePass::STATE_SERVICE, new Definition(ArrayAdapter::class));
         $container->setDefinition('scheduler.provider.accounting_threshold_check', new Definition(Schedule::class));
         $container->setDefinition('some.other.service', new Definition(stdClass::class));
 
@@ -40,7 +40,7 @@ final class StatefulSchedulePassTest extends TestCase
 
         $calls = $container->getDefinition('scheduler.provider.accounting_threshold_check')->getMethodCalls();
         self::assertEquals([
-            ['stateful', [new Reference('cache.app')], true],
+            ['stateful', [new Reference(StatefulSchedulePass::STATE_SERVICE)], true],
             ['processOnlyLastMissedRun', [true], true],
         ], $calls);
         self::assertSame([], $container->getDefinition('some.other.service')->getMethodCalls());
@@ -49,7 +49,7 @@ final class StatefulSchedulePassTest extends TestCase
     public function testAScheduleThatAlreadyHasAStateIsLeftAlone(): void
     {
         $container = new ContainerBuilder();
-        $container->setDefinition('cache.app', new Definition(ArrayAdapter::class));
+        $container->setDefinition(StatefulSchedulePass::STATE_SERVICE, new Definition(ArrayAdapter::class));
         $container->setDefinition('scheduler.provider.own', (new Definition(Schedule::class))->addMethodCall('stateful', [new Reference('cache.own')]));
 
         new StatefulSchedulePass()->process($container);

@@ -33,17 +33,21 @@ use Symfony\Component\Scheduler\Schedule;
  * After a longer stop (a deploy, a server reboot), only the last missed run
  * of each task is played: an #hourly task runs once, not once per hour lost.
  *
- * The state is kept in cache.app. A worker started in a fresh container
- * (a new image) has none, and starts from now, as before.
+ * The state is kept under AUGIAS_CONFIG_DIR/scheduler, the instance's own
+ * volume (STATE_SERVICE). It was in cache.app until 30/11/2026, which lives in
+ * the container: gone with every new image, and gone at every restart once the
+ * cache is in memory (a read-only container with its cache on a tmpfs).
  *
  * @see \Augias\CronBundle\Tests\DependencyInjection\Compiler\StatefulSchedulePassTest
  */
 final class StatefulSchedulePass implements CompilerPassInterface
 {
+    public const string STATE_SERVICE = 'augias.scheduler_state';
+
     #[Override]
     public function process(ContainerBuilder $container): void
     {
-        if (! $container->has('cache.app')) {
+        if (! $container->has(self::STATE_SERVICE)) {
             return;
         }
 
@@ -53,7 +57,7 @@ final class StatefulSchedulePass implements CompilerPassInterface
             }
 
             $definition
-                ->addMethodCall('stateful', [new Reference('cache.app')], true)
+                ->addMethodCall('stateful', [new Reference(self::STATE_SERVICE)], true)
                 ->addMethodCall('processOnlyLastMissedRun', [true], true);
         }
     }
