@@ -18,6 +18,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\UX\LiveComponent\Form\Type\LiveCollectionType;
 
 /**
@@ -32,12 +33,14 @@ final class CompanyTaxIdentifiersFormType extends AbstractType
         $builder->add('siret', TextType::class, [
             'label' => 'tax.company_identifiers.siret',
             'required' => false,
-            'attr' => ['inputmode' => 'numeric', 'maxlength' => 14],
+            'attr' => ['inputmode' => 'numeric', 'data-controller' => 'digits-only', 'data-digits-only-max-value' => 14],
+            'constraints' => [new Regex(pattern: '/^(\s*\d){14}\s*$/', message: 'einvoicing.setup.identity.siret_invalid')],
         ]);
         $builder->add('siren', TextType::class, [
             'label' => 'tax.company_identifiers.siren',
             'required' => false,
-            'attr' => ['inputmode' => 'numeric', 'maxlength' => 9],
+            'attr' => ['inputmode' => 'numeric', 'data-controller' => 'digits-only', 'data-digits-only-max-value' => 9],
+            'constraints' => [new Regex(pattern: '/^(\s*\d){9}\s*$/', message: 'einvoicing.setup.identity.siren_invalid')],
         ]);
         $builder->add('vatNumber', TextType::class, [
             'label' => 'tax.company_identifiers.vat_number',

@@ -51,7 +51,7 @@ final class CompanyIdentityType extends AbstractType
             ->add('siren', TextType::class, [
                 'label' => 'einvoicing.setup.identity.siren',
                 'help' => 'einvoicing.setup.identity.siren_help',
-                'attr' => ['inputmode' => 'numeric', 'autocomplete' => 'off', 'maxlength' => 11],
+                'attr' => ['inputmode' => 'numeric', 'autocomplete' => 'off', 'data-controller' => 'digits-only', 'data-digits-only-max-value' => 9],
                 'constraints' => [
                     new NotBlank(message: 'einvoicing.setup.identity.siren_required'),
                     new Callback(static function (?string $value, ExecutionContextInterface $context) use ($digits): void {
@@ -70,7 +70,7 @@ final class CompanyIdentityType extends AbstractType
                 'label' => 'einvoicing.setup.identity.siret',
                 'help' => 'einvoicing.setup.identity.siret_help',
                 'required' => false,
-                'attr' => ['inputmode' => 'numeric', 'autocomplete' => 'off', 'maxlength' => 17],
+                'attr' => ['inputmode' => 'numeric', 'autocomplete' => 'off', 'data-controller' => 'digits-only', 'data-digits-only-max-value' => 14],
                 'constraints' => [
                     new NotBlank(message: 'einvoicing.setup.identity.siret_required'),
                     new Callback(static function (?string $value, ExecutionContextInterface $context) use ($digits): void {
