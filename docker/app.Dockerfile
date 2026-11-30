@@ -13,7 +13,6 @@
 # *in* the image rather than mounted over it at run time, which is what makes
 # two images two deployments rather than one deployment twice.
 #checkov:skip=CKV_DOCKER_2
-#checkov:skip=CKV_DOCKER_3
 
 FROM dunglas/frankenphp:php8.4 AS base
 
@@ -94,7 +93,29 @@ COPY docker/php/production.ini $PHP_INI_DIR/conf.d/zz-augias-production.ini
 # The cache is warmed on first boot rather than here. Warming needs an
 # application secret, and the only secret available at build time is one baked
 # into the image — which is worse than a slow first request.
-RUN rm -rf var/cache var/log && mkdir -p var/cache var/log && chmod -R 0777 var
+RUN rm -rf var/cache var/log && mkdir -p var/cache var/log
+
+# The application runs as an unprivileged user, not root. It owns only what it
+# writes: var/ (cache, logs), the configuration and vault directory, the
+# attachments directory and Caddy's own data. The code and vendor stay root's,
+# so a compromised process cannot rewrite them.
+#
+# The listening port (8765) needs no privilege, so the capability FrankenPHP
+# ships with (cap_net_bind_service) is removed. A binary carrying a file
+# capability is refused at exec when the container drops all capabilities,
+# which is how this image is meant to run (cap_drop: ALL).
+#
+# A derived image that installs anything switches back with `USER root` and
+# ends with `USER augias`. Volumes created by an image from before this change
+# are root's: chown them to 10001 once (deploy/vps in the operator repository).
+ARG AUGIAS_UID=10001
+RUN groupadd --system --gid ${AUGIAS_UID} augias \
+    && useradd --system --uid ${AUGIAS_UID} --gid augias --home-dir /app --no-create-home --shell /usr/sbin/nologin augias \
+    && setcap -r /usr/local/bin/frankenphp \
+    && mkdir -p /etc/augias /var/augias/attachments \
+    && chown -R augias:augias var /etc/augias /var/augias /data/caddy /config/caddy
+
+USER augias
 
 EXPOSE 8765
 
