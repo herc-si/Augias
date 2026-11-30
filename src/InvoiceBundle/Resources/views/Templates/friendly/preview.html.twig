@@ -44,9 +44,9 @@
                     </div>
                 </div>
                 <div class="col-md-4 mb-2">
-                    <div class="p-3 rounded" style="background: #ecf7ee;">
-                        <div class="text-uppercase small mb-1" style="color: #166534; letter-spacing: 1px;">{% if hasOutstandingBalance %}{{ 'invoice.balance_due'|trans }}{% else %}{{ 'invoice.total_due'|trans }}{% endif %}</div>
-                        <strong style="color: #166534;" class="fs-5">{{ (hasOutstandingBalance ? invoice.feesBalance : invoice.feesTotal)|formatCurrency(currency) }}</strong>
+                    <div class="p-3 rounded" style="background: #e4edf6;">
+                        <div class="text-uppercase small mb-1" style="color: #12293f; letter-spacing: 1px;">{% if hasOutstandingBalance %}{{ 'invoice.balance_due'|trans }}{% else %}{{ 'invoice.total_due'|trans }}{% endif %}</div>
+                        <strong style="color: #12293f;" class="fs-5">{{ (hasOutstandingBalance ? invoice.feesBalance : invoice.feesTotal)|formatCurrency(currency) }}</strong>
                     </div>
                 </div>
             </div>
@@ -85,9 +85,9 @@
                     {% if invoice.discount.type is not empty %}<div class="d-flex justify-content-between mb-2 text-muted"><span>{{ discount_label(invoice) }}</span><span class="text-danger">-{{ discount(invoice)|formatCurrency(currency) }}</span></div>{% endif %}
                     {% if invoice.tax.positive %}<div class="d-flex justify-content-between mb-2 text-muted"><span>{{ 'invoice.tax'|trans }}</span><span>{{ invoice.tax|formatCurrency(currency) }}</span></div>{% endif %}
                     {% if invoice.hasDisbursements %}<div class="text-muted small mb-2" style="line-height: 1.4;">{{ disbursement_note_reference(invoice) }}</div>{% endif %}
-                    <div class="d-flex justify-content-between p-3 rounded" style="background: #ecf7ee;">
+                    <div class="d-flex justify-content-between p-3 rounded" style="background: #e4edf6;">
                         <strong>{{ hasOutstandingBalance ? 'invoice.balance'|trans : 'invoice.total'|trans }}</strong>
-                        <strong style="color: #166534;" class="fs-4">{{ (hasOutstandingBalance ? invoice.feesBalance : invoice.feesTotal)|formatCurrency(currency) }}</strong>
+                        <strong style="color: #12293f;" class="fs-4">{{ (hasOutstandingBalance ? invoice.feesBalance : invoice.feesTotal)|formatCurrency(currency) }}</strong>
                     </div>
                 </div>
             </div>

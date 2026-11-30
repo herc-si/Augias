@@ -1,5 +1,5 @@
 {#
- # Freelancer Friendly — warm, conversational; peach/green palette.
+ # Freelancer Friendly — warm, conversational; peach/ink palette.
  #}
 {% extends '@AugiasInvoice/Templates/_pdf_base.html.twig' %}
 {% import '@AugiasInvoice/Templates/_macros.html.twig' as inv %}
@@ -50,9 +50,9 @@
                 <div style="font-size: 11pt; font-weight: 600; color: #1e293b;">{% if invoice.due %}{{ invoice.due|format_date('long') }}{% else %}—{% endif %}</div>
             </td>
             <td style="width: 4px;"></td>
-            <td style="background-color: #ecf7ee; padding: 10px 14px; vertical-align: top; width: 34%;">
-                <div style="font-size: 8pt; color: #166534; text-transform: uppercase; letter-spacing: 1px;">{% if hasOutstandingBalance %}{{ 'invoice.balance_due'|trans }}{% else %}{{ 'invoice.total_due'|trans }}{% endif %}</div>
-                <div style="font-size: 14pt; font-weight: bold; color: #166534;">{{ (hasOutstandingBalance ? invoice.feesBalance : invoice.feesTotal)|formatCurrency(currency) }}</div>
+            <td style="background-color: #e4edf6; padding: 10px 14px; vertical-align: top; width: 34%;">
+                <div style="font-size: 8pt; color: #12293f; text-transform: uppercase; letter-spacing: 1px;">{% if hasOutstandingBalance %}{{ 'invoice.balance_due'|trans }}{% else %}{{ 'invoice.total_due'|trans }}{% endif %}</div>
+                <div style="font-size: 14pt; font-weight: bold; color: #12293f;">{{ (hasOutstandingBalance ? invoice.feesBalance : invoice.feesTotal)|formatCurrency(currency) }}</div>
             </td>
         </tr>
     </table>
@@ -92,7 +92,7 @@
         </tbody>
     </table>
 
-    {{ inv.closing_block(invoice, currency, {totalBg: '#ecf7ee', totalColor: '#166534', balanceBg: '#fff1e0', balanceColor: '#94704a'}, {labelColor: '#94704a', borderColor: '#e8d7b8'}, 'invoice.template.friendly.signoff'|trans) }}
+    {{ inv.closing_block(invoice, currency, {totalBg: '#e4edf6', totalColor: '#12293f', balanceBg: '#fff1e0', balanceColor: '#94704a'}, {labelColor: '#94704a', borderColor: '#e8d7b8'}, 'invoice.template.friendly.signoff'|trans) }}
     {{ inv.payment_cta(invoice) }}
 </div>
 {% endblock %}

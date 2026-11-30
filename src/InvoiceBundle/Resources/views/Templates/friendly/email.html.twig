@@ -1,5 +1,5 @@
 {% extends '@AugiasInvoice/Templates/_email_base.html.twig' %}
-{% set accent = '#2e963a' %}
+{% set accent = '#1e4976' %}
 
 {% set primary = invoice_primary_contact(invoice) %}
 {% set greeting = primary is not null and primary.firstName is not empty ? primary.firstName : invoice.client.name %}
@@ -22,11 +22,11 @@
                             <p style="color: #1e293b; font-size: 14px; font-weight: 600; margin: 0; Margin: 0;">{% if invoice.due %}{{ invoice.due|date }}{% else %}—{% endif %}</p>
                         </td>
                         <td style="width: 8px;"></td>
-                        <td style="background: #ecf7ee; padding: 12px 14px; border-radius: 6px;">
-                            <p style="color: #166534; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 2px 0; Margin: 0 0 2px 0;">
+                        <td style="background: #e4edf6; padding: 12px 14px; border-radius: 6px;">
+                            <p style="color: #12293f; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 2px 0; Margin: 0 0 2px 0;">
                                 {% if hasOutstandingBalance %}{{ 'invoice.balance_due'|trans }}{% else %}{{ 'invoice.total_due'|trans }}{% endif %}
                             </p>
-                            <p style="color: #166534; font-size: 14px; font-weight: 700; margin: 0; Margin: 0;">
+                            <p style="color: #12293f; font-size: 14px; font-weight: 700; margin: 0; Margin: 0;">
                                 {{ (hasOutstandingBalance ? invoice.balance : invoice.total)|formatCurrency(invoice.client.currency) }}
                             </p>
                         </td>

@@ -362,7 +362,7 @@
     {% if not text %}
         {% set url_attr = url|e('html_attr') %}
         {% set url_text = url|e %}
-        {% set link_html = '<a rel="external" target="_blank" href="' ~ url_attr ~ '" style="color: #2e963a; text-decoration: none;">' ~ url_text ~ '</a>' %}
+        {% set link_html = '<a rel="external" target="_blank" href="' ~ url_attr ~ '" style="color: #1e4976; text-decoration: none;">' ~ url_text ~ '</a>' %}
         {% set text = key|trans({'%url%': link_html}, 'email') %}
     {% endif %}
 

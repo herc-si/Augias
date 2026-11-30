@@ -43,9 +43,9 @@
                     </div>
                 </div>
                 <div class="col-md-4 mb-2">
-                    <div class="p-3 rounded" style="background: #ecf7ee;">
-                        <div class="text-uppercase small mb-1" style="color: #166534; letter-spacing: 1px;">{{ 'quote.pdf.total'|trans }}</div>
-                        <strong style="color: #166534;" class="fs-5">{{ quote.total|formatCurrency(currency) }}</strong>
+                    <div class="p-3 rounded" style="background: #e4edf6;">
+                        <div class="text-uppercase small mb-1" style="color: #12293f; letter-spacing: 1px;">{{ 'quote.pdf.total'|trans }}</div>
+                        <strong style="color: #12293f;" class="fs-5">{{ quote.total|formatCurrency(currency) }}</strong>
                     </div>
                 </div>
             </div>
@@ -83,9 +83,9 @@
                     <div class="d-flex justify-content-between mb-2"><span>{{ 'quote.subtotal'|trans }}</span><span>{{ quote.baseTotal|formatCurrency(currency) }}</span></div>
                     {% if quote.discount.type is not empty %}<div class="d-flex justify-content-between mb-2 text-muted"><span>{{ discount_label(quote) }}</span><span class="text-danger">-{{ discount(quote)|formatCurrency(currency) }}</span></div>{% endif %}
                     {% if quote.tax.positive %}<div class="d-flex justify-content-between mb-2 text-muted"><span>{{ 'quote.tax'|trans }}</span><span>{{ quote.tax|formatCurrency(currency) }}</span></div>{% endif %}
-                    <div class="d-flex justify-content-between p-3 rounded" style="background: #ecf7ee;">
+                    <div class="d-flex justify-content-between p-3 rounded" style="background: #e4edf6;">
                         <strong>{{ 'quote.total'|trans }}</strong>
-                        <strong style="color: #166534;" class="fs-4">{{ quote.total|formatCurrency(currency) }}</strong>
+                        <strong style="color: #12293f;" class="fs-4">{{ quote.total|formatCurrency(currency) }}</strong>
                     </div>
                 </div>
             </div>
