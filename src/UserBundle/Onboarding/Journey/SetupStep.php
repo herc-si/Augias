@@ -15,9 +15,10 @@ namespace Augias\UserBundle\Onboarding\Journey;
 
 /**
  * The steps of the setup journey, in the order they are taken (Rémi,
- * 23/11/2026): who the company is before anything is sent in its name, the
- * second factor before the company is connected to its e-invoicing platform,
- * and the first client last.
+ * 23/11/2026): who the company is before anything is sent in its name, then
+ * the second factor. Electronic invoicing and a first invoice were steps too,
+ * until 30/11/2026: signing up was too long, and an invoice made there had
+ * no recipient and its client no SIRET.
  */
 enum SetupStep: string
 {
@@ -25,6 +26,4 @@ enum SetupStep: string
     case Identity = 'identity';
     case Documents = 'documents';
     case Security = 'security';
-    case ElectronicInvoicing = 'einvoicing';
-    case FirstInvoice = 'first_invoice';
 }

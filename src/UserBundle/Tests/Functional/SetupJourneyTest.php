@@ -45,13 +45,17 @@ final class SetupJourneyTest extends WebTestCase
     use DoctrineTestTrait;
     use EnsureApplicationInstalled;
 
-    public function testANewAccountGoesFromItsCompanyToItsFirstInvoice(): void
+    /**
+     * Four steps since 30/11/2026: electronic invoicing and a first invoice
+     * are set up from their own pages, after signing up.
+     */
+    public function testANewAccountGoesFromItsCompanyToItsSecondFactor(): void
     {
         $browser = $this->browser()->actingAs($this->createUser('jo@journey.test'));
 
         $this->startWithCompany($browser)
             ->assertOn('/onboarding/identity')
-            ->assertSee('Step 2 of 6')
+            ->assertSee('Step 2 of 4')
             ->assertSee('Your company');
 
         $this->saveIdentity($browser)
@@ -62,24 +66,18 @@ final class SetupJourneyTest extends WebTestCase
             ->assertOn('/onboarding/security')
             ->assertSee('Protect your account')
             ->click('Later')
-            ->assertOn('/onboarding/einvoicing')
-            ->click('Later')
-            ->assertOn('/onboarding/first_invoice')
-            ->fillField('form[client][clientName]', 'John Doe')
-            ->fillField('form[client][clientEmail]', 'john@example.com')
-            ->fillField('form[invoice][invoiceDescription]', 'Website Design')
-            ->fillField('form[invoice][invoiceAmount]', '1500.00')
-            ->click('Save and finish')
-            ->assertSee('Your first invoice is ready!');
+            ->assertOn('/dashboard')
+            ->assertSee('What you left for later is waiting');
 
-        $this->em->clear();
-        $invoices = $this->em->getRepository(Invoice::class)->findAll();
-        self::assertCount(1, $invoices);
-        self::assertSame('Website Design', $invoices[0]->getLines()->first()?->getDescription());
+        // No client, no invoice made on the way.
+        self::assertSame(0, $this->em->getRepository(Client::class)->count([]));
+        self::assertSame(0, $this->em->getRepository(Invoice::class)->count([]));
 
         $config = self::getContainer()->get(SystemConfig::class);
         self::assertInstanceOf(SystemConfig::class, $config);
-        self::assertSame('FR7630006000011234567890189', str_replace(' ', '', (string) $config->get(CompanyBankDetails::IBAN, $invoices[0]->getCompany())));
+        $user = $this->em->getRepository(User::class)->findOneBy(['email' => 'jo@journey.test']);
+        self::assertInstanceOf(User::class, $user);
+        self::assertSame('FR7630006000011234567890189', str_replace(' ', '', (string) $config->get(CompanyBankDetails::IBAN, $user->getCompanies()->first() ?: null)));
 
         $browser->visit('/onboarding')->assertOn('/dashboard');
     }
@@ -91,45 +89,21 @@ final class SetupJourneyTest extends WebTestCase
         $this->startWithCompany($browser)->assertOn('/onboarding/identity')->assertNotSee('Later');
 
         // Nor jumped past.
-        $browser->visit('/onboarding/first_invoice')->assertOn('/onboarding/identity');
-    }
-
-    public function testFinishingWithoutAClientLeavesNoClient(): void
-    {
-        $browser = $this->browser()->actingAs($this->createUser('jo@journey.test'));
-
-        $this->saveIdentity($this->startWithCompany($browser))
-            ->click('Later')
-            ->click('Later')
-            ->click('Later')
-            ->assertOn('/onboarding/first_invoice')
-            ->click('Finish without a client')
-            ->assertOn('/dashboard');
-
-        self::assertSame(0, $this->em->getRepository(Client::class)->count([]));
+        $browser->visit('/onboarding/security')->assertOn('/onboarding/identity');
     }
 
     /**
-     * The amount starts at 0: a client alone, with the invoice left blank,
-     * is saved without an invoice and without an error on the amount.
+     * The two steps taken out: an address kept from before leads back into
+     * the journey, not to an error.
      */
-    public function testAClientAloneIsSavedWithoutAnInvoice(): void
+    public function testTheStepsTakenOutLeadBackToTheJourney(): void
     {
         $browser = $this->browser()->actingAs($this->createUser('jo@journey.test'));
+        $this->startWithCompany($browser);
 
-        $this->saveIdentity($this->startWithCompany($browser))
-            ->click('Later')
-            ->click('Later')
-            ->click('Later')
-            ->fillField('form[client][clientName]', 'John Doe')
-            ->fillField('form[client][clientEmail]', 'john@example.com')
-            ->fillField('form[invoice][invoiceAmount]', '0')
-            ->click('Save and finish')
-            ->assertOn('/dashboard')
-            ->assertSee('What you left for later is waiting');
-
-        self::assertSame(1, $this->em->getRepository(Client::class)->count([]));
-        self::assertSame(0, $this->em->getRepository(Invoice::class)->count([]));
+        foreach (['/onboarding/einvoicing', '/onboarding/first_invoice'] as $address) {
+            $browser->visit($address)->assertOn('/onboarding/identity');
+        }
     }
 
     public function testSigningInAgainPicksTheJourneyUpWhereItStopped(): void
@@ -166,7 +140,7 @@ final class SetupJourneyTest extends WebTestCase
     {
         return $browser
             ->visit('/onboarding')
-            ->assertSee('Step 1 of 6')
+            ->assertSee('Step 1 of 4')
             ->fillField('form[company][companyName]', 'Acme')
             ->selectFieldOption('form[company][companyCurrency]', 'EUR')
             ->click('Continue');

@@ -75,13 +75,12 @@ final class SaasSetupJourneyTest extends WebTestCase
         $browser->visit('/dashboard')->assertOn('/profile/2fa');
 
         // Set up meanwhile, as the second factor's page does: the journey
-        // carries on to electronic invoicing.
+        // ends there, electronic invoicing is set up from its own page.
         $this->em->getConnection()->executeStatement('UPDATE users SET totp_secret = ? WHERE email = ?', ['JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', 'jo@saas-journey.test']);
 
         $browser
             ->visit('/onboarding/security')
             ->click('Continue')
-            ->assertOn('/onboarding/einvoicing')
-            ->assertSee('Electronic invoicing');
+            ->assertOn('/dashboard');
     }
 }
