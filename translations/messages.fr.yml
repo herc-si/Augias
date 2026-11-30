@@ -5193,3 +5193,6 @@ website: 'Site web'
 'Works with Claude, Cursor, Cline and more': 'Compatible avec Claude, Cursor, Cline et d’autres'
 'Electronic Invoicing Account Verified': 'Compte de facturation électronique vérifié'
 'When the electronic invoicing platform has verified your company and invoices can go through it': 'Quand la plateforme de facturation électronique a vérifié votre entreprise et que vos factures peuvent passer par elle'
+postcode_city:
+    choose: 'Choisissez la commune'
+    unknown: 'Code postal absent de la liste des communes (CEDEX ?) : vérifiez la ville.'

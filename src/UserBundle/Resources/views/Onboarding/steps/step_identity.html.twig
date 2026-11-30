@@ -34,7 +34,7 @@
         {{ form_row(form.street1) }}
         {{ form_row(form.street2) }}
         <div class="row g-3">
-            <div class="col-sm-4">{{ form_row(form.zip, {attr: {'data-controller': 'postcode-city', 'data-postcode-city-url-value': path('_clients_towns', {postcode: '00000'}), autocomplete: 'postal-code', inputmode: 'numeric'}}) }}</div>
+            <div class="col-sm-4">{{ form_row(form.zip, {attr: {'data-controller': 'postcode-city', 'data-postcode-city-url-value': path('_clients_towns', {postcode: '00000'}), 'data-postcode-city-choose-value': 'postcode_city.choose'|trans, 'data-postcode-city-unknown-value': 'postcode_city.unknown'|trans, autocomplete: 'postal-code', inputmode: 'numeric'}}) }}</div>
             <div class="col-sm-8">{{ form_row(form.city) }}</div>
         </div>
         {{ form_row(form.registryName) }}

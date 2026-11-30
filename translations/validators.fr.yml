@@ -134,3 +134,5 @@ users:
 'Disposable or temporary email addresses are not allowed. Please use a permanent email address.': 'Les adresses e-mail jetables ou temporaires ne sont pas autorisées. Veuillez utiliser une adresse e-mail permanente.'
 'The company name cannot be longer than {{ limit }} characters.': 'Le nom de la société ne peut pas dépasser {{ limit }} caractères.'
 'The uploaded file must be a JPEG, PNG, GIF or WebP image.': "Le fichier envoyé doit être une image au format JPEG, PNG, GIF ou WebP."
+address:
+    city_not_in_postcode: 'Cette ville ne correspond pas au code postal %postcode% : choisissez parmi %towns%.'

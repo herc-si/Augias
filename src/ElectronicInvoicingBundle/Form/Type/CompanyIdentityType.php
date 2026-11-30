@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Form\Type;
 
+use Augias\ClientBundle\Form\CityOfPostcode;
+use Augias\ClientBundle\Registry\Towns;
 use Augias\ElectronicInvoicingBundle\Onboarding\CompanyIdentity;
 use Override;
 use Symfony\Component\Form\AbstractType;
@@ -41,6 +43,11 @@ use function trim;
 final class CompanyIdentityType extends AbstractType
 {
     public const string LOOK_UP = 'lookUp';
+
+    public function __construct(
+        private readonly Towns $towns = new Towns(),
+    ) {
+    }
 
     #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -115,7 +122,10 @@ final class CompanyIdentityType extends AbstractType
             ])
             ->add('city', TextType::class, [
                 'label' => 'einvoicing.setup.identity.city',
-                'constraints' => [new NotBlank(message: 'einvoicing.setup.identity.city_required')],
+                'constraints' => [
+                    new NotBlank(message: 'einvoicing.setup.identity.city_required'),
+                    CityOfPostcode::constraint($builder, $this->towns),
+                ],
             ])
             ->add('registryName', HiddenType::class, ['required' => false])
             ->add('save', SubmitType::class, [

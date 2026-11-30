@@ -128,3 +128,5 @@ user:
         accept_terms: 'You must accept the terms and conditions to register'
     proof_of_work:
         failed: "The anti-bot check did not complete. Wait until the box is ticked, then try again."
+address:
+    city_not_in_postcode: 'This city does not match postcode %postcode%: choose from %towns%.'

@@ -4901,3 +4901,6 @@ users:
     title: Users
 view: View
 website: Website
+postcode_city:
+    choose: 'Choose the town'
+    unknown: 'Postcode not in the list of towns (CEDEX?): check the city.'
