@@ -70,6 +70,10 @@ final readonly class RequireAuthenticatorAppListener
         // is and before its e-invoicing platform (Rémi, 23/11/2026); the
         // steps after it cannot be reached before it is done (SetupJourney).
         '_onboarding_step',
+        // The towns of a postcode, asked by the identity step's address
+        // before the app is set up: sent here instead, the answer was this
+        // page, and no city was offered (Rémi, 30/11/2026).
+        '_clients_towns',
     ];
 
     public function __construct(

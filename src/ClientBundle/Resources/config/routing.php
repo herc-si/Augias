@@ -44,6 +44,8 @@ return static function (RoutingConfigurator $routingConfigurator): void {
         ->add('_clients_towns', '/towns/{postcode}')
         ->controller(TownsOfPostcode::class)
         ->requirements(['postcode' => '\d{5}'])
+        // Public data, the same in every company: no company to pick first.
+        ->defaults(['_company_scope' => false])
         ->methods(['GET']);
 
     $routingConfigurator
