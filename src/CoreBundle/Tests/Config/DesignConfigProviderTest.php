@@ -33,7 +33,7 @@ final class DesignConfigProviderTest extends TestCase
     {
         $template = $this->config(BillingTemplateResolver::TEMPLATE_SETTING_KEY);
 
-        self::assertSame(BillingTemplateRegistry::DEFAULT_SLUG, $template->value);
+        self::assertSame(BillingTemplateRegistry::HOUSE_SLUG, $template->value);
         self::assertSame(InvoiceTemplateType::class, $template->formType);
         // The same key the hosted plans gate on; a no-op self-hosted.
         self::assertSame(Feature::CustomTemplates->value, $template->formOptions['feature_gated'] ?? null);

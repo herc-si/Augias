@@ -228,6 +228,63 @@ final class BillingTemplateResolverTest extends TestCase
         );
     }
 
+    /**
+     * With the house design installed, as it ships, it is what every fallback
+     * lands on: nothing chosen, the old "default", a design the plan does not
+     * allow, a design that is gone. The built-in pages are only the last resort.
+     */
+    public function testEveryFallbackLandsOnTheHouseDesign(): void
+    {
+        $this->installHouseDesign();
+        $house = '@AugiasInvoice/Templates/augias/pdf.html.twig';
+
+        foreach ([null, '', BillingTemplateRegistry::DEFAULT_SLUG, 'removed-template'] as $slug) {
+            self::assertSame($house, $this->createResolver(['slug' => $slug])->resolve($this->createInvoice(), BillingTemplateChannel::Pdf), (string) $slug);
+        }
+
+        self::assertSame($house, $this->createResolver(['subscriptionActive' => false])->resolve($this->createInvoice(), BillingTemplateChannel::Pdf));
+        self::assertSame($house, $this->createResolver(['featureEnabled' => false])->resolve($this->createInvoice(), BillingTemplateChannel::Pdf));
+        self::assertSame($house, $this->createResolver(['saasEnabled' => false, 'slug' => null])->resolve($this->createInvoice(), BillingTemplateChannel::Pdf));
+        // A design that only ships an invoice: the quote gets the house design.
+        self::assertSame('@AugiasQuote/Templates/augias/email.html.twig', $this->createResolver()->resolve($this->createQuote(), BillingTemplateChannel::Email));
+    }
+
+    /**
+     * The default design is on every plan, even with no subscription at all.
+     */
+    public function testTheHouseDesignIsNeverBehindAPlan(): void
+    {
+        $this->installHouseDesign();
+
+        self::assertSame(
+            '@AugiasInvoice/Templates/augias/preview.html.twig',
+            $this->createResolver(['slug' => BillingTemplateRegistry::HOUSE_SLUG, 'subscriptionActive' => false, 'featureEnabled' => false])
+                ->customTemplate($this->createInvoice(), BillingTemplateChannel::View),
+        );
+    }
+
+    /**
+     * A chosen design still wins over the house one when it may be used.
+     */
+    public function testAChosenDesignStillWins(): void
+    {
+        $this->installHouseDesign();
+
+        self::assertSame(
+            '@AugiasInvoice/Templates/sleek/pdf.html.twig',
+            $this->createResolver()->resolve($this->createInvoice(), BillingTemplateChannel::Pdf),
+        );
+    }
+
+    private function installHouseDesign(): void
+    {
+        foreach ([$this->invoiceDir, $this->quoteDir] as $directory) {
+            foreach (['pdf', 'email', 'preview'] as $channel) {
+                $this->filesystem->dumpFile(sprintf('%s/%s/%s.html.twig', $directory, BillingTemplateRegistry::HOUSE_SLUG, $channel), 'augias');
+            }
+        }
+    }
+
     public function testDefaultTemplates(): void
     {
         self::assertSame(

@@ -71,90 +71,141 @@
         
         <div class="doc-view-content">
                 <div class="doc-view-document">
-                        <div class="doc-card">
-                                <div class="doc-header-from-to">
-                    <div class="doc-party doc-party-from">
-                        <div class="doc-party-label">From</div>
-                        <h3 class="doc-party-name">Augias</h3>
-
-                        
-                                                
-                                                
-                                                                    </div>
-
-                    <div class="doc-party doc-party-to">
-                        <div class="doc-party-label">To</div>
-                        <h3 class="doc-party-name">Johnston PLC</h3>
-
-                                                    <div class="doc-party-detail">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0m.6-3h16.8M3.6 15h16.8"></path><path d="M11.5 3a17 17 0 0 0 0 18m1-18a17 17 0 0 1 0 18"></path></g></svg>
-                                <a href="https://www.example.com" class="detail-value" rel="external noopener" target="_blank">
-                                    <span>https://www.example.com</span>
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6m-7 1l9-9m-5 0h5v5"></path></svg>
-                                </a>
-                            </div>
-                        
-                        
-                                            </div>
+                            
+<div class="invoice-template invoice-template-augias">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4" style="border-bottom: 3px solid #a94e28;">
+                <div>
+                                        <div class="fs-3 fw-bold" style="color: #1e4976;">Augias</div>
                 </div>
+                <div class="text-sm-end">
+                    <div class="fs-2 fw-bold text-uppercase" style="letter-spacing: 3px; color: #1e4976;">INVOICE</div>
+                    <div class="fw-bold">#INV-2021-0001</div>
+                </div>
+            </div>
 
-                                <div class="doc-items">
-                    <table class="doc-items-table">
-                        <thead>
-                            <tr>
-                                <th class="column-description">Description</th>
-                                <th class="column-price">Price</th>
-                                <th class="column-qty">Qty</th>
-                                                                <th class="column-total">Total</th>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">    <div>
+        <div style="font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 4px;">
+            From
+        </div>
+        <div style="font-size: 12pt; font-weight: 600; color: #1e293b; margin-bottom: 4px;">
+            Augias
+        </div>
+        <div style="font-size: 9pt; color: #475569; line-height: 1.4;">
+            
+                        
+                        
+                                </div>
+    </div>
+</div>
+                <div class="col-md-4">    <div>
+        <div style="font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 4px;">
+            To
+        </div>
+        <div style="font-size: 12pt; font-weight: 600; color: #1e293b; margin-bottom: 4px;">
+            Johnston PLC
+        </div>
+        <div style="font-size: 9pt; color: #475569; line-height: 1.4;">
+            
+            
+                                </div>
+    </div>
+</div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded" style="background: #e4edf6;">
+                            <div style="margin-bottom: 4px;">
+        <div style="font-size: 8pt; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Invoice Date</div>
+        <div style="font-size: 10pt; color: #1e293b; font-weight: 500;">September 30, 2021</div>
+    </div>
+
+                                                        <div style="margin-bottom: 4px;">
+        <div style="font-size: 8pt; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Due Date</div>
+        <div style="font-size: 10pt; color: #1e293b; font-weight: 500;">September 30, 2021</div>
+    </div>
+
+                                                <div class="mt-2 p-2 rounded" style="background: #1e4976; color: #ffffff;">
+                            <div class="small text-uppercase" style="letter-spacing: 1px;">Total Due</div>
+                            <div class="fs-3 fw-bold">$1.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+
+
+            <table class="table doc-lines doc-lines-stacked">
+                <thead style="background: #1e4976;">
+                    <tr>
+                        <th class="text-uppercase small" style="color: #ffffff;">Description</th>
+                        <th class="text-uppercase small text-end" style="color: #ffffff;">Price</th>
+                        <th class="text-uppercase small text-end" style="color: #ffffff;">Qty</th>
+                                                <th class="text-uppercase small text-end" style="color: #ffffff;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                                                                        <tr>
+                                <td class="doc-lines-description">Test Item</td>
+                                <td class="text-end" data-label="Price">$1.00</td>
+                                <td class="text-end" data-label="Qty">1</td>
+                                                                <td class="text-end fw-bold" data-label="Total">$1.00</td>
                             </tr>
-                        </thead>
-                        <tbody>
-                                                                                                <tr>
-                                        <td class="column-description" data-label="Description">Test Item</td>
-                                        <td class="column-price" data-label="Price">$1.00</td>
-                                        <td class="column-qty" data-label="Qty">1</td>
-                                                                                <td class="column-total" data-label="Total">$1.00</td>
-                                    </tr>
-                                                                                    </tbody>
+                                                            </tbody>
+            </table>
+
+                    <table cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; page-break-inside: avoid;">
+        <tr>
+            <td style="padding: 0;">
+                                                                
+    <table cellpadding="0" cellspacing="0" style="width: 280px; border-collapse: collapse; margin-left: auto;">
+        <tr>
+            <td style="padding: 4px 14px 4px 10px; font-size: 9pt; text-align: right; font-weight: 600; color: #1e293b;">
+                Sub-Total
+            </td>
+            <td style="padding: 4px 10px; font-size: 9pt; text-align: right; font-family: Courier New, monospace; color: #1e293b;">
+                $1.00
+            </td>
+        </tr>
+                    <tr>
+                <td style="padding: 4px 14px 4px 10px; font-size: 9pt; text-align: right; color: #475569;">
+                    Discount
+                </td>
+                <td style="padding: 4px 10px; font-size: 9pt; text-align: right; font-family: Courier New, monospace; color: #ef4444;">
+                    -$0.00
+                </td>
+            </tr>
+        
+                                                        <tr><td colspan="2" style="padding: 3px 0; border-bottom: 1px solid #e2e8f0;"></td></tr>
+                    <tr style="background-color: #1e4976;">
+                <td style="padding: 8px 14px 8px 10px; font-size: 12pt; font-weight: bold; text-align: right; color: #ffffff;">
+                    Total
+                </td>
+                <td style="padding: 8px 10px; font-size: 14pt; font-weight: bold; text-align: right; font-family: Courier New, monospace; color: #ffffff;">
+                    $1.00
+                </td>
+            </tr>
                     </table>
-                </div>
 
-                                <div class="doc-totals">
-                    <div class="doc-totals-grid">
-                        <div class="totals-row">
-                            <span class="totals-label">Sub-Total</span>
-                            <span class="totals-value">$1.00</span>
-                        </div>
-
+                            
+        
                         
-                                                                                                
-                                                
-                                                <div class="totals-row totals-row-final">
-                            <span class="totals-label">
-                                Total
-                            </span>
-                            <span class="totals-value">
-                                $1.00
-                            </span>
-                        </div>
-                                            </div>
-                </div>
-
-                                
+                                                                    <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
+            <div style="font-size: 7.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #1e4976; margin-bottom: 4px;">
+                Terms
+            </div>
+                            <div style="font-size: 7.5pt; color: #475569; line-height: 1.4;">Test Terms</div>
+                    </div>
+    
+                                            </td>
+        </tr>
+    </table>
 
 
-                                                    <div class="doc-footer">
-                                                    <div class="doc-footer-section">
-                                <h4 class="doc-footer-title">Terms</h4>
-                                <p class="doc-footer-text">Test Terms</p>
-                            </div>
-                        
-                                                    <div class="doc-footer-section no-print">
-                                <h4 class="doc-footer-title">Notes</h4>
-                                <p class="doc-footer-text">Test Notes</p>
-                            </div>
-                                            </div>
-                            </div>
+                                </div>
+    </div>
+</div>
                     </div>
 
                 <div class="doc-view-sidebar no-print">

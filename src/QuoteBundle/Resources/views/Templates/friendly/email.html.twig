@@ -1,5 +1,5 @@
 {% extends '@AugiasQuote/Templates/_email_base.html.twig' %}
-{% set accent = '#2e963a' %}
+{% set accent = '#1e4976' %}
 
 {% set primary = quote.users|first %}
 {% set greeting = primary is not empty and primary.firstName is not empty ? primary.firstName : quote.client.name %}
@@ -21,11 +21,11 @@
                             <p style="color: #1e293b; font-size: 14px; font-weight: 600; margin: 0; Margin: 0;">{% if quote.due %}{{ quote.due|date }}{% else %}—{% endif %}</p>
                         </td>
                         <td style="width: 8px;"></td>
-                        <td style="background: #ecf7ee; padding: 12px 14px; border-radius: 6px;">
-                            <p style="color: #166534; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 2px 0; Margin: 0 0 2px 0;">
+                        <td style="background: #e4edf6; padding: 12px 14px; border-radius: 6px;">
+                            <p style="color: #12293f; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 2px 0; Margin: 0 0 2px 0;">
                                 {{ 'quote.pdf.total'|trans }}
                             </p>
-                            <p style="color: #166534; font-size: 14px; font-weight: 700; margin: 0; Margin: 0;">
+                            <p style="color: #12293f; font-size: 14px; font-weight: 700; margin: 0; Margin: 0;">
                                 {{ quote.total|formatCurrency(quote.client.currency) }}
                             </p>
                         </td>

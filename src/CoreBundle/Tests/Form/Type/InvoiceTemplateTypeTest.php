@@ -43,7 +43,7 @@ final class InvoiceTemplateTypeTest extends TypeTestCase
         $this->invoiceDir = sys_get_temp_dir() . '/' . uniqid('invoice_template_type_', true) . '/invoice';
         $this->dispatcher = $this->createStub(EventDispatcherInterface::class);
 
-        foreach (['sleek', 'bold'] as $slug) {
+        foreach (['sleek', 'augias', 'bold'] as $slug) {
             foreach (['pdf', 'email', 'preview'] as $channel) {
                 $this->filesystem->dumpFile(sprintf('%s/%s/%s.html.twig', $this->invoiceDir, $slug, $channel), $slug);
             }
@@ -74,14 +74,29 @@ final class InvoiceTemplateTypeTest extends TypeTestCase
         ];
     }
 
-    public function testChoicesAreTheDefaultPlusEveryDiscoveredTemplate(): void
+    public function testChoicesAreTheHouseDesignFirstThenEveryOtherTemplate(): void
     {
-        $view = $this->factory->create(InvoiceTemplateType::class, BillingTemplateRegistry::DEFAULT_SLUG)->createView();
+        $view = $this->factory->create(InvoiceTemplateType::class, BillingTemplateRegistry::HOUSE_SLUG)->createView();
 
         self::assertSame(
-            [BillingTemplateRegistry::DEFAULT_SLUG, 'bold', 'sleek'],
+            [BillingTemplateRegistry::HOUSE_SLUG, 'bold', 'sleek'],
             array_map(static fn ($child): mixed => $child->vars['value'], $view->children),
         );
+        self::assertSame('Augias', $view->children[0]->vars['label']);
+    }
+
+    /**
+     * A company that kept the old built-in "default", or never chose, sees the
+     * house design selected: it is what its documents now use.
+     */
+    public function testTheOldDefaultShowsTheHouseDesignSelected(): void
+    {
+        foreach ([BillingTemplateRegistry::DEFAULT_SLUG, null] as $stored) {
+            $view = $this->factory->create(InvoiceTemplateType::class, $stored)->createView();
+
+            self::assertTrue($view->children[0]->vars['checked'], (string) $stored);
+            self::assertSame(BillingTemplateRegistry::HOUSE_SLUG, $view->children[0]->vars['value']);
+        }
     }
 
     public function testDoesNotGrowAPlaceholderChoiceWhenNotRequired(): void
@@ -90,7 +105,7 @@ final class InvoiceTemplateTypeTest extends TypeTestCase
         // (SettingsType); without an explicit placeholder=false that adds an
         // empty placeholder radio, whose empty slug the picker widget cannot
         // build a preview URL for.
-        $view = $this->factory->create(InvoiceTemplateType::class, BillingTemplateRegistry::DEFAULT_SLUG, [
+        $view = $this->factory->create(InvoiceTemplateType::class, BillingTemplateRegistry::HOUSE_SLUG, [
             'required' => false,
         ])->createView();
 
@@ -101,12 +116,12 @@ final class InvoiceTemplateTypeTest extends TypeTestCase
         self::assertCount(3, $view->children);
     }
 
-    public function testSubmittingNothingFallsBackToTheDefaultTemplate(): void
+    public function testSubmittingNothingFallsBackToTheHouseDesign(): void
     {
         $form = $this->factory->create(InvoiceTemplateType::class, null, ['required' => false]);
 
         $form->submit(null);
 
-        self::assertSame(BillingTemplateRegistry::DEFAULT_SLUG, $form->getData());
+        self::assertSame(BillingTemplateRegistry::HOUSE_SLUG, $form->getData());
     }
 }

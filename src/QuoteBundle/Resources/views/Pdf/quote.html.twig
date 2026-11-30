@@ -344,11 +344,11 @@
         </tr>
 
         {# Total #}
-        <tr class="total-row" style="background-color: {{ brand_color() ?: '#eff6ff' }};">
+        <tr class="total-row" style="background-color: {{ brand_color() ?: '#e4edf6' }};">
             <td class="label-cell" style="padding: 8px 14px 8px 10px; font-size: 12pt; font-weight: bold; text-align: right; color: {{ brand_color() ? brand_text_color() : '#1e293b' }};">
                 {{ 'quote.total'|trans }}
             </td>
-            <td class="value-cell" style="padding: 8px 10px; font-size: 14pt; font-weight: bold; text-align: right; font-family: 'Courier New', monospace; color: {{ brand_color() ? brand_text_color() : '#1d4ed8' }};">
+            <td class="value-cell" style="padding: 8px 10px; font-size: 14pt; font-weight: bold; text-align: right; font-family: 'Courier New', monospace; color: {{ brand_color() ? brand_text_color() : '#12293f' }};">
                 {{ quote.total|formatCurrency(currency) }}
             </td>
         </tr>
@@ -361,11 +361,11 @@
                     -{{ quote.withholdingAmount|formatCurrency(currency) }}
                 </td>
             </tr>
-            <tr class="payable-row" style="background-color: {{ brand_color() ?: '#eff6ff' }};">
+            <tr class="payable-row" style="background-color: {{ brand_color() ?: '#e4edf6' }};">
                 <td class="label-cell" style="padding: 8px 14px 8px 10px; font-size: 12pt; font-weight: bold; text-align: right; color: {{ brand_color() ? brand_text_color() : '#1e293b' }};">
                     {{ 'quote.amount_payable'|trans }}
                 </td>
-                <td class="value-cell" style="padding: 8px 10px; font-size: 14pt; font-weight: bold; text-align: right; font-family: 'Courier New', monospace; color: {{ brand_color() ? brand_text_color() : '#1d4ed8' }};">
+                <td class="value-cell" style="padding: 8px 10px; font-size: 14pt; font-weight: bold; text-align: right; font-family: 'Courier New', monospace; color: {{ brand_color() ? brand_text_color() : '#12293f' }};">
                     {{ payable_amount(quote)|formatCurrency(currency) }}
                 </td>
             </tr>

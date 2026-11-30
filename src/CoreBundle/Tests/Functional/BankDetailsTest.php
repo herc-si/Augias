@@ -122,7 +122,7 @@ final class BankDetailsTest extends WebTestCase
     {
         yield 'default' => ['@AugiasInvoice/Pdf/invoice.html.twig'];
 
-        foreach (['classic', 'compact', 'editorial', 'friendly', 'modern', 'monochrome', 'photographer', 'studio'] as $slug) {
+        foreach (['augias', 'classic', 'compact', 'editorial', 'friendly', 'modern', 'monochrome', 'photographer', 'studio'] as $slug) {
             yield $slug => ['@AugiasInvoice/Templates/' . $slug . '/pdf.html.twig'];
         }
     }

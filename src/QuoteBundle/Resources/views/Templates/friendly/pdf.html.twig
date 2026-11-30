@@ -1,5 +1,5 @@
 {#
- # Freelancer Friendly — warm, conversational; peach/green palette.
+ # Freelancer Friendly — warm, conversational; peach/ink palette.
  #}
 {% extends '@AugiasQuote/Templates/_pdf_base.html.twig' %}
 {% import '@AugiasQuote/Templates/_macros.html.twig' as q %}
@@ -52,9 +52,9 @@
                 {% endif %}
             </td>
             <td style="width: 4px;"></td>
-            <td style="background-color: #ecf7ee; padding: 10px 14px; vertical-align: top; width: 34%;">
-                <div style="font-size: 8pt; color: #166534; text-transform: uppercase; letter-spacing: 1px;">{{ 'quote.pdf.total'|trans }}</div>
-                <div style="font-size: 14pt; font-weight: bold; color: #166534;">{{ quote.total|formatCurrency(currency) }}</div>
+            <td style="background-color: #e4edf6; padding: 10px 14px; vertical-align: top; width: 34%;">
+                <div style="font-size: 8pt; color: #12293f; text-transform: uppercase; letter-spacing: 1px;">{{ 'quote.pdf.total'|trans }}</div>
+                <div style="font-size: 14pt; font-weight: bold; color: #12293f;">{{ quote.total|formatCurrency(currency) }}</div>
             </td>
         </tr>
     </table>
@@ -94,6 +94,6 @@
         </tbody>
     </table>
 
-    {{ q.closing_block(quote, currency, {totalBg: '#ecf7ee', totalColor: '#166534'}, {labelColor: '#94704a', borderColor: '#e8d7b8'}, 'quote.template.friendly.signoff'|trans) }}
+    {{ q.closing_block(quote, currency, {totalBg: '#e4edf6', totalColor: '#12293f'}, {labelColor: '#94704a', borderColor: '#e8d7b8'}, 'quote.template.friendly.signoff'|trans) }}
 </div>
 {% endblock %}

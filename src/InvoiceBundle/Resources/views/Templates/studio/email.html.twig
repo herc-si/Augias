@@ -1,5 +1,5 @@
 {% extends '@AugiasInvoice/Templates/_email_base.html.twig' %}
-{% set accent = '#2e963a' %}
+{% set accent = '#1e4976' %}
 
 {% block intro %}
     {% apply inky_to_html %}
@@ -7,7 +7,7 @@
             <columns>
                 {# The project's title is the document's subject; none given, no title made up. #}
                 {% if invoice.subject is not empty %}
-                <table role="presentation" style="width: 100%; background: #f8fafc; border-left: 4px solid #2e963a; padding: 18px; border-radius: 4px;">
+                <table role="presentation" style="width: 100%; background: #f8fafc; border-left: 4px solid #1e4976; padding: 18px; border-radius: 4px;">
                     <tr>
                         <td>
                             <p style="color: #64748b; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 4px 0; Margin: 0 0 4px 0;">

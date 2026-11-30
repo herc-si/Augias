@@ -1,5 +1,5 @@
 {#
- # Studio / Agency — project-centric, big project name, green totals callout.
+ # Studio / Agency — project-centric, big project name, Augias ink totals callout.
  #}
 {% extends '@AugiasInvoice/Templates/_pdf_base.html.twig' %}
 {% import '@AugiasInvoice/Templates/_macros.html.twig' as inv %}
@@ -24,7 +24,7 @@
 
 {# The project's title is the document's subject; none given, no title made up. #}
 {% if invoice.subject is not empty %}
-<div style="background-color: #f8fafc; padding: 10px 14px; margin-bottom: 14px; border-left: 4px solid #2e963a;">
+<div style="background-color: #f8fafc; padding: 10px 14px; margin-bottom: 14px; border-left: 4px solid #1e4976;">
     <div style="font-size: 9pt; color: #64748b; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px;">{{ 'invoice.template.studio.project_label'|trans }}</div>
     <div style="font-size: 24pt; font-weight: bold; color: #0f172a; line-height: 1.1;">{{ invoice.subject }}</div>
 </div>
@@ -71,7 +71,7 @@
     </tbody>
 </table>
 
-<table cellpadding="0" cellspacing="0" style="width: 100%; background-color: #2e963a; margin-bottom: 16px;">
+<table cellpadding="0" cellspacing="0" style="width: 100%; background-color: #1e4976; margin-bottom: 16px;">
     <tr>
         <td style="padding: 12px 18px; color: #ffffff;">
             <div style="font-size: 9pt; letter-spacing: 2px; text-transform: uppercase;">{% if hasOutstandingBalance %}{{ 'invoice.balance_due'|trans }}{% else %}{{ 'invoice.total_due'|trans }}{% endif %}</div>
