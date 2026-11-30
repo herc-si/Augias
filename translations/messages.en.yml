@@ -4904,3 +4904,8 @@ website: Website
 postcode_city:
     choose: 'Choose the town'
     unknown: 'Postcode not in the list of towns (CEDEX?): check the city.'
+address_search:
+    label: "Search the address"
+    placeholder: "Number, street, town…"
+    help: "Pick it from the French national address base, or fill in the fields below."
+    empty: "No address found: fill in the fields below."

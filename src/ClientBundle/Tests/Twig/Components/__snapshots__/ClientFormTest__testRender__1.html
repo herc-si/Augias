@@ -454,6 +454,16 @@
                     </div>
 
         <div class="address-card-body">
+                        <div class="mb-3 address-search position-relative" data-controller="address-search" data-address-search-url-value="/clients/addresses" data-address-search-prefix-value="client[addresses][0]" data-address-search-empty-value="No address found: fill in the fields below." data-live-ignore>
+    <label class="form-label" for="address-search-client-addresses-0">Search the address</label>
+    <div class="input-icon">
+        <span class="input-icon-addon"><svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"></path></svg></span>
+        <input type="search" id="address-search-client-addresses-0" class="form-control" autocomplete="off" placeholder="Number, street, town&acirc;&#128;&brvbar;" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-search-client-addresses-0-list" data-address-search-target="input">
+    </div>
+    <div class="dropdown-menu w-100" id="address-search-client-addresses-0-list" role="listbox" data-address-search-target="list"></div>
+    <div class="form-hint">Pick it from the French national address base, or fill in the fields below.</div>
+</div>
+
             <div class="address-form-grid">
                 <div class="address-field address-field-street">
                     <div class="mb-3">    

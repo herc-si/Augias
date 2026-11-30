@@ -99,6 +99,8 @@
 {% block settings_address_widget %}
     <div class="card bg-light border-0">
         <div class="card-body py-3">
+            {# Picked from the national address base, or typed below. #}
+            {{ include('@AugiasCore/Form/_address_search.html.twig', {prefix: form.zip.vars.full_name|slice(0, -5)}) }}
             <div class="row g-3">
                 <div class="col-12">
                     {{ form_row(form.street1, {label: 'settings.address.street1'|trans, attr: {placeholder: 'settings.address.street1_placeholder'|trans}}) }}

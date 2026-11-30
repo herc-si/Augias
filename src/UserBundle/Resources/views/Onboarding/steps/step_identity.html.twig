@@ -31,6 +31,7 @@
             <div class="col-sm-6">{{ form_row(form.vatExempt) }}</div>
         </div>
         {{ form_row(form.vatNumber) }}
+        {{ include('@AugiasCore/Form/_address_search.html.twig', {prefix: form.zip.vars.full_name|slice(0, -5)}) }}
         {{ form_row(form.street1) }}
         {{ form_row(form.street2) }}
         <div class="row g-3">

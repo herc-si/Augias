@@ -5196,3 +5196,8 @@ website: 'Site web'
 postcode_city:
     choose: 'Choisissez la commune'
     unknown: 'Code postal absent de la liste des communes (CEDEX ?) : vérifiez la ville.'
+address_search:
+    label: "Rechercher l'adresse"
+    placeholder: "Numéro, rue, ville…"
+    help: "Choisissez-la dans la Base Adresse Nationale, ou remplissez les champs ci-dessous."
+    empty: "Aucune adresse trouvée : remplissez les champs ci-dessous."

@@ -82,7 +82,9 @@ export default class PostcodeCity extends Controller<HTMLInputElement> {
             return;
         }
 
-        if (postcode === this.lastPostcode) {
+        // The same postcode, unless the city was changed beside the list
+        // (an address picked from the national base).
+        if (postcode === this.lastPostcode && (!this.select || this.select.value === city.value)) {
             return;
         }
 

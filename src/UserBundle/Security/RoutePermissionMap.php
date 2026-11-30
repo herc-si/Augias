@@ -99,6 +99,7 @@ final class RoutePermissionMap
         '_categories_index' => CompanyPermission::BillingRead,
         '_clients_index' => CompanyPermission::BillingRead,
         '_clients_view' => CompanyPermission::BillingRead,
+        '_clients_addresses' => null, // Public data: French addresses, for any address form.
         '_clients_towns' => null, // Public data: the towns of a postcode, for any address form.
         '_credit_notes_index' => CompanyPermission::BillingRead,
         '_credit_notes_view' => CompanyPermission::BillingRead,
