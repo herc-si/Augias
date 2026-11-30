@@ -25,6 +25,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\File as FileConstraint;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\UX\Dropzone\Form\DropzoneType;
+use function is_string;
 
 /**
  * @see \Augias\CoreBundle\Tests\Form\Type\ImageUploadTypeTest
@@ -63,8 +64,15 @@ class ImageUploadType extends AbstractType
 
             public function transform(mixed $value): File
             {
+                // The settings form hands the stored value itself, a string,
+                // not the Setting. Only the Setting was remembered, so saving
+                // the company tab without picking the image again stored null
+                // and erased the logo (found 30/11/2026: no company on preprod
+                // or app-test had one left).
                 if ($value instanceof Setting) {
                     $this->file = $value->getValue();
+                } elseif (is_string($value) && '' !== $value) {
+                    $this->file = $value;
                 }
 
                 return new File('', false);
