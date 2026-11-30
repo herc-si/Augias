@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Augias\ClientBundle\Form\Type;
 
+use Augias\ClientBundle\Form\CityOfPostcode;
+use Augias\ClientBundle\Registry\Towns;
 use Override;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CountryType;
@@ -24,11 +26,19 @@ use Symfony\Component\Form\FormBuilderInterface;
  */
 class AddressType extends AbstractType
 {
+    public function __construct(
+        private readonly Towns $towns = new Towns(),
+    ) {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('street1', null, ['label' => 'client.address.street1']);
         $builder->add('street2', null, ['label' => 'client.address.street2']);
-        $builder->add('city', null, ['label' => 'client.address.city']);
+        $builder->add('city', null, [
+            'label' => 'client.address.city',
+            'constraints' => [CityOfPostcode::constraint($builder, $this->towns)],
+        ]);
         $builder->add('state', null, ['label' => 'client.address.state']);
         $builder->add('zip', null, ['label' => 'client.address.zip']);
         $builder->add(

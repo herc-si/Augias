@@ -151,7 +151,7 @@ final class SetupTest extends WebTestCase
             'company_identity[siren]' => '306138900',
             'company_identity[siret]' => '12345678900012',
             'company_identity[vatExempt]' => '1',
-            'company_identity[zip]' => '59650',
+            'company_identity[zip]' => '59000',
             'company_identity[city]' => 'Lille',
         ]));
 
@@ -169,7 +169,7 @@ final class SetupTest extends WebTestCase
             'company_identity[siret]' => '30613890001294',
             'company_identity[vatExempt]' => '0',
             'company_identity[vatNumber]' => 'FR51306138900',
-            'company_identity[zip]' => '59650',
+            'company_identity[zip]' => '59000',
             'company_identity[city]' => 'Lille',
         ]));
 
@@ -184,7 +184,7 @@ final class SetupTest extends WebTestCase
             'company_identity[siren]' => '306138900',
             'company_identity[siret]' => '30613890001294',
             'company_identity[vatExempt]' => '1',
-            'company_identity[zip]' => '59650',
+            'company_identity[zip]' => '59000',
             'company_identity[city]' => 'Lille',
         ]));
 
