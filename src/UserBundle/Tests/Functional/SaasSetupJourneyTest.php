@@ -70,6 +70,10 @@ final class SaasSetupJourneyTest extends WebTestCase
             ->assertOn('/onboarding/security')
             ->assertNotSee('Later');
 
+        // The towns of a postcode stay open: the identity step's address asks
+        // for them before the app is set up (30/11/2026).
+        self::assertSame(["Villeneuve-d'Ascq"], $browser->get('/clients/towns/59650')->assertSuccessful()->json()->decoded());
+
         // Nothing past it, inside the journey or out of it.
         $browser->visit('/onboarding/einvoicing')->assertOn('/onboarding/security');
         $browser->visit('/dashboard')->assertOn('/profile/2fa');

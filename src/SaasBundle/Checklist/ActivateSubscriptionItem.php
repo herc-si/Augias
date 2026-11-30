@@ -81,7 +81,11 @@ final readonly class ActivateSubscriptionItem implements ChecklistItemInterface
             return false;
         }
 
-        // Consider complete if subscription is active
-        return $subscription->getStatus() === SubscriptionStatus::ACTIVE;
+        // Done once it is paid for, or will be: a plan taken with a card during
+        // the trial stays "trial" at Stripe until the trial ends, and asking
+        // for it again looked like the subscription had not gone through
+        // (Rémi, 30/11/2026). A trial without a card is still to activate.
+        return $subscription->getStatus() === SubscriptionStatus::ACTIVE
+            || ($subscription->getStatus() === SubscriptionStatus::TRIAL && $subscription->isExternallyBilled());
     }
 }
