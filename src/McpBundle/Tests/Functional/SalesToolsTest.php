@@ -151,6 +151,26 @@ final class SalesToolsTest extends KernelTestCase
         self::assertNull($this->invoices()->sendingProblem($invoice['id']));
     }
 
+    /**
+     * An invoice made without a contact is credited all the same: the credit
+     * note goes to its client's contacts (test instance, 01/12/2026, where
+     * it was refused for want of one).
+     */
+    public function testACreditNoteForAnInvoiceWithoutContactGoesToItsClientsContacts(): void
+    {
+        $this->activateScopes([McpScope::Write->value]);
+        [$clientId] = $this->clientWithContact();
+
+        foreach ([[], [['description' => 'Remise', 'price' => 3000]]] as $lines) {
+            $invoice = $this->invoices()->createInvoice($clientId, [['description' => 'Mission', 'price' => 10000]]);
+            $this->invoices()->applyInvoiceTransition($invoice['id'], 'accept');
+
+            $creditNote = $this->creditNotes()->createCreditNote([] === $lines ? 'cancellation' : 'rebate', invoice_id: $invoice['id'], lines: $lines);
+
+            self::assertSame('draft', $creditNote['status']);
+        }
+    }
+
     public function testADepositIsDeductedFromTheFinalInvoice(): void
     {
         $this->activateScopes([McpScope::Write->value]);

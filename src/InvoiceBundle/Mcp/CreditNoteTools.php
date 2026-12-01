@@ -173,6 +173,13 @@ final readonly class CreditNoteTools
         if ($contact_ids !== []) {
             $dto->users->clear();
             $this->addContacts($dto, $contact_ids);
+        } elseif ($dto->users->isEmpty()) {
+            // An invoice the assistant made carries no contact: crediting it
+            // was refused for want of one (test instance, 01/12/2026). The
+            // client's contacts are who the credit note is for.
+            foreach ($dto->client?->getContacts() ?? [] as $contact) {
+                $dto->users->add($contact);
+            }
         }
 
         $this->validate($dto);
