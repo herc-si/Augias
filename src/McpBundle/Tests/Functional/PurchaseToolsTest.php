@@ -44,9 +44,10 @@ final class PurchaseToolsTest extends KernelTestCase
     {
         $this->activateScopes([McpScope::Write->value]);
 
-        $bill = $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont', tax_amount: 2000, bill_number: 'F-2026-118', issue_date: '2026-11-02', due_date: '2026-12-02');
+        $bill = $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont', tax_amount: 2000, bill_number: 'F-2026-118', issue_date: '2026-11-02', due_date: '2026-12-02', received_date: '2026-11-05');
 
         self::assertSame('draft', $bill['status']);
+        self::assertStringStartsWith('2026-11-05', $bill['received_date']);
         self::assertSame('Imprimerie Dupont', $bill['supplier']['name']);
         self::assertSame('10000', $bill['net_amount']);
         self::assertSame('EUR', $bill['currency']);

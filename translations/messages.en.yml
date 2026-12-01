@@ -593,6 +593,9 @@ bill:
             label: 'Or create a new supplier'
         notes:
             label: Notes
+        received_date:
+            help: 'The day the bill reached you. The purchase list is sorted on this date.'
+            label: 'Received on'
         subtitle: 'Enter a bill received from a supplier.'
         supplier:
             label: Supplier
@@ -616,6 +619,7 @@ bill:
         due_date: "Due Date"
         issue_date: "Issue Date"
         kind: "Kind"
+        received_date: "Received"
         status: "Status"
         supplier: "Supplier"
         total: "Total"

@@ -29,6 +29,15 @@ Un PDF sans données intégrées, comme un scan ou la photo d'un ticket, ne peut
 
 Remplissez le formulaire : le fournisseur (choisissez-le ou tapez un nouveau nom), le numéro et les dates de la facture, le total et, si vous facturez la TVA, son montant et la nature de l'achat, bien ou service.
 
+## Date de réception
+
+Chaque facture d'achat porte une `Date de réception` : le jour où elle vous est parvenue. La liste des factures d'achat est classée sur cette date, de la plus récente à la plus ancienne. Cliquez sur l'en-tête d'une autre colonne pour la classer autrement.
+
+- Une facture saisie à la main ou importée en Factur-X prend la date du jour. Modifiez-la dans le formulaire si la facture est arrivée plus tôt.
+- Une facture reçue par la plateforme de facturation électronique prend le jour où Augias l'a reçue.
+
+La date de réception ne change ni la date d'émission ni le moment où la TVA se déduit.
+
 ## Les avoirs fournisseurs
 
 Un avoir de votre fournisseur annule tout ou partie d'un achat. Il s'enregistre comme une facture, avec la `Nature` `Avoir`, et apparaît dans la même liste.

@@ -37,6 +37,7 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\NotNull;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use function sprintf;
 
@@ -107,6 +108,13 @@ final class BillType extends AbstractType
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
                 'required' => false,
+            ])
+            ->add('receivedDate', DateType::class, [
+                'label' => 'bill.form.received_date.label',
+                'help' => 'bill.form.received_date.help',
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+                'constraints' => [new NotNull()],
             ])
             ->add('dueDate', DateType::class, [
                 'label' => 'bill.form.due_date.label',

@@ -99,7 +99,7 @@ final readonly class PurchaseTools
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'create_bill', description: 'Enter a purchase (supplier invoice) as a draft: supplier, total incl. tax and VAT in the minor unit, dates, supplier invoice number. kind "credit_note" for a supplier credit note (amounts positive), with credited_bill_id for the purchase it corrects. Confirm it with apply_bill_transition.')]
+    #[McpTool(name: 'create_bill', description: 'Enter a purchase (supplier invoice) as a draft: supplier, total incl. tax and VAT in the minor unit, dates (received_date: the day it reached the company, today if left out), supplier invoice number. kind "credit_note" for a supplier credit note (amounts positive), with credited_bill_id for the purchase it corrects. Confirm it with apply_bill_transition.')]
     #[McpScopeRequired(McpScope::Write)]
     public function createBill(
         int | string $total_amount,
@@ -109,6 +109,7 @@ final readonly class PurchaseTools
         ?string $bill_number = null,
         ?string $issue_date = null,
         ?string $due_date = null,
+        ?string $received_date = null,
         ?string $currency = null,
         string $supply_type = 'services',
         bool $supplier_vat_on_debits = false,
@@ -139,6 +140,9 @@ final readonly class PurchaseTools
         $bill->setBillNumber($bill_number);
         $bill->setIssueDate($issue_date !== null ? $this->date($issue_date) : CarbonImmutable::today());
         $bill->setDueDate($due_date !== null ? $this->date($due_date) : null);
+        if (null !== $received_date) {
+            $bill->setReceivedDate($this->date($received_date));
+        }
         $bill->setNotes($notes);
         $bill->setCategory($this->category($category_id));
 

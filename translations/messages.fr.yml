@@ -593,6 +593,9 @@ bill:
             label: 'Ou créer un nouveau fournisseur'
         notes:
             label: Notes
+        received_date:
+            help: "Le jour où la facture vous est parvenue. La liste des achats est classée sur cette date."
+            label: 'Date de réception'
         subtitle: "Saisissez une facture reçue d'un fournisseur."
         supplier:
             label: Fournisseur
@@ -616,6 +619,7 @@ bill:
         due_date: "Date d'échéance"
         issue_date: "Date d'émission"
         kind: "Nature"
+        received_date: "Reçue le"
         status: "Statut"
         supplier: "Fournisseur"
         total: "Total"

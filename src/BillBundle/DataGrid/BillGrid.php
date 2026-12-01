@@ -62,6 +62,10 @@ final class BillGrid extends Grid
             StringColumn::new('billNumber')
                 ->label('bill.grid.bill_number'),
             // A supplier's credit note sits among the purchases it takes back.
+            RelativeDateColumn::new('receivedDate')
+                ->label('bill.grid.received_date')
+                ->width('long')
+                ->filter(new DateRangeFilter('receivedDate')),
             StringColumn::new('kind')
                 ->label('bill.grid.kind')
                 ->searchable(false)
@@ -124,7 +128,10 @@ final class BillGrid extends Grid
                 ->setParameter('supplier_id', $this->context['supplier_id'], UlidType::NAME);
         }
 
-        $query->getQueryBuilder()->orderBy(ORMSource::ALIAS . '.issueDate', 'DESC');
+        // Newest arrival first; among one day's arrivals, the last one typed in.
+        $query->getQueryBuilder()
+            ->orderBy(ORMSource::ALIAS . '.receivedDate', 'DESC')
+            ->addOrderBy(ORMSource::ALIAS . '.created', 'DESC');
 
         return $query;
     }
