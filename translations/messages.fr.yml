@@ -1775,6 +1775,9 @@ document_line:
     note_placeholder: 'Note ou intertitre, par exemple « Phase 2 — Développement »'
 edit_client: 'Modifier la fiche'
 einvoicing:
+    invoice:
+        cancel_blocked: "Cette facture a été transmise à votre client par la plateforme de facturation électronique : elle ne peut plus être annulée. Établissez un avoir qui s'y rapporte : menu « Plus d'actions », « Établir un avoir »."
+        edit_blocked: "Cette facture a été transmise à votre client par la plateforme de facturation électronique : elle ne peut plus être modifiée. Établissez un avoir qui s'y rapporte : menu « Plus d'actions », « Établir un avoir »."
     closure_warning:
         account: "Il vous appartient et ne sera pas fermé avec la société : à la fermeture, Augias s'en déconnecte, et votre adresse de réception reste inscrite à l'annuaire national des factures électroniques."
         account_subscription_end: "Il vous appartient et ne sera pas fermé avec la société : quand celle-ci sera supprimée, quatre-vingt-dix jours après la fin de l'abonnement, Augias s'en déconnectera, et votre adresse de réception restera inscrite à l'annuaire national des factures électroniques."
