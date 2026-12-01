@@ -7,7 +7,7 @@ import {LegalField, LegalIncompleteWarning} from '@site/src/components/LegalIden
 
 # Mentions légales
 
-Dernière mise à jour : 13 novembre 2026
+Dernière mise à jour : 1er décembre 2026
 
 <LegalIncompleteWarning title="À compléter avant publication">
   Les mentions signalées par **[À COMPLÉTER]** n'ont pas été fournies à la construction de ce site. Tant qu'elles manquent, cette page ne satisfait pas l'article 6-III de la loi pour la confiance dans l'économie numérique (LCEN), qui impose l'identification de l'éditeur.
@@ -28,13 +28,11 @@ Contact : <LegalField name="email" /> — téléphone : <LegalField name="phone"
 
 ## Hébergeur
 
-Les données et l'application sont hébergées par :
+Les données et l'application sont hébergées dans les centres de données suisses de :
 
 **Infomaniak Network SA** — Rue Eugène-Marziano 25, 1227 Les Acacias (GE), Suisse — [infomaniak.com](https://www.infomaniak.com)
 
-:::info Localisation à confirmer
-Le choix entre les centres de données suisses et français d'Infomaniak n'est pas encore arrêté. La [politique de confidentialité](./politique-de-confidentialite.md) décrit les deux cas et les conséquences juridiques de chacun.
-:::
+La [politique de confidentialité](./politique-de-confidentialite.md) précise ce que cet hébergement implique pour vos données.
 
 ## Signalement de vulnérabilité
 

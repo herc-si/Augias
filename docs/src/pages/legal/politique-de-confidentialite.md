@@ -5,7 +5,7 @@ description: Quelles données Augias traite, à quel titre, avec qui, et pendant
 
 # Politique de confidentialité
 
-Dernière mise à jour : 30 novembre 2026
+Dernière mise à jour : 1er décembre 2026
 
 :::warning À compléter avant publication
 Projet rédigé à partir du fonctionnement réel de l'application, à relire par un juriste. Les mentions **[À COMPLÉTER]** attendent une information ou une décision de HERC SI. Une politique qui décrirait des traitements différents de ceux réellement effectués serait sans valeur, et la section 4 dépend de choix d'exploitation encore ouverts.
@@ -34,9 +34,9 @@ Concrètement : c'est à vous d'avoir une base légale pour traiter les données
 | Abonnement | plan, statut, dates, consommation des quotas | exécuter le contrat et facturer |
 | Invitations | adresse électronique des personnes que vous invitez dans votre équipe | leur ouvrir un accès |
 | Journaux techniques | adresse IP, date, page consultée, agent utilisateur, erreurs applicatives | sécurité, diagnostic de panne |
-| Journal de l'assistant intégré : qui l'a utilisé, quand, quel outil il a appelé, ce qui a été proposé, confirmé ou annulé ; ni les questions ni les réponses | **12 mois**, puis suppression automatique |
-| Conversation en cours avec l'assistant (questions et réponses) | le temps de la session : effacée à la déconnexion, par « Nouvelle conversation » ou à la désactivation de l'assistant |
-| Enregistrement de la voix d'une question dictée | non conservé par HERC SI : transmis pour transcription puis supprimé |
+| Journal de l'assistant intégré | qui l'a utilisé, quand, quel outil il a appelé, ce qui a été proposé, confirmé ou annulé ; ni les questions ni les réponses | rendre compte de l'usage de l'assistant et des quotas, retrouver l'origine d'une modification |
+| Conversation avec l'assistant | les questions posées et les réponses, le temps de la session | permettre à l'assistant de suivre la conversation |
+| Question dictée | l'enregistrement de la voix | la transcrire en texte |
 | Journal de vos consultations | les dossiers que vous ouvrez — facture, devis, avoir, client, facture d'achat — avec leur nom et la date | vous permettre de retrouver ce que vous avez consulté ; ce journal est le vôtre et n'est visible que de vous |
 | Demandes de support | le message que vous rédigez, l'adresse de la personne qui l'envoie, la durée d'accès choisie, l'intervenant de HERC SI qui la prend en charge, les dates, et le compte rendu d'intervention | vous assister à votre demande, et garder la trace de chaque accès ouvert à HERC SI |
 
@@ -89,6 +89,9 @@ Aucune donnée n'est vendue, louée ni cédée. La télémétrie que le logiciel
 | Journaux techniques du serveur | **12 mois**, puis suppression automatique |
 | Journal des erreurs de l'application (message, emplacement dans le code, nombre d'occurrences), conservé sur le serveur et lu par l'exploitant | **90 jours** après la dernière occurrence, puis suppression automatique |
 | Journal de vos consultations | **90 jours**, puis suppression automatique |
+| Journal de l'assistant intégré | **12 mois**, puis suppression automatique |
+| Conversation avec l'assistant | le temps de la session : effacée à la déconnexion, par « Nouvelle conversation » ou à la désactivation de l'assistant |
+| Enregistrement d'une question dictée | non conservé par HERC SI : transmis pour transcription, puis supprimé |
 | Demandes de support et leurs comptes rendus | aussi longtemps que le compte de l'entreprise ; supprimées avec elle |
 | Demandes de réinitialisation de mot de passe | quelques heures, jusqu'à expiration du lien |
 
@@ -128,9 +131,7 @@ La page d'inscription demande au navigateur un court calcul anti-robot (ALTCHA, 
 
 Aucun cookie publicitaire ni de mesure d'audience n'est utilisé sur l'application.
 
-:::warning Site de documentation
-Le site de documentation comporte un code de mesure d'audience hérité du projet amont, prévu pour être chargé par l'hébergeur du site d'origine. Son sort sur le domaine de HERC SI n'est pas tranché. **S'il devait être activé, cette section devrait être révisée et un recueil de consentement mis en place.**
-:::
+Le site de documentation (`augias.herc-si.fr`) ne dépose aucun cookie et ne charge aucun outil de mesure d'audience ni aucun script tiers ; sa recherche s'exécute dans votre navigateur. Si un outil de mesure y était ajouté, cette section serait révisée et votre consentement recueilli au préalable.
 
 ## 9. Modification
 
