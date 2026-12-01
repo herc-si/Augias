@@ -79,6 +79,7 @@ final readonly class SuperPdpConnector
         private UrlGeneratorInterface $urlGenerator,
         private ClockInterface $clock,
         private LoggerInterface $logger,
+        private SuperPdpAccessTokens $accessTokens,
     ) {
     }
 
@@ -208,6 +209,16 @@ final readonly class SuperPdpConnector
 
         if (! $authorization instanceof SuperPdpAuthorization) {
             return null;
+        }
+
+        // The session first, while the tokens still open it: SUPER PDP's
+        // advice for an account leaving the software (01/12/2026).
+        if ($this->application->isConfigured() && null !== $authorization->getRefreshToken()) {
+            try {
+                $this->client->deleteSession($this->accessTokens->accessToken($setting->getSettings()));
+            } catch (SuperPdpApiException $e) {
+                $this->logger->warning('Could not end the SUPER PDP session.', ['exception' => $e]);
+            }
         }
 
         $sealed = $authorization->getRefreshToken();

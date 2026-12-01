@@ -100,12 +100,12 @@ final class CompanyClosureListenerTest extends KernelTestCase
 
     public function testTheConnectionIsRevokedBeforeTheCompanyGoes(): void
     {
-        $revoked = [];
+        $calls = [];
         self::getContainer()->set(SuperPdpApplication::class, new SuperPdpApplication('app-id', 'app-secret'));
-        self::getContainer()->set(SuperPdpClient::class, new SuperPdpClient(new MockHttpClient(static function (string $method, string $url, array $options) use (&$revoked): MockResponse {
+        self::getContainer()->set(SuperPdpClient::class, new SuperPdpClient(new MockHttpClient(static function (string $method, string $url, array $options) use (&$calls): MockResponse {
             $body = [];
             parse_str((string) ($options['body'] ?? ''), $body);
-            $revoked[] = [$url, $body['token'] ?? null];
+            $calls[] = [$method, $url, $body['token'] ?? null];
 
             return new MockResponse('');
         })));
@@ -113,9 +113,13 @@ final class CompanyClosureListenerTest extends KernelTestCase
 
         $this->listener()->onPurging(new CompanyPurging($this->company));
 
-        self::assertCount(1, $revoked);
-        self::assertStringEndsWith('/oauth2/revoke', (string) $revoked[0][0]);
-        self::assertSame('stored-refresh', $revoked[0][1]);
+        // The session ended, as SUPER PDP advises, then the refresh token revoked.
+        self::assertCount(2, $calls);
+        self::assertSame('DELETE', $calls[0][0]);
+        self::assertStringEndsWith('/v1.beta/oauth2_sessions/me', (string) $calls[0][1]);
+        self::assertSame('POST', $calls[1][0]);
+        self::assertStringEndsWith('/oauth2/revoke', (string) $calls[1][1]);
+        self::assertSame('stored-refresh', $calls[1][2]);
     }
 
     private function connect(): void

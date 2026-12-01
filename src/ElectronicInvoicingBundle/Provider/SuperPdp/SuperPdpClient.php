@@ -334,6 +334,22 @@ final readonly class SuperPdpClient
      *
      * @throws SuperPdpApiException
      */
+    /**
+     * Ends the OAuth session of the account this token belongs to: SUPER PDP's
+     * advice for an account leaving the software (support, 01/12/2026),
+     * besides revoking the refresh token.
+     */
+    public function deleteSession(string $accessToken): void
+    {
+        try {
+            $this->httpClient->request('DELETE', self::BASE_URL . '/v1.beta/oauth2_sessions/me', [
+                'auth_bearer' => $accessToken,
+            ])->getContent();
+        } catch (ExceptionInterface $e) {
+            throw new SuperPdpApiException('Could not end the SUPER PDP session: ' . $e->getMessage(), previous: $e);
+        }
+    }
+
     public function getSession(string $accessToken): array
     {
         return $this->request('GET', '/v1.beta/oauth2_sessions/me', [
