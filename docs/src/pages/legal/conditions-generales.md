@@ -5,7 +5,7 @@ description: Conditions générales d'utilisation et de vente du service héberg
 
 # Conditions générales d'utilisation et de vente
 
-Dernière mise à jour : 26 novembre 2026
+Dernière mise à jour : 1er décembre 2026
 
 :::warning À compléter avant publication
 Ce document est un projet rédigé à partir du fonctionnement réel de l'application. Les mentions **[À COMPLÉTER]** attendent des informations ou des décisions de HERC SI, et l'ensemble doit être relu par un juriste avant d'engager HERC SI.
@@ -39,7 +39,7 @@ Le Client informe sans délai le Prestataire de tout accès non autorisé dont i
 
 ## 5. Plans, quotas et évolutions
 
-Le service est proposé par plans. Chaque plan ouvre un ensemble de fonctionnalités et de quotas, notamment : nombre de clients, factures par mois, sièges d'équipe, nombre de sociétés couvertes, devis, paiements en ligne, factures récurrentes, relances automatiques, multidevise, marque blanche, accès à l'API REST, accès MCP, questions à l'assistant intégré par mois, champs et gabarits sur mesure, ainsi que la facturation électronique.
+Le service est proposé par plans. Chaque plan ouvre un ensemble de fonctionnalités et de quotas, notamment : nombre de clients, factures par mois, sièges d'équipe, nombre de sociétés couvertes, devis, paiements en ligne, factures récurrentes, relances automatiques, multidevise, marque blanche, accès à l'API REST, accès MCP, questions à l'assistant intégré par mois, champs et gabarits sur mesure, demandes de support (article 10), ainsi que la facturation électronique.
 
 Les tarifs en vigueur sont les suivants (TVA non applicable, article 7) :
 
@@ -62,6 +62,10 @@ Le Prestataire peut faire évoluer les plans et leurs tarifs. Toute évolution d
 
 Le service s'ouvre par une période d'essai gratuite de **trente jours**, sur le plan d'entrée de gamme, sans moyen de paiement à fournir. Elle n'est accordée qu'une fois par utilisateur : une entreprise créée ensuite par le même utilisateur choisit directement un plan payant. À son terme, l'accès est suspendu jusqu'à la souscription d'un plan payant.
 
+Pendant la période d'essai, tant qu'aucun moyen de paiement n'a été enregistré, la connexion à la plateforme de facturation électronique n'est pas ouverte : elle le devient dès la souscription d'un plan.
+
+Le Prestataire peut, par un lien d'invitation, ouvrir une période d'essai d'une autre durée ou sur un autre plan, ou offrir au Client une période gratuite qui repousse sa prochaine échéance. Le motif en est indiqué sur la page **Abonnement**. Ces gestes ne créent aucun droit à leur renouvellement.
+
 La suspension ne supprime pas les données : elle bloque l'accès à l'application. Le Client conserve le droit d'en demander l'export dans les conditions de l'article 10.
 
 ## 7. Prix, facturation et paiement
@@ -74,11 +78,11 @@ Les paiements sont traités par **Stripe**, prestataire de services de paiement.
 
 Chaque paiement donne lieu à une **facture émise par le Prestataire**, adressée par courriel au Client et, lorsque la réglementation l'exige, transmise sous forme de facture électronique.
 
-Le passage à un plan supérieur en cours de période prend effet immédiatement et donne lieu à la facturation, au prorata du temps restant, de la différence de prix ; il en va de même du passage d'un abonnement mensuel à l'abonnement annuel du même plan. Le passage à un plan inférieur, comme celui d'un abonnement annuel à l'abonnement mensuel, prend effet au terme de la période en cours.
+Tout changement de plan en cours de période prend effet immédiatement et donne lieu à un calcul au prorata du temps restant. Le passage à un plan supérieur, ou d'un abonnement mensuel à l'abonnement annuel, est facturé aussitôt pour la différence de prix. Le passage à un plan inférieur, ou d'un abonnement annuel à l'abonnement mensuel, fait naître au profit du Client un crédit correspondant à la part non utilisée, qui est déduit de ses factures suivantes ; il ne donne pas lieu à remboursement.
 
 Conformément à l'article L441-10 du code de commerce, tout retard de paiement entraîne de plein droit des pénalités calculées au taux d'intérêt de la Banque centrale européenne majoré de dix points, ainsi qu'une indemnité forfaitaire pour frais de recouvrement de quarante euros, sans qu'un rappel soit nécessaire.
 
-En cas de défaut de paiement persistant après mise en demeure restée sans effet pendant quinze jours, le Prestataire peut suspendre l'accès au service. La suspension ne dispense pas du paiement des sommes dues.
+Lorsqu'un paiement échoue, le Client en est averti par un bandeau dans l'application, qui reste accessible, et le prestataire de paiement procède à de nouvelles tentatives. Le Client peut régulariser à tout moment depuis l'espace de facturation de son compte. Si le paiement n'est pas régularisé au terme de ces tentatives, l'abonnement prend fin et l'accès au service est suspendu ; les données sont alors conservées dans les conditions de l'article 10. La suspension ne dispense pas du paiement des sommes dues.
 
 ## 8. Durée et résiliation
 
@@ -106,7 +110,7 @@ Le Client peut à tout moment demander depuis l'application un **export complet 
 
 À la fin du contrat, quelle qu'en soit la cause, les données sont conservées pendant **quatre-vingt-dix jours** afin de permettre au Client d'en demander l'export, puis supprimées définitivement des systèmes de production, après remise de l'archive de fermeture décrite ci-dessous. Ce délai laisse le temps de récupérer une comptabilité, y compris lorsque la fin du contrat n'a pas été voulue par le Client. Le Prestataire ne conserve pas les données au-delà : il n'est soumis à aucune obligation légale de les garder pour le compte du Client. Les sauvegardes s'effacent selon leur propre cycle, décrit dans la [politique de confidentialité](./politique-de-confidentialite.md).
 
-**Support.** À la demande du Client, formulée depuis l'application par le propriétaire ou un administrateur de l'entreprise, le Prestataire peut consulter les données de l'entreprise pour l'aider. Cet accès est limité à la lecture, borné à la durée choisie par le Client, révocable à tout moment, et s'effectue sous l'identité de l'intervenant du Prestataire, jamais sous celle d'un utilisateur du Client. Il ne vaut pas mandat : le Prestataire ne modifie, n'envoie ni n'exporte aucune donnée, et le Client demeure seul responsable des suites qu'il donne aux constats de l'intervention, conformément à l'article 9. L'intervention se clôt par un compte rendu ; ses conditions sont détaillées dans la [politique de confidentialité](./politique-de-confidentialite.md). Le Prestataire s'efforce de répondre aux demandes de support dans un délai de **deux jours ouvrés** ; ce délai est indicatif et n'est pas garanti.
+**Support.** Lorsque le plan souscrit le comprend (article 5), et à la demande du Client, formulée depuis l'application par le propriétaire ou un administrateur de l'entreprise, le Prestataire peut consulter les données de l'entreprise pour l'aider. Cet accès est limité à la lecture, borné à la durée choisie par le Client, révocable à tout moment, et s'effectue sous l'identité de l'intervenant du Prestataire, jamais sous celle d'un utilisateur du Client. Il ne vaut pas mandat : le Prestataire ne modifie, n'envoie ni n'exporte aucune donnée, et le Client demeure seul responsable des suites qu'il donne aux constats de l'intervention, conformément à l'article 9. L'intervention se clôt par un compte rendu ; ses conditions sont détaillées dans la [politique de confidentialité](./politique-de-confidentialite.md). Le Prestataire s'efforce de répondre aux demandes de support dans un délai de **deux jours ouvrés** ; ce délai est indicatif et n'est pas garanti.
 
 **Assistant intégré.** Le service comprend un assistant qui répond aux questions des utilisateurs à partir des données de leur entreprise et peut leur proposer des modifications : créer ou modifier des devis, des factures, des fiches clients ou des articles du catalogue, envoyer un document ou enregistrer un paiement. L'assistant est **désactivé par défaut**. Seul le propriétaire de l'entreprise peut l'activer, après avoir été informé dans l'application que les questions, et les données de l'entreprise nécessaires pour y répondre, sont transmises au service d'intelligence artificielle de Scaleway SAS, en France. **Cette activation vaut autorisation du recours à ce sous-traitant ultérieur pour l'entreprise concernée**, au sens de l'annexe de la [politique de confidentialité](./politique-de-confidentialite.md). Le propriétaire peut désactiver l'assistant à tout moment ; plus aucune donnée n'est alors transmise. Aucune modification n'est faite sans que l'utilisateur ait confirmé celle que l'assistant lui présente, et l'assistant n'agit que dans les limites des droits de cet utilisateur dans l'entreprise. Le nombre de questions par mois dépend du plan souscrit (article 5). Le Prestataire tient un journal de l'usage de l'assistant (auteur, date, outils appelés, modifications proposées, confirmées ou annulées), sans conserver les questions ni les réponses.
 
@@ -138,7 +142,7 @@ Aucune de ces limitations ne joue à l'égard des obligations que la loi rend im
 
 ## 13. Sous-traitance et évolution du service
 
-Le Prestataire peut recourir à des sous-traitants pour l'hébergement, l'envoi des courriers électroniques, l'encaissement des paiements, le suivi des erreurs, la protection contre les inscriptions automatisées et le traitement par intelligence artificielle des questions posées à l'assistant intégré, lorsque le propriétaire de l'entreprise l'a activé. Leur liste à jour figure dans la [politique de confidentialité](./politique-de-confidentialite.md).
+Le Prestataire peut recourir à des sous-traitants pour l'hébergement, l'envoi des courriers électroniques, l'encaissement des paiements, la transmission et la réception des factures électroniques lorsque le Client connecte son compte, et le traitement par intelligence artificielle des questions posées à l'assistant intégré, lorsque le propriétaire de l'entreprise l'a activé. Le suivi des erreurs et la protection contre les inscriptions automatisées sont assurés par le service lui-même, sans prestataire extérieur. Leur liste à jour figure dans la [politique de confidentialité](./politique-de-confidentialite.md).
 
 Le Prestataire peut faire évoluer le service. Aucune évolution ne peut supprimer une fonctionnalité substantielle du plan souscrit sans que le Client en soit informé dans les conditions de l'article 5.
 
