@@ -78,7 +78,7 @@ Les paiements sont traités par **Stripe**, prestataire de services de paiement.
 
 Chaque paiement donne lieu à une **facture émise par le Prestataire**, adressée par courriel au Client et, lorsque la réglementation l'exige, transmise sous forme de facture électronique.
 
-Tout changement de plan en cours de période prend effet immédiatement et donne lieu à un calcul au prorata du temps restant. Le passage à un plan supérieur, ou d'un abonnement mensuel à l'abonnement annuel, est facturé aussitôt pour la différence de prix. Le passage à un plan inférieur, ou d'un abonnement annuel à l'abonnement mensuel, fait naître au profit du Client un crédit correspondant à la part non utilisée, qui est déduit de ses factures suivantes ; il ne donne pas lieu à remboursement.
+Le passage à un plan supérieur en cours de période, ou d'un abonnement mensuel à l'abonnement annuel, prend effet immédiatement et donne lieu à la facturation aussitôt, au prorata du temps restant, de la différence de prix. Le passage à un plan inférieur, ou d'un abonnement annuel à l'abonnement mensuel, prend effet au terme de la période déjà payée : le Client conserve son plan jusqu'à cette date, le nouveau prix s'applique à l'échéance suivante, et aucun remboursement ni crédit n'est dû. Le Client peut annuler ce changement depuis son compte jusqu'à cette date.
 
 Conformément à l'article L441-10 du code de commerce, tout retard de paiement entraîne de plein droit des pénalités calculées au taux d'intérêt de la Banque centrale européenne majoré de dix points, ainsi qu'une indemnité forfaitaire pour frais de recouvrement de quarante euros, sans qu'un rappel soit nécessaire.
 
