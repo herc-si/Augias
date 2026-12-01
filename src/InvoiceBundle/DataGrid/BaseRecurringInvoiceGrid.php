@@ -79,7 +79,7 @@ abstract class BaseRecurringInvoiceGrid extends Grid
             StringColumn::new('status')
                 ->label('invoice.grid.status')
                 ->twigFunction('invoice_label')
-                ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (RecurringInvoiceStatus $s) => [$s->value, $s->name], RecurringInvoiceStatus::cases()), 1, 0))->multiple()),
+                ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (RecurringInvoiceStatus $s): array => [$s->value, 'status.' . $s->value], RecurringInvoiceStatus::cases()), 1, 0))->multiple()),
             MoneyColumn::new('total')
                 ->label('invoice.grid.total')
                 ->formatValue(function (float | BigNumber $value, RecurringInvoice $invoice): Money {

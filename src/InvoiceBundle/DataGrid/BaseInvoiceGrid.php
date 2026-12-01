@@ -71,7 +71,7 @@ abstract class BaseInvoiceGrid extends Grid
             StringColumn::new('status')
                 ->label('invoice.grid.status')
                 ->twigFunction('invoice_label')
-                ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (InvoiceStatus $s) => [$s->value, $s->getLabel()], InvoiceStatus::cases()), 1, 0))->multiple()),
+                ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (InvoiceStatus $s): array => [$s->value, 'status.' . $s->value], InvoiceStatus::cases()), 1, 0))->multiple()),
             MoneyColumn::new('total')
                 ->label('invoice.grid.total')
                 ->formatValue(fn (BigNumber $value, Invoice $invoice) => new Money((string) $value, $invoice->getClient()?->getCurrency())),

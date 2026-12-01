@@ -69,7 +69,7 @@ abstract class BaseQuoteGrid extends Grid
             StringColumn::new('status')
                 ->label('quote.grid.status')
                 ->twigFunction('quote_label')
-                ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (QuoteStatus $s) => [$s->value, $s->name], QuoteStatus::cases()), 1, 0))->multiple()),
+                ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (QuoteStatus $s): array => [$s->value, 'status.' . $s->value], QuoteStatus::cases()), 1, 0))->multiple()),
             StringColumn::new('id')
                 ->label('quote.grid.activity')
                 // Where the quote stands with its client: sent, opened,

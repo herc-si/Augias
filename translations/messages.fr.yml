@@ -1660,6 +1660,7 @@ datagrid:
         label: Exporter
         subtitle: 'Choisissez un format pour télécharger les résultats filtrés.'
     filter:
+        choose: 'Choisir une valeur'
         remove: 'Cliquer pour supprimer'
     filters: Filtres
     flash:

@@ -79,7 +79,7 @@ final class PaymentsGrid extends Grid
             StringColumn::new('status')
                 ->label('payment.grid.status')
                 ->twigFunction('payment_label')
-                ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (PaymentStatus $s) => [$s->value, $s->getLabel()], PaymentStatus::cases()), 1, 0))->multiple()),
+                ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (PaymentStatus $s): array => [$s->value, 'status.' . $s->value], PaymentStatus::cases()), 1, 0))->multiple()),
             DateTimeColumn::new('completed')
                 ->label('payment.grid.completed_date')
                 ->width('long')

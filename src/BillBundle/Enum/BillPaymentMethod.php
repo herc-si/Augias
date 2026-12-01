@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Augias\BillBundle\Enum;
 
+use Augias\AccountingBundle\Enum\SettlementMethod;
+
 /**
  * How a {@see \Augias\BillBundle\Entity\BillPayment} was actually paid —
  * a small, purpose-built set for a manually-recorded outgoing payment, unlike
@@ -27,6 +29,16 @@ enum BillPaymentMethod: string
     case CreditCard = 'credit_card';
     case Cash = 'cash';
     case Other = 'other';
+
+    /**
+     * The words shown for it. The same five ways as the books' settlement
+     * methods, whose translations they share: getLabel() was shown as is, in
+     * English, in the payment form and list of a purchase bill.
+     */
+    public function translationKey(): string
+    {
+        return SettlementMethod::fromBillPaymentMethod($this)->translationKey();
+    }
 
     public function getLabel(): string
     {
