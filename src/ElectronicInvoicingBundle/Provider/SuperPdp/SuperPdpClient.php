@@ -451,8 +451,11 @@ final readonly class SuperPdpClient
             // the fields the API docs call out as optional on the overview shape
             // and comes back null unless separately expanded — confirmed against
             // a real received invoice during testing: `expand[]=en_invoice` alone
-            // silently omitted the seller identity entirely.
-            'expand' => ['en_invoice', 'en_invoice.seller'],
+            // silently omitted the seller identity entirely. The same goes for
+            // the invoice a credit note corrects (BT-25), which ties it to the
+            // purchase it takes back: left out of the listing unless asked for
+            // (sandbox, 01/12/2026), though the invoice itself carries it.
+            'expand' => ['en_invoice', 'en_invoice.seller', 'en_invoice.preceding_invoice_references'],
         ];
 
         if ($startingAfterId !== null) {
