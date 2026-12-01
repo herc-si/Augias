@@ -1,6 +1,6 @@
 ---
 title: Recording supplier invoices
-description: Record the invoices your suppliers send you, typed in or read from their Factur-X file.
+description: Record the invoices and credit notes your suppliers send you, typed in or read from their Factur-X file.
 sidebar_position: 6
 ---
 
@@ -29,12 +29,43 @@ A PDF without embedded data, such as a scan or a photo of a receipt, cannot be r
 
 Fill in the form: the supplier (pick one or type a new name), the invoice number and dates, the total and, if you charge VAT, the VAT amount and whether it is goods or services.
 
+## Supplier credit notes
+
+A credit note from your supplier cancels all or part of a purchase. It is recorded like an invoice, with the `Kind` `Credit note`, and shows in the same list.
+
+### What Augias does on its own
+
+A credit note received through the electronic invoicing platform names the invoice it corrects. Augias finds the matching purchase and sets the credit note against it, whether the credit note arrives before or after the invoice:
+
+- **the purchase is not paid yet**: its balance goes down by the credit note. When nothing is left to pay, the purchase is `Settled by credit note`: you do not pay an invoice the supplier took back;
+- **the purchase is paid already**: the credit note stays to use, since the supplier owes you the money;
+- **the credit note is more than is still owed**: the purchase is settled, and the rest of the credit note stays to use.
+
+A credit note imported from its Factur-X, or typed in with its `Purchase corrected`, is set against it the same way once confirmed.
+
+### Using a credit note
+
+On the page of a credit note not used up, the `Use the credit note` box offers two choices:
+
+1. `Set against a purchase`: pick a purchase from this supplier still to pay, and the amount. The purchase's balance goes down by as much.
+2. `Refunded by the supplier`: the supplier paid you back. Give the amount and the date.
+
+When nothing is left, the credit note is `Settled`. The `Use of the credit note` box lists what was done; the purchase's page lists the credit notes set against it.
+
+### In your books
+
+- Setting a credit note against a purchase writes nothing: the purchase is simply paid less, and that payment is what counts.
+- A refund goes into the purchase register as money coming in, with the credit note's share of VAT, which is no longer deductible.
+- When the purchase's VAT was deducted on receipt (goods, or a supplier who opted for debits), the credit note takes its share of VAT back on its own date.
+
+When a quarter takes back more VAT than it deducts, the VAT return shows it as `VAT deducted before, to pay back`.
+
+:::info
+Credit notes received before this release, left among the documents received, are filed by your host. They name no invoice: set them against a purchase yourself from their page.
+:::
+
 ## Troubleshooting
 
 ### `This file holds no readable Factur-X invoice`
 
 The PDF carries no invoice data. Ask your supplier whether they can send Factur-X, which becomes the rule for French businesses in September 2027, or type the invoice in.
-
-### `This file is a supplier credit note`
-
-Supplier credit notes are not handled yet. Record the refund as a negative entry in your books, or lower the corresponding bill.

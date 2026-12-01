@@ -225,9 +225,10 @@ With `mcp:finance` **and** `mcp:write`, and the role that may write in the books
 | `record_payment`               | Record an offline payment against an invoice and transition it to paid.                       |
 | `add_contact`                  | Add a contact (email + optional name) to an existing client.                                  |
 | `send_invoice_reminder`        | Email a manual reminder for an invoice to its contacts.                                       |
-| `create_bill`                  | Enter a purchase (supplier invoice) as a draft: existing or new supplier, total and VAT, dates, the supplier's invoice number. |
+| `create_bill`                  | Enter a purchase (supplier invoice) as a draft: existing or new supplier, total and VAT, dates, the supplier's invoice number. Also a supplier credit note, with the purchase it corrects. |
 | `apply_bill_transition`        | Apply a transition to a purchase (`confirm`, `cancel`, `reopen`, `archive`, `edit`).          |
 | `record_bill_payment`          | Record a payment to the supplier; the purchase is marked paid once settled.                   |
+| `use_supplier_credit_note`     | Use a supplier credit note: set it against one of the supplier's purchases still to pay, or record its refund. |
 | `create_bill_from_received_invoice` | Turn an invoice received on the platform into a purchase.                                |
 | `respond_to_received_invoice`  | Answer the supplier: invoice accepted, disputed or refused (the last two with a reason code). |
 | `update_invoice`               | Change a draft invoice (dates, subject, terms, discount, lines, contacts, taxes). An issued invoice is corrected by a credit note. |
