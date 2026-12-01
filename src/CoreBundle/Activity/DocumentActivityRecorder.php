@@ -18,6 +18,7 @@ use Augias\CoreBundle\Entity\DocumentActivity;
 use Augias\CoreBundle\Enum\DocumentActivityType;
 use Augias\CoreBundle\Journal\Journalled;
 use Augias\CoreBundle\Storage\StoredDocument;
+use Augias\UserBundle\Entity\Membership;
 use Augias\UserBundle\Entity\User;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -52,6 +53,19 @@ final readonly class DocumentActivityRecorder
     }
 
     /**
+     * Who acts for the company: the signed-in user, if they belong to it. A
+     * browser signed in to another company that opens the client's link and
+     * answers there is the client, not that user, whom the company's history
+     * could not even show.
+     */
+    public function actor(Company $company): ?User
+    {
+        $user = $this->security->getUser();
+
+        return $user instanceof User && $user->getMembership($company) instanceof Membership ? $user : null;
+    }
+
+    /**
      * @param list<string> $recipients
      */
     public function record(
@@ -78,7 +92,7 @@ final readonly class DocumentActivityRecorder
 
         // What the client did is not done by whoever happens to be logged in:
         // the link is opened without an account.
-        $user = $type->byClient() ? null : $this->security->getUser();
+        $user = $type->byClient() ? null : $this->actor($company);
 
         $this->entityManager->getConnection()->insert(
             DocumentActivity::TABLE_NAME,

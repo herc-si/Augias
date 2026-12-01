@@ -39,7 +39,11 @@ use Augias\QuoteBundle\Mailer\QuoteMailer;
 use Augias\QuoteBundle\Model\Graph;
 use Augias\QuoteBundle\Test\Factory\QuoteFactory;
 use Augias\UserBundle\Test\Factory\UserFactory;
+use DateTimeImmutable;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,6 +51,7 @@ use Symfony\Component\Mailer\Event\FailedMessageEvent;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Workflow\WorkflowInterface;
 use Twig\Environment;
 use function array_map;
@@ -184,6 +189,35 @@ final class DocumentActivityTest extends KernelTestCase
 
         self::assertIsArray($response);
         self::assertSame($invoice->getId()->toString(), $response['invoice']->getId()->toString());
+    }
+
+    /**
+     * Someone taken off the company: the history still shows what they did,
+     * without their name, instead of failing the page.
+     */
+    public function testTheHistoryOutlivesAUserTheCompanyNoLongerSees(): void
+    {
+        $quote = $this->createQuote(QuoteStatus::Pending);
+        $stranger = UserFactory::createOne(['companies' => [CompanyFactory::createOne(['name' => 'Elsewhere'])]]);
+        self::getContainer()->get(CompanySelector::class)->switchCompany($this->company->getId());
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        self::assertInstanceOf(EntityManagerInterface::class, $em);
+        $em->getConnection()->insert(DocumentActivity::TABLE_NAME, [
+            'id' => new Ulid(),
+            'company_id' => $this->company->getId(),
+            'kind' => RecordKind::Quote->value,
+            'record_id' => $quote->getId(),
+            'type' => DocumentActivityType::Status->value,
+            'occurred_at' => new DateTimeImmutable(),
+            'user_id' => $stranger->getId(),
+        ], ['id' => UlidType::NAME, 'company_id' => UlidType::NAME, 'record_id' => UlidType::NAME, 'occurred_at' => Types::DATETIME_IMMUTABLE, 'user_id' => UlidType::NAME]);
+        $em->clear();
+
+        $steps = $this->history($quote, DocumentActivityType::Status);
+
+        self::assertCount(1, $steps);
+        self::assertNull($steps[0]->getUser());
     }
 
     public function testTheCompanysOwnUsersAreSentInsideTheApp(): void

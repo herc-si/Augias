@@ -18,7 +18,6 @@ use Augias\CoreBundle\Enum\DocumentActivityType;
 use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\QuoteBundle\Entity\Quote;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Workflow\Event\CompletedEvent;
 use function in_array;
@@ -44,7 +43,6 @@ final readonly class DocumentStatusActivityListener
 
     public function __construct(
         private DocumentActivityRecorder $recorder,
-        private Security $security,
     ) {
     }
 
@@ -63,11 +61,11 @@ final readonly class DocumentStatusActivityListener
             return;
         }
 
-        if (null === $this->security->getUser() && in_array($transition, self::ANSWERED_BY_CLIENT, true)) {
+        if (! $document instanceof Quote && ! $document instanceof Invoice && ! $document instanceof CreditNote) {
             return;
         }
 
-        if (! $document instanceof Quote && ! $document instanceof Invoice && ! $document instanceof CreditNote) {
+        if (null === $this->recorder->actor($document->getCompany()) && in_array($transition, self::ANSWERED_BY_CLIENT, true)) {
             return;
         }
 
