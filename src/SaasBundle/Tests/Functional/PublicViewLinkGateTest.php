@@ -18,6 +18,7 @@ use Augias\ClientBundle\Test\Factory\ContactFactory;
 use Augias\CoreBundle\Action\ViewBilling;
 use Augias\CoreBundle\Activity\DocumentActivityRecorder;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Templates\BillingTemplateResolver;
@@ -80,7 +81,6 @@ final class PublicViewLinkGateTest extends KernelTestCase
             ->willReturn(false);
 
         return new ViewBilling(
-            $container->get('doctrine'),
             $authChecker,
             $this->createStub(RouterInterface::class),
             $container->get(CompanySelector::class),
@@ -89,6 +89,7 @@ final class PublicViewLinkGateTest extends KernelTestCase
             $gate,
             $container->get(BillingTemplateResolver::class),
             $container->get(DocumentActivityRecorder::class),
+            $container->get(PublicDocumentLocator::class),
         );
     }
 

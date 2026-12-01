@@ -16,12 +16,12 @@ namespace Augias\PaymentBundle\Action;
 use const FILTER_VALIDATE_BOOLEAN;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\CashRegisterGateInterface;
 use Augias\CoreBundle\Response\FlashResponse;
 use Augias\CoreBundle\Traits\SaveableTrait;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Model\Graph;
-use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\InvoiceBundle\Service\CreditNoteApplier;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Entity\PaymentMethod;
@@ -78,7 +78,7 @@ final class Prepare
         private readonly RegistryInterface $payum,
         private readonly RouterInterface $router,
         private readonly CompanySelector $companySelector,
-        private readonly InvoiceRepository $invoiceRepository,
+        private readonly PublicDocumentLocator $documents,
         private readonly CashRegisterGateInterface $cashRegister,
         private readonly ?CreditNoteApplier $creditNoteApplier = null,
     ) {
@@ -90,14 +90,18 @@ final class Prepare
     #[Template('@AugiasPayment/Payment/create.html.twig')]
     public function __invoke(Request $request, string $uuid): array | Response | null
     {
-        $invoice = $this->invoiceRepository->findOneBy(['uuid' => $uuid]);
+        $working = $this->companySelector->getCompany();
+        $invoice = $this->documents->find(Invoice::class, $uuid);
 
         if (! $invoice instanceof Invoice) {
             throw new NotFoundHttpException();
         }
 
+        // Paying from inside the app is for the invoice's own company: signed
+        // in to another one, this is the client's page like for anyone else.
         try {
-            $isAuthenticated = $this->authorization->isGranted('IS_AUTHENTICATED_REMEMBERED');
+            $isAuthenticated = $working?->equals($invoice->getCompany()->getId()) === true
+                && $this->authorization->isGranted('IS_AUTHENTICATED_REMEMBERED');
         } catch (AuthenticationCredentialsNotFoundException) {
             $isAuthenticated = false;
         }

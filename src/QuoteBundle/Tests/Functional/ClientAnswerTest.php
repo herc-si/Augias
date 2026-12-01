@@ -15,20 +15,24 @@ namespace Augias\QuoteBundle\Tests\Functional;
 
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\ClientBundle\Test\Factory\ContactFactory;
+use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\DocumentActivity;
 use Augias\CoreBundle\Enum\DocumentActivityType;
 use Augias\CoreBundle\Enum\RecordKind;
 use Augias\CoreBundle\Repository\DocumentActivityRepository;
 use Augias\CoreBundle\Storage\DocumentStorage;
+use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\QuoteBundle\Action\ClientAnswer;
 use Augias\QuoteBundle\Email\QuoteAcceptedEmail;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\QuoteBundle\Enum\QuoteStatus;
 use Augias\QuoteBundle\Test\Factory\QuoteFactory;
+use Augias\UserBundle\Test\Factory\UserFactory;
 use Carbon\CarbonImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Bridge\Twig\Mime\NotificationEmail;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Mailer\Event\MessageEvent;
@@ -104,6 +108,56 @@ final class ClientAnswerTest extends WebTestCase
         $crawler = $this->client->followRedirect();
         self::assertStringContainsString('in the name of Paul Martin', $crawler->filter('[data-test="client-answer"]')->text());
         self::assertCount(0, $crawler->filter('[data-test="accept-form"]'));
+    }
+
+    /**
+     * The company hears of it without having asked to: the quote now waits
+     * for them.
+     */
+    public function testTheCompanyIsToldOfTheAnswer(): void
+    {
+        $quote = $this->createQuote();
+        UserFactory::createOne(['companies' => [$this->company], 'email' => 'owner@example.org']);
+
+        $this->answer($quote, ['answer' => 'accept', 'name' => 'Paul Martin', 'agree' => '1']);
+
+        $told = array_values(array_filter(
+            array_map(static fn (MessageEvent $event): object => $event->getMessage(), array_filter(self::getMailerEvents(), static fn (MessageEvent $event): bool => ! $event->isQueued())),
+            static fn (object $message): bool => $message instanceof NotificationEmail,
+        ));
+        self::assertCount(1, $told);
+        self::assertSame('owner@example.org', $told[0]->getTo()[0]->getAddress());
+        self::assertStringContainsString('accepted by', (string) $told[0]->getSubject());
+        self::assertStringContainsString((string) $quote->getQuoteId(), (string) $told[0]->getSubject());
+    }
+
+    /**
+     * The browser is signed in to another company (or another account): the
+     * link and the answer still reach the quote instead of a 404.
+     */
+    public function testTheClientAcceptsFromASessionInAnotherCompany(): void
+    {
+        $quote = $this->createQuote();
+        UserFactory::createOne(['companies' => [$this->company]]);
+
+        $other = CompanyFactory::createOne(['name' => 'Elsewhere']);
+        $this->client->loginUser(UserFactory::createOne(['companies' => [$other]]));
+        $selector = self::getContainer()->get(CompanySelector::class);
+        self::assertInstanceOf(CompanySelector::class, $selector);
+        $selector->switchCompany($other->getId());
+
+        $this->answer($quote, ['answer' => 'accept', 'name' => 'Paul Martin', 'agree' => '1']);
+
+        self::assertResponseRedirects('/view/quote/' . $quote->getUuid());
+        $quote = $this->reload($quote);
+        self::assertSame(QuoteStatus::Accepted, $quote->getStatus());
+
+        // The answer is the client's: not a step taken by the signed-in user,
+        // whom the quote's company could not even show in its history.
+        self::assertSame([], $this->history($quote, DocumentActivityType::Status, 'accept'));
+        foreach ($this->history($quote, DocumentActivityType::Sent) as $sent) {
+            self::assertNull($sent->getUser());
+        }
     }
 
     /**

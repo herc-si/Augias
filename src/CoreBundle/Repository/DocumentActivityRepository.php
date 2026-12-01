@@ -40,7 +40,12 @@ class DocumentActivityRepository extends EntityRepository
      */
     public function forDocument(RecordKind $kind, Ulid $recordId, int $limit = 50): array
     {
+        // Fetched with the entries: a user the company filter no longer sees
+        // (taken off the company) comes back as nobody, where a lazy proxy
+        // would fail the whole page when the history prints their name.
         return $this->createQueryBuilder('a')
+            ->leftJoin('a.user', 'u')
+            ->addSelect('u')
             ->andWhere('a.kind = :kind')
             ->andWhere('a.recordId = :record')
             ->setParameter('kind', $kind->value)

@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Action\DisbursementReceipt;
 
-use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\InvoiceBundle\Entity\DisbursementReceipt;
 use Augias\InvoiceBundle\Entity\Invoice;
@@ -33,7 +33,7 @@ final readonly class ClientDownload
 {
     public function __construct(
         private ManagerRegistry $doctrine,
-        private CompanySelector $companySelector,
+        private PublicDocumentLocator $documents,
         private EmailVerificationGateInterface $emailVerificationGate,
         private Download $download,
     ) {
@@ -41,15 +41,11 @@ final readonly class ClientDownload
 
     public function __invoke(string $uuid, string $id): Response
     {
-        $invoice = $this->doctrine->getRepository(Invoice::class)->findOneBy(['uuid' => $uuid]);
+        $invoice = $this->documents->find(Invoice::class, $uuid);
 
         if (! $invoice instanceof Invoice || $this->emailVerificationGate->isCompanyGated($invoice->getCompany())) {
             throw new NotFoundHttpException('No such document.');
         }
-
-        // The same step the client's copy takes: company-scoped reads only
-        // see this invoice's company from here on.
-        $this->companySelector->switchCompany($invoice->getCompany()->getId());
 
         $receipt = $this->doctrine->getRepository(DisbursementReceipt::class)->find($id);
 

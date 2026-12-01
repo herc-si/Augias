@@ -14,18 +14,19 @@ declare(strict_types=1);
 namespace Augias\QuoteBundle\Action;
 
 use Augias\CoreBundle\Activity\DocumentActivityRecorder;
-use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\CoreBundle\Enum\DocumentActivityType;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Storage\DocumentStorage;
 use Augias\CoreBundle\Templates\BillingTemplateChannel;
 use Augias\CoreBundle\Templates\BillingTemplateResolver;
+use Augias\NotificationBundle\Notification\NotificationManager;
 use Augias\QuoteBundle\Email\QuoteAcceptedEmail;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\QuoteBundle\Model\Graph;
+use Augias\QuoteBundle\Notification\QuoteClientAnswerNotification;
 use Augias\SettingsBundle\SystemConfig;
-use Doctrine\Persistence\ManagerRegistry;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -40,6 +41,7 @@ use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Workflow\WorkflowInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Throwable;
 use Twig\Environment;
 use function mb_strlen;
 use function mb_substr;
@@ -68,8 +70,7 @@ final readonly class ClientAnswer
     private const int REASON_LENGTH = 255;
 
     public function __construct(
-        private ManagerRegistry $doctrine,
-        private CompanySelector $companySelector,
+        private PublicDocumentLocator $documents,
         private EmailVerificationGateInterface $emailVerificationGate,
         private WorkflowInterface $quoteStateMachine,
         private DocumentActivityRecorder $activity,
@@ -84,6 +85,7 @@ final readonly class ClientAnswer
         private TranslatorInterface $translator,
         private SystemConfig $config,
         private LoggerInterface $logger,
+        private NotificationManager $notifications,
     ) {
     }
 
@@ -94,13 +96,11 @@ final readonly class ClientAnswer
 
     public function __invoke(Request $request, string $uuid): RedirectResponse
     {
-        $quote = $this->doctrine->getRepository(Quote::class)->findOneBy(['uuid' => $uuid]);
+        $quote = $this->documents->find(Quote::class, $uuid);
 
         if (! $quote instanceof Quote || $this->emailVerificationGate->isCompanyGated($quote->getCompany())) {
             throw new NotFoundHttpException('No such document.');
         }
-
-        $this->companySelector->switchCompany($quote->getCompany()->getId());
 
         $back = new RedirectResponse($this->urlGenerator->generate('_view_quote_external', ['uuid' => $uuid]));
 
@@ -167,6 +167,8 @@ final readonly class ClientAnswer
             $this->confirm($quote, $name, $proof->checksum, $pdf);
         }
 
+        $this->notifyCompany($quote, $answer, $name, $detail);
+
         return $this->flash($request, $back, 'success', self::ACCEPT === $answer ? 'quote.client_answer.flash.accepted' : 'quote.client_answer.flash.declined');
     }
 
@@ -209,5 +211,26 @@ final readonly class ClientAnswer
         }
 
         return $response;
+    }
+
+    /**
+     * The company hears of the answer: the quote now waits for them. Its
+     * failure must not undo an answer the client has already given.
+     */
+    private function notifyCompany(Quote $quote, string $answer, string $name, ?string $detail): void
+    {
+        try {
+            $this->notifications->sendNotification(new QuoteClientAnswerNotification([
+                'quote' => $quote,
+                'answer' => $answer,
+                'name' => self::ACCEPT === $answer ? $name : null,
+                'reason' => self::DECLINE === $answer ? $detail : null,
+            ]));
+        } catch (Throwable $e) {
+            $this->logger->error('Failed to tell the company of the client\'s answer', [
+                'quote' => (string) $quote->getId(),
+                'exception' => $e,
+            ]);
+        }
     }
 }

@@ -15,12 +15,12 @@ namespace Augias\PaymentBundle\Tests\Action;
 
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\CashRegisterGateInterface;
 use Augias\CoreBundle\Response\FlashResponse;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\InvoiceBundle\Model\Graph;
-use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
 use Augias\PaymentBundle\Action\Prepare;
 use Augias\PaymentBundle\Repository\PaymentMethodRepository;
@@ -42,7 +42,6 @@ final class PrepareTest extends KernelTestCase
 
     private function buildAction(
         PaymentMethodRepository $paymentMethodRepository,
-        InvoiceRepository $invoiceRepository,
         WorkflowInterface $invoiceStateMachine,
         AuthorizationCheckerInterface $authorizationChecker,
         RouterInterface $router,
@@ -57,7 +56,7 @@ final class PrepareTest extends KernelTestCase
             self::getContainer()->get(RegistryInterface::class),
             $router,
             self::getContainer()->get(CompanySelector::class),
-            $invoiceRepository,
+            self::getContainer()->get(PublicDocumentLocator::class),
             self::getContainer()->get(CashRegisterGateInterface::class),
         );
 
@@ -78,11 +77,6 @@ final class PrepareTest extends KernelTestCase
             'client' => $client,
             'status' => InvoiceStatus::Pending,
         ]);
-
-        $invoiceRepository = $this->createMock(InvoiceRepository::class);
-        $invoiceRepository->expects(self::once())
-            ->method('findOneBy')
-            ->willReturn($invoice);
 
         $paymentMethodRepository = $this->createMock(PaymentMethodRepository::class);
         $paymentMethodRepository->expects(self::once())
@@ -109,7 +103,6 @@ final class PrepareTest extends KernelTestCase
 
         $action = $this->buildAction(
             $paymentMethodRepository,
-            $invoiceRepository,
             $invoiceStateMachine,
             $authorizationChecker,
             $router,
@@ -140,11 +133,6 @@ final class PrepareTest extends KernelTestCase
             'status' => InvoiceStatus::Pending,
         ]);
 
-        $invoiceRepository = $this->createMock(InvoiceRepository::class);
-        $invoiceRepository->expects(self::once())
-            ->method('findOneBy')
-            ->willReturn($invoice);
-
         $paymentMethodRepository = $this->createMock(PaymentMethodRepository::class);
         $paymentMethodRepository->expects(self::once())
             ->method('getTotalMethodsConfigured')
@@ -170,7 +158,6 @@ final class PrepareTest extends KernelTestCase
 
         $action = $this->buildAction(
             $paymentMethodRepository,
-            $invoiceRepository,
             $invoiceStateMachine,
             $authorizationChecker,
             $router,
@@ -190,11 +177,6 @@ final class PrepareTest extends KernelTestCase
 
     public function testInvoiceNotFoundThrowsNotFoundException(): void
     {
-        $invoiceRepository = $this->createMock(InvoiceRepository::class);
-        $invoiceRepository->expects(self::once())
-            ->method('findOneBy')
-            ->willReturn(null);
-
         $paymentMethodRepository = $this->createStub(PaymentMethodRepository::class);
         $invoiceStateMachine = $this->createStub(WorkflowInterface::class);
         $authorizationChecker = $this->createStub(AuthorizationCheckerInterface::class);
@@ -202,7 +184,6 @@ final class PrepareTest extends KernelTestCase
 
         $action = $this->buildAction(
             $paymentMethodRepository,
-            $invoiceRepository,
             $invoiceStateMachine,
             $authorizationChecker,
             $router,
@@ -226,11 +207,6 @@ final class PrepareTest extends KernelTestCase
             'status' => InvoiceStatus::Paid,
         ]);
 
-        $invoiceRepository = $this->createMock(InvoiceRepository::class);
-        $invoiceRepository->expects(self::once())
-            ->method('findOneBy')
-            ->willReturn($invoice);
-
         $paymentMethodRepository = $this->createStub(PaymentMethodRepository::class);
 
         $invoiceStateMachine = $this->createMock(WorkflowInterface::class);
@@ -253,7 +229,6 @@ final class PrepareTest extends KernelTestCase
 
         $action = $this->buildAction(
             $paymentMethodRepository,
-            $invoiceRepository,
             $invoiceStateMachine,
             $authorizationChecker,
             $router,

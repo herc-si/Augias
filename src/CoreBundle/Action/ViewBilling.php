@@ -15,6 +15,7 @@ namespace Augias\CoreBundle\Action;
 
 use Augias\CoreBundle\Activity\DocumentActivityRecorder;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\CoreBundle\Enum\DocumentActivityType;
 use Augias\CoreBundle\Pdf\Generator;
@@ -23,7 +24,6 @@ use Augias\CoreBundle\Templates\BillingTemplateChannel;
 use Augias\CoreBundle\Templates\BillingTemplateResolver;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\QuoteBundle\Entity\Quote;
-use Doctrine\Persistence\ManagerRegistry;
 use InvalidArgumentException;
 use Mpdf\MpdfException;
 use Symfony\Bridge\Twig\Attribute\Template;
@@ -45,7 +45,6 @@ use Twig\Error\SyntaxError;
 class ViewBilling
 {
     public function __construct(
-        private readonly ManagerRegistry $registry,
         private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly RouterInterface $router,
         private readonly CompanySelector $companySelector,
@@ -54,6 +53,7 @@ class ViewBilling
         private readonly EmailVerificationGateInterface $emailVerificationGate,
         private readonly BillingTemplateResolver $templateResolver,
         private readonly DocumentActivityRecorder $activity,
+        private readonly PublicDocumentLocator $documents,
     ) {
     }
 
@@ -100,15 +100,17 @@ class ViewBilling
     }
 
     /**
-     * @param array{"repository": class-string, "route": string, "template": string, "uuid": string, "entity": string, "pdfTemplate": string} $options
+     * @param array{"repository": class-string<Invoice|Quote>, "route": string, "template": string, "uuid": string, "entity": string, "pdfTemplate": string} $options
      * @return array<string, mixed>|Response
      * @throws NotFoundHttpException|InvalidArgumentException|InvalidParameterException|MissingMandatoryParametersException|RouteNotFoundException|LoaderError|MpdfException|RuntimeError|SyntaxError
      */
     private function createResponse(Request $request, array $options): array | Response
     {
-        $repository = $this->registry->getRepository($options['repository']);
+        // The company the user is working in, before the link selects the
+        // document's own.
+        $working = $this->companySelector->getCompany();
 
-        $entity = $repository->findOneBy(['uuid' => $options['uuid']]);
+        $entity = $this->documents->find($options['repository'], $options['uuid']);
 
         if (! $entity instanceof Invoice && ! $entity instanceof Quote) {
             throw new NotFoundHttpException(sprintf('"%s" with id %s does not exist', ucfirst((string) $options['entity']), $options['uuid']));
@@ -118,16 +120,18 @@ class ViewBilling
             throw new NotFoundHttpException(sprintf('"%s" with id %s does not exist', ucfirst((string) $options['entity']), $options['uuid']));
         }
 
+        // Only when the document belongs to the company the user is working
+        // in: someone signed in elsewhere, in another company or another
+        // account, gets the client's page like anybody holding the link.
         try {
-            if ($this->authorizationChecker->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
+            if ($working?->equals($entity->getCompany()->getId())
+                && $this->authorizationChecker->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
                 return new RedirectResponse($this->router->generate($options['route'], ['id' => $entity->getId()]));
             }
         } catch (AuthenticationCredentialsNotFoundException) {
         }
 
         $entityId = $entity instanceof Invoice ? $entity->getInvoiceId() : $entity->getQuoteId();
-
-        $this->companySelector->switchCompany($entity->getCompany()->getId());
 
         $asPdf = 'pdf' === $request->getRequestFormat() && $this->pdfGenerator->canPrintPdf();
 
