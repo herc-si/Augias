@@ -326,18 +326,11 @@ final readonly class SuperPdpClient
     }
 
     /**
-     * The current OAuth2 session, notably `company_verification_status`:
-     * `verified`, `needs_review` or `failed`. The one route that still
-     * answers while the company is not verified — every other returns 403.
-     *
-     * @return array<string, mixed>
-     *
-     * @throws SuperPdpApiException
-     */
-    /**
      * Ends the OAuth session of the account this token belongs to: SUPER PDP's
      * advice for an account leaving the software (support, 01/12/2026),
      * besides revoking the refresh token.
+     *
+     * @throws SuperPdpApiException
      */
     public function deleteSession(string $accessToken): void
     {
@@ -350,6 +343,15 @@ final readonly class SuperPdpClient
         }
     }
 
+    /**
+     * The current OAuth2 session, notably `company_verification_status`:
+     * `verified`, `needs_review` or `failed`. The one route that still
+     * answers while the company is not verified — every other returns 403.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws SuperPdpApiException
+     */
     public function getSession(string $accessToken): array
     {
         return $this->request('GET', '/v1.beta/oauth2_sessions/me', [
