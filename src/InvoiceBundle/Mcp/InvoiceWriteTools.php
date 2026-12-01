@@ -487,6 +487,7 @@ final readonly class InvoiceWriteTools
         $electronic = match ($this->electronicInvoiceDelivery->sendIfEligible($invoice)) {
             null => null,
             [FlashResponse::FLASH_SUCCESS, 'einvoicing.send.success'] => 'submitted',
+            [FlashResponse::FLASH_INFO, ElectronicInvoiceDelivery::ALREADY_DEPOSITED] => 'already_submitted',
             [FlashResponse::FLASH_ERROR, ElectronicInvoiceManager::ONLY_DISBURSEMENTS] => 'not_needed_disbursements_only',
             default => 'failed',
         };

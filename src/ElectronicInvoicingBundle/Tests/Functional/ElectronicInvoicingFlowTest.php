@@ -61,6 +61,24 @@ final class ElectronicInvoicingFlowTest extends KernelTestCase
         self::assertSame($invoice->getId(), $submissions[0]->getInvoice()->getId());
     }
 
+    /**
+     * Sent again from the menu: the platform has it, nothing is deposited a
+     * second time, and the flash says so (Rémi, 01/12/2026).
+     */
+    public function testAnInvoiceAlreadyOnThePlatformIsNotDepositedAgain(): void
+    {
+        $invoice = $this->createInvoiceForClientWithSiret();
+        $this->configureActiveTestProvider();
+        $this->sendElectronicInvoice($invoice);
+
+        $action = self::getContainer()->get(SendElectronicInvoice::class);
+        $response = $action(Request::createFromGlobals(), $invoice);
+
+        self::assertCount(1, self::getContainer()->get(ElectronicInvoiceSubmissionRepository::class)->findAll());
+        self::assertInstanceOf(FlashResponse::class, $response);
+        self::assertSame([FlashResponse::FLASH_INFO => 'einvoicing.send.already_deposited'], iterator_to_array($response->getFlash()));
+    }
+
     public function testSendingElectronicInvoiceWithSimulatedFailureCreatesFailedSubmission(): void
     {
         $invoice = $this->createInvoiceForClientWithSiret();

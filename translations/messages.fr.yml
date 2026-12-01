@@ -2098,10 +2098,11 @@ einvoicing:
             reconnect: 'Reconnecter'
             title: 'Compte SUPER PDP'
     send:
+        already_deposited: "La facture électronique était déjà sur la plateforme : elle n'a pas été transmise une seconde fois."
         failed: "Échec de l'envoi de la facture électronique. Veuillez vérifier la configuration du fournisseur."
         only_disbursements: "Facture électronique non envoyée : elle ne porte que des débours. Ils figurent sur la note de débours, qui n'est pas une facture et ne passe pas par la plateforme."
         no_active_provider: "Aucun fournisseur de facturation électronique actif n'est configuré."
-        success: "La facture électronique a été envoyée avec succès."
+        success: "La facture électronique a été transmise à la plateforme. Son statut s'affiche dans l'historique de la facture."
     sync:
         button: 'Synchroniser maintenant'
         done: 'Synchronisé : %received% facture(s) reçue(s), %refreshed% statut(s) mis à jour, %reported% déclaration(s) e-reporting, %failed% erreur(s).'
