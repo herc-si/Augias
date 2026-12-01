@@ -34,7 +34,7 @@
                 <div class="billing-details-left">
                     <div class="client-selection">
                         <div{{ form.client.vars.data is not empty ? ' class="d-none"' }}>
-                            {{ form_row(form.client, {attr: {'data-action': 'live#$render'}}) }}
+                            {{ form_row(form.client) }}
                         </div>
                         {% if form.client.vars.data %}
                             {% include "@AugiasClient/Ajax/info.html.twig" with {'client': form.client.vars.data, 'form': form} %}
