@@ -15,17 +15,20 @@ namespace Augias\QuoteBundle\Tests\Functional;
 
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\ClientBundle\Test\Factory\ContactFactory;
+use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\DocumentActivity;
 use Augias\CoreBundle\Enum\DocumentActivityType;
 use Augias\CoreBundle\Enum\RecordKind;
 use Augias\CoreBundle\Repository\DocumentActivityRepository;
 use Augias\CoreBundle\Storage\DocumentStorage;
+use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\QuoteBundle\Action\ClientAnswer;
 use Augias\QuoteBundle\Email\QuoteAcceptedEmail;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\QuoteBundle\Enum\QuoteStatus;
 use Augias\QuoteBundle\Test\Factory\QuoteFactory;
+use Augias\UserBundle\Test\Factory\UserFactory;
 use Carbon\CarbonImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -104,6 +107,27 @@ final class ClientAnswerTest extends WebTestCase
         $crawler = $this->client->followRedirect();
         self::assertStringContainsString('in the name of Paul Martin', $crawler->filter('[data-test="client-answer"]')->text());
         self::assertCount(0, $crawler->filter('[data-test="accept-form"]'));
+    }
+
+    /**
+     * The browser is signed in to another company (or another account): the
+     * link and the answer still reach the quote instead of a 404.
+     */
+    public function testTheClientAcceptsFromASessionInAnotherCompany(): void
+    {
+        $quote = $this->createQuote();
+        UserFactory::createOne(['companies' => [$this->company]]);
+
+        $other = CompanyFactory::createOne(['name' => 'Elsewhere']);
+        $this->client->loginUser(UserFactory::createOne(['companies' => [$other]]));
+        $selector = self::getContainer()->get(CompanySelector::class);
+        self::assertInstanceOf(CompanySelector::class, $selector);
+        $selector->switchCompany($other->getId());
+
+        $this->answer($quote, ['answer' => 'accept', 'name' => 'Paul Martin', 'agree' => '1']);
+
+        self::assertResponseRedirects('/view/quote/' . $quote->getUuid());
+        self::assertSame(QuoteStatus::Accepted, $this->reload($quote)->getStatus());
     }
 
     /**

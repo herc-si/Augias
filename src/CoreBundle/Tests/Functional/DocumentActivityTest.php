@@ -18,6 +18,7 @@ use Augias\ClientBundle\Test\Factory\ContactFactory;
 use Augias\CoreBundle\Action\ViewBilling;
 use Augias\CoreBundle\Activity\DocumentActivityRecorder;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Entity\DocumentActivity;
@@ -29,6 +30,8 @@ use Augias\CoreBundle\Repository\DocumentActivityRepository;
 use Augias\CoreBundle\Templates\BillingTemplateResolver;
 use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
+use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
 use Augias\QuoteBundle\Email\QuoteEmail;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\QuoteBundle\Enum\QuoteStatus;
@@ -165,6 +168,24 @@ final class DocumentActivityTest extends KernelTestCase
         self::assertSame($quote->getId()->toString(), $response['quote']->getId()->toString());
     }
 
+    public function testAnInvoiceLinkOpensFromASessionInAnotherCompany(): void
+    {
+        $client = ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR']);
+        $invoice = InvoiceFactory::createOne(['company' => $this->company, 'client' => $client, 'status' => InvoiceStatus::Pending, 'archived' => null]);
+        $uuid = $invoice->getUuid()->toString();
+        UserFactory::createOne(['companies' => [$this->company]]);
+
+        $selector = self::getContainer()->get(CompanySelector::class);
+        self::assertInstanceOf(CompanySelector::class, $selector);
+        $selector->switchCompany(CompanyFactory::createOne(['name' => 'Elsewhere'])->getId());
+        self::getContainer()->get('doctrine')->getManager()->clear();
+
+        $response = $this->buildViewAction(loggedIn: true)->invoiceAction(Request::create('/view/invoice/' . $uuid), $uuid);
+
+        self::assertIsArray($response);
+        self::assertSame($invoice->getId()->toString(), $response['invoice']->getId()->toString());
+    }
+
     public function testTheCompanysOwnUsersAreSentInsideTheApp(): void
     {
         $quote = $this->createQuote(QuoteStatus::Pending);
@@ -219,7 +240,6 @@ final class DocumentActivityTest extends KernelTestCase
         $router->method('generate')->willReturn('/quotes/view');
 
         return new ViewBilling(
-            $container->get('doctrine'),
             $authChecker,
             $router,
             $container->get(CompanySelector::class),
@@ -228,6 +248,7 @@ final class DocumentActivityTest extends KernelTestCase
             $gate,
             $container->get(BillingTemplateResolver::class),
             $container->get(DocumentActivityRecorder::class),
+            $container->get(PublicDocumentLocator::class),
         );
     }
 }

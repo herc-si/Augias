@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Augias\QuoteBundle\Action;
 
 use Augias\CoreBundle\Activity\DocumentActivityRecorder;
-use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\CoreBundle\Enum\DocumentActivityType;
 use Augias\CoreBundle\Pdf\Generator;
@@ -25,7 +25,6 @@ use Augias\QuoteBundle\Email\QuoteAcceptedEmail;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\QuoteBundle\Model\Graph;
 use Augias\SettingsBundle\SystemConfig;
-use Doctrine\Persistence\ManagerRegistry;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -68,8 +67,7 @@ final readonly class ClientAnswer
     private const int REASON_LENGTH = 255;
 
     public function __construct(
-        private ManagerRegistry $doctrine,
-        private CompanySelector $companySelector,
+        private PublicDocumentLocator $documents,
         private EmailVerificationGateInterface $emailVerificationGate,
         private WorkflowInterface $quoteStateMachine,
         private DocumentActivityRecorder $activity,
@@ -94,13 +92,11 @@ final readonly class ClientAnswer
 
     public function __invoke(Request $request, string $uuid): RedirectResponse
     {
-        $quote = $this->doctrine->getRepository(Quote::class)->findOneBy(['uuid' => $uuid]);
+        $quote = $this->documents->find(Quote::class, $uuid);
 
         if (! $quote instanceof Quote || $this->emailVerificationGate->isCompanyGated($quote->getCompany())) {
             throw new NotFoundHttpException('No such document.');
         }
-
-        $this->companySelector->switchCompany($quote->getCompany()->getId());
 
         $back = new RedirectResponse($this->urlGenerator->generate('_view_quote_external', ['uuid' => $uuid]));
 

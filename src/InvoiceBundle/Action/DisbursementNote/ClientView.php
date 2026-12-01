@@ -13,11 +13,10 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Action\DisbursementNote;
 
-use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\InvoiceBundle\Document\DisbursementNoteRenderer;
 use Augias\InvoiceBundle\Entity\Invoice;
-use Doctrine\Persistence\ManagerRegistry;
 use Mpdf\MpdfException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -32,8 +31,7 @@ use Twig\Error\SyntaxError;
 final readonly class ClientView
 {
     public function __construct(
-        private ManagerRegistry $doctrine,
-        private CompanySelector $companySelector,
+        private PublicDocumentLocator $documents,
         private EmailVerificationGateInterface $emailVerificationGate,
         private DisbursementNoteRenderer $renderer,
     ) {
@@ -44,13 +42,11 @@ final readonly class ClientView
      */
     public function __invoke(string $uuid): Response
     {
-        $invoice = $this->doctrine->getRepository(Invoice::class)->findOneBy(['uuid' => $uuid]);
+        $invoice = $this->documents->find(Invoice::class, $uuid);
 
         if (! $invoice instanceof Invoice || $this->emailVerificationGate->isCompanyGated($invoice->getCompany())) {
             throw new NotFoundHttpException('No such document.');
         }
-
-        $this->companySelector->switchCompany($invoice->getCompany()->getId());
 
         return $this->renderer->response($invoice);
     }

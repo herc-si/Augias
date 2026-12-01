@@ -15,6 +15,7 @@ namespace Augias\CoreBundle\Action;
 
 use Augias\CoreBundle\Activity\DocumentActivityRecorder;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\CoreBundle\Enum\DocumentActivityType;
 use Augias\CoreBundle\Pdf\Generator;
@@ -23,8 +24,6 @@ use Augias\CoreBundle\Templates\BillingTemplateChannel;
 use Augias\CoreBundle\Templates\BillingTemplateResolver;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\QuoteBundle\Entity\Quote;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\Persistence\ManagerRegistry;
 use InvalidArgumentException;
 use Mpdf\MpdfException;
 use Symfony\Bridge\Twig\Attribute\Template;
@@ -38,17 +37,14 @@ use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationCredentialsNotFoundException;
-use Symfony\Component\Uid\Ulid;
 use Twig\Environment;
 use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
-use function assert;
 
 class ViewBilling
 {
     public function __construct(
-        private readonly ManagerRegistry $registry,
         private readonly AuthorizationCheckerInterface $authorizationChecker,
         private readonly RouterInterface $router,
         private readonly CompanySelector $companySelector,
@@ -57,6 +53,7 @@ class ViewBilling
         private readonly EmailVerificationGateInterface $emailVerificationGate,
         private readonly BillingTemplateResolver $templateResolver,
         private readonly DocumentActivityRecorder $activity,
+        private readonly PublicDocumentLocator $documents,
     ) {
     }
 
@@ -103,23 +100,21 @@ class ViewBilling
     }
 
     /**
-     * @param array{"repository": class-string, "route": string, "template": string, "uuid": string, "entity": string, "pdfTemplate": string} $options
+     * @param array{"repository": class-string<Invoice|Quote>, "route": string, "template": string, "uuid": string, "entity": string, "pdfTemplate": string} $options
      * @return array<string, mixed>|Response
      * @throws NotFoundHttpException|InvalidArgumentException|InvalidParameterException|MissingMandatoryParametersException|RouteNotFoundException|LoaderError|MpdfException|RuntimeError|SyntaxError
      */
     private function createResponse(Request $request, array $options): array | Response
     {
-        $entity = $this->findByUuid($options['repository'], $options['uuid']);
+        // The company the user is working in, before the link selects the
+        // document's own.
+        $working = $this->companySelector->getCompany();
+
+        $entity = $this->documents->find($options['repository'], $options['uuid']);
 
         if (! $entity instanceof Invoice && ! $entity instanceof Quote) {
             throw new NotFoundHttpException(sprintf('"%s" with id %s does not exist', ucfirst((string) $options['entity']), $options['uuid']));
         }
-
-        // Everything after reads the document's company (its users for the
-        // e-mail gate, its settings for the page), so it becomes the active
-        // one now: under the session's company, those rows look missing.
-        $working = $this->companySelector->getCompany();
-        $this->companySelector->switchCompany($entity->getCompany()->getId());
 
         if ($this->emailVerificationGate->isCompanyGated($entity->getCompany())) {
             throw new NotFoundHttpException(sprintf('"%s" with id %s does not exist', ucfirst((string) $options['entity']), $options['uuid']));
@@ -163,35 +158,5 @@ class ViewBilling
             'template' => $options['template'],
             'documentTemplate' => $this->templateResolver->customTemplate($entity, BillingTemplateChannel::View),
         ];
-    }
-
-    /**
-     * The link's uuid is what grants access, whichever company the session
-     * has selected: under that company's filter, a document of another
-     * company would look missing.
-     *
-     * @param class-string $class
-     */
-    private function findByUuid(string $class, string $uuid): ?object
-    {
-        $em = $this->registry->getManagerForClass($class);
-        assert($em instanceof EntityManagerInterface);
-
-        // Re-enabling a filter builds a fresh one without its parameter, so
-        // the active company is selected again instead.
-        $active = $this->companySelector->getCompany();
-        $filters = $em->getFilters();
-
-        if ($filters->isEnabled('company')) {
-            $filters->disable('company');
-        }
-
-        try {
-            return $em->getRepository($class)->findOneBy(['uuid' => $uuid]);
-        } finally {
-            if ($active instanceof Ulid) {
-                $this->companySelector->switchCompany($active);
-            }
-        }
     }
 }
