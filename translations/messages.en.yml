@@ -162,6 +162,7 @@ accounting:
             social_acre: 'Social contributions (ACRE relief applied)'
             training: 'Professional training levy'
             vat_collected: 'VAT collected'
+            vat_deduction_reversed: 'VAT deducted before, to pay back'
             vat_deductible: 'VAT paid to suppliers'
         line_label: Line
         mark_submitted: Record as filed
@@ -244,8 +245,10 @@ accounting:
             tax: Tax
         label:
             bill_cancelled: 'Supplier bill cancelled: VAT taken back'
+            bill_credit_note_received: 'Supplier credit note: deducted VAT taken back'
             bill_payment: 'Supplier payment'
             bill_received: 'Supplier bill: VAT deductible on receipt'
+            bill_refund: 'Supplier refund'
             credit_note_issued: 'Credit note: VAT taken back on issue'
             deposit_received: 'Deposit: VAT already declared on receipt'
             deposit_refunded: 'Deposit refunded: VAT due on delivery'
@@ -258,6 +261,7 @@ accounting:
             bill_cancelled: 'Supplier bill cancelled'
             bill_payment: 'Supplier payment'
             bill_received: 'Supplier bill received'
+            bill_refund: 'Supplier refund'
             credit_note_issued: 'Credit note issued'
             deposit_received: 'Deposit received'
             deposit_refunded: 'Deposit refunded'

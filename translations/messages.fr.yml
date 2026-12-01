@@ -162,6 +162,7 @@ accounting:
             social_acre: 'Cotisations sociales (exonération ACRE appliquée)'
             training: 'Contribution à la formation professionnelle'
             vat_collected: 'TVA collectée'
+            vat_deduction_reversed: 'TVA antérieurement déduite à reverser'
             vat_deductible: 'TVA déductible'
         line_label: Ligne
         mark_submitted: Enregistrer la déclaration
@@ -244,8 +245,10 @@ accounting:
             tax: TVA
         label:
             bill_cancelled: 'Facture fournisseur annulée : TVA reprise'
+            bill_credit_note_received: 'Avoir fournisseur : TVA déductible reprise'
             bill_payment: 'Règlement fournisseur'
             bill_received: 'Facture fournisseur : TVA déductible à réception'
+            bill_refund: 'Remboursement fournisseur'
             credit_note_issued: 'Avoir : TVA reprise à l''émission'
             deposit_received: 'Acompte : TVA déjà déclarée à l''encaissement'
             deposit_refunded: 'Acompte remboursé : TVA due à la livraison'
@@ -258,6 +261,7 @@ accounting:
             bill_cancelled: 'Facture fournisseur annulée'
             bill_payment: 'Paiement fournisseur'
             bill_received: 'Facture fournisseur reçue'
+            bill_refund: 'Remboursement fournisseur'
             credit_note_issued: 'Avoir émis'
             deposit_received: 'Acompte reçu'
             deposit_refunded: 'Acompte remboursé'

@@ -15,6 +15,7 @@ namespace Augias\AccountingBundle\Listener\Doctrine;
 
 use Augias\AccountingBundle\Service\LedgerFeeder;
 use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Entity\BillCreditAllocation;
 use Augias\BillBundle\Entity\BillPayment;
 use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\CreditNoteAllocation;
@@ -75,7 +76,7 @@ final class LedgerFeedListener
         foreach (array_merge($unitOfWork->getScheduledEntityInsertions(), $unitOfWork->getScheduledEntityUpdates()) as $entity) {
             // Invoices and credit notes too: the VAT on goods falls due when
             // the document is issued, so that is an event the books record.
-            if ($entity instanceof Payment || $entity instanceof BillPayment || $entity instanceof CreditNoteAllocation
+            if ($entity instanceof Payment || $entity instanceof BillPayment || $entity instanceof BillCreditAllocation || $entity instanceof CreditNoteAllocation
                 || $entity instanceof Invoice || $entity instanceof CreditNote || $entity instanceof Bill) {
                 $this->pending[] = $entity;
             }

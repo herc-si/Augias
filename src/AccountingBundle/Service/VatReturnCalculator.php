@@ -97,6 +97,20 @@ final readonly class VatReturnCalculator
                 $currencyCode,
                 rateOverridable: false,
             );
+        } elseif ($tax['deducted']->isNegative()) {
+            // More taken back than deducted in the period — a supplier's
+            // credit note, a cancelled bill: VAT deducted before, now owed
+            // again (CA3, line 15). It used to be left out of the return.
+            $lines[] = new DeclarationLine(
+                'vat.deduction_reversed',
+                'accounting.declaration.line.vat_deduction_reversed',
+                DeclarationLine::KIND_VAT_DEDUCTIBLE,
+                BigInteger::zero(),
+                BigDecimal::zero(),
+                $tax['deducted']->negated(),
+                $currencyCode,
+                rateOverridable: false,
+            );
         }
 
         return new DeclarationResult(
