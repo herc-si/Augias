@@ -20,6 +20,7 @@ use Augias\SettingsBundle\Entity\Setting;
 use Doctrine\Persistence\ManagerRegistry;
 use InvalidArgumentException;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
+use Symfony\Component\Uid\Ulid;
 use Throwable;
 use function assert;
 use function is_array;
@@ -111,20 +112,27 @@ class SettingsRepository extends EntityRepository
         return $result;
     }
 
+    /**
+     * Read for $company, whichever company is selected, which is selected
+     * again afterwards — or none, as it was. Switching to $company instead
+     * left a command that goes through every company scoped to the first one
+     * read for: the hourly e-reporting then saw no provider for the next
+     * ones, and reported nothing for them (app-test, 01/12/2026).
+     */
     public function getSetting(string $key, ?Company $company): ?Setting
     {
-        $params = ['key' => $key];
-
-        if ($company instanceof Company) {
-            $this->companySelector->reset();
-            $params['company'] = $company;
+        if (! $company instanceof Company) {
+            return $this->findOneBy(['key' => $key]);
         }
 
+        $selected = $this->companySelector->getCompany();
+        $this->companySelector->reset();
+
         try {
-            return $this->findOneBy($params);
+            return $this->findOneBy(['key' => $key, 'company' => $company]);
         } finally {
-            if ($company instanceof Company) {
-                $this->companySelector->switchCompany($company->getId());
+            if ($selected instanceof Ulid) {
+                $this->companySelector->switchCompany($selected);
             }
         }
     }
