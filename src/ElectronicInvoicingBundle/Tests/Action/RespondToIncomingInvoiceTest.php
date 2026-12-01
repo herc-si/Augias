@@ -172,7 +172,7 @@ final class RespondToIncomingInvoiceTest extends WebTestCase
         $this->client->click($crawler->selectLink('Refuse the invoice (cancels the purchase)')->link());
 
         $form = $this->client->getCrawler()->filter('form[name="einvoicing_receipt_response"]')->form([
-            'einvoicing_receipt_response[reason]' => ResponseReason::Duplicate->value,
+            'einvoicing_receipt_response[reason]' => ResponseReason::BilledTwice->value,
             'einvoicing_receipt_response[comment]' => 'Déjà reçue sous TRI-SVC.',
         ]);
         $this->client->submit($form);
@@ -183,7 +183,7 @@ final class RespondToIncomingInvoiceTest extends WebTestCase
 
         // Why, still said once sent (06/10/2026: "je ne vois plus ensuite le motif").
         $this->client->request('GET', $purchase);
-        self::assertSelectorTextContains('body', 'Duplicate');
+        self::assertSelectorTextContains('body', 'Billed twice');
         self::assertSelectorTextContains('body', 'Déjà reçue sous TRI-SVC.');
         self::assertSelectorNotExists('a[href*="/action/reopen/"]');
         self::assertSelectorNotExists('a[href*="/action/edit/"]');
@@ -201,7 +201,7 @@ final class RespondToIncomingInvoiceTest extends WebTestCase
 
         $this->client->request('GET', '/electronic-invoicing/incoming/respond/' . $receipt->getId() . '?response=fr:210&back=' . urlencode($purchase));
         $form = $this->client->getCrawler()->filter('form[name="einvoicing_receipt_response"]')->form([
-            'einvoicing_receipt_response[reason]' => ResponseReason::Duplicate->value,
+            'einvoicing_receipt_response[reason]' => ResponseReason::BilledTwice->value,
         ]);
         $this->client->submit($form);
 
@@ -220,7 +220,9 @@ final class RespondToIncomingInvoiceTest extends WebTestCase
         $crawler = $this->client->request('GET', '/electronic-invoicing/incoming/respond/' . $this->receipt()->getId());
 
         self::assertSelectorExists('form[data-controller="receipt-response"]');
-        self::assertSame('1', $crawler->filter('option[value="' . ResponseReason::Duplicate->value . '"]')->attr('data-refusal'));
+        self::assertSame('1', $crawler->filter('option[value="' . ResponseReason::BilledTwice->value . '"]')->attr('data-refusal'));
+        // Refused by SUPER PDP for a refusal (01/12/2026): offered for a dispute only.
+        self::assertSame('0', $crawler->filter('option[value="' . ResponseReason::Duplicate->value . '"]')->attr('data-refusal'));
         self::assertSame('0', $crawler->filter('option[value="' . ResponseReason::Quantity->value . '"]')->attr('data-refusal'));
     }
 

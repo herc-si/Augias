@@ -301,7 +301,7 @@ final readonly class PurchaseTools
      *
      * @param string      $received_invoice_id Received invoice ULID
      * @param string      $response            "accepted", "disputed" or "refused"
-     * @param string|null $reason              Reason code for a dispute or a refusal (e.g. MONTANTTOTAL_ERR, DOUBLON, TX_TVA_ERR, AUTRE)
+     * @param string|null $reason              Reason code for a dispute or a refusal (e.g. MONTANTTOTAL_ERR, DOUBLE_FACT, TX_TVA_ERR, AUTRE)
      * @param string|null $comment             Free text sent to the supplier
      *
      * @return array<string, mixed>
