@@ -460,6 +460,16 @@ final readonly class SuperPdpProvider implements ElectronicInvoiceProviderInterf
      */
     public static function latestStatusCode(mixed $events): ?string
     {
+        // Paid is the last thing that happens to an invoice, whatever comes
+        // in after: the buyer's "payment sent" (fr:211), sent its own way,
+        // can reach the seller once the payment is received (fr:212), and
+        // took the invoice back to "payment sent" (test instance, 01/12/2026).
+        foreach (is_array($events) ? $events : [] as $event) {
+            if (is_array($event) && self::PAID_STATUS_CODE === ($event['status_code'] ?? null)) {
+                return self::PAID_STATUS_CODE;
+            }
+        }
+
         $statusCode = self::latestEvent($events)['status_code'] ?? null;
 
         return is_string($statusCode) ? $statusCode : null;
