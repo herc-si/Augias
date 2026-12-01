@@ -1,0 +1,24 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #
+ # In the closure dialog, for a company whose SUPER PDP account is connected.
+ #}
+<div class="alert alert-info d-flex align-items-start gap-2" role="alert" data-test="closure-warning-einvoicing">
+    {{ ux_icon('tabler:file-invoice', {width: 20, height: 20, class: 'flex-shrink-0 mt-1', 'aria-hidden': 'true'}) }}
+    <div>
+        <strong>{{ 'einvoicing.closure_warning.title'|trans }}</strong>
+        <p class="mb-1">{{ 'einvoicing.closure_warning.account'|trans }}</p>
+        <p class="mb-1">{{ 'einvoicing.closure_warning.options'|trans }}</p>
+        <ul class="mb-1">
+            <li>{{ 'einvoicing.closure_warning.option_direct'|trans }}</li>
+            <li>{{ 'einvoicing.closure_warning.option_software'|trans }}</li>
+            <li>{{ 'einvoicing.closure_warning.option_portability'|trans }}</li>
+        </ul>
+        <p class="mb-0 small">{{ 'einvoicing.closure_warning.until_then'|trans }}</p>
+    </div>
+</div>

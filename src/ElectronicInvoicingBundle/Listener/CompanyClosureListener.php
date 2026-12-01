@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Listener;
 
+use Augias\CoreBundle\Company\ClosureWarning;
 use Augias\CoreBundle\Company\CompanyClosureNotifier;
 use Augias\CoreBundle\Company\Event\CompanyClosureDue;
 use Augias\CoreBundle\Company\Event\CompanyClosureScheduled;
@@ -45,7 +46,8 @@ use function sprintf;
  * The company's SUPER PDP account is its own: it outlives the company here,
  * and its address in the national directory keeps receiving invoices. So:
  *
- * - When the closure is asked for, those who run the company are told what
+ * - Before the closure is confirmed, the dialog says what becomes of the
+ *   account (ClosureWarning), and once asked for, those who run the company are told what
  *   becomes of their account and how to keep receiving: use it directly on
  *   SUPER PDP, attach it to other software, or have another approved
  *   platform take the address over (portability, within 5 days).
@@ -57,7 +59,7 @@ use function sprintf;
  *
  * @see \Augias\ElectronicInvoicingBundle\Tests\Listener\CompanyClosureListenerTest
  */
-final readonly class CompanyClosureListener
+final readonly class CompanyClosureListener implements ClosureWarning
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -69,6 +71,18 @@ final readonly class CompanyClosureListener
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
     ) {
+    }
+
+    /**
+     * Told in the closure dialog too, before the owner confirms.
+     */
+    public function warningFor(Company $company): ?array
+    {
+        if ($this->connections($company) === []) {
+            return null;
+        }
+
+        return ['template' => '@AugiasElectronicInvoicing/Closure/_warning.html.twig', 'context' => []];
     }
 
     #[AsEventListener]

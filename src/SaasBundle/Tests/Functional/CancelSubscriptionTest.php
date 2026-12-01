@@ -130,6 +130,26 @@ final class CancelSubscriptionTest extends WebTestCase
         self::assertSame(SubscriptionStatus::ACTIVE, $this->reload()->getStatus());
     }
 
+    /**
+     * Before confirming a closure, the owner reads what it does to the
+     * subscription; a company with no SUPER PDP connection gets no word
+     * about it.
+     */
+    public function testTheClosureDialogSaysWhatBecomesOfTheSubscription(): void
+    {
+        $client = $this->client([]);
+        $this->setUpCompany();
+        $client->loginUser($this->owner);
+        $client->request('GET', '/select-company/' . $this->payingCompany->getId());
+
+        $client->request('GET', '/settings?section=system');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('[data-test="closure-warning-subscription"]', 'stops the renewals of your subscription');
+        self::assertSelectorNotExists('[data-test="closure-warning-einvoicing"]');
+        self::assertSame([], $this->requests);
+    }
+
     public function testOnlyTheOwnerCancels(): void
     {
         $client = $this->client([]);

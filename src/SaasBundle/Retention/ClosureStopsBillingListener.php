@@ -14,10 +14,12 @@ declare(strict_types=1);
 namespace Augias\SaasBundle\Retention;
 
 use Augias\CoreBundle\Company\ClosureReason;
+use Augias\CoreBundle\Company\ClosureWarning;
 use Augias\CoreBundle\Company\Event\CompanyClosureCancelled;
 use Augias\CoreBundle\Company\Event\CompanyClosureScheduled;
 use Augias\CoreBundle\Company\Event\CompanyPurging;
 use Augias\CoreBundle\Entity\Company;
+use Augias\SaasBundle\Action\CancelSubscriptionAction;
 use Augias\SaasBundle\Payment\Stripe\SubscriptionCancellation;
 use Psr\Log\LoggerInterface;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
@@ -43,13 +45,28 @@ use function sprintf;
  *
  * @see \Augias\SaasBundle\Tests\Retention\ClosureStopsBillingListenerTest
  */
-final readonly class ClosureStopsBillingListener
+final readonly class ClosureStopsBillingListener implements ClosureWarning
 {
     public function __construct(
         private SubscriptionRepositoryInterface $subscriptions,
         private SubscriptionCancellation $cancellation,
         private LoggerInterface $logger,
     ) {
+    }
+
+    /**
+     * Told in the closure dialog before the owner confirms: renewals stop,
+     * nothing is refunded, calling the closure off resumes them.
+     */
+    public function warningFor(Company $company): ?array
+    {
+        $subscription = $this->subscriptions->findOneBy(['subscriber' => $company]);
+
+        if (! $subscription instanceof Subscription || ! $this->cancellation->applies($subscription) || ! CancelSubscriptionAction::canBeCancelled($subscription)) {
+            return null;
+        }
+
+        return ['template' => '@AugiasSaas/subscription/_closure_warning.html.twig', 'context' => ['endsAt' => $subscription->getEndDate()]];
     }
 
     #[AsEventListener]

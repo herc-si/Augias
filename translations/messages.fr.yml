@@ -1774,6 +1774,14 @@ document_line:
     note_placeholder: 'Note ou intertitre, par exemple « Phase 2 — Développement »'
 edit_client: 'Modifier la fiche'
 einvoicing:
+    closure_warning:
+        account: "Il vous appartient et ne sera pas fermé avec la société : à la fermeture, Augias s'en déconnecte, et votre adresse de réception reste inscrite à l'annuaire national des factures électroniques."
+        option_direct: 'continuer avec votre compte SUPER PDP, en vous abonnant directement chez eux ;'
+        option_portability: "ou demander à une autre plateforme agréée de reprendre votre adresse : elle demande la portabilité à SUPER PDP, qui l'accepte sous cinq jours."
+        option_software: 'rattacher votre compte SUPER PDP à un autre logiciel de facturation ;'
+        options: 'Vous devez pouvoir recevoir vos factures électroniques. Pour continuer après la fermeture, vous pourrez :'
+        title: 'Votre compte SUPER PDP'
+        until_then: "Jusqu'à la fermeture, Augias continue de recevoir vos factures électroniques ; ce qui arrive après l'archive de la société y est ajouté le dernier jour. Ces explications vous seront aussi envoyées par e-mail."
     document_type:
         credit_note: 'Avoir'
         invoice: 'Facture'
@@ -3883,6 +3891,9 @@ saas:
         resume: 'Reprendre l''abonnement'
         resume_until: 'Vous pourrez reprendre votre abonnement depuis cette page jusqu''au %date%.'
         title: 'Résilier l''abonnement'
+    closure_warning:
+        body: "La demande de fermeture met fin aux renouvellements de votre abonnement, qui reste actif jusqu'au %date%, fin de la période payée ; la période en cours n'est pas remboursée. Si la société est supprimée avant cette date, l'abonnement s'arrête avec elle. Si vous annulez la fermeture, l'abonnement reprend."
+        title: 'Votre abonnement'
     gift:
         duration:
             day: '{1}1 jour|]1,Inf]%count% jours'

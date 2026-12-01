@@ -753,6 +753,10 @@
                                     </div>
                                 </div>
                             </div>
+                            {# What the subscription and the electronic invoicing account become, told before confirming. #}
+                            {% for warning in closure_warnings() %}
+                                {% include warning.template with warning.context only %}
+                            {% endfor %}
                             <p class="mb-2">
                                 {{ 'settings.page.danger.modal.confirm_prompt'|trans }}
                             </p>

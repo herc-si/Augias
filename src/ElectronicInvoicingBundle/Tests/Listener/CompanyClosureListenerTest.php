@@ -75,6 +75,15 @@ final class CompanyClosureListenerTest extends KernelTestCase
         $this->mailer()->assertNoEmailSent();
     }
 
+    public function testTheClosureDialogTellsOfTheAccountOnlyWhenConnected(): void
+    {
+        self::assertNull($this->listener()->warningFor($this->company));
+
+        $this->connect();
+
+        self::assertSame('@AugiasElectronicInvoicing/Closure/_warning.html.twig', $this->listener()->warningFor($this->company)['template'] ?? null);
+    }
+
     public function testWhatArrivedAfterTheArchiveCountsAsNew(): void
     {
         $receipt = new ElectronicInvoiceReceipt();
