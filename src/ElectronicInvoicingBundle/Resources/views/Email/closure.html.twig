@@ -1,0 +1,50 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #
+ # A company closing on Augias whose SUPER PDP account is connected: what
+ # becomes of the account, and how to keep receiving electronic invoices.
+ #}
+
+{% extends "@AugiasCore/Layout/Email/notification.html.twig" %}
+{% import "@AugiasCore/Layout/Email/components.html.twig" as email %}
+
+{% set params = {'%company%': companyName, '%date%': closesAt ? closesAt|date('d/m/Y') : ''} %}
+
+{%- block title -%}
+    {{ 'einvoicing.closure.subject'|trans(params, 'email') }}
+{%- endblock -%}
+
+{%- block content -%}
+    {% apply inky_to_html %}
+        <row>
+            <columns>
+                <p style="color: #b45309; font-size: 18px; font-weight: 600; line-height: 1.5; margin: 0 0 16px 0; Margin: 0 0 16px 0;">
+                    {{ 'einvoicing.closure.heading'|trans(params, 'email') }}
+                </p>
+                <p style="color: #1e293b; font-size: 16px; line-height: 1.5; margin: 0 0 16px 0; Margin: 0 0 16px 0;">
+                    {{ 'einvoicing.closure.account'|trans(params, 'email') }}
+                </p>
+                <p style="color: #1e293b; font-size: 16px; line-height: 1.5; margin: 0 0 8px 0; Margin: 0 0 8px 0;">
+                    {{ 'einvoicing.closure.options_intro'|trans(params, 'email') }}
+                </p>
+                <ul style="color: #1e293b; font-size: 16px; line-height: 1.5; margin: 0 0 16px 0; Margin: 0 0 16px 0;">
+                    <li>{{ 'einvoicing.closure.option_direct'|trans(params, 'email') }}</li>
+                    <li>{{ 'einvoicing.closure.option_software'|trans(params, 'email') }}</li>
+                    <li>{{ 'einvoicing.closure.option_portability'|trans(params, 'email') }}</li>
+                </ul>
+                <p style="color: #1e293b; font-size: 16px; line-height: 1.5; margin: 0 0 16px 0; Margin: 0 0 16px 0;">
+                    {{ 'einvoicing.closure.until_then'|trans(params, 'email') }}
+                </p>
+                <p style="color: #64748b; font-size: 14px; line-height: 1.5; margin: 0; Margin: 0;">
+                    {{ 'einvoicing.closure.close_account'|trans(params, 'email') }}
+                </p>
+            </columns>
+        </row>
+    {% endapply %}
+    {{ email.spacer('md') }}
+{%- endblock -%}

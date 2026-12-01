@@ -1,0 +1,24 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+{# Plain text: nothing here is HTML, and a French apostrophe must not come out as &#039;. #}
+{% autoescape false %}
+{% set params = {'%company%': companyName, '%date%': closesAt ? closesAt|date('d/m/Y') : ''} %}
+{{ 'einvoicing.closure.heading'|trans(params, 'email') }}
+
+{{ 'einvoicing.closure.account'|trans(params, 'email') }}
+
+{{ 'einvoicing.closure.options_intro'|trans(params, 'email') }}
+- {{ 'einvoicing.closure.option_direct'|trans(params, 'email') }}
+- {{ 'einvoicing.closure.option_software'|trans(params, 'email') }}
+- {{ 'einvoicing.closure.option_portability'|trans(params, 'email') }}
+
+{{ 'einvoicing.closure.until_then'|trans(params, 'email') }}
+
+{{ 'einvoicing.closure.close_account'|trans(params, 'email') }}
+{% endautoescape %}

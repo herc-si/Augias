@@ -98,6 +98,8 @@ final class CancelSubscriptionTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'stays active until');
+        // The page is about the subscription already: no warning about it.
+        self::assertSelectorNotExists('[data-test="closure-warning-subscription"]');
         self::assertSame([], $this->requests, 'Nothing changes before it is confirmed.');
 
         $client->submit($client->getCrawler()->filter('[data-test="confirm-cancel-subscription"]')->form());
@@ -128,6 +130,26 @@ final class CancelSubscriptionTest extends WebTestCase
         self::assertNotNull($resumed);
         self::assertEmailHeaderSame($resumed, 'Subject', 'Subscription of Paying Co resumed');
         self::assertSame(SubscriptionStatus::ACTIVE, $this->reload()->getStatus());
+    }
+
+    /**
+     * Before confirming a closure, the owner reads what it does to the
+     * subscription; a company with no SUPER PDP connection gets no word
+     * about it.
+     */
+    public function testTheClosureDialogSaysWhatBecomesOfTheSubscription(): void
+    {
+        $client = $this->client([]);
+        $this->setUpCompany();
+        $client->loginUser($this->owner);
+        $client->request('GET', '/select-company/' . $this->payingCompany->getId());
+
+        $client->request('GET', '/settings?section=system');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('[data-test="closure-warning-subscription"]', 'stops the renewals of your subscription');
+        self::assertSelectorNotExists('[data-test="closure-warning-einvoicing"]');
+        self::assertSame([], $this->requests);
     }
 
     public function testOnlyTheOwnerCancels(): void

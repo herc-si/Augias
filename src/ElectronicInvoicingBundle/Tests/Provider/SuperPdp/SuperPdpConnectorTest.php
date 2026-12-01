@@ -15,6 +15,8 @@ namespace Augias\ElectronicInvoicingBundle\Tests\Provider\SuperPdp;
 
 use const PHP_URL_QUERY;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
+use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoicingAlerts;
+use Augias\ElectronicInvoicingBundle\Provider\SuperPdp\SuperPdpAccessTokens;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdp\SuperPdpApplication;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdp\SuperPdpClient;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdp\SuperPdpConnectionFailed;
@@ -143,8 +145,9 @@ final class SuperPdpConnectorTest extends KernelTestCase
     {
         $setting = $this->setting();
         $connector = $this->connector([
-            fn (string $method, string $url, array $options): MockResponse => $this->record($url, $options, ['access_token' => 'access-1', 'refresh_token' => 'refresh-1']),
-            fn (string $method, string $url, array $options): MockResponse => $this->record($url, $options, ['access_token' => 'access-2', 'refresh_token' => 'refresh-2']),
+            fn (string $method, string $url, array $options): MockResponse => $this->record($url, $options, ['access_token' => 'access-1', 'refresh_token' => 'refresh-1', 'expires_in' => 1800]),
+            fn (string $method, string $url, array $options): MockResponse => $this->record($url, $options, ['access_token' => 'access-2', 'refresh_token' => 'refresh-2', 'expires_in' => 1800]),
+            fn (string $method, string $url, array $options): MockResponse => $this->record($url, $options, []),
             fn (string $method, string $url, array $options): MockResponse => $this->record($url, $options, []),
         ]);
 
@@ -155,8 +158,10 @@ final class SuperPdpConnectorTest extends KernelTestCase
         $connector->complete($this->session, $this->stateOf($connector->start($setting, $this->session, null)), 'code-2');
         $this->entityManager()->flush();
 
-        self::assertStringEndsWith('/oauth2/revoke', $this->sent[2]['url']);
-        self::assertSame('refresh-1', $this->sent[2]['body']['token']);
+        // The older session ended, as SUPER PDP advises, then its token revoked.
+        self::assertStringEndsWith('/v1.beta/oauth2_sessions/me', $this->sent[2]['url']);
+        self::assertStringEndsWith('/oauth2/revoke', $this->sent[3]['url']);
+        self::assertSame('refresh-1', $this->sent[3]['body']['token']);
         self::assertNotSame($first, $setting->getSettings()['authorization']);
         self::assertNull(self::getContainer()->get(SuperPdpAuthorizationRepository::class)->readTokens(Ulid::fromString((string) $first)));
     }
@@ -239,9 +244,12 @@ final class SuperPdpConnectorTest extends KernelTestCase
     private function connector(array $responses): SuperPdpConnector
     {
         $container = self::getContainer();
+        $client = new SuperPdpClient(new MockHttpClient($responses));
+        $alerts = $container->get(ElectronicInvoicingAlerts::class);
+        self::assertInstanceOf(ElectronicInvoicingAlerts::class, $alerts);
 
         return new SuperPdpConnector(
-            new SuperPdpClient(new MockHttpClient($responses)),
+            $client,
             new SuperPdpApplication('app-id', 'app-secret'),
             $container->get(SuperPdpAuthorizationRepository::class),
             $container->get(TaxIdentifierRepository::class),
@@ -250,6 +258,7 @@ final class SuperPdpConnectorTest extends KernelTestCase
             $container->get(UrlGeneratorInterface::class),
             $this->clock,
             new NullLogger(),
+            new SuperPdpAccessTokens($client, new SuperPdpApplication('app-id', 'app-secret'), $container->get(SuperPdpAuthorizationRepository::class), $this->cipher, $this->clock, new NullLogger(), $alerts),
         );
     }
 
@@ -271,7 +280,7 @@ final class SuperPdpConnectorTest extends KernelTestCase
      */
     private function record(string $url, array $options, array $response): MockResponse
     {
-        parse_str((string) $options['body'], $body);
+        parse_str((string) ($options['body'] ?? ''), $body);
         /** @var array<string, string> $body */
         $this->sent[] = ['url' => $url, 'body' => $body];
 

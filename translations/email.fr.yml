@@ -26,6 +26,16 @@ credit_note:
     subject: 'Avoir %id% – %company%'
     title: 'Avoir %id%'
 einvoicing:
+    closure:
+        account: "Votre compte SUPER PDP vous appartient : il ne sera pas fermé avec %company%. À la fermeture, Augias s'en déconnecte, et votre adresse de réception reste inscrite à l'annuaire national des factures électroniques. Vous gardez l'accès à l'historique de votre compte sur superpdp.tech."
+        close_account: "Si votre entreprise cesse son activité, vous pouvez fermer votre compte SUPER PDP en écrivant à support@superpdp.tech. Vous pouvez aussi leur demander gratuitement vos données dans les trois mois qui suivent."
+        heading: "%company% sera fermée le %date% : ce que devient votre facturation électronique."
+        option_direct: "continuer avec votre compte SUPER PDP, en vous abonnant directement chez eux ;"
+        option_portability: "ou demander à une autre plateforme agréée de reprendre votre adresse : c'est elle qui demande la portabilité à SUPER PDP, qui l'accepte sous cinq jours."
+        option_software: "rattacher votre compte SUPER PDP à un autre logiciel de facturation ;"
+        options_intro: "Vous devez pouvoir recevoir vos factures électroniques. Pour continuer après la fermeture, vous pouvez :"
+        subject: "Fermeture de %company% : votre facturation électronique"
+        until_then: "D'ici le %date%, Augias continue de recevoir vos factures électroniques et leurs statuts. Le jour de la fermeture, ce qui est arrivé depuis l'archive de la société y est ajouté : vous recevrez alors le lien de l'archive à jour."
     notification_disputed:
         alert: 'Facture électronique en litige'
         client: Client

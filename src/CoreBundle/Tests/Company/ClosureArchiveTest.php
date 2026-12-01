@@ -19,6 +19,7 @@ use Augias\CoreBundle\Company\CompanyClosure;
 use Augias\CoreBundle\Company\CompanyClosureNotifier;
 use Augias\CoreBundle\Company\CompanyPurgeContext;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\Event\CompanyClosureDue;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Entity\ExportJob;
 use Augias\CoreBundle\Export\Enum\ExportStatus;
@@ -41,10 +42,13 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 use Zenstruck\Mailer\Test\InteractsWithMailer;
+use function array_filter;
+use function array_values;
 use function dirname;
 
 /**
@@ -109,6 +113,49 @@ final class ClosureArchiveTest extends KernelTestCase
         $this->em()->clear();
         self::assertNull($this->em()->find(Company::class, $companyId));
         self::assertDirectoryDoesNotExist($directory, 'The archive holds what the closure deletes.');
+    }
+
+    /**
+     * The archive was made when the closure was asked for; electronic
+     * invoices kept arriving. On the date, what is newer has the archive made
+     * again and the date moves on a week — once only.
+     */
+    public function testSomethingNewerThanTheArchiveHasItMadeAgainOnce(): void
+    {
+        $company = $this->shopRunBy('owner@archive.test');
+
+        try {
+            CarbonImmutable::setTestNow('2026-09-26 10:00:00');
+            $this->closure('2026-09-26 10:00:00')->schedule($company);
+            $this->make($company);
+
+            $listener = new class() {
+                public int $calls = 0;
+
+                public function __invoke(CompanyClosureDue $due): void
+                {
+                    ++$this->calls;
+                    $due->somethingNew();
+                }
+            };
+            $events = new EventDispatcher();
+            $events->addListener(CompanyClosureDue::class, $listener);
+
+            CarbonImmutable::setTestNow('2026-10-27 00:00:00');
+            self::assertSame([], $this->closure('2026-10-27 00:00:00', $events)->purgeDue(), 'Not before the archive holds what arrived.');
+            self::assertSame(1, $listener->calls);
+            self::assertSame('2026-11-03 00:00', $company->getClosesAt()?->format('Y-m-d H:i'));
+            self::assertFalse($this->archive()->isSettled($company), 'The archive is made again.');
+
+            $this->make($company);
+            $this->mailer()->sentEmails()->last()->assertSubject("Closing Shop's archive is ready");
+
+            CarbonImmutable::setTestNow('2026-11-03 00:00:01');
+            self::assertSame(['Closing Shop'], $this->closure('2026-11-03 00:00:01', $events)->purgeDue());
+            self::assertSame(1, $listener->calls, 'The archive made for the last call is the last one.');
+        } finally {
+            CarbonImmutable::setTestNow();
+        }
     }
 
     public function testACompanyNobodyRunsDoesNotWait(): void
@@ -180,7 +227,8 @@ final class ClosureArchiveTest extends KernelTestCase
      */
     private function make(Company $company): ExportJob
     {
-        $job = $this->jobs()->findClosureArchives($company)[0];
+        $pending = array_values(array_filter($this->jobs()->findClosureArchives($company), static fn (ExportJob $job): bool => ExportStatus::Pending === $job->getStatus()));
+        $job = $pending[0] ?? $this->jobs()->findClosureArchives($company)[0];
 
         self::getContainer()->get(ProcessCompanyExportHandler::class)(
             new RequestCompanyExport($job->getId(), $company->getId(), $job->getRequestedBy()),
@@ -223,7 +271,7 @@ final class ClosureArchiveTest extends KernelTestCase
         return $managed;
     }
 
-    private function closure(string $now): CompanyClosure
+    private function closure(string $now, ?EventDispatcher $events = null): CompanyClosure
     {
         $container = self::getContainer();
 
@@ -234,6 +282,7 @@ final class ClosureArchiveTest extends KernelTestCase
             $container->get(CompanyClosureNotifier::class),
             $container->get(CompanyPurgeContext::class),
             $this->archive(),
+            events: $events,
         );
     }
 

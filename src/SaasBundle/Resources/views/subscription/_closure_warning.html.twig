@@ -1,0 +1,20 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #
+ # In the closure dialog, for a company paying its own subscription.
+ #
+ # Variables:
+ #   - endsAt: DateTimeInterface, the end of the period paid
+ #}
+<div class="alert alert-info d-flex align-items-start gap-2" role="alert" data-test="closure-warning-subscription">
+    {{ ux_icon('tabler:receipt-2', {width: 20, height: 20, class: 'flex-shrink-0 mt-1', 'aria-hidden': 'true'}) }}
+    <div>
+        <strong>{{ 'saas.closure_warning.title'|trans }}</strong>
+        <p class="mb-0">{{ 'saas.closure_warning.body'|trans({'%date%': endsAt|format_date('long')}) }}</p>
+    </div>
+</div>
