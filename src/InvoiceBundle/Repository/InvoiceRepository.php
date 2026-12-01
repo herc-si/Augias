@@ -15,6 +15,8 @@ namespace Augias\InvoiceBundle\Repository;
 
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Exception\DocumentMustBeKept;
+use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceSubmission;
+use Augias\ElectronicInvoicingBundle\Provider\SuperPdpProvider;
 use Augias\InvoiceBundle\Entity\CreditNoteAllocation;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\InvoiceReminder;
@@ -633,8 +635,14 @@ class InvoiceRepository extends EntityRepository
             ->innerJoin('i.company', 'c')
             ->innerJoin(Setting::class, 's_enabled', 'WITH', 's_enabled.company = c AND s_enabled.key = :enabledKey AND s_enabled.value = :enabled')
             ->leftJoin(InvoiceReminder::class, 'r', 'WITH', 'r.invoice = i.id AND r.reminderType = :reminderType')
+            // Refused by the client on the electronic invoicing platform: not
+            // chased for money it said it does not owe (test instance,
+            // 01/12/2026). A credit note is what closes it.
+            ->leftJoin(ElectronicInvoiceSubmission::class, 'refused', 'WITH', 'refused.invoice = i.id AND refused.statusCode = :refusedByClient')
             ->where('i.due = :targetDate')
             ->andWhere('r.id IS NULL')
+            ->andWhere('refused.id IS NULL')
+            ->setParameter('refusedByClient', SuperPdpProvider::REFUSED_STATUS_CODE)
             ->setParameter('targetDate', $targetDate, Types::DATE_IMMUTABLE)
             ->setParameter('reminderType', $reminderType)
             ->setParameter('enabledKey', 'invoice/reminder/enabled')

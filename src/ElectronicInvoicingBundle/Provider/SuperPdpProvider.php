@@ -83,7 +83,13 @@ final readonly class SuperPdpProvider implements ElectronicInvoiceProviderInterf
      * fr:210 Refused, fr:213 Rejected, fr:501 Inadmissible, plus the `api:*`
      * codes that mean SUPER PDP itself will not process the invoice any further.
      */
-    public const array REJECTED_STATUS_CODES = ['fr:210', 'fr:213', 'fr:501', 'api:rejected', 'api:invalid'];
+    public const array REJECTED_STATUS_CODES = [self::REFUSED_STATUS_CODE, 'fr:213', 'fr:501', 'api:rejected', 'api:invalid'];
+
+    /**
+     * fr:210 Refused — the client will not pay it, and said why: final. The
+     * invoice is no longer chased (see the reminder queries).
+     */
+    public const string REFUSED_STATUS_CODE = 'fr:210';
 
     /**
      * fr:207 Disputed — the client disagrees with part of the invoice. Not
