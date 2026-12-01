@@ -556,6 +556,21 @@ final class SuperPdpProviderTest extends KernelTestCase
         self::assertSame('fr:201', SuperPdpProvider::latestStatusCode($events));
     }
 
+    /**
+     * The buyer's "payment sent" (fr:211) reached the seller after the
+     * payment was received (fr:212): the invoice stays paid.
+     */
+    public function testAPaymentSentAfterThePaymentWasReceivedLeavesItPaid(): void
+    {
+        $events = [
+            ['id' => 1, 'status_code' => 'fr:203'],
+            ['id' => 2, 'status_code' => 'fr:212'],
+            ['id' => 3, 'status_code' => 'fr:211'],
+        ];
+
+        self::assertSame('fr:212', SuperPdpProvider::latestStatusCode($events));
+    }
+
     public function testLatestStatusCodeReturnsNullForEmptyOrInvalidInput(): void
     {
         self::assertNull(SuperPdpProvider::latestStatusCode(null));

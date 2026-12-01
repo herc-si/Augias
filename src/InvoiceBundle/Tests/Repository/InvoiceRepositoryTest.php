@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Tests\Repository;
 
+use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceSubmission;
+use Augias\ElectronicInvoicingBundle\Provider\SuperPdpProvider;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\ReminderType;
@@ -165,6 +167,32 @@ final class InvoiceRepositoryTest extends KernelTestCase
 
         self::assertCount(1, $results);
         self::assertSame($invoice->getId()->toBase32(), $results[0]['invoiceId']->toBase32());
+    }
+
+    /**
+     * Refused by the client on the electronic invoicing platform, an invoice
+     * is not chased; disputed only, it still is (test instance, 01/12/2026).
+     */
+    public function testAnInvoiceTheClientRefusedIsNotChased(): void
+    {
+        $dueDate = $this->clock->now()->modify('-1 day');
+
+        $refused = InvoiceFactory::createOne(['company' => $this->company, 'status' => InvoiceStatus::Pending, 'due' => $dueDate]);
+        $disputed = InvoiceFactory::createOne(['company' => $this->company, 'status' => InvoiceStatus::Pending, 'due' => $dueDate]);
+
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+
+        foreach ([[$refused, SuperPdpProvider::REFUSED_STATUS_CODE], [$disputed, SuperPdpProvider::DISPUTED_STATUS_CODE]] as [$invoice, $statusCode]) {
+            $submission = new ElectronicInvoiceSubmission();
+            $submission->setInvoice($invoice)->setProvider('super_pdp')->setSuccess(true)->setStatusCode($statusCode);
+            $entityManager->persist($submission);
+        }
+
+        $entityManager->flush();
+
+        $results = iterator_to_array($this->repository->getInvoicesNeedingOverdueReminders(1, ReminderType::Overdue1));
+
+        self::assertSame([$disputed->getId()->toBase32()], array_map(static fn (array $row): string => $row['invoiceId']->toBase32(), $results));
     }
 
     public function testGetInvoicesNeedingOverdueRemindersExcludesInvoicesAlreadySentReminder(): void

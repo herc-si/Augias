@@ -1775,6 +1775,9 @@ document_line:
     note_placeholder: 'Note or heading, such as “Phase 2 — Development”'
 edit_client: 'Edit Record'
 einvoicing:
+    invoice:
+        cancel_blocked: "This invoice has reached your client through the electronic invoicing platform and can no longer be cancelled. Raise a credit note against it instead: More Actions, Raise a credit note."
+        edit_blocked: "This invoice has reached your client through the electronic invoicing platform and can no longer be edited. Raise a credit note against it instead: More Actions, Raise a credit note."
     closure_warning:
         account: 'It is yours and will not be closed with the company: at the closure, Augias disconnects from it, and your receiving address stays in the national directory of electronic invoices.'
         account_subscription_end: 'It is yours and will not be closed with the company: when the company is deleted, ninety days after the subscription ends, Augias will disconnect from it, and your receiving address will stay in the national directory of electronic invoices.'

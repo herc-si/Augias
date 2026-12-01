@@ -21,6 +21,10 @@ namespace Augias\ElectronicInvoicingBundle\Enum;
  * names as allowed for status 210 (BR-FR-CDV-CL-09), as it listed them in the
  * sandbox on 25/09/2026. A refusal is for an invoice that cannot be processed
  * — not compliant, not for this company, a transaction nobody knows.
+ * All but DOUBLON: SUPER PDP turns a refusal carrying it away ("Un seul
+ * statut est attendu", sandbox, 01/12/2026) — an invoice received twice is
+ * one the platform itself rejects. Billed twice (DOUBLE_FACT) is the
+ * buyer's word for it; DOUBLON stays for a dispute.
  *
  * A dispute (status 207) takes those and the rest: a price, a quantity, a
  * delivery the buyer disagrees with — the invoice stands, but not as it is.
@@ -70,11 +74,12 @@ enum ResponseReason: string
     }
 
     /**
-     * One of the thirteen a refusal can carry.
+     * One of the twelve a refusal can carry.
      */
     public function isRefusal(): bool
     {
         return match ($this) {
+            self::Duplicate,
             self::UnitPrice, self::Quantity, self::Discount, self::Item, self::IncompleteDelivery, self::Quality,
             self::PaymentMethod, self::BankDetails, self::Reference, self::Siret, self::RoutingCode, self::Other => false,
             default => true,
