@@ -26,6 +26,7 @@ use Augias\CoreBundle\Listener\DocumentEmailActivityListener;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Repository\DocumentActivityRepository;
 use Augias\CoreBundle\Templates\BillingTemplateResolver;
+use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\QuoteBundle\Email\QuoteEmail;
 use Augias\QuoteBundle\Entity\Quote;
@@ -35,6 +36,7 @@ use Augias\QuoteBundle\Model\Graph;
 use Augias\QuoteBundle\Test\Factory\QuoteFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\Event\FailedMessageEvent;
 use Symfony\Component\Mailer\Exception\TransportException;
@@ -124,6 +126,36 @@ final class DocumentActivityTest extends KernelTestCase
         $this->buildViewAction(loggedIn: true)->quoteAction(Request::create('/view/quote/' . $uuid), $uuid);
 
         self::assertSame([], $this->history($quote, DocumentActivityType::Viewed));
+    }
+
+    /**
+     * Signed in to another company (or another account) in the same browser:
+     * the link still opens the client's page, it does not look missing.
+     */
+    public function testTheLinkOpensFromASessionInAnotherCompany(): void
+    {
+        $quote = $this->createQuote(QuoteStatus::Pending);
+        $uuid = $quote->getUuid()->toString();
+
+        $selector = self::getContainer()->get(CompanySelector::class);
+        self::assertInstanceOf(CompanySelector::class, $selector);
+        $other = CompanyFactory::createOne(['name' => 'Elsewhere']);
+        $selector->switchCompany($other->getId());
+
+        $response = $this->buildViewAction(loggedIn: true)->quoteAction(Request::create('/view/quote/' . $uuid), $uuid);
+
+        self::assertIsArray($response);
+        self::assertSame($quote->getId()->toString(), $response['quote']->getId()->toString());
+    }
+
+    public function testTheCompanysOwnUsersAreSentInsideTheApp(): void
+    {
+        $quote = $this->createQuote(QuoteStatus::Pending);
+        $uuid = $quote->getUuid()->toString();
+
+        $response = $this->buildViewAction(loggedIn: true)->quoteAction(Request::create('/view/quote/' . $uuid), $uuid);
+
+        self::assertInstanceOf(RedirectResponse::class, $response);
     }
 
     private function createQuote(QuoteStatus $status): Quote
