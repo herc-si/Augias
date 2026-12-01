@@ -76,13 +76,13 @@ final readonly class CompanyClosureListener implements ClosureWarning
     /**
      * Told in the closure dialog too, before the owner confirms.
      */
-    public function warningFor(Company $company): ?array
+    public function warningFor(Company $company, string $occasion = ClosureWarning::CLOSURE): ?array
     {
         if ($this->connections($company) === []) {
             return null;
         }
 
-        return ['template' => '@AugiasElectronicInvoicing/Closure/_warning.html.twig', 'context' => []];
+        return ['template' => '@AugiasElectronicInvoicing/Closure/_warning.html.twig', 'context' => ['occasion' => $occasion]];
     }
 
     #[AsEventListener]

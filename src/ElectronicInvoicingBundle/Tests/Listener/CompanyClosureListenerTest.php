@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\ElectronicInvoicingBundle\Tests\Listener;
 
 use Augias\CoreBundle\Company\ClosureReason;
+use Augias\CoreBundle\Company\ClosureWarning;
 use Augias\CoreBundle\Company\Event\CompanyClosureDue;
 use Augias\CoreBundle\Company\Event\CompanyClosureScheduled;
 use Augias\CoreBundle\Company\Event\CompanyPurging;
@@ -37,6 +38,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Twig\Environment;
 use Zenstruck\Mailer\Test\InteractsWithMailer;
 use function parse_str;
 
@@ -82,6 +84,12 @@ final class CompanyClosureListenerTest extends KernelTestCase
         $this->connect();
 
         self::assertSame('@AugiasElectronicInvoicing/Closure/_warning.html.twig', $this->listener()->warningFor($this->company)['template'] ?? null);
+        // On the cancellation page too, worded for a deletion ninety days after.
+        self::assertSame(['occasion' => ClosureWarning::SUBSCRIPTION_END], $this->listener()->warningFor($this->company, ClosureWarning::SUBSCRIPTION_END)['context'] ?? null);
+
+        $twig = self::getContainer()->get(Environment::class);
+        self::assertInstanceOf(Environment::class, $twig);
+        self::assertStringContainsString('ninety days after the subscription ends', $twig->render('@AugiasElectronicInvoicing/Closure/_warning.html.twig', ['occasion' => ClosureWarning::SUBSCRIPTION_END]));
     }
 
     public function testWhatArrivedAfterTheArchiveCountsAsNew(): void

@@ -1776,12 +1776,14 @@ edit_client: 'Edit Record'
 einvoicing:
     closure_warning:
         account: 'It is yours and will not be closed with the company: at the closure, Augias disconnects from it, and your receiving address stays in the national directory of electronic invoices.'
+        account_subscription_end: 'It is yours and will not be closed with the company: when the company is deleted, ninety days after the subscription ends, Augias will disconnect from it, and your receiving address will stay in the national directory of electronic invoices.'
         option_direct: 'carry on with your SUPER PDP account, subscribing with them directly;'
         option_portability: 'or ask another approved platform to take your address over: it asks SUPER PDP for portability, which accepts within five days.'
         option_software: 'attach your SUPER PDP account to other invoicing software;'
         options: 'You must be able to receive electronic invoices. To carry on after the closure, you will be able to:'
         title: 'Your SUPER PDP account'
         until_then: 'Until the closure, Augias keeps receiving your electronic invoices; what arrives after the company''s archive is added to it on the last day. This will also be sent to you by e-mail.'
+        until_then_subscription_end: 'Until then, Augias keeps receiving your electronic invoices. This will be sent to you again by e-mail when the deletion is scheduled.'
     document_type:
         credit_note: 'Credit note'
         invoice: 'Invoice'

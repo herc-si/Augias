@@ -98,6 +98,8 @@ final class CancelSubscriptionTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'stays active until');
+        // The page is about the subscription already: no warning about it.
+        self::assertSelectorNotExists('[data-test="closure-warning-subscription"]');
         self::assertSame([], $this->requests, 'Nothing changes before it is confirmed.');
 
         $client->submit($client->getCrawler()->filter('[data-test="confirm-cancel-subscription"]')->form());

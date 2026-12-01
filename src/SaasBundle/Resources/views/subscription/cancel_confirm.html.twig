@@ -32,6 +32,9 @@
                         }) }}
                     </p>
                     <p>{{ 'saas.cancel.after'|trans }}</p>
+                    {% for warning in closure_warnings('subscription_end') %}
+                        {% include warning.template with warning.context only %}
+                    {% endfor %}
                     <p class="text-subtle mb-0">{{ 'saas.cancel.resume_until'|trans({'%date%': subscription.endDate|format_date('long')}) }}</p>
                 </div>
                 <div class="card-footer d-flex justify-content-end gap-2">

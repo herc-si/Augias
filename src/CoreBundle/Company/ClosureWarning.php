@@ -27,8 +27,17 @@ interface ClosureWarning
 {
     public const string TAG = 'augias.closure_warning';
 
+    /** The owner is about to ask for the closure: deleted thirty days on. */
+    public const string CLOSURE = 'closure';
+
+    /**
+     * The owner is about to cancel the subscription: the company is deleted
+     * ninety days after it ends.
+     */
+    public const string SUBSCRIPTION_END = 'subscription_end';
+
     /**
      * @return array{template: string, context: array<string, mixed>}|null the fragment to show, or null when there is nothing to say
      */
-    public function warningFor(Company $company): ?array;
+    public function warningFor(Company $company, string $occasion = self::CLOSURE): ?array;
 }

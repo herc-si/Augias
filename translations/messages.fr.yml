@@ -1776,12 +1776,14 @@ edit_client: 'Modifier la fiche'
 einvoicing:
     closure_warning:
         account: "Il vous appartient et ne sera pas fermé avec la société : à la fermeture, Augias s'en déconnecte, et votre adresse de réception reste inscrite à l'annuaire national des factures électroniques."
+        account_subscription_end: "Il vous appartient et ne sera pas fermé avec la société : quand celle-ci sera supprimée, quatre-vingt-dix jours après la fin de l'abonnement, Augias s'en déconnectera, et votre adresse de réception restera inscrite à l'annuaire national des factures électroniques."
         option_direct: 'continuer avec votre compte SUPER PDP, en vous abonnant directement chez eux ;'
         option_portability: "ou demander à une autre plateforme agréée de reprendre votre adresse : elle demande la portabilité à SUPER PDP, qui l'accepte sous cinq jours."
         option_software: 'rattacher votre compte SUPER PDP à un autre logiciel de facturation ;'
         options: 'Vous devez pouvoir recevoir vos factures électroniques. Pour continuer après la fermeture, vous pourrez :'
         title: 'Votre compte SUPER PDP'
         until_then: "Jusqu'à la fermeture, Augias continue de recevoir vos factures électroniques ; ce qui arrive après l'archive de la société y est ajouté le dernier jour. Ces explications vous seront aussi envoyées par e-mail."
+        until_then_subscription_end: "Jusque-là, Augias continue de recevoir vos factures électroniques. Ces explications vous seront de nouveau envoyées par e-mail quand la suppression sera programmée."
     document_type:
         credit_note: 'Avoir'
         invoice: 'Facture'

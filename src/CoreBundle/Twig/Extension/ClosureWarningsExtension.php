@@ -42,7 +42,7 @@ final readonly class ClosureWarningsExtension
      * @return list<array{template: string, context: array<string, mixed>}>
      */
     #[AsTwigFunction('closure_warnings')]
-    public function warnings(): array
+    public function warnings(string $occasion = ClosureWarning::CLOSURE): array
     {
         $companyId = $this->companySelector->getCompany();
         $company = $companyId instanceof Ulid ? $this->companies->find($companyId) : null;
@@ -54,7 +54,7 @@ final readonly class ClosureWarningsExtension
         $fragments = [];
 
         foreach ($this->warnings as $warning) {
-            $fragment = $warning->warningFor($company);
+            $fragment = $warning->warningFor($company, $occasion);
 
             if ($fragment !== null) {
                 $fragments[] = $fragment;

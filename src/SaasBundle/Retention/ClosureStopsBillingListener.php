@@ -58,8 +58,13 @@ final readonly class ClosureStopsBillingListener implements ClosureWarning
      * Told in the closure dialog before the owner confirms: renewals stop,
      * nothing is refunded, calling the closure off resumes them.
      */
-    public function warningFor(Company $company): ?array
+    public function warningFor(Company $company, string $occasion = ClosureWarning::CLOSURE): ?array
     {
+        // Cancelling is what the page is about: it says so itself.
+        if ($occasion !== ClosureWarning::CLOSURE) {
+            return null;
+        }
+
         $subscription = $this->subscriptions->findOneBy(['subscriber' => $company]);
 
         if (! $subscription instanceof Subscription || ! $this->cancellation->applies($subscription) || ! CancelSubscriptionAction::canBeCancelled($subscription)) {
