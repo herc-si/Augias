@@ -110,6 +110,35 @@ final readonly class StripePlanSchedule
     }
 
     /**
+     * What moving to a dearer plan charges at once: the rest of the period
+     * on the new plan, less the unused part of the current one, as Stripe
+     * will bill it (`always_invoice`). Null when Stripe cannot say: the
+     * confirmation then explains the proration without a figure.
+     */
+    public function immediateCharge(Subscription $subscription, Plan $plan): ?int
+    {
+        try {
+            $subscriptionId = $this->subscriptionId($subscription);
+            $remote = $this->api->get('subscriptions/' . $subscriptionId);
+            $item = $remote['items']['data'][0]['id'] ?? null;
+
+            if (! is_string($item)) {
+                return null;
+            }
+
+            $preview = $this->api->get('invoices/upcoming', [
+                'subscription' => $subscriptionId,
+                'subscription_items' => [['id' => $item, 'price' => $plan->getPlanId()]],
+                'subscription_proration_behavior' => 'always_invoice',
+            ]);
+        } catch (PaymentIntegrationException) {
+            return null;
+        }
+
+        return is_int($preview['amount_due'] ?? null) ? $preview['amount_due'] : null;
+    }
+
+    /**
      * The customer changed their mind: the current plan simply goes on.
      */
     public function cancel(Subscription $subscription): void

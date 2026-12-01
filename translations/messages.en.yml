@@ -3941,6 +3941,8 @@ saas:
         trial_title: 'Confirm the change of plan'
         uncovered_heading: 'This company will no longer be covered by the subscription:|These %count% companies will no longer be covered by the subscription:'
         uncovered_message: 'The %plan% plan covers fewer companies. They will have to choose their own plan to carry on; their data is kept.'
+        upgrade_notice: 'You move to %plan% now. %amount% will be charged today for the current period, prorated, less what remains of your current plan; then %price% at each renewal, from %date%.'
+        upgrade_notice_unknown: 'You move to %plan% now. The difference for the current period will be charged today, prorated, less what remains of your current plan; then %price% at each renewal, from %date%.'
         what_changes: 'What changes'
     cover:
         action: 'Put it under that subscription'

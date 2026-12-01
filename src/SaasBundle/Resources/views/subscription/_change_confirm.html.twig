@@ -12,14 +12,18 @@
  #   - newPlan: Plan
  #   - duringTrial: bool, subscribed during the trial: the change sets the
  #     first charge, up or down
+ #   - upgrade: bool, a dearer plan on a paid subscription, charged at once
+ #   - chargeNow: ?int, what that charges today, in cents, when Stripe said
  #}
 
 {% extends '@AugiasCore/Layout/default.html.twig' %}
 
 {% set duringTrial = duringTrial|default(false) %}
-{% set icon = duringTrial ? 'tabler:arrows-exchange' : 'tabler:arrow-down' %}
+{% set upgrade = upgrade|default(false) %}
+{% set moving = duringTrial or upgrade %}
+{% set icon = duringTrial ? 'tabler:arrows-exchange' : (upgrade ? 'tabler:trending-up' : 'tabler:arrow-down') %}
 
-{% block title %}{{ ux_icon(icon, {width: 24, height: 24, class: 'me-2'}) }}{{ (duringTrial ? 'saas.confirm.trial_title' : 'saas.confirm.title')|trans }}{% endblock %}
+{% block title %}{{ ux_icon(icon, {width: 24, height: 24, class: 'me-2'}) }}{{ (moving ? 'saas.confirm.trial_title' : 'saas.confirm.title')|trans }}{% endblock %}
 
 {% import _self as macros %}
 
@@ -33,7 +37,7 @@
                 <div class="card-header">
                     <h3 class="card-title mb-0">
                         {{ ux_icon(icon, {width: 22, height: 22, class: 'me-2'}) }}
-                        {{ (duringTrial ? 'saas.confirm.trial_heading' : 'saas.confirm.heading')|trans({'%plan%': plan_label(newPlan)}) }}
+                        {{ (moving ? 'saas.confirm.trial_heading' : 'saas.confirm.heading')|trans({'%plan%': plan_label(newPlan)}) }}
                     </h3>
                 </div>
                 <div class="card-body">
@@ -43,6 +47,13 @@
                         {% elseif duringTrial %}
                             {{ 'saas.confirm.trial_notice'|trans({
                                 '%plan%': plan_label(newPlan),
+                                '%date%': subscription.endDate|format_date('long'),
+                                '%price%': newPlan.price|formatCurrency(plan_currency()),
+                            }) }}
+                        {% elseif upgrade %}
+                            {{ (chargeNow is not null ? 'saas.confirm.upgrade_notice' : 'saas.confirm.upgrade_notice_unknown')|trans({
+                                '%plan%': plan_label(newPlan),
+                                '%amount%': chargeNow is not null ? chargeNow|formatCurrency(plan_currency()) : '',
                                 '%date%': subscription.endDate|format_date('long'),
                                 '%price%': newPlan.price|formatCurrency(plan_currency()),
                             }) }}
@@ -102,8 +113,8 @@
                         <input type="hidden" name="confirmed" value="1">
                         <input type="hidden" name="_token" value="{{ csrf_token('change_plan') }}">
                         <button type="submit" class="btn btn-primary" data-test="confirm-plan-change">
-                            {{ ux_icon(duringTrial ? 'tabler:circle-check' : 'tabler:arrow-down-circle', {width: 18, height: 18}) }}
-                            {{ duringTrial ? 'saas.confirm.trial_confirm'|trans({'%plan%': plan_label(newPlan)}) : 'saas.confirm.title'|trans }}
+                            {{ ux_icon(moving ? 'tabler:circle-check' : 'tabler:arrow-down-circle', {width: 18, height: 18}) }}
+                            {{ moving ? 'saas.confirm.trial_confirm'|trans({'%plan%': plan_label(newPlan)}) : 'saas.confirm.title'|trans }}
                         </button>
                     </form>
                 </div>

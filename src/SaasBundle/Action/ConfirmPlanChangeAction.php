@@ -109,13 +109,21 @@ final class ConfirmPlanChangeAction extends AbstractController
         // agrees to them (Rémi, 01/12/2026).
         $duringTrial = $subscription->getStatus() === SubscriptionStatus::TRIAL && $subscription->isExternallyBilled();
 
-        if (($isDowngrade || $uncovered !== [] || $duringTrial) && ! $confirmed) {
+        // A dearer plan on a paid subscription is charged at once, for the
+        // rest of the period: the customer sees the amount first (Rémi,
+        // 01/12/2026).
+        $upgrade = ! $isDowngrade && ! $duringTrial && ! $plan->isFree()
+            && $subscription->getStatus() === SubscriptionStatus::ACTIVE && $subscription->isExternallyBilled();
+
+        if (($isDowngrade || $uncovered !== [] || $duringTrial || $upgrade) && ! $confirmed) {
             return $this->render('@AugiasSaas/subscription/_change_confirm.html.twig', [
                 'subscription' => $subscription,
                 'currentPlan' => $subscription->getPlan(),
                 'newPlan' => $plan,
                 'uncovered' => $uncovered,
                 'duringTrial' => $duringTrial,
+                'upgrade' => $upgrade,
+                'chargeNow' => $upgrade && $this->paymentProvider === 'stripe' ? $this->planSchedule->immediateCharge($subscription, $plan) : null,
             ]);
         }
 

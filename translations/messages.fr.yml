@@ -3941,6 +3941,8 @@ saas:
         trial_title: 'Confirmer le changement d''offre'
         uncovered_heading: 'Cette société ne sera plus couverte par l''abonnement :|Ces %count% sociétés ne seront plus couvertes par l''abonnement :'
         uncovered_message: 'L''offre %plan% couvre moins de sociétés. Elles devront choisir leur propre offre pour continuer ; leurs données sont conservées.'
+        upgrade_notice: 'Vous passez à %plan% dès maintenant. %amount% vous seront prélevés aujourd''hui pour la période en cours, au prorata, déduction faite de ce qui reste de votre offre actuelle ; ensuite %price% à chaque échéance, à partir du %date%.'
+        upgrade_notice_unknown: 'Vous passez à %plan% dès maintenant. La différence pour la période en cours vous sera prélevée aujourd''hui, au prorata, déduction faite de ce qui reste de votre offre actuelle ; ensuite %price% à chaque échéance, à partir du %date%.'
         what_changes: 'Ce qui change'
     cover:
         action: 'Rattacher à cet abonnement'

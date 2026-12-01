@@ -188,6 +188,67 @@ final class DowngradeAtPeriodEndTest extends WebTestCase
     }
 
     /**
+     * A dearer plan is charged at once for the rest of the period: the
+     * amount Stripe will take is shown, and agreed to, first (Rémi,
+     * 01/12/2026).
+     */
+    public function testADearerPlanShowsWhatIsChargedTodayFirst(): void
+    {
+        $solo = new Plan()->setName('Solo')->setPlanId('price_solo_month')->setPrice(1000);
+        $entreprise = new Plan()->setName('Entreprise')->setPlanId('price_entreprise_month')->setPrice(2000);
+        $this->em->persist($solo);
+        $this->em->persist($entreprise);
+        $this->em->flush();
+
+        $owner = UserFactory::new()->withAuthenticatorApp()->create(['companies' => []]);
+        $owner = $this->em->find(User::class, $owner->getId());
+        self::assertInstanceOf(User::class, $owner);
+        $company = CompanyFactory::createOne(['name' => 'Growing Co']);
+        $company = $this->em->find(Company::class, $company->getId());
+        self::assertInstanceOf(Company::class, $company);
+        $owner->addCompany($company, CompanyRole::Owner);
+
+        $subscription = $this->em->getRepository(Subscription::class)->findOneBy(['subscriber' => $company]) ?? new Subscription()->setSubscriber($company);
+        $subscription->setPlan($solo)->setStatus(SubscriptionStatus::ACTIVE)->setSubscriptionId('sub_1')
+            ->setStartDate(new DateTimeImmutable('@' . self::PERIOD_START))
+            ->setEndDate(new DateTimeImmutable('@' . self::PERIOD_END));
+        $this->em->persist($subscription);
+        $this->em->flush();
+
+        $item = ['data' => [['id' => 'si_1', 'price' => ['id' => 'price_solo_month']]]];
+        $client = $this->client([
+            new JsonMockResponse(['id' => 'sub_1', 'items' => $item]),
+            new JsonMockResponse(['amount_due' => 998]),
+            // Then confirmed.
+            new JsonMockResponse(['id' => 'sub_1', 'items' => $item]),
+            new JsonMockResponse(['id' => 'sub_1', 'current_period_end' => self::PERIOD_END]),
+        ]);
+        $client->loginUser($owner);
+        $client->request('GET', '/select-company/' . $company->getId());
+
+        $crawler = $client->request('GET', '/billing/subscription/change');
+        $token = $crawler->filter('input[name=plan][value="price_entreprise_month"]')->closest('form')?->filter('input[name=_token]')->attr('value');
+        $crawler = $client->request('POST', '/billing/subscription/change/confirm', ['plan' => 'price_entreprise_month', '_token' => $token]);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(['GET subscriptions/sub_1', 'GET invoices/upcoming'], $this->requests, 'Only read before the customer agrees.');
+        self::assertSelectorTextContains('body', '€9.98 will be charged today');
+        self::assertSame('price_solo_month', $this->reload($subscription)->getPlan()->getPlanId());
+
+        $form = $crawler->filter('[data-test="confirm-plan-change"]')->closest('form');
+        self::assertNotNull($form);
+        $client->request('POST', '/billing/subscription/change/confirm', [
+            'plan' => 'price_entreprise_month',
+            'confirmed' => '1',
+            '_token' => $form->filter('input[name=_token]')->attr('value'),
+        ]);
+
+        self::assertResponseRedirects('/billing/');
+        self::assertSame(['GET subscriptions/sub_1', 'POST subscriptions/sub_1'], array_slice($this->requests, 2));
+        self::assertSame('price_entreprise_month', $this->reload($subscription)->getPlan()->getPlanId());
+    }
+
+    /**
      * @param list<JsonMockResponse> $responses
      */
     private function client(array $responses): KernelBrowser
