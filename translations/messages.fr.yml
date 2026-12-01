@@ -3925,7 +3925,7 @@ saas:
         subtitle: "Votre abonnement a été annulé. Nous serions ravis de vous revoir à %price%/mois dès que vous serez prêt."
         title: 'Nous sommes désolés de vous voir partir'
     change:
-        description: 'Choisissez un autre plan. Les mises à niveau prennent effet immédiatement. Les rétrogradations vers le plan gratuit s''appliquent à la fin de votre période de facturation en cours.'
+        description: 'Choisissez un autre plan. Les mises à niveau prennent effet immédiatement. Les rétrogradations, comme le passage de l''annuel au mensuel, s''appliquent à la fin de la période déjà payée.'
         heading: 'Changer votre plan'
         title: 'Changer de plan'
     company:
@@ -3935,10 +3935,16 @@ saas:
         feature: Fonctionnalité
         free_notice: 'Votre plan payant continuera de fonctionner jusqu''à la fin de votre période de facturation en cours, puis basculera automatiquement vers le plan gratuit.'
         heading: 'Confirmer la rétrogradation vers %plan%'
-        paid_notice: 'Votre plan basculera vers %plan% immédiatement. Le changement est traité par notre prestataire de paiement et tout prorata sera appliqué à votre prochaine facture.'
+        paid_notice: 'Votre plan actuel continue jusqu''à la fin de la période déjà payée, puis passe à %plan%. Rien n''est facturé d''ici là : le prix de %plan% s''applique à l''échéance suivante. Vous pouvez annuler ce changement d''ici là.'
         title: 'Confirmer la rétrogradation'
+        trial_confirm: 'Confirmer le passage à %plan%'
+        trial_heading: 'Passer à %plan%'
+        trial_notice: 'Vous passez à %plan% dès maintenant. Votre essai continue jusqu''au %date% ; le premier prélèvement sera de %price% à cette date, sur votre moyen de paiement enregistré.'
+        trial_title: 'Confirmer le changement d''offre'
         uncovered_heading: 'Cette société ne sera plus couverte par l''abonnement :|Ces %count% sociétés ne seront plus couvertes par l''abonnement :'
         uncovered_message: 'L''offre %plan% couvre moins de sociétés. Elles devront choisir leur propre offre pour continuer ; leurs données sont conservées.'
+        upgrade_notice: 'Vous passez à %plan% dès maintenant. %amount% vous seront prélevés aujourd''hui pour la période en cours, au prorata, déduction faite de ce qui reste de votre offre actuelle ; ensuite %price% à chaque échéance, à partir du %date%.'
+        upgrade_notice_unknown: 'Vous passez à %plan% dès maintenant. La différence pour la période en cours vous sera prélevée aujourd''hui, au prorata, déduction faite de ce qui reste de votre offre actuelle ; ensuite %price% à chaque échéance, à partir du %date%.'
         what_changes: 'Ce qui change'
     cover:
         action: 'Rattacher à cet abonnement'

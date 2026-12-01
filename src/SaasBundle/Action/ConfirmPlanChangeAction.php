@@ -16,6 +16,7 @@ namespace Augias\SaasBundle\Action;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Repository\CompanyRepository;
+use Augias\SaasBundle\Payment\Stripe\StripePlanSchedule;
 use Augias\SaasBundle\Plan\FreePlanAllowance;
 use Augias\SaasBundle\Plan\PlanPeriods;
 use Augias\SaasBundle\Subscription\CoveredSubscriptionProvider;
@@ -23,10 +24,13 @@ use SolidWorx\Platform\SaasBundle\Entity\Plan;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
 use SolidWorx\Platform\SaasBundle\Enum\SubscriptionStatus;
 use SolidWorx\Platform\SaasBundle\Exception\PaymentIntegrationException;
+use SolidWorx\Platform\SaasBundle\Integration\PaymentIntegrationInterface;
 use SolidWorx\Platform\SaasBundle\Repository\PlanRepositoryInterface;
+use SolidWorx\Platform\SaasBundle\Repository\SubscriptionRepositoryInterface;
 use SolidWorx\Platform\SaasBundle\Subscription\SubscriptionManager;
 use SolidWorx\Platform\SaasBundle\Subscription\SubscriptionProviderInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Uid\Ulid;
@@ -44,6 +48,11 @@ final class ConfirmPlanChangeAction extends AbstractController
         private readonly FreePlanAllowance $freePlanAllowance,
         private readonly TranslatorInterface $translator,
         private readonly PlanPeriods $periods,
+        private readonly StripePlanSchedule $planSchedule,
+        private readonly PaymentIntegrationInterface $paymentIntegration,
+        private readonly SubscriptionRepositoryInterface $subscriptionRepository,
+        #[Autowire(env: 'AUGIAS_SAAS_PAYMENT_PROVIDER')]
+        private readonly string $paymentProvider = 'stripe',
     ) {
     }
 
@@ -95,17 +104,41 @@ final class ConfirmPlanChangeAction extends AbstractController
         // The companies this subscription pays for that the new plan would not.
         $uncovered = $company instanceof Company ? $this->coverage->uncoveredOn($company, $plan) : [];
 
-        if (($isDowngrade || $uncovered !== []) && ! $confirmed) {
+        // Subscribed during the trial, any change sets what the card will be
+        // charged at its end: the customer sees the amount and the date, and
+        // agrees to them (Rémi, 01/12/2026).
+        $duringTrial = $subscription->getStatus() === SubscriptionStatus::TRIAL && $subscription->isExternallyBilled();
+
+        // A dearer plan on a paid subscription is charged at once, for the
+        // rest of the period: the customer sees the amount first (Rémi,
+        // 01/12/2026).
+        $upgrade = ! $isDowngrade && ! $duringTrial && ! $plan->isFree()
+            && $subscription->getStatus() === SubscriptionStatus::ACTIVE && $subscription->isExternallyBilled();
+
+        if (($isDowngrade || $uncovered !== [] || $duringTrial || $upgrade) && ! $confirmed) {
             return $this->render('@AugiasSaas/subscription/_change_confirm.html.twig', [
                 'subscription' => $subscription,
                 'currentPlan' => $subscription->getPlan(),
                 'newPlan' => $plan,
                 'uncovered' => $uncovered,
+                'duringTrial' => $duringTrial,
+                'upgrade' => $upgrade,
+                'chargeNow' => $upgrade && $this->paymentProvider === 'stripe' ? $this->planSchedule->immediateCharge($subscription, $plan) : null,
             ]);
         }
 
         if ($subscription->getStatus() === SubscriptionStatus::ACTIVE && $subscription->isExternallyBilled()) {
             return $this->handleActivePlanChange($subscription, $plan, $isDowngrade);
+        }
+
+        // Subscribed during the trial: the subscription exists at Stripe,
+        // and a checkout would open a second one, which CheckoutGuard
+        // refuses — the button led back to the billing page (app-test,
+        // 01/12/2026). Nothing has been paid yet, so the plan changes at
+        // once, up or down, with nothing to prorate; the first payment, at
+        // the end of the trial, is the new plan's.
+        if ($duringTrial) {
+            return $this->handleTrialPlanChange($subscription, $plan);
         }
 
         // From here the subscription is either pending, on a trial, or
@@ -136,7 +169,40 @@ final class ConfirmPlanChangeAction extends AbstractController
                 return $this->redirectToRoute('billing_index');
             }
 
+            // A cheaper paid plan, or monthly instead of yearly, waits for
+            // the end of the period paid: no credit to account for.
+            if ($isDowngrade && $this->paymentProvider === 'stripe') {
+                $this->planSchedule->atPeriodEnd($subscription, $plan);
+                $this->addFlash('success', 'saas.flash.downgrade_scheduled');
+
+                return $this->redirectToRoute('billing_index');
+            }
+
             $this->subscriptionManager->changeActivePlan($subscription, $plan);
+            $this->addFlash('success', 'saas.flash.plan_updated');
+        } catch (PaymentIntegrationException $e) {
+            $this->addFlash('error', $this->translator->trans(
+                'saas.flash.plan_update_failed',
+                ['%error%' => $e->getMessage()],
+            ));
+        }
+
+        return $this->redirectToRoute('billing_index');
+    }
+
+    private function handleTrialPlanChange(Subscription $subscription, Plan $plan): Response
+    {
+        try {
+            $this->paymentIntegration->changePlan($subscription, $plan);
+
+            // Not SubscriptionManager::changeActivePlan(): it would mark the
+            // subscription active and end the trial here, while Stripe keeps
+            // it trialing until its first payment.
+            $subscription->setPlan($plan);
+            $subscription->setPendingPlan(null);
+            $subscription->setPendingPlanChangeAt(null);
+            $this->subscriptionRepository->save($subscription);
+
             $this->addFlash('success', 'saas.flash.plan_updated');
         } catch (PaymentIntegrationException $e) {
             $this->addFlash('error', $this->translator->trans(

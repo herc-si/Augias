@@ -15,6 +15,7 @@ namespace Augias\SaasBundle\Action;
 
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Repository\CompanyRepository;
+use Augias\SaasBundle\Payment\Stripe\StripePlanSchedule;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
 use SolidWorx\Platform\SaasBundle\Exception\PaymentIntegrationException;
 use SolidWorx\Platform\SaasBundle\Subscription\SubscriptionManager;
@@ -33,6 +34,7 @@ final class CancelDowngradeAction extends AbstractController
         private readonly CompanyRepository $companyRepository,
         private readonly CompanySelector $companySelector,
         private readonly TranslatorInterface $translator,
+        private readonly StripePlanSchedule $planSchedule,
     ) {
     }
 
@@ -51,7 +53,13 @@ final class CancelDowngradeAction extends AbstractController
         }
 
         try {
-            $this->subscriptionManager->cancelScheduledDowngrade($subscription);
+            // A paid plan waits in a Stripe schedule; the free plan, in a
+            // cancellation at the end of the period.
+            if ($subscription->getPendingPlan()?->isFree() === false) {
+                $this->planSchedule->cancel($subscription);
+            } else {
+                $this->subscriptionManager->cancelScheduledDowngrade($subscription);
+            }
             $this->addFlash('success', 'saas.flash.downgrade_cancelled');
         } catch (PaymentIntegrationException $e) {
             $this->addFlash('error', $this->translator->trans(

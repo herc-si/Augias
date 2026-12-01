@@ -3925,7 +3925,7 @@ saas:
         subtitle: "Your subscription has been cancelled. We'd love to have you back at %price%/month whenever you're ready."
         title: "We're sorry to see you go"
     change:
-        description: 'Pick a different plan. Upgrades take effect immediately. Downgrades to the free plan apply at the end of your current billing period.'
+        description: 'Pick a different plan. Upgrades take effect immediately. Downgrades, such as yearly to monthly, apply at the end of the period already paid.'
         heading: 'Change your plan'
         title: 'Change plan'
     company:
@@ -3935,10 +3935,16 @@ saas:
         feature: Feature
         free_notice: 'Your paid plan will keep working until the end of your current billing period, then switch to the free plan automatically.'
         heading: 'Confirm downgrade to %plan%'
-        paid_notice: 'Your plan will switch to %plan% immediately. The change is processed by our payment provider and any proration will be applied to your next invoice.'
+        paid_notice: 'Your current plan carries on until the end of the period already paid, then switches to %plan%. Nothing is charged until then: the price of %plan% applies from the next renewal. You can cancel this change until then.'
         title: 'Confirm downgrade'
+        trial_confirm: 'Confirm the move to %plan%'
+        trial_heading: 'Move to %plan%'
+        trial_notice: 'You move to %plan% now. Your trial carries on until %date%; the first charge will be %price% on that date, on your saved payment method.'
+        trial_title: 'Confirm the change of plan'
         uncovered_heading: 'This company will no longer be covered by the subscription:|These %count% companies will no longer be covered by the subscription:'
         uncovered_message: 'The %plan% plan covers fewer companies. They will have to choose their own plan to carry on; their data is kept.'
+        upgrade_notice: 'You move to %plan% now. %amount% will be charged today for the current period, prorated, less what remains of your current plan; then %price% at each renewal, from %date%.'
+        upgrade_notice_unknown: 'You move to %plan% now. The difference for the current period will be charged today, prorated, less what remains of your current plan; then %price% at each renewal, from %date%.'
         what_changes: 'What changes'
     cover:
         action: 'Put it under that subscription'
