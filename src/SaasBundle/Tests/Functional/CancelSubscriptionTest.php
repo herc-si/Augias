@@ -103,6 +103,11 @@ final class CancelSubscriptionTest extends WebTestCase
         $client->submit($client->getCrawler()->filter('[data-test="confirm-cancel-subscription"]')->form());
 
         self::assertResponseRedirects('/billing/');
+        self::assertEmailCount(1);
+        $acknowledgement = self::getMailerMessage();
+        self::assertNotNull($acknowledgement);
+        self::assertEmailAddressContains($acknowledgement, 'To', (string) $this->owner->getEmail());
+        self::assertEmailHeaderSame($acknowledgement, 'Subject', 'Subscription of Paying Co cancelled');
         self::assertSame(['GET subscriptions/sub_1', 'POST subscriptions/sub_1', 'GET subscriptions/sub_1'], array_column($this->requests, 'call'));
         self::assertSame('true', $this->body(1)['cancel_at_period_end']);
         self::assertSame('', $this->body(1)['metadata'][SubscriptionCancellation::CLOSURE_METADATA_KEY]);
@@ -118,6 +123,10 @@ final class CancelSubscriptionTest extends WebTestCase
 
         self::assertResponseRedirects('/billing/');
         self::assertSame('false', $this->body(4)['cancel_at_period_end']);
+        self::assertEmailCount(1);
+        $resumed = self::getMailerMessage();
+        self::assertNotNull($resumed);
+        self::assertEmailHeaderSame($resumed, 'Subject', 'Subscription of Paying Co resumed');
         self::assertSame(SubscriptionStatus::ACTIVE, $this->reload()->getStatus());
     }
 
