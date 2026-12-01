@@ -100,7 +100,13 @@ final readonly class StripeSubscriptionSync
 
         switch ($status) {
             case 'trialing':
-                $this->subscriptionManager->startTrial($subscription, self::date($remote['trial_end'] ?? null));
+                // Subscribed during the trial, then cancelled: it ends with
+                // the trial, nothing ever charged.
+                if (($remote['cancel_at_period_end'] ?? false) === true) {
+                    $this->subscriptionManager->cancelSubscription($subscription, self::date($remote['trial_end'] ?? null) ?? StripeIntegration::periodEnd($remote));
+                } else {
+                    $this->subscriptionManager->startTrial($subscription, self::date($remote['trial_end'] ?? null));
+                }
                 break;
             case 'active':
                 if (($remote['cancel_at_period_end'] ?? false) === true) {

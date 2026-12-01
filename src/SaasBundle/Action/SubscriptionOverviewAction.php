@@ -14,10 +14,13 @@ declare(strict_types=1);
 namespace Augias\SaasBundle\Action;
 
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Repository\CompanyRepository;
 use Augias\SaasBundle\Gift\GiftedTimes;
 use Augias\SaasBundle\Plan\PlanPeriods;
 use Augias\SaasBundle\Subscription\CoveredSubscriptionProvider;
+use Augias\UserBundle\Entity\User;
+use Augias\UserBundle\Enum\CompanyRole;
 use Carbon\CarbonImmutable;
 use SolidWorx\Platform\SaasBundle\Entity\Plan;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
@@ -59,6 +62,10 @@ final class SubscriptionOverviewAction extends AbstractController
             return $this->redirectToRoute('saas_subscription_plans');
         }
 
+        $user = $this->getUser();
+        $isOwner = $user instanceof User && CompanyRole::Owner === $user->getMembership($company)?->getRole();
+        $ownSubscription = $subscription->getSubscriber() instanceof Company && $subscription->getSubscriber()->getId()->equals($company->getId());
+
         return $this->render('@AugiasSaas/subscription/overview.html.twig', [
             'subscription' => $subscription,
             'plan' => $subscription->getPlan(),
@@ -80,6 +87,12 @@ final class SubscriptionOverviewAction extends AbstractController
             'yearlyOffer' => $this->yearlyOffer($subscription),
             // Days, weeks or months offered, and why.
             'giftedTimes' => $this->giftedTimes->of($company),
+            // Ending it, or calling the end off, is the owner's: the terms
+            // promise it from the account (art. 8). Its own subscription
+            // only, never the one of a company covering it.
+            'canCancel' => $isOwner && $ownSubscription && CancelSubscriptionAction::canBeCancelled($subscription),
+            'canResume' => $ownSubscription && ResumeSubscriptionAction::canBeResumed($subscription),
+            'isOwner' => $isOwner,
         ]);
     }
 

@@ -3864,6 +3864,25 @@ quotes: Devis
 rate: Taux
 required: Obligatoire
 saas:
+    cancel:
+        action: 'Résilier l''abonnement'
+        after: 'Ensuite, l''application n''est plus accessible, mais vos données restent disponibles à l''export pendant quatre-vingt-dix jours. Avant leur suppression, une archive complète de votre entreprise vous est remise : factures et avoirs en PDF, justificatifs et écritures comptables.'
+        confirm: 'Résilier l''abonnement'
+        ends_on: 'Fin de l''abonnement'
+        ends_with_period: 'Votre abonnement %plan% reste actif jusqu''au %date%, fin de la période déjà payée. Rien ne sera plus prélevé, et la période en cours n''est pas remboursée.'
+        ends_with_trial: 'Votre abonnement %plan% prend fin avec l''essai, le %date%. Rien ne sera prélevé.'
+        flash:
+            done: 'Votre abonnement est résilié. Il reste actif jusqu''au %date%.'
+            failed: 'La résiliation n''a pas pu être faite : %error%'
+            resumed: 'Votre abonnement reprend : il sera renouvelé normalement.'
+        heading: 'Résilier l''abonnement de %company%'
+        keep: 'Garder mon abonnement'
+        overview_message: 'il reste actif jusqu''au %date%, puis l''application n''est plus accessible. Vos données restent disponibles à l''export pendant quatre-vingt-dix jours.'
+        overview_title: 'Abonnement résilié'
+        owner_only: 'Seul le propriétaire de l''entreprise peut résilier ou reprendre l''abonnement.'
+        resume: 'Reprendre l''abonnement'
+        resume_until: 'Vous pourrez reprendre votre abonnement depuis cette page jusqu''au %date%.'
+        title: 'Résilier l''abonnement'
     gift:
         duration:
             day: '{1}1 jour|]1,Inf]%count% jours'
