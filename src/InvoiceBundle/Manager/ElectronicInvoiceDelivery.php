@@ -39,6 +39,8 @@ use function spl_object_id;
  */
 final class ElectronicInvoiceDelivery implements ResetInterface
 {
+    public const string ALREADY_DEPOSITED = 'einvoicing.send.already_deposited';
+
     /**
      * What each invoice's delivery gave in this request: issuing sends it
      * (SendIssuedInvoiceElectronicallyListener), then the button that issued
@@ -98,6 +100,13 @@ final class ElectronicInvoiceDelivery implements ResetInterface
     {
         if (! $this->electronicInvoiceManager->isEligible($invoice)) {
             return null;
+        }
+
+        // Emailed again, or sent again from the menu: the platform has it
+        // already and nothing is deposited. Not "sent successfully", which
+        // read as a second deposit (Rémi, 01/12/2026).
+        if ($this->electronicInvoiceManager->wasAccepted($invoice)) {
+            return [FlashResponse::FLASH_INFO, self::ALREADY_DEPOSITED];
         }
 
         try {

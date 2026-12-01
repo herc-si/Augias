@@ -2097,10 +2097,11 @@ einvoicing:
             reconnect: 'Connect again'
             title: 'SUPER PDP account'
     send:
+        already_deposited: 'The electronic invoice was already on the platform: it was not submitted a second time.'
         failed: 'Failed to send the electronic invoice. Please check the provider configuration.'
         only_disbursements: "Electronic invoice not sent: it carries nothing but disbursements. They are on the disbursement note, which is not an invoice and does not go through the platform."
         no_active_provider: 'No active electronic-invoicing provider is configured.'
-        success: 'The electronic invoice was sent successfully.'
+        success: 'The electronic invoice was submitted to the platform. Its status shows in the invoice''s history.'
     sync:
         button: 'Synchronise now'
         done: 'Synchronised: %received% invoice(s) received, %refreshed% status(es) updated, %reported% e-reporting filing(s), %failed% error(s).'

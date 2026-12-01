@@ -49,6 +49,20 @@ final class ElectronicInvoiceDeliveryTest extends TestCase
         $delivery->sendIfEligible($invoice);
     }
 
+    /**
+     * Emailed again: the platform has it, nothing is deposited, and the flash
+     * says so instead of "sent successfully" (Rémi, 01/12/2026).
+     */
+    public function testAnInvoiceAlreadyOnThePlatformIsNotSentAgain(): void
+    {
+        $manager = $this->createMock(ElectronicInvoiceManagerInterface::class);
+        $manager->method('isEligible')->willReturn(true);
+        $manager->method('wasAccepted')->willReturn(true);
+        $manager->expects($this->never())->method('send');
+
+        self::assertSame(['info', ElectronicInvoiceDelivery::ALREADY_DEPOSITED], new ElectronicInvoiceDelivery($manager, new NullLogger())->sendIfEligible(new Invoice()));
+    }
+
     public function testNothingIsSentForAnIneligibleInvoice(): void
     {
         $manager = $this->createMock(ElectronicInvoiceManagerInterface::class);

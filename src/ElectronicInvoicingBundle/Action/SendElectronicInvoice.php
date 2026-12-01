@@ -50,6 +50,16 @@ final class SendElectronicInvoice
 
     private function sendAndReturnTo(Invoice | CreditNote $invoice, string $route): RedirectResponse
     {
+        // Already on the platform: nothing is deposited a second time, and
+        // the flash says so rather than "sent successfully".
+        if ($this->manager->wasAccepted($invoice)) {
+            return new class($route) extends RedirectResponse implements FlashResponse {
+                public function getFlash(): Generator
+                {
+                    yield FlashResponse::FLASH_INFO => 'einvoicing.send.already_deposited';
+                }
+            };
+        }
 
         try {
             $submission = $this->manager->send($invoice);
