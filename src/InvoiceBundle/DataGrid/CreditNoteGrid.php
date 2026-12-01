@@ -76,7 +76,7 @@ final class CreditNoteGrid extends Grid
             StringColumn::new('status')
                 ->label('credit_note.grid.status')
                 ->twigFunction('credit_note_label')
-                ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (CreditNoteStatus $s): array => [$s->value, $s->getLabel()], CreditNoteStatus::cases()), 1, 0))->multiple()),
+                ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (CreditNoteStatus $s): array => [$s->value, 'status.' . $s->value], CreditNoteStatus::cases()), 1, 0))->multiple()),
             MoneyColumn::new('total')
                 ->label('credit_note.grid.total')
                 ->formatValue(static fn (BigNumber $value, CreditNote $creditNote): Money => new Money((string) $value, $creditNote->getClient()->getCurrency())),

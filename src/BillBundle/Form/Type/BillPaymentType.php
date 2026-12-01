@@ -62,7 +62,7 @@ final class BillPaymentType extends AbstractType
             ->add('method', EnumType::class, [
                 'label' => 'bill.payment.form.method.label',
                 'class' => BillPaymentMethod::class,
-                'choice_label' => static fn (BillPaymentMethod $method) => $method->getLabel(),
+                'choice_label' => static fn (BillPaymentMethod $method): string => $method->translationKey(),
                 'placeholder' => false,
             ])
             ->add('reference', null, ['label' => 'bill.payment.form.reference.label', 'required' => false])

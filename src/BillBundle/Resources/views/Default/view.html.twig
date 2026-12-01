@@ -209,7 +209,7 @@
                                 {% for payment in bill.payments %}
                                     <tr>
                                         <td>{{ payment.paidDate|format_date('long') }}</td>
-                                        <td>{{ payment.method.label|trans }}</td>
+                                        <td>{{ payment.method.translationKey|trans }}</td>
                                         <td>{{ payment.reference }}</td>
                                         <td class="text-end">{{ payment.amount|formatCurrency(payment.currencyCode) }}</td>
                                     </tr>

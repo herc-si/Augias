@@ -63,7 +63,7 @@ final class BillGrid extends Grid
             StringColumn::new('status')
                 ->label('bill.grid.status')
                 ->twigFunction('bill_label')
-                ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (BillStatus $s) => [$s->value, $s->getLabel()], BillStatus::cases()), 1, 0))->multiple()),
+                ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (BillStatus $s): array => [$s->value, 'status.' . $s->value], BillStatus::cases()), 1, 0))->multiple()),
             MoneyColumn::new('total')
                 ->label('bill.grid.total')
                 ->searchable(false)
