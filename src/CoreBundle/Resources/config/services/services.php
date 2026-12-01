@@ -33,6 +33,7 @@ use Augias\CoreBundle\Templates\BillingDocumentType;
 use Augias\CoreBundle\Templates\BillingTemplateRegistry;
 use Augias\CoreBundle\Translation\Extractor\MenuLabelExtractor;
 use Augias\CoreBundle\Twig\Extension\FeatureExtension;
+use Augias\CoreBundle\Twig\Extension\FrenchFirstOfMonthExtension;
 use Gedmo\Timestampable\TimestampableListener;
 use Mpociot\VatCalculator\VatCalculator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -163,6 +164,13 @@ return static function (ContainerConfigurator $containerConfigurator, ContainerB
         ->tag('translation.extractor', ['alias' => 'menu']);
 
     $services->set(GenerateUlidCommand::class);
+
+    // After the Intl extension, whose format_date and format_datetime it takes
+    // over: Twig keeps the last filter of a name, and the extensions are added
+    // by descending priority.
+    $services->set(FrenchFirstOfMonthExtension::class)
+        ->autoconfigure(false)
+        ->tag('twig.extension', ['priority' => -1000]);
     $services->set(GenerateUuidCommand::class);
     $services->set(InspectUlidCommand::class);
     $services->set(InspectUuidCommand::class);
