@@ -67,6 +67,7 @@ final readonly class ReceivedElectronicInvoiceData
          * credit note. Null when the provider does not say.
          */
         public ?int $documentTypeCode = null,
+        public ?string $precedingInvoiceNumber = null,
     ) {
     }
 }

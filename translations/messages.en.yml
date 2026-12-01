@@ -534,10 +534,21 @@ assistant:
     voice_unreadable: 'The recording could not be read: try again.'
     yes: 'Yes'
 bill:
-    flash:
-        credit_note_not_a_bill: 'A credit note is not a purchase to pay: it stays among the documents received.'
     create:
         success: 'Bill created successfully'
+    credit:
+        error:
+            amount: 'The amount must be positive.'
+            credit_note_closed: 'This credit note is used up already.'
+            more_than_left: 'That is more than is left on the credit note.'
+            more_than_owed: 'That is more than is still owed on this purchase.'
+            not_a_credit_note: 'Only a credit note is set against a purchase.'
+            not_paid: 'A credit note is not paid: set it against a purchase, or record its refund.'
+            other_supplier: 'The credit note and the purchase must come from the same supplier, in the same currency.'
+            purchase_closed: 'This purchase is no longer to pay.'
+        kind:
+            offset: 'Set against a purchase'
+            refund: 'Refunded by the supplier'
     delete_success: 'Bill deleted successfully'
     edit:
         success: 'Bill updated successfully'
@@ -582,6 +593,7 @@ bill:
         create: 'Add Bill'
         due_date: "Due Date"
         issue_date: "Issue Date"
+        kind: "Kind"
         status: "Status"
         supplier: "Supplier"
         total: "Total"
@@ -596,6 +608,9 @@ bill:
             not_facturx: 'This file holds no readable Factur-X invoice: type it in below.'
             credit_note: 'This file is a supplier credit note, which supplier invoices do not handle yet.'
             currency: 'This invoice is in a currency the application cannot handle.'
+    kind:
+        credit_note: 'Credit note'
+        invoice: Purchase
     menu:
         add: 'Add Bill'
         list: Bills
@@ -646,6 +661,12 @@ bill:
         answer_supplier: 'Answer the supplier'
         document: 'See the supplier''s invoice'
         balance: Balance
+        credit_note_of: 'Credit note on'
+        credit_note_unlinked: 'This credit note names no purchase recorded here: set it against a purchase from this supplier, or record its refund.'
+        credit_offsets: 'Credit notes set against it'
+        credit_uses: 'Use of the credit note'
+        credit_uses_empty: 'Not used yet.'
+        remaining_credit: 'Left to use'
         details: 'Bill Details'
         net: 'Net'
         supplier_answer: 'Answer to the supplier'
@@ -4729,6 +4750,7 @@ status:
     complete: Complete
     credit: Credit
     credited: Credited
+    credit_settled: 'Settled by credit note'
     declined: Declined
     disputed: Disputed
     draft: Draft

@@ -474,6 +474,30 @@ final class SuperPdpProviderTest extends KernelTestCase
         self::assertNull($results[2]->supplyType);
     }
 
+    /**
+     * A credit note names the invoice it corrects (BG-3, BT-25): kept, as it
+     * is what ties it to the purchase it takes back.
+     */
+    public function testFetchIncomingKeepsTheInvoiceACreditNoteCorrects(): void
+    {
+        $creditNote = $this->receivedInvoice(2550119, 'S1', null);
+        $creditNote['en_invoice']['type_code'] = 381;
+        $creditNote['en_invoice']['preceding_invoice_references'] = [['reference' => 'FACT-10-2026', 'issue_date' => '2026-12-01']];
+
+        $listing = (string) json_encode(['data' => [$creditNote, $this->receivedInvoice(2550120, 'S1', null)]]);
+
+        self::getContainer()->set(HttpClientInterface::class, new MockHttpClient([
+            static fn (): MockResponse => new MockResponse((string) json_encode(['access_token' => 'a-token'])),
+            static fn (): MockResponse => new MockResponse($listing),
+        ]));
+
+        $results = self::getContainer()->get(SuperPdpProvider::class)->fetchIncoming(['client_id' => 'id', 'client_secret' => 'secret'], null);
+
+        self::assertSame(381, $results[0]->documentTypeCode);
+        self::assertSame('FACT-10-2026', $results[0]->precedingInvoiceNumber);
+        self::assertNull($results[1]->precedingInvoiceNumber);
+    }
+
     public function testRespondSendsTheAnswerAsALifecycleStatus(): void
     {
         $requests = [];

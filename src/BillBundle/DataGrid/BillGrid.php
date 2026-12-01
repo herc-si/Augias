@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\BillBundle\DataGrid;
 
 use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Enum\BillKind;
 use Augias\BillBundle\Enum\BillStatus;
 use Augias\DataGridBundle\Attributes\AsDataGrid;
 use Augias\DataGridBundle\Grid;
@@ -60,6 +61,12 @@ final class BillGrid extends Grid
                 ->linkToRoute('_suppliers_view', ['id' => 'supplier.id']),
             StringColumn::new('billNumber')
                 ->label('bill.grid.bill_number'),
+            // A supplier's credit note sits among the purchases it takes back.
+            StringColumn::new('kind')
+                ->label('bill.grid.kind')
+                ->searchable(false)
+                ->formatValue(static fn (mixed $value, Bill $bill): TranslatableMessage => new TranslatableMessage($bill->getKind()->translationKey()))
+                ->filter(ChoiceFilter::new('kind', array_column(array_map(static fn (BillKind $kind): array => [$kind->value, $kind->translationKey()], BillKind::cases()), 1, 0))),
             StringColumn::new('status')
                 ->label('bill.grid.status')
                 ->twigFunction('bill_label')

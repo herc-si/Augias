@@ -20,6 +20,7 @@ use Augias\BillBundle\Model\Graph;
 use Brick\Math\BigNumber;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use InvalidArgumentException;
 use Symfony\Component\Workflow\WorkflowInterface;
 
 /**
@@ -48,6 +49,10 @@ final readonly class BillPaymentManager
         ?string $reference = null,
         ?string $notes = null,
     ): BillPayment {
+        if ($bill->isCreditNote()) {
+            throw new InvalidArgumentException('bill.credit.error.not_paid');
+        }
+
         $payment = new BillPayment();
         $payment->setCompany($bill->getCompany())
             ->setBill($bill)

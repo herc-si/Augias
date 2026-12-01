@@ -28,4 +28,10 @@ final class Graph
     public const string TRANSITION_ARCHIVE = 'archive';
 
     public const string TRANSITION_EDIT = 'edit';
+
+    /** A purchase credit notes alone took back: nothing owed, nothing paid. */
+    public const string TRANSITION_CREDIT = 'credit';
+
+    /** A supplier's credit note used up. */
+    public const string TRANSITION_SETTLE = 'settle';
 }

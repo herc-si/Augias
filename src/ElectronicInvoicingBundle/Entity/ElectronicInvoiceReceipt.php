@@ -145,6 +145,14 @@ class ElectronicInvoiceReceipt
     private ?int $documentTypeCode = null;
 
     /**
+     * For a credit note, the number of the supplier's invoice it corrects
+     * (BT-25, the first preceding invoice reference): what ties it to the
+     * purchase it takes back.
+     */
+    #[ORM\Column(name: 'preceding_invoice_number', type: Types::STRING, length: 255, nullable: true)]
+    private ?string $precedingInvoiceNumber = null;
+
+    /**
      * Relative path from the project root to the downloaded document on local
      * disk (e.g. `var/einvoicing/incoming/{companyId}/{id}.pdf`), following the
      * same convention as {@see \Augias\CoreBundle\Entity\ExportJob::$archivePath}.
@@ -317,6 +325,18 @@ class ElectronicInvoiceReceipt
     public function setDocumentTypeCode(?int $documentTypeCode): self
     {
         $this->documentTypeCode = $documentTypeCode;
+
+        return $this;
+    }
+
+    public function getPrecedingInvoiceNumber(): ?string
+    {
+        return $this->precedingInvoiceNumber;
+    }
+
+    public function setPrecedingInvoiceNumber(?string $precedingInvoiceNumber): self
+    {
+        $this->precedingInvoiceNumber = $precedingInvoiceNumber;
 
         return $this;
     }

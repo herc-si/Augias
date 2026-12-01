@@ -34,6 +34,12 @@ enum BillStatus: string implements HasStatusLabel
     case Cancelled = 'cancelled';
     case Archived = 'archived';
 
+    /** A purchase nothing is owed on any more, because credit notes took it back. */
+    case Credited = 'credit_settled';
+
+    /** A credit note used up: set against purchases, paid back, or both. */
+    case Settled = 'settled';
+
     public function getLabel(): string
     {
         return match ($this) {
@@ -43,6 +49,8 @@ enum BillStatus: string implements HasStatusLabel
             self::Overdue => 'Overdue',
             self::Cancelled => 'Cancelled',
             self::Archived => 'Archived',
+            self::Credited => 'Settled by credit note',
+            self::Settled => 'Settled',
         };
     }
 
@@ -55,6 +63,8 @@ enum BillStatus: string implements HasStatusLabel
             self::Overdue => 'red',
             self::Cancelled => 'dark',
             self::Archived => 'purple',
+            self::Credited => 'teal',
+            self::Settled => 'teal',
         };
     }
 }
