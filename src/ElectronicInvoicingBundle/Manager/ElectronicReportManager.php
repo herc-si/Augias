@@ -359,9 +359,10 @@ final readonly class ElectronicReportManager
     }
 
     /**
-     * Payments of purchases received through $provider and accepted there:
-     * what the supplier is told was paid (fr:211). Not a refused or disputed
-     * one — nothing is owed on the first, nothing settled on the second.
+     * Payments of purchases received through $provider: what the supplier is
+     * told was paid (fr:211). Paying a purchase never answered accepts it, so
+     * it counts too. Not a refused or disputed one — nothing is owed on the
+     * first, nothing settled on the second.
      *
      * @return iterable<array{BillPayment, string}>
      */
@@ -373,11 +374,11 @@ final readonly class ElectronicReportManager
             ->innerJoin('b.electronicInvoiceReceipt', 'r')
             ->andWhere('b.company = :company')
             ->andWhere('r.provider = :provider')
-            ->andWhere('r.statusCode = :accepted')
+            ->andWhere('r.statusCode IS NULL OR r.statusCode NOT IN (:unsettled)')
             ->andWhere('p.paidDate >= :since')
             ->setParameter('company', $company->getId(), UlidType::NAME)
             ->setParameter('provider', $provider)
-            ->setParameter('accepted', ReceiptResponse::Accepted->value)
+            ->setParameter('unsettled', [ReceiptResponse::Disputed->value, ReceiptResponse::Refused->value])
             ->setParameter('since', $since->setTime(0, 0), Types::DATE_IMMUTABLE)
             ->getQuery()
             ->getResult();

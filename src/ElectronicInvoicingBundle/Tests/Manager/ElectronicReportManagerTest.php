@@ -48,6 +48,7 @@ use DateTimeImmutable;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery as M;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -199,7 +200,7 @@ final class ElectronicReportManagerTest extends KernelTestCase
      */
     public function testPayingAnAcceptedPurchaseTellsTheSupplier(): void
     {
-        $bill = $this->purchase(ReceiptResponse::Accepted);
+        $bill = $this->purchase(ReceiptResponse::Accepted->value);
         self::getContainer()->get(BillPaymentManager::class)->recordPayment($bill, BigInteger::of(12000), new DateTimeImmutable('today'), BillPaymentMethod::BankTransfer);
 
         self::assertSame(['reported' => 1, 'failed' => 0], $this->manager()->reportPending($this->company));
@@ -216,16 +217,50 @@ final class ElectronicReportManagerTest extends KernelTestCase
     }
 
     /**
-     * Disputed, or never answered, the invoice is not settled: its payment is
-     * not passed on.
+     * Paid without being answered first, as on app-test on 01/12/2026: paying
+     * it accepts it, so the supplier is told all the same. Imported with the
+     * platform's own status (fr:203), or none.
      */
-    public function testPayingAPurchaseNotAcceptedTellsNoOne(): void
+    #[DataProvider('neverAnswered')]
+    public function testPayingAPurchaseNeverAnsweredTellsTheSupplier(?string $importedStatus): void
     {
-        $bill = $this->purchase(ReceiptResponse::Disputed);
+        $bill = $this->purchase($importedStatus);
+        self::getContainer()->get(BillPaymentManager::class)->recordPayment($bill, BigInteger::of(12000), new DateTimeImmutable('today'), BillPaymentMethod::BankTransfer);
+
+        self::assertSame(['reported' => 1, 'failed' => 0], $this->manager()->reportPending($this->company));
+        self::assertSame('fr:211', $this->lastEvent['status_code'] ?? null);
+    }
+
+    /**
+     * @return iterable<string, array{?string}>
+     */
+    public static function neverAnswered(): iterable
+    {
+        yield 'no status' => [null];
+        yield 'made available' => ['fr:203'];
+    }
+
+    /**
+     * Disputed or refused, the invoice is not settled: its payment is not
+     * passed on.
+     */
+    #[DataProvider('unsettled')]
+    public function testPayingAPurchaseDisputedOrRefusedTellsNoOne(ReceiptResponse $answered): void
+    {
+        $bill = $this->purchase($answered->value);
         self::getContainer()->get(BillPaymentManager::class)->recordPayment($bill, BigInteger::of(12000), new DateTimeImmutable('today'), BillPaymentMethod::BankTransfer);
 
         self::assertSame(['reported' => 0, 'failed' => 0], $this->manager()->reportPending($this->company));
         self::assertNull($this->lastEvent);
+    }
+
+    /**
+     * @return iterable<string, array{ReceiptResponse}>
+     */
+    public static function unsettled(): iterable
+    {
+        yield 'disputed' => [ReceiptResponse::Disputed];
+        yield 'refused' => [ReceiptResponse::Refused];
     }
 
     public function testAPaymentOnAnInvoiceSentElectronicallyMarksItPaid(): void
@@ -402,7 +437,7 @@ final class ElectronicReportManagerTest extends KernelTestCase
         return $invoice;
     }
 
-    private function purchase(ReceiptResponse $answered): Bill
+    private function purchase(?string $status): Bill
     {
         $receipt = new ElectronicInvoiceReceipt();
         $receipt->setCompany($this->company)
@@ -412,7 +447,7 @@ final class ElectronicReportManagerTest extends KernelTestCase
             ->setSellerName('Tricatel')
             ->setTotalAmount(BigInteger::of(12000))
             ->setCurrencyCode('EUR')
-            ->setStatusCode($answered->value);
+            ->setStatusCode($status);
 
         $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
         $entityManager->persist($receipt);
