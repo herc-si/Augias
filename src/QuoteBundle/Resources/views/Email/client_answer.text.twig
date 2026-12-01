@@ -1,0 +1,30 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{# Plain text: nothing here is HTML, and a French apostrophe must not come out as &#039;. #}
+{% autoescape false %}
+{% set accepted = answer != 'decline' %}
+{{ (accepted ? 'quote.client_answer.heading_accepted' : 'quote.client_answer.heading_declined')|trans({}, 'email') }}
+{{ '='|repeat(60) }}
+
+{{ (accepted ? 'quote.client_answer.message_accepted' : 'quote.client_answer.message_declined')|trans({}, 'email') }}
+
+{{ 'quote.client_answer.quote'|trans({}, 'email') }}: {{ quote.quoteId }}
+{{ 'quote.client_answer.client'|trans({}, 'email') }}: {{ quote.client.name }}
+{{ 'quote.total'|trans({}, 'email') }}: {{ quote.total|formatCurrency(quote.client.currency) }}
+{% if accepted and name -%}
+{{ 'quote.client_answer.signer'|trans({}, 'email') }}: {{ name }}
+{% endif -%}
+{% if not accepted and reason -%}
+{{ 'quote.client_answer.reason'|trans({}, 'email') }}: {{ reason }}
+{% endif %}
+
+{{ '-'|repeat(60) }}
+{{ 'quote.status_change.view_quote'|trans({}, 'email') }}: {{ url('_quotes_view', {'id': quote.id}) }}
+{% endautoescape %}

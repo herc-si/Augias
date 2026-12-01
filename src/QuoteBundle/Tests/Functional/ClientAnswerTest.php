@@ -32,6 +32,7 @@ use Augias\UserBundle\Test\Factory\UserFactory;
 use Carbon\CarbonImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Bridge\Twig\Mime\NotificationEmail;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Mailer\Event\MessageEvent;
@@ -110,6 +111,27 @@ final class ClientAnswerTest extends WebTestCase
     }
 
     /**
+     * The company hears of it without having asked to: the quote now waits
+     * for them.
+     */
+    public function testTheCompanyIsToldOfTheAnswer(): void
+    {
+        $quote = $this->createQuote();
+        UserFactory::createOne(['companies' => [$this->company], 'email' => 'owner@example.org']);
+
+        $this->answer($quote, ['answer' => 'accept', 'name' => 'Paul Martin', 'agree' => '1']);
+
+        $told = array_values(array_filter(
+            array_map(static fn (MessageEvent $event): object => $event->getMessage(), array_filter(self::getMailerEvents(), static fn (MessageEvent $event): bool => ! $event->isQueued())),
+            static fn (object $message): bool => $message instanceof NotificationEmail,
+        ));
+        self::assertCount(1, $told);
+        self::assertSame('owner@example.org', $told[0]->getTo()[0]->getAddress());
+        self::assertStringContainsString('accepted by', (string) $told[0]->getSubject());
+        self::assertStringContainsString((string) $quote->getQuoteId(), (string) $told[0]->getSubject());
+    }
+
+    /**
      * The browser is signed in to another company (or another account): the
      * link and the answer still reach the quote instead of a 404.
      */
@@ -127,7 +149,15 @@ final class ClientAnswerTest extends WebTestCase
         $this->answer($quote, ['answer' => 'accept', 'name' => 'Paul Martin', 'agree' => '1']);
 
         self::assertResponseRedirects('/view/quote/' . $quote->getUuid());
-        self::assertSame(QuoteStatus::Accepted, $this->reload($quote)->getStatus());
+        $quote = $this->reload($quote);
+        self::assertSame(QuoteStatus::Accepted, $quote->getStatus());
+
+        // The answer is the client's: not a step taken by the signed-in user,
+        // whom the quote's company could not even show in its history.
+        self::assertSame([], $this->history($quote, DocumentActivityType::Status, 'accept'));
+        foreach ($this->history($quote, DocumentActivityType::Sent) as $sent) {
+            self::assertNull($sent->getUser());
+        }
     }
 
     /**

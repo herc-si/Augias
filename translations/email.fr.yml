@@ -390,6 +390,17 @@ quote:
         signer: 'Au nom de'
         subject: 'Votre accord sur le devis %id% – %company%'
         title: 'Accord sur le devis %id%'
+    client_answer:
+        client: Client
+        heading_accepted: 'Votre client a accepté un devis'
+        heading_declined: 'Votre client a refusé un devis'
+        message_accepted: "Votre client a accepté le devis depuis le lien que vous lui avez envoyé. Le devis accepté est conservé dans son historique ; vous pouvez maintenant créer la facture."
+        message_declined: "Votre client a refusé le devis depuis le lien que vous lui avez envoyé."
+        quote: Devis
+        reason: 'Motif donné'
+        signer: 'Au nom de'
+        subject_accepted: 'Devis %id% accepté par %client%'
+        subject_declined: 'Devis %id% refusé par %client%'
     amount_payable: 'Montant à payer'
     created: Créé
     discount: Remise

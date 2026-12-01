@@ -390,6 +390,17 @@ quote:
         signer: 'In the name of'
         subject: 'Your agreement to quote %id% - %company%'
         title: 'Agreement to quote %id%'
+    client_answer:
+        client: Client
+        heading_accepted: 'Your client accepted a quote'
+        heading_declined: 'Your client declined a quote'
+        message_accepted: 'Your client accepted the quote from the link you sent them. The accepted quote is kept in its history; you can now create the invoice.'
+        message_declined: 'Your client declined the quote from the link you sent them.'
+        quote: Quote
+        reason: 'Reason given'
+        signer: 'In the name of'
+        subject_accepted: 'Quote %id% accepted by %client%'
+        subject_declined: 'Quote %id% declined by %client%'
     amount_payable: 'Amount payable'
     created: Created
     discount: Discount

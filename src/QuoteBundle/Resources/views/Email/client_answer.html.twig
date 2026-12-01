@@ -1,0 +1,53 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{% extends "@AugiasCore/Layout/Email/notification.html.twig" %}
+{% import "@AugiasCore/Layout/Email/components.html.twig" as email %}
+
+{% set accepted = answer != 'decline' %}
+
+{%- block title -%}
+    {{ (accepted ? 'quote.client_answer.heading_accepted' : 'quote.client_answer.heading_declined')|trans({}, 'email') }}
+{%- endblock -%}
+
+{%- block content -%}
+    {% apply inky_to_html %}
+        <row>
+            <columns>
+                <p style="color: #1e293b; font-size: 16px; line-height: 1.5; margin: 0 0 24px 0; Margin: 0 0 24px 0;">
+                    {{ (accepted ? 'quote.client_answer.message_accepted' : 'quote.client_answer.message_declined')|trans({}, 'email') }}
+                </p>
+            </columns>
+        </row>
+    {% endapply %}
+
+    {{ email.spacer('sm') }}
+
+    {{ email.info_row('quote.client_answer.quote'|trans({}, 'email'), quote.quoteId) }}
+    {{ email.spacer('xs') }}
+    {{ email.info_row('quote.client_answer.client'|trans({}, 'email'), quote.client.name) }}
+    {{ email.spacer('xs') }}
+    {{ email.info_row('quote.total'|trans({}, 'email'), quote.total|formatCurrency(quote.client.currency)) }}
+
+    {% if accepted and name %}
+        {{ email.spacer('xs') }}
+        {{ email.info_row('quote.client_answer.signer'|trans({}, 'email'), name) }}
+    {% endif %}
+
+    {% if not accepted and reason %}
+        {{ email.spacer('xs') }}
+        {{ email.info_row('quote.client_answer.reason'|trans({}, 'email'), reason) }}
+    {% endif %}
+
+    {{ email.divider('md') }}
+
+    {{ email.button('quote.status_change.view_quote'|trans({}, 'email'), url('_quotes_view', {'id': quote.id}), 'primary', 'large') }}
+
+    {{ email.spacer('md') }}
+{%- endblock -%}

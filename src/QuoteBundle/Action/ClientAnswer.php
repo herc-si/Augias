@@ -21,9 +21,11 @@ use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Storage\DocumentStorage;
 use Augias\CoreBundle\Templates\BillingTemplateChannel;
 use Augias\CoreBundle\Templates\BillingTemplateResolver;
+use Augias\NotificationBundle\Notification\NotificationManager;
 use Augias\QuoteBundle\Email\QuoteAcceptedEmail;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\QuoteBundle\Model\Graph;
+use Augias\QuoteBundle\Notification\QuoteClientAnswerNotification;
 use Augias\SettingsBundle\SystemConfig;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
@@ -39,6 +41,7 @@ use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Workflow\WorkflowInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Throwable;
 use Twig\Environment;
 use function mb_strlen;
 use function mb_substr;
@@ -82,6 +85,7 @@ final readonly class ClientAnswer
         private TranslatorInterface $translator,
         private SystemConfig $config,
         private LoggerInterface $logger,
+        private NotificationManager $notifications,
     ) {
     }
 
@@ -163,6 +167,8 @@ final readonly class ClientAnswer
             $this->confirm($quote, $name, $proof->checksum, $pdf);
         }
 
+        $this->notifyCompany($quote, $answer, $name, $detail);
+
         return $this->flash($request, $back, 'success', self::ACCEPT === $answer ? 'quote.client_answer.flash.accepted' : 'quote.client_answer.flash.declined');
     }
 
@@ -205,5 +211,26 @@ final readonly class ClientAnswer
         }
 
         return $response;
+    }
+
+    /**
+     * The company hears of the answer: the quote now waits for them. Its
+     * failure must not undo an answer the client has already given.
+     */
+    private function notifyCompany(Quote $quote, string $answer, string $name, ?string $detail): void
+    {
+        try {
+            $this->notifications->sendNotification(new QuoteClientAnswerNotification([
+                'quote' => $quote,
+                'answer' => $answer,
+                'name' => self::ACCEPT === $answer ? $name : null,
+                'reason' => self::DECLINE === $answer ? $detail : null,
+            ]));
+        } catch (Throwable $e) {
+            $this->logger->error('Failed to tell the company of the client\'s answer', [
+                'quote' => (string) $quote->getId(),
+                'exception' => $e,
+            ]);
+        }
     }
 }
