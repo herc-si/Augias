@@ -160,7 +160,22 @@ final class DowngradeAtPeriodEndTest extends WebTestCase
 
         $crawler = $client->request('GET', '/billing/subscription/change');
         $token = $crawler->filter('input[name=plan][value="price_entreprise_month"]')->closest('form')?->filter('input[name=_token]')->attr('value');
-        $client->request('POST', '/billing/subscription/change/confirm', ['plan' => 'price_entreprise_month', '_token' => $token]);
+        $crawler = $client->request('POST', '/billing/subscription/change/confirm', ['plan' => 'price_entreprise_month', '_token' => $token]);
+
+        // What the card will be charged, and when, before anything changes.
+        self::assertResponseIsSuccessful();
+        self::assertSame([], $this->requests);
+        self::assertSelectorTextContains('body', 'the first charge will be €20.00 on that date');
+        self::assertSelectorTextContains('body', 'Your trial carries on until ' . $trialEnd->format('F j, Y'));
+        self::assertSame('price_decouverte_month', $this->reload($subscription)->getPlan()->getPlanId());
+
+        $form = $crawler->filter('[data-test="confirm-plan-change"]')->closest('form');
+        self::assertNotNull($form);
+        $client->request('POST', '/billing/subscription/change/confirm', [
+            'plan' => 'price_entreprise_month',
+            'confirmed' => '1',
+            '_token' => $form->filter('input[name=_token]')->attr('value'),
+        ]);
 
         self::assertResponseRedirects('/billing/');
         self::assertSame(['GET subscriptions/sub_1', 'POST subscriptions/sub_1'], $this->requests);

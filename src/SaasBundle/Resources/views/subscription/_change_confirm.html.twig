@@ -10,11 +10,16 @@
  #   - subscription: Subscription
  #   - currentPlan: Plan
  #   - newPlan: Plan
+ #   - duringTrial: bool, subscribed during the trial: the change sets the
+ #     first charge, up or down
  #}
 
 {% extends '@AugiasCore/Layout/default.html.twig' %}
 
-{% block title %}{{ ux_icon('tabler:arrow-down', {width: 24, height: 24, class: 'me-2'}) }}{{ 'saas.confirm.title'|trans }}{% endblock %}
+{% set duringTrial = duringTrial|default(false) %}
+{% set icon = duringTrial ? 'tabler:arrows-exchange' : 'tabler:arrow-down' %}
+
+{% block title %}{{ ux_icon(icon, {width: 24, height: 24, class: 'me-2'}) }}{{ (duringTrial ? 'saas.confirm.trial_title' : 'saas.confirm.title')|trans }}{% endblock %}
 
 {% import _self as macros %}
 
@@ -27,16 +32,20 @@
             <div class="card">
                 <div class="card-header">
                     <h3 class="card-title mb-0">
-                        {{ ux_icon('tabler:arrow-down', {width: 22, height: 22, class: 'me-2'}) }}
-                        {{ 'saas.confirm.heading'|trans({'%plan%': plan_label(newPlan)}) }}
+                        {{ ux_icon(icon, {width: 22, height: 22, class: 'me-2'}) }}
+                        {{ (duringTrial ? 'saas.confirm.trial_heading' : 'saas.confirm.heading')|trans({'%plan%': plan_label(newPlan)}) }}
                     </h3>
                 </div>
                 <div class="card-body">
                     <p>
                         {% if newPlan.isFree() %}
                             {{ 'saas.confirm.free_notice'|trans }}
-                        {% elseif duringTrial|default(false) %}
-                            {{ 'saas.confirm.trial_notice'|trans({'%plan%': plan_label(newPlan)}) }}
+                        {% elseif duringTrial %}
+                            {{ 'saas.confirm.trial_notice'|trans({
+                                '%plan%': plan_label(newPlan),
+                                '%date%': subscription.endDate|format_date('long'),
+                                '%price%': newPlan.price|formatCurrency(plan_currency()),
+                            }) }}
                         {% else %}
                             {{ 'saas.confirm.paid_notice'|trans({'%plan%': plan_label(newPlan)}) }}
                         {% endif %}
@@ -92,9 +101,9 @@
                         <input type="hidden" name="plan" value="{{ newPlan.planId }}">
                         <input type="hidden" name="confirmed" value="1">
                         <input type="hidden" name="_token" value="{{ csrf_token('change_plan') }}">
-                        <button type="submit" class="btn btn-primary">
-                            {{ ux_icon('tabler:arrow-down-circle', {width: 18, height: 18}) }}
-                            {{ 'saas.confirm.title'|trans }}
+                        <button type="submit" class="btn btn-primary" data-test="confirm-plan-change">
+                            {{ ux_icon(duringTrial ? 'tabler:circle-check' : 'tabler:arrow-down-circle', {width: 18, height: 18}) }}
+                            {{ duringTrial ? 'saas.confirm.trial_confirm'|trans({'%plan%': plan_label(newPlan)}) : 'saas.confirm.title'|trans }}
                         </button>
                     </form>
                 </div>

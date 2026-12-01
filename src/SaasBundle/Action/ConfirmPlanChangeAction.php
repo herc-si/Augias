@@ -104,13 +104,18 @@ final class ConfirmPlanChangeAction extends AbstractController
         // The companies this subscription pays for that the new plan would not.
         $uncovered = $company instanceof Company ? $this->coverage->uncoveredOn($company, $plan) : [];
 
-        if (($isDowngrade || $uncovered !== []) && ! $confirmed) {
+        // Subscribed during the trial, any change sets what the card will be
+        // charged at its end: the customer sees the amount and the date, and
+        // agrees to them (Rémi, 01/12/2026).
+        $duringTrial = $subscription->getStatus() === SubscriptionStatus::TRIAL && $subscription->isExternallyBilled();
+
+        if (($isDowngrade || $uncovered !== [] || $duringTrial) && ! $confirmed) {
             return $this->render('@AugiasSaas/subscription/_change_confirm.html.twig', [
                 'subscription' => $subscription,
                 'currentPlan' => $subscription->getPlan(),
                 'newPlan' => $plan,
                 'uncovered' => $uncovered,
-                'duringTrial' => $subscription->getStatus() === SubscriptionStatus::TRIAL && $subscription->isExternallyBilled(),
+                'duringTrial' => $duringTrial,
             ]);
         }
 
@@ -124,7 +129,7 @@ final class ConfirmPlanChangeAction extends AbstractController
         // 01/12/2026). Nothing has been paid yet, so the plan changes at
         // once, up or down, with nothing to prorate; the first payment, at
         // the end of the trial, is the new plan's.
-        if ($subscription->getStatus() === SubscriptionStatus::TRIAL && $subscription->isExternallyBilled()) {
+        if ($duringTrial) {
             return $this->handleTrialPlanChange($subscription, $plan);
         }
 
