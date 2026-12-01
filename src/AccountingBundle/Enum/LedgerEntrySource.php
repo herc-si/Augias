@@ -56,6 +56,12 @@ enum LedgerEntrySource: string
     /** That deduction taken back, when the bill is cancelled. */
     case BillCancelled = 'bill_cancelled';
 
+    /**
+     * A supplier's credit note paid back: money in, the purchase register's
+     * mirror of a payment. Its source id is the allocation that records it.
+     */
+    case BillRefund = 'bill_refund';
+
     case Manual = 'manual';
 
     public function getLabel(): string
@@ -70,6 +76,7 @@ enum LedgerEntrySource: string
             self::DepositRefunded => 'Deposit refunded',
             self::BillReceived => 'Supplier bill received',
             self::BillCancelled => 'Supplier bill cancelled',
+            self::BillRefund => 'Supplier refund',
             self::Manual => 'Manual entry',
         };
     }
@@ -86,6 +93,7 @@ enum LedgerEntrySource: string
             self::DepositRefunded => 'accounting.entry.source.deposit_refunded',
             self::BillReceived => 'accounting.entry.source.bill_received',
             self::BillCancelled => 'accounting.entry.source.bill_cancelled',
+            self::BillRefund => 'accounting.entry.source.bill_refund',
             self::Manual => 'accounting.entry.source.manual',
         };
     }

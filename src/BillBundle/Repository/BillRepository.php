@@ -15,12 +15,15 @@ namespace Augias\BillBundle\Repository;
 
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Entity\BillPayment;
+use Augias\BillBundle\Enum\BillKind;
 use Augias\BillBundle\Enum\BillStatus;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
+use Symfony\Bridge\Doctrine\Types\UlidType;
+use function usort;
 
 /**
  * @extends EntityRepository<Bill>
@@ -30,6 +33,35 @@ class BillRepository extends EntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Bill::class);
+    }
+
+    /**
+     * The supplier's purchases a credit note can still be set against: owed
+     * on, in its currency — the one it corrects first, then the oldest.
+     *
+     * @return list<Bill>
+     */
+    public function findOpenPurchasesFrom(Bill $creditNote): array
+    {
+        /** @var list<Bill> $purchases */
+        $purchases = $this->createQueryBuilder('b')
+            ->andWhere('b.supplier = :supplier')
+            ->andWhere('b.kind = :purchase')
+            ->andWhere('b.status IN (:open)')
+            ->andWhere('b.currencyCode = :currency')
+            ->setParameter('supplier', $creditNote->getSupplier()->getId(), UlidType::NAME)
+            ->setParameter('purchase', BillKind::Invoice->value)
+            ->setParameter('open', [BillStatus::Pending->value, BillStatus::Overdue->value])
+            ->setParameter('currency', $creditNote->getCurrencyCode())
+            ->orderBy('b.issueDate', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        $credited = $creditNote->getCreditedBill();
+
+        usort($purchases, static fn (Bill $a, Bill $b): int => ($b === $credited) <=> ($a === $credited));
+
+        return $purchases;
     }
 
     /**

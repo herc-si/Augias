@@ -162,6 +162,7 @@ accounting:
             social_acre: 'Social contributions (ACRE relief applied)'
             training: 'Professional training levy'
             vat_collected: 'VAT collected'
+            vat_deduction_reversed: 'VAT deducted before, to pay back'
             vat_deductible: 'VAT paid to suppliers'
         line_label: Line
         mark_submitted: Record as filed
@@ -244,8 +245,10 @@ accounting:
             tax: Tax
         label:
             bill_cancelled: 'Supplier bill cancelled: VAT taken back'
+            bill_credit_note_received: 'Supplier credit note: deducted VAT taken back'
             bill_payment: 'Supplier payment'
             bill_received: 'Supplier bill: VAT deductible on receipt'
+            bill_refund: 'Supplier refund'
             credit_note_issued: 'Credit note: VAT taken back on issue'
             deposit_received: 'Deposit: VAT already declared on receipt'
             deposit_refunded: 'Deposit refunded: VAT due on delivery'
@@ -258,6 +261,7 @@ accounting:
             bill_cancelled: 'Supplier bill cancelled'
             bill_payment: 'Supplier payment'
             bill_received: 'Supplier bill received'
+            bill_refund: 'Supplier refund'
             credit_note_issued: 'Credit note issued'
             deposit_received: 'Deposit received'
             deposit_refunded: 'Deposit refunded'
@@ -534,10 +538,33 @@ assistant:
     voice_unreadable: 'The recording could not be read: try again.'
     yes: 'Yes'
 bill:
-    flash:
-        credit_note_not_a_bill: 'A credit note is not a purchase to pay: it stays among the documents received.'
     create:
         success: 'Bill created successfully'
+    credit:
+        error:
+            amount: 'The amount must be positive.'
+            credit_note_closed: 'This credit note is used up already.'
+            more_than_left: 'That is more than is left on the credit note.'
+            more_than_owed: 'That is more than is still owed on this purchase.'
+            no_purchase: 'Choose the purchase to set the credit note against.'
+            not_a_credit_note: 'Only a credit note is set against a purchase.'
+            not_paid: 'A credit note is not paid: set it against a purchase, or record its refund.'
+            other_supplier: 'The credit note and the purchase must come from the same supplier, in the same currency.'
+            purchase_closed: 'This purchase is no longer to pay.'
+        flash:
+            offset: 'Credit note set against the purchase.'
+            refund: 'Refund recorded.'
+        form:
+            amount: Amount
+            bill: 'Purchase'
+            date: Date
+            kind: 'The credit note is'
+            notes: Note
+            submit: Save
+            title: 'Use the credit note'
+        kind:
+            offset: 'Set against a purchase'
+            refund: 'Refunded by the supplier'
     delete_success: 'Bill deleted successfully'
     edit:
         success: 'Bill updated successfully'
@@ -548,6 +575,10 @@ bill:
         category:
             label: Category
             placeholder: 'No category'
+        credited_bill:
+            help: 'For a credit note: the purchase it corrects. It is set against it once confirmed.'
+            label: 'Purchase corrected'
+            placeholder: 'None'
         currency:
             label: Currency
         due_date:
@@ -555,6 +586,8 @@ bill:
         edit_title: 'Edit Bill'
         issue_date:
             label: 'Issue Date'
+        kind:
+            label: 'Kind'
         new_supplier_name:
             help: "Leave the field above empty and fill this in instead to create a new supplier."
             label: 'Or create a new supplier'
@@ -582,6 +615,7 @@ bill:
         create: 'Add Bill'
         due_date: "Due Date"
         issue_date: "Issue Date"
+        kind: "Kind"
         status: "Status"
         supplier: "Supplier"
         total: "Total"
@@ -594,8 +628,10 @@ bill:
         invalid_token: 'The form expired, try again.'
         error:
             not_facturx: 'This file holds no readable Factur-X invoice: type it in below.'
-            credit_note: 'This file is a supplier credit note, which supplier invoices do not handle yet.'
             currency: 'This invoice is in a currency the application cannot handle.'
+    kind:
+        credit_note: 'Credit note'
+        invoice: Purchase
     menu:
         add: 'Add Bill'
         list: Bills
@@ -646,6 +682,12 @@ bill:
         answer_supplier: 'Answer the supplier'
         document: 'See the supplier''s invoice'
         balance: Balance
+        credit_note_of: 'Credit note on'
+        credit_note_unlinked: 'This credit note names no purchase recorded here: set it against a purchase from this supplier, or record its refund.'
+        credit_offsets: 'Credit notes set against it'
+        credit_uses: 'Use of the credit note'
+        credit_uses_empty: 'Not used yet.'
+        remaining_credit: 'Left to use'
         details: 'Bill Details'
         net: 'Net'
         supplier_answer: 'Answer to the supplier'
@@ -4729,6 +4771,7 @@ status:
     complete: Complete
     credit: Credit
     credited: Credited
+    credit_settled: 'Settled by credit note'
     declined: Declined
     disputed: Disputed
     draft: Draft

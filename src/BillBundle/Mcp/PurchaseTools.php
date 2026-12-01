@@ -14,7 +14,10 @@ declare(strict_types=1);
 namespace Augias\BillBundle\Mcp;
 
 use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Enum\BillCreditKind;
+use Augias\BillBundle\Enum\BillKind;
 use Augias\BillBundle\Enum\BillPaymentMethod;
+use Augias\BillBundle\Manager\BillCreditManager;
 use Augias\BillBundle\Manager\BillManager;
 use Augias\BillBundle\Manager\BillPaymentManager;
 use Augias\BillBundle\Repository\BillRepository;
@@ -41,6 +44,7 @@ use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
+use InvalidArgumentException;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Exception\ToolCallException;
 use RuntimeException;
@@ -64,6 +68,7 @@ final readonly class PurchaseTools
         private ElectronicInvoiceReceiptManagerInterface $receiptManager,
         private BillManager $billManager,
         private BillPaymentManager $billPaymentManager,
+        private BillCreditManager $billCreditManager,
         private SystemConfig $systemConfig,
         private EntityManagerInterface $entityManager,
         private EntityNormalizer $normalizer,
@@ -94,7 +99,7 @@ final readonly class PurchaseTools
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'create_bill', description: 'Enter a purchase (supplier invoice) as a draft: supplier, total incl. tax and VAT in the minor unit, dates, supplier invoice number. Confirm it with apply_bill_transition.')]
+    #[McpTool(name: 'create_bill', description: 'Enter a purchase (supplier invoice) as a draft: supplier, total incl. tax and VAT in the minor unit, dates, supplier invoice number. kind "credit_note" for a supplier credit note (amounts positive), with credited_bill_id for the purchase it corrects. Confirm it with apply_bill_transition.')]
     #[McpScopeRequired(McpScope::Write)]
     public function createBill(
         int | string $total_amount,
@@ -109,6 +114,8 @@ final readonly class PurchaseTools
         bool $supplier_vat_on_debits = false,
         ?string $category_id = null,
         ?string $notes = null,
+        string $kind = 'invoice',
+        ?string $credited_bill_id = null,
     ): array {
         $this->scopeGuard->require(McpScope::Write);
 
@@ -116,6 +123,17 @@ final readonly class PurchaseTools
 
         $bill = new Bill();
         $bill->setSupplier($supplier);
+        $bill->setKind(BillKind::tryFrom($kind) ?? throw new ToolCallException('kind must be "invoice" or "credit_note".'));
+
+        if (null !== $credited_bill_id) {
+            $credited = $this->bill($credited_bill_id);
+
+            if (! $bill->isCreditNote() || $credited->isCreditNote() || $credited->getSupplier() !== $supplier) {
+                throw new ToolCallException('credited_bill_id is the supplier\'s purchase a credit note corrects.');
+            }
+
+            $bill->setCreditedBill($credited);
+        }
         $bill->setCurrencyCode(strtoupper($currency ?? $supplier->getCurrencyCode() ?? 'EUR'));
         $bill->setTotalAmount($this->amount($total_amount, 'total_amount') ?? throw new ToolCallException('total_amount is required.'));
         $bill->setBillNumber($bill_number);
@@ -229,6 +247,56 @@ final readonly class PurchaseTools
         );
 
         return $this->normalizer->normalize($bill);
+    }
+
+    /**
+     * Use what is left of a supplier's credit note: set it against one of the
+     * supplier's purchases still owed on ("offset", with bill_id), or record
+     * the supplier paying it back ("refund"). The amount defaults to what is
+     * left on the credit note — for an offset, no more than is owed.
+     *
+     * @param string          $credit_note_id The credit note (a purchase of kind "credit_note")
+     * @param string          $use            "offset" or "refund"
+     * @param string|null     $bill_id        For an offset, the purchase to set it against
+     * @param int|string|null $amount         In the minor unit
+     * @param string|null     $date           Y-m-d, today by default
+     *
+     * @return array<string, mixed>
+     */
+    #[McpTool(name: 'use_supplier_credit_note', description: 'Use a supplier credit note (a purchase of kind "credit_note"): "offset" sets it against one of the supplier\'s purchases still owed on (bill_id), "refund" records the supplier paying it back. Amount in the minor unit, by default what is left.')]
+    #[McpScopeRequired(McpScope::Write)]
+    public function useSupplierCreditNote(
+        string $credit_note_id,
+        string $use,
+        ?string $bill_id = null,
+        int | string | null $amount = null,
+        ?string $date = null,
+        ?string $notes = null,
+    ): array {
+        $this->scopeGuard->require(McpScope::Write);
+
+        $creditNote = $this->bill($credit_note_id);
+        $kind = BillCreditKind::tryFrom($use) ?? throw new ToolCallException('use must be "offset" or "refund".');
+        $on = null !== $date ? $this->date($date) : CarbonImmutable::today();
+        $left = BigInteger::of($creditNote->getBalance()->getAmount());
+        $target = null;
+
+        if (BillCreditKind::Offset === $kind) {
+            $target = null !== $bill_id ? $this->bill($bill_id) : throw new ToolCallException('bill_id is required to set the credit note against a purchase.');
+            $left = BigInteger::min($left, BigInteger::of($target->getBalance()->getAmount()));
+        }
+
+        $used = $this->amount($amount, 'amount') ?? $left;
+
+        try {
+            $target instanceof Bill
+                ? $this->billCreditManager->offset($creditNote, $target, $used, $on, $notes)
+                : $this->billCreditManager->refund($creditNote, $used, $on, $notes);
+        } catch (InvalidArgumentException $exception) {
+            throw new ToolCallException($this->translator->trans($exception->getMessage(), [], null, 'en'), 0, $exception);
+        }
+
+        return $this->normalizer->normalize($creditNote);
     }
 
     /**

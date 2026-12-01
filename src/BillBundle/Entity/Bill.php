@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Augias\BillBundle\Entity;
 
+use Augias\BillBundle\Enum\BillCreditKind;
+use Augias\BillBundle\Enum\BillKind;
 use Augias\BillBundle\Enum\BillStatus;
 use Augias\BillBundle\Repository\BillRepository;
 use Augias\ClientBundle\Entity\Client;
@@ -74,6 +76,23 @@ class Bill implements Journalled
 
     #[ORM\Column(name: 'status', type: Types::STRING, length: 20, enumType: BillStatus::class)]
     private BillStatus $status = BillStatus::Draft;
+
+    /**
+     * A purchase to pay, or a credit note from the supplier taking some of one
+     * back ({@see BillKind}).
+     */
+    #[ORM\Column(name: 'kind', type: Types::STRING, length: 20, enumType: BillKind::class, options: ['default' => 'invoice'])]
+    private BillKind $kind = BillKind::Invoice;
+
+    /**
+     * For a credit note, the purchase it corrects — found by the supplier's
+     * invoice number it names (BT-25) when it came electronically. Null when
+     * it names none, or one not recorded here: it is then the supplier's
+     * credit, to set against any of their purchases.
+     */
+    #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\JoinColumn(name: 'credited_bill_id', nullable: true, onDelete: 'SET NULL')]
+    private ?self $creditedBill = null;
 
     #[ORM\Column(name: 'issue_date', type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $issueDate = null;
@@ -158,9 +177,29 @@ class Bill implements Journalled
     #[ORM\OrderBy(['paidDate' => 'DESC'])]
     private Collection $payments;
 
+    /**
+     * For a credit note: how it was used — set against purchases, paid back.
+     *
+     * @var Collection<int, BillCreditAllocation>
+     */
+    #[ORM\OneToMany(targetEntity: BillCreditAllocation::class, mappedBy: 'creditNote')]
+    #[ORM\OrderBy(['allocatedOn' => 'ASC'])]
+    private Collection $creditUses;
+
+    /**
+     * For a purchase: the credit notes set against it.
+     *
+     * @var Collection<int, BillCreditAllocation>
+     */
+    #[ORM\OneToMany(targetEntity: BillCreditAllocation::class, mappedBy: 'bill')]
+    #[ORM\OrderBy(['allocatedOn' => 'ASC'])]
+    private Collection $creditOffsets;
+
     public function __construct()
     {
         $this->payments = new ArrayCollection();
+        $this->creditUses = new ArrayCollection();
+        $this->creditOffsets = new ArrayCollection();
     }
 
     public function getId(): ?Ulid
@@ -354,19 +393,116 @@ class Bill implements Journalled
     }
 
     /**
-     * What's still owed — never negative even if overpaid, since a negative
-     * balance has no clear meaning here (unlike Invoice, there's no credit
-     * concept on the accounts-payable side yet).
+     * For a purchase, what is still owed: its total less what was paid and
+     * the credit notes set against it. For a credit note, what is left of it
+     * to use. Never negative.
      */
     public function getBalance(): Money
     {
-        $balance = $this->totalAmount->toBigDecimal()->minus($this->getPaidAmount()->toBigDecimal());
+        $used = $this->isCreditNote()
+            ? $this->getCreditUsedAmount()->toBigDecimal()
+            : $this->getPaidAmount()->toBigDecimal()->plus($this->getCreditOffsetAmount()->toBigDecimal());
+
+        $balance = $this->totalAmount->toBigDecimal()->minus($used);
 
         if ($balance->isNegative()) {
             $balance = $balance->multipliedBy(0);
         }
 
         return new Money((string) $balance, new Currency($this->currencyCode));
+    }
+
+    /**
+     * For a purchase, the credit notes set against it.
+     */
+    public function getCreditOffsetAmount(): BigNumber
+    {
+        $total = BigNumber::of(0);
+
+        foreach ($this->creditOffsets as $offset) {
+            $total = $total->plus($offset->getAmount());
+        }
+
+        return $total;
+    }
+
+    /**
+     * For a credit note, what was set against purchases or paid back.
+     */
+    public function getCreditUsedAmount(): BigNumber
+    {
+        $total = BigNumber::of(0);
+
+        foreach ($this->creditUses as $use) {
+            $total = $total->plus($use->getAmount());
+        }
+
+        return $total;
+    }
+
+    public function getKind(): BillKind
+    {
+        return $this->kind;
+    }
+
+    public function setKind(BillKind $kind): self
+    {
+        $this->kind = $kind;
+
+        return $this;
+    }
+
+    public function isCreditNote(): bool
+    {
+        return BillKind::CreditNote === $this->kind;
+    }
+
+    public function getCreditedBill(): ?self
+    {
+        return $this->creditedBill;
+    }
+
+    public function setCreditedBill(?self $creditedBill): self
+    {
+        $this->creditedBill = $creditedBill;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, BillCreditAllocation>
+     */
+    public function getCreditUses(): Collection
+    {
+        return $this->creditUses;
+    }
+
+    /**
+     * @return Collection<int, BillCreditAllocation>
+     */
+    public function getCreditOffsets(): Collection
+    {
+        return $this->creditOffsets;
+    }
+
+    /**
+     * Records a use of this credit note on both sides at once, so that both
+     * balances are right before anything is flushed.
+     */
+    public function addCreditUse(BillCreditAllocation $allocation): self
+    {
+        if (! $this->creditUses->contains($allocation)) {
+            $this->creditUses->add($allocation);
+            $allocation->setCreditNote($this);
+        }
+
+        $target = $allocation->getBill();
+
+        if (BillCreditKind::Offset === $allocation->getKind() && $target instanceof self && ! $target->creditOffsets->contains($allocation)) {
+            $target->creditOffsets->add($allocation);
+        }
+
+        return $this;
     }
 
     public function getCategory(): ?Category

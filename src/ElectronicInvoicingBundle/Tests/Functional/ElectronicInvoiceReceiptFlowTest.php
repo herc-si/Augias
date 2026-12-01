@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\ElectronicInvoicingBundle\Tests\Functional;
 
 use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Enum\BillKind;
 use Augias\BillBundle\Enum\BillStatus;
 use Augias\BillBundle\Repository\BillRepository;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
@@ -23,6 +24,7 @@ use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoiceReceiptManager;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicInvoiceProviderRegistry;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicInvoiceReceiptRepository;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
+use Brick\Math\BigInteger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Filesystem\Filesystem;
@@ -128,16 +130,21 @@ final class ElectronicInvoiceReceiptFlowTest extends KernelTestCase
     }
 
     /**
-     * A credit note received is not a purchase to pay, nor one waiting to be
-     * filed (test instance, 26/11/2026).
+     * A credit note received is filed among the purchases, as a credit note,
+     * and is not left waiting (test instance, 01/12/2026: it used to stay
+     * among the documents received, and the purchase it took back still
+     * waited to be paid).
      */
-    public function testAReceivedCreditNoteIsNeitherABillNorWaitingForOne(): void
+    public function testAReceivedCreditNoteIsFiledAsACreditNote(): void
     {
         $receipt = new ElectronicInvoiceReceipt()
             ->setCompany($this->company)
             ->setProvider('test_provider')
             ->setExternalReference('cn-1')
             ->setInvoiceNumber('AV-3')
+            ->setSellerName('Tricatel')
+            ->setTotalAmount(BigInteger::of(999))
+            ->setCurrencyCode('EUR')
             ->setDocumentTypeCode(381);
         $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
         $entityManager->persist($receipt);
@@ -145,7 +152,9 @@ final class ElectronicInvoiceReceiptFlowTest extends KernelTestCase
 
         self::getContainer()->get('event_dispatcher')->dispatch(new ElectronicInvoiceReceiptImportedEvent($receipt));
 
-        self::assertNull(self::getContainer()->get(BillRepository::class)->findOneBy(['electronicInvoiceReceipt' => $receipt]));
+        $bill = self::getContainer()->get(BillRepository::class)->findOneBy(['electronicInvoiceReceipt' => $receipt]);
+        self::assertInstanceOf(Bill::class, $bill);
+        self::assertSame(BillKind::CreditNote, $bill->getKind());
         self::assertSame(0, self::getContainer()->get(ElectronicInvoiceReceiptRepository::class)->countAwaitingBill());
     }
 

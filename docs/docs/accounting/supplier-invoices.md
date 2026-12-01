@@ -1,6 +1,6 @@
 ---
 title: Enregistrer les factures fournisseurs
-description: Enregistrer les factures de vos fournisseurs, saisies à la main ou lues dans leur fichier Factur-X.
+description: Enregistrer les factures et les avoirs de vos fournisseurs, saisis à la main ou lus dans leur fichier Factur-X.
 sidebar_position: 6
 ---
 
@@ -29,12 +29,43 @@ Un PDF sans données intégrées, comme un scan ou la photo d'un ticket, ne peut
 
 Remplissez le formulaire : le fournisseur (choisissez-le ou tapez un nouveau nom), le numéro et les dates de la facture, le total et, si vous facturez la TVA, son montant et la nature de l'achat, bien ou service.
 
+## Les avoirs fournisseurs
+
+Un avoir de votre fournisseur annule tout ou partie d'un achat. Il s'enregistre comme une facture, avec la `Nature` `Avoir`, et apparaît dans la même liste.
+
+### Ce qu'Augias fait seul
+
+Un avoir reçu par la plateforme de facturation électronique désigne la facture qu'il corrige. Augias retrouve l'achat correspondant et y impute l'avoir, que l'avoir arrive avant ou après la facture :
+
+- **l'achat n'est pas encore payé** : son solde baisse du montant de l'avoir. S'il ne reste rien à payer, l'achat passe `Soldé par avoir` : vous ne payez pas une facture que le fournisseur a reprise ;
+- **l'achat est déjà payé** : l'avoir reste à utiliser, puisque c'est le fournisseur qui vous doit de l'argent ;
+- **l'avoir dépasse ce qui reste dû** : l'achat est soldé, et le reste de l'avoir reste à utiliser.
+
+Un avoir importé depuis son Factur-X, ou saisi à la main avec son `Achat corrigé`, est imputé de la même façon une fois validé.
+
+### Utiliser un avoir
+
+Sur la page d'un avoir qui n'est pas entièrement utilisé, le cadre `Utiliser l'avoir` propose deux choix :
+
+1. `Imputé sur un achat` : choisissez un achat de ce fournisseur encore à payer, et le montant. Le solde de l'achat baisse d'autant.
+2. `Remboursé par le fournisseur` : le fournisseur vous a rendu l'argent. Indiquez le montant et la date.
+
+Quand rien ne reste, l'avoir passe `Soldé`. Le cadre `Utilisation de l'avoir` liste ce qui a été fait ; la page de l'achat liste les avoirs imputés dessus.
+
+### Dans vos livres
+
+- Une imputation n'écrit rien : l'achat sera simplement payé moins, et c'est ce paiement qui compte.
+- Un remboursement entre au registre des achats comme une rentrée d'argent, avec la part de TVA de l'avoir, qui n'est plus déductible.
+- Si la TVA de l'achat a été déduite dès réception (biens, ou fournisseur ayant opté pour les débits), l'avoir reprend sa part de TVA à sa propre date.
+
+Quand un trimestre reprend plus de TVA qu'il n'en déduit, la déclaration de TVA le porte en `TVA antérieurement déduite à reverser`.
+
+:::info
+Les avoirs reçus avant cette version, restés dans les documents reçus, sont classés par votre hébergeur. Ils ne désignent pas de facture : imputez-les vous-même depuis leur page.
+:::
+
 ## Dépannage
 
 ### `Ce fichier ne contient pas de facture Factur-X lisible`
 
 Le PDF ne porte pas de données de facture. Demandez à votre fournisseur s'il peut envoyer du Factur-X, qui deviendra la règle pour les entreprises françaises en septembre 2027, ou saisissez la facture à la main.
-
-### `Ce fichier est un avoir fournisseur`
-
-Les avoirs fournisseurs ne sont pas encore gérés. Enregistrez le remboursement comme une écriture négative dans vos livres, ou diminuez la facture fournisseur correspondante.

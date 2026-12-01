@@ -43,6 +43,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use function array_filter;
+use function array_map;
 use function array_values;
 
 /**
@@ -156,6 +157,23 @@ final class PurchaseVatTimingTest extends KernelTestCase
         self::assertCount(1, $cancelled);
         self::assertSame('-20000', (string) $cancelled[0]->getTaxAmount());
         self::assertSame('-120000', (string) $cancelled[0]->getAmount());
+    }
+
+    /**
+     * Taken back in a later quarter with nothing deducted there, the VAT is
+     * owed again on that return (CA3, line 15) — it used to be left out, the
+     * return showing nothing due.
+     */
+    public function testADeductionTakenBackLaterIsOwedOnThatReturn(): void
+    {
+        $bill = $this->reload($this->bill(SupplyType::Goods));
+        $bill->setStatus(BillStatus::Cancelled);
+        $this->entityManager->flush();
+
+        $return = $this->vatReturn('today');
+
+        self::assertSame('20000', (string) $return->totalDue());
+        self::assertSame(['vat.deduction_reversed'], array_map(static fn ($line): string => $line->key, $return->lines));
     }
 
     /**

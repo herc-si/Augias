@@ -99,6 +99,8 @@ final class SuperPdpClientTest extends TestCase
             self::assertStringContainsString('direction=in', $url);
             self::assertStringContainsString('expand[0]=en_invoice', $url);
             self::assertStringContainsString('expand[1]=en_invoice.seller', $url);
+            // The invoice a credit note corrects is left out unless asked for too.
+            self::assertStringContainsString('expand[2]=en_invoice.preceding_invoice_references', $url);
 
             return new MockResponse((string) json_encode(['data' => [], 'count' => 0, 'has_before' => false, 'has_after' => false]));
         });

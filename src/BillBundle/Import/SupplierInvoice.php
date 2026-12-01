@@ -33,6 +33,8 @@ final readonly class SupplierInvoice
         public ?string $sellerIdentifier,
         /** EN 16931 type code: 380 an invoice, 381 a credit note. */
         public string $typeCode,
+        /** For a credit note, the invoice it corrects (BT-25). */
+        public ?string $precedingNumber = null,
     ) {
     }
 

@@ -23,6 +23,7 @@ use Augias\AccountingBundle\Model\LedgerTaxSplit;
 use Augias\AccountingBundle\Model\TaxShare;
 use Augias\AccountingBundle\Repository\LedgerEntryRepository;
 use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Entity\BillCreditAllocation;
 use Augias\BillBundle\Entity\BillPayment;
 use Augias\BillBundle\Enum\BillStatus;
 use Augias\ClientBundle\Entity\Client;
@@ -164,7 +165,7 @@ final class LedgerFeeder
      * @return list<LedgerEntry> what was written, or would be under {@see preview()}
      * @throws MathException
      */
-    public function recordFor(Payment | BillPayment | CreditNoteAllocation | Invoice | CreditNote | Bill $subject): array
+    public function recordFor(Payment | BillPayment | BillCreditAllocation | CreditNoteAllocation | Invoice | CreditNote | Bill $subject): array
     {
         return array_values(array_filter(
             iterator_to_array($this->entriesFor($subject), false),
@@ -176,7 +177,7 @@ final class LedgerFeeder
      * @return iterable<LedgerEntry|null>
      * @throws MathException
      */
-    private function entriesFor(Payment | BillPayment | CreditNoteAllocation | Invoice | CreditNote | Bill $subject): iterable
+    private function entriesFor(Payment | BillPayment | BillCreditAllocation | CreditNoteAllocation | Invoice | CreditNote | Bill $subject): iterable
     {
         // A supplier's bill, the same way on the other side: its VAT may be
         // deductible on its date, and a cancellation takes that back.
@@ -201,6 +202,12 @@ final class LedgerFeeder
 
         if ($subject instanceof BillPayment) {
             yield $this->recordBillPayment($subject);
+
+            return;
+        }
+
+        if ($subject instanceof BillCreditAllocation) {
+            yield $this->recordBillRefund($subject);
 
             return;
         }
@@ -835,12 +842,19 @@ final class LedgerFeeder
         $tax = $bill->getTaxAmount()->toBigInteger();
         $total = $bill->getTotalAmount()->toBigInteger();
 
+        // A supplier's credit note takes the deduction back, on its own date:
+        // the same entry, the other way.
+        if ($bill->isCreditNote()) {
+            $tax = $tax->negated();
+            $total = $total->negated();
+        }
+
         $entry = new LedgerEntry()
             ->setBook(LedgerBook::Bills)
             ->setSource(LedgerEntrySource::BillReceived)
             ->setSourceId($id)
             ->setEntryDate($bill->getIssueDate() ?? new DateTimeImmutable('today'))
-            ->setLabel($this->label('accounting.entry.label.bill_received', $company))
+            ->setLabel($this->label($bill->isCreditNote() ? 'accounting.entry.label.bill_credit_note_received' : 'accounting.entry.label.bill_received', $company))
             ->setDocumentReference($bill->getBillNumber())
             ->setAmount($total)
             ->setCurrencyCode($bill->getCurrencyCode())
@@ -1054,6 +1068,66 @@ final class LedgerFeeder
                 : [];
 
             $entry->setTax($net, $tax, $shares);
+        }
+
+        return $this->persist($entry, $profile);
+    }
+
+    /**
+     * Books a supplier's credit note paid back into the purchase register:
+     * money in, the mirror of a payment. An offset needs no entry — the
+     * purchase is simply paid less, and its smaller payments are the whole
+     * truth.
+     *
+     * The tax is the credit note's, in the share of it refunded. Taken back
+     * already, from the purchase journal on the credit note's date, when its
+     * VAT was deducted on receipt: marked so, as a payment is, so that the
+     * return does not take it back a second time.
+     *
+     * @throws MathException
+     */
+    public function recordBillRefund(BillCreditAllocation $allocation): ?LedgerEntry
+    {
+        if (! $allocation->getKind()->movesMoney()) {
+            return null;
+        }
+
+        $creditNote = $allocation->getCreditNote();
+        $company = $creditNote->getCompany();
+        $profile = $this->books($company, LedgerBook::Purchase);
+        $id = $allocation->getId();
+
+        if (! $profile instanceof AccountingProfile || ! $id instanceof Ulid
+            || $this->entryRepository->findBySource($company, LedgerBook::Purchase, LedgerEntrySource::BillRefund, $id) instanceof LedgerEntry) {
+            return null;
+        }
+
+        $amount = $allocation->getAmount()->toBigInteger();
+
+        $entry = new LedgerEntry()
+            ->setBook(LedgerBook::Purchase)
+            ->setSource(LedgerEntrySource::BillRefund)
+            ->setSourceId($id)
+            ->setEntryDate($allocation->getAllocatedOn())
+            ->setLabel($this->label('accounting.entry.label.bill_refund', $company))
+            ->setDocumentReference($creditNote->getBillNumber())
+            ->setAmount($amount->negated())
+            ->setCurrencyCode($creditNote->getCurrencyCode());
+
+        $entry->setCompany($company)
+            ->setCounterparty($creditNote->getSupplier());
+
+        $creditTax = $creditNote->getTaxAmount();
+
+        if ($creditTax instanceof BigNumber) {
+            $tax = $this->shareOf($creditTax, $amount, $creditNote->getTotalAmount());
+            $net = $amount->minus($tax);
+
+            $shares = $this->deductedOnReceipt($creditNote)
+                ? [['rate' => '', 'category' => '', 'base' => (string) $net->negated(), 'tax' => (string) $tax->negated(), 'due' => TaxShare::DUE_ON_ISSUE]]
+                : [];
+
+            $entry->setTax($net->negated(), $tax->negated(), $shares);
         }
 
         return $this->persist($entry, $profile);

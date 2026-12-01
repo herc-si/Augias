@@ -253,6 +253,8 @@ return App::config([
                         BillStatus::Overdue->value,
                         BillStatus::Cancelled->value,
                         BillStatus::Archived->value,
+                        BillStatus::Credited->value,
+                        BillStatus::Settled->value,
                     ],
                     'transitions' => [
                         [
@@ -281,8 +283,20 @@ return App::config([
                             'to' => [BillStatus::Draft->value],
                         ],
                         [
+                            // Purchases only: credit notes alone took it back.
+                            'name' => BillGraph::TRANSITION_CREDIT,
+                            'from' => [BillStatus::Pending->value, BillStatus::Overdue->value],
+                            'to' => [BillStatus::Credited->value],
+                        ],
+                        [
+                            // Credit notes only: set against purchases or paid back in full.
+                            'name' => BillGraph::TRANSITION_SETTLE,
+                            'from' => [BillStatus::Pending->value],
+                            'to' => [BillStatus::Settled->value],
+                        ],
+                        [
                             'name' => BillGraph::TRANSITION_ARCHIVE,
-                            'from' => [BillStatus::Draft->value, BillStatus::Cancelled->value, BillStatus::Paid->value],
+                            'from' => [BillStatus::Draft->value, BillStatus::Cancelled->value, BillStatus::Paid->value, BillStatus::Credited->value, BillStatus::Settled->value],
                             'to' => [BillStatus::Archived->value],
                         ],
                         [

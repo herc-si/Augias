@@ -43,6 +43,11 @@ final readonly class RecordPayment
     #[Template('@AugiasBill/Default/view.html.twig')]
     public function __invoke(Request $request, Bill $bill): array | Response
     {
+        // A credit note is not paid: it is set against a purchase, or refunded.
+        if ($bill->isCreditNote()) {
+            return new RedirectResponse($this->router->generate('_bills_view', ['id' => $bill->getId()]));
+        }
+
         $payment = new BillPayment();
         $form = $this->formFactory->create(BillPaymentType::class, $payment, [
             'currency' => new Currency($bill->getCurrencyCode()),

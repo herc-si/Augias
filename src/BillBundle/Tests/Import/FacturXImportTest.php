@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\BillBundle\Tests\Import;
 
 use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Enum\BillKind;
 use Augias\BillBundle\Enum\BillStatus;
 use Augias\BillBundle\Export\BillDocumentsProvider;
 use Augias\BillBundle\Import\BillImporter;
@@ -22,10 +23,14 @@ use Augias\BillBundle\Import\UnreadableInvoice;
 use Augias\BillBundle\Storage\BillDocuments;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Entity\Company;
+use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Test\Traits\DoctrineTestTrait;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdp\FacturXInvoiceBuilder;
+use Augias\InvoiceBundle\Entity\CreditNote;
+use Augias\InvoiceBundle\Entity\CreditNoteLine;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\Line;
+use Augias\InvoiceBundle\Enum\CreditNoteStatus;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Test\Factory\UserFactory;
@@ -86,6 +91,42 @@ final class FacturXImportTest extends WebTestCase
             $exported[$attachment->path] = ($attachment->contents)();
         }
         self::assertSame([sprintf('bills/%s-FX-2026-001.pdf', $bill->getId()) => $pdf], $exported, 'In the company export, under bills/.');
+    }
+
+    /**
+     * A supplier's credit note is imported too — it used to be refused — as a
+     * credit note tied to the purchase it names (BT-25), set against it once
+     * the draft is confirmed.
+     */
+    public function testACreditNoteIsImportedAndSetAgainstThePurchaseItNames(): void
+    {
+        $invoice = $this->issuedInvoice('FX-2026-002', 10000);
+        $purchase = self::getContainer()->get(BillImporter::class)->import($this->companyRef(), $this->facturX('FX-2026-002', 10000, $invoice));
+        self::getContainer()->get('state_machine.bill')->apply($purchase, 'confirm');
+
+        $creditNote = new CreditNote();
+        $creditNote->setCompany($this->companyRef());
+        $creditNote->setClient($invoice->getClient());
+        $creditNote->setCreditNoteId('AV-2026-002');
+        $creditNote->setCreditedInvoice($invoice);
+        $creditNote->setStatus(CreditNoteStatus::Issued);
+        $creditNote->setDiscount(new Discount());
+        $creditNote->addLine(new CreditNoteLine()->setDescription('Remise')->setPrice(4000)->setQty(1)->updateTotal());
+        $this->em->persist($creditNote);
+        $this->em->flush();
+
+        $xml = self::getContainer()->get(FacturXInvoiceBuilder::class)->buildDocument($creditNote)->getContent();
+
+        $imported = self::getContainer()->get(BillImporter::class)->import($this->companyRef(), $xml);
+
+        self::assertSame(BillKind::CreditNote, $imported->getKind());
+        self::assertSame($purchase, $imported->getCreditedBill());
+
+        self::getContainer()->get('state_machine.bill')->apply($imported, 'confirm');
+        $this->em->flush();
+
+        self::assertSame('6000', $purchase->getBalance()->getAmount());
+        self::assertSame(BillStatus::Settled, $imported->getStatus());
     }
 
     /**
@@ -167,9 +208,9 @@ final class FacturXImportTest extends WebTestCase
             ->assertHeaderContains('Content-Type', 'application/pdf');
     }
 
-    private function facturX(string $number, int $cents): string
+    private function facturX(string $number, int $cents, ?Invoice $invoice = null): string
     {
-        return self::getContainer()->get(FacturXInvoiceBuilder::class)->build($this->issuedInvoice($number, $cents));
+        return self::getContainer()->get(FacturXInvoiceBuilder::class)->build($invoice ?? $this->issuedInvoice($number, $cents));
     }
 
     private function issuedInvoice(string $number, int $cents): Invoice

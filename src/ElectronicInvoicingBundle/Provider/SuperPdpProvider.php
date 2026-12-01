@@ -517,7 +517,22 @@ final readonly class SuperPdpProvider implements ElectronicInvoiceProviderInterf
             supplyType: $this->supplyType($enInvoice),
             supplierVatOnDebits: in_array($enInvoice['vat_point_date_code'] ?? null, self::VAT_ON_INVOICE_DATE_CODES, true),
             documentTypeCode: is_numeric($enInvoice['type_code'] ?? null) ? (int) $enInvoice['type_code'] : null,
+            precedingInvoiceNumber: $this->precedingInvoiceNumber($enInvoice),
         );
+    }
+
+    /**
+     * The invoice a credit note corrects (BG-3, BT-25): the first one named.
+     *
+     * @param array<mixed> $enInvoice
+     */
+    private function precedingInvoiceNumber(array $enInvoice): ?string
+    {
+        $references = $enInvoice['preceding_invoice_references'] ?? null;
+        $first = is_array($references) ? ($references[0] ?? null) : null;
+        $reference = is_array($first) ? ($first['reference'] ?? null) : null;
+
+        return is_string($reference) && '' !== trim($reference) ? trim($reference) : null;
     }
 
     /**

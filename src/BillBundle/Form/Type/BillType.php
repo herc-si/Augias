@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\BillBundle\Form\Type;
 
 use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Enum\BillKind;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Entity\Category;
 use Augias\CoreBundle\Enum\CategoryUsage;
@@ -27,6 +28,7 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\MoneyType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -36,6 +38,7 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use function sprintf;
 
 /**
  * @see \Augias\BillBundle\Tests\Form\Type\BillTypeTest
@@ -78,6 +81,25 @@ final class BillType extends AbstractType
                 'help' => 'bill.form.new_supplier_name.help',
                 'required' => false,
                 'mapped' => false,
+            ])
+            // A purchase, or the supplier's credit note on one.
+            ->add('kind', EnumType::class, [
+                'label' => 'bill.form.kind.label',
+                'class' => BillKind::class,
+                'choice_label' => static fn (BillKind $kind): string => $kind->translationKey(),
+                'expanded' => true,
+            ])
+            ->add('creditedBill', EntityType::class, [
+                'class' => Bill::class,
+                'label' => 'bill.form.credited_bill.label',
+                'help' => 'bill.form.credited_bill.help',
+                'required' => false,
+                'placeholder' => 'bill.form.credited_bill.placeholder',
+                'choice_label' => static fn (Bill $purchase): string => sprintf('%s — %s', $purchase->getSupplier()->getName(), $purchase->getBillNumber() ?? $purchase->getIssueDate()?->format('d/m/Y') ?? ''),
+                'query_builder' => static fn (EntityRepository $repository) => $repository->createQueryBuilder('b')
+                    ->andWhere('b.kind = :purchase')
+                    ->setParameter('purchase', BillKind::Invoice->value)
+                    ->orderBy('b.issueDate', 'DESC'),
             ])
             ->add('billNumber', null, ['label' => 'bill.form.bill_number.label', 'required' => false])
             ->add('issueDate', DateType::class, [

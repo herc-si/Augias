@@ -162,6 +162,7 @@ accounting:
             social_acre: 'Cotisations sociales (exonération ACRE appliquée)'
             training: 'Contribution à la formation professionnelle'
             vat_collected: 'TVA collectée'
+            vat_deduction_reversed: 'TVA antérieurement déduite à reverser'
             vat_deductible: 'TVA déductible'
         line_label: Ligne
         mark_submitted: Enregistrer la déclaration
@@ -244,8 +245,10 @@ accounting:
             tax: TVA
         label:
             bill_cancelled: 'Facture fournisseur annulée : TVA reprise'
+            bill_credit_note_received: 'Avoir fournisseur : TVA déductible reprise'
             bill_payment: 'Règlement fournisseur'
             bill_received: 'Facture fournisseur : TVA déductible à réception'
+            bill_refund: 'Remboursement fournisseur'
             credit_note_issued: 'Avoir : TVA reprise à l''émission'
             deposit_received: 'Acompte : TVA déjà déclarée à l''encaissement'
             deposit_refunded: 'Acompte remboursé : TVA due à la livraison'
@@ -258,6 +261,7 @@ accounting:
             bill_cancelled: 'Facture fournisseur annulée'
             bill_payment: 'Paiement fournisseur'
             bill_received: 'Facture fournisseur reçue'
+            bill_refund: 'Remboursement fournisseur'
             credit_note_issued: 'Avoir émis'
             deposit_received: 'Acompte reçu'
             deposit_refunded: 'Acompte remboursé'
@@ -534,10 +538,33 @@ assistant:
     voice_unreadable: 'L''enregistrement n''a pas pu être lu : réessayez.'
     yes: 'Oui'
 bill:
-    flash:
-        credit_note_not_a_bill: 'Un avoir n''est pas un achat à payer : il reste dans les documents reçus.'
     create:
         success: 'Facture créée avec succès'
+    credit:
+        error:
+            amount: 'Le montant doit être positif.'
+            credit_note_closed: 'Cet avoir est déjà entièrement utilisé.'
+            more_than_left: 'C''est plus que ce qui reste à utiliser sur l''avoir.'
+            more_than_owed: 'C''est plus que ce qui reste dû sur cet achat.'
+            no_purchase: 'Choisissez l''achat sur lequel imputer l''avoir.'
+            not_a_credit_note: 'Seul un avoir s''impute sur un achat.'
+            not_paid: 'Un avoir ne se paie pas : imputez-le sur un achat, ou enregistrez son remboursement.'
+            other_supplier: 'L''avoir et l''achat doivent venir du même fournisseur, dans la même devise.'
+            purchase_closed: 'Cet achat n''est plus à payer.'
+        flash:
+            offset: 'Avoir imputé sur l''achat.'
+            refund: 'Remboursement enregistré.'
+        form:
+            amount: Montant
+            bill: 'Achat'
+            date: Date
+            kind: 'L''avoir est'
+            notes: Note
+            submit: Enregistrer
+            title: 'Utiliser l''avoir'
+        kind:
+            offset: 'Imputé sur un achat'
+            refund: 'Remboursé par le fournisseur'
     delete_success: 'Facture supprimée avec succès'
     edit:
         success: 'Facture mise à jour avec succès'
@@ -548,6 +575,10 @@ bill:
         category:
             label: Catégorie
             placeholder: 'Aucune catégorie'
+        credited_bill:
+            help: 'Pour un avoir : l''achat qu''il corrige. Il y est imputé à la confirmation.'
+            label: 'Achat corrigé'
+            placeholder: 'Aucun'
         currency:
             label: Devise
         due_date:
@@ -555,6 +586,8 @@ bill:
         edit_title: 'Modifier la facture'
         issue_date:
             label: "Date d'émission"
+        kind:
+            label: 'Nature'
         new_supplier_name:
             help: 'Laissez le champ ci-dessus vide et remplissez celui-ci pour créer un nouveau fournisseur.'
             label: 'Ou créer un nouveau fournisseur'
@@ -582,6 +615,7 @@ bill:
         create: 'Ajouter une facture'
         due_date: "Date d'échéance"
         issue_date: "Date d'émission"
+        kind: "Nature"
         status: "Statut"
         supplier: "Fournisseur"
         total: "Total"
@@ -594,8 +628,10 @@ bill:
         invalid_token: 'Le formulaire a expiré, recommencez.'
         error:
             not_facturx: "Ce fichier ne contient pas de facture Factur-X lisible : saisissez-la à la main ci-dessous."
-            credit_note: "Ce fichier est un avoir fournisseur, que les factures fournisseurs ne gèrent pas encore."
             currency: "Cette facture est dans une devise que l'application ne sait pas traiter."
+    kind:
+        credit_note: Avoir
+        invoice: Achat
     menu:
         add: 'Ajouter une facture'
         list: Factures
@@ -646,6 +682,12 @@ bill:
         answer_supplier: 'Répondre au fournisseur'
         document: 'Voir la facture du fournisseur'
         balance: Solde
+        credit_note_of: 'Avoir sur'
+        credit_note_unlinked: 'Cet avoir ne désigne aucun achat enregistré : imputez-le sur un achat de ce fournisseur, ou enregistrez son remboursement.'
+        credit_offsets: 'Avoirs imputés'
+        credit_uses: 'Utilisation de l''avoir'
+        credit_uses_empty: 'Pas encore utilisé.'
+        remaining_credit: 'Reste à utiliser'
         details: 'Détails de la facture'
         net: 'HT'
         supplier_answer: 'Réponse au fournisseur'
@@ -4729,6 +4771,7 @@ status:
     complete: Terminé
     credit: Crédit
     credited: Créditée
+    credit_settled: 'Soldé par avoir'
     declined: Refusé
     disputed: 'En litige'
     draft: Brouillon

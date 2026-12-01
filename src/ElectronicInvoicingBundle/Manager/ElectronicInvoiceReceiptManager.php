@@ -230,7 +230,8 @@ final readonly class ElectronicInvoiceReceiptManager implements ElectronicInvoic
             ->setTaxAmount($data->taxAmount)
             ->setSupplyType($data->supplyType)
             ->setSupplierVatOnDebits($data->supplierVatOnDebits)
-            ->setDocumentTypeCode($data->documentTypeCode);
+            ->setDocumentTypeCode($data->documentTypeCode)
+            ->setPrecedingInvoiceNumber($data->precedingInvoiceNumber);
 
         return $receipt;
     }
