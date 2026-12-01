@@ -77,6 +77,25 @@
                 </div>
             {% endif %}
 
+            {% if canResume|default(false) %}
+                <div class="alert alert-warning d-flex align-items-center" role="alert" data-test="subscription-cancelled">
+                    {{ ux_icon('tabler:circle-x', {width: 20, height: 20, class: 'me-2'}) }}
+                    <div class="flex-fill">
+                        <strong>{{ 'saas.cancel.overview_title'|trans }}</strong> —
+                        {{ 'saas.cancel.overview_message'|trans({'%date%': subscription.endDate|format_date('long')}) }}
+                    </div>
+                    {% if isOwner|default(false) %}
+                        <form method="post" action="{{ path('saas_subscription_resume') }}" class="ms-3">
+                            <input type="hidden" name="_token" value="{{ csrf_token('resume_subscription') }}">
+                            <button type="submit" class="btn btn-sm btn-outline-warning" data-test="resume-subscription">
+                                {{ ux_icon('tabler:refresh', {width: 16, height: 16}) }}
+                                {{ 'saas.cancel.resume'|trans }}
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+
             {% if isTrial %}
                 <div class="alert alert-info" role="alert">
                     {{ ux_icon('tabler:clock', {width: 20, height: 20, class: 'me-2'}) }}
@@ -137,7 +156,10 @@
                         <dt class="col-sm-4 text-subtle">{{ 'saas.overview.started'|trans }}</dt>
                         <dd class="col-sm-8">{{ subscription.startDate|format_date('medium') }}</dd>
 
-                        {% if firstPaymentOn|default(null) %}
+                        {% if canResume|default(false) %}
+                            <dt class="col-sm-4 text-subtle">{{ 'saas.cancel.ends_on'|trans }}</dt>
+                            <dd class="col-sm-8">{{ subscription.endDate|format_date('medium') }}</dd>
+                        {% elseif firstPaymentOn|default(null) %}
                             <dt class="col-sm-4 text-subtle">{{ 'saas.overview.first_payment'|trans }}</dt>
                             <dd class="col-sm-8">{{ firstPaymentOn|format_date('medium') }}</dd>
                         {% elseif isTrial %}
@@ -166,6 +188,12 @@
                         <a href="{{ path('saas_billing_portal') }}" class="btn btn-outline-secondary">
                             {{ ux_icon('tabler:credit-card', {width: 18, height: 18}) }}
                             {{ 'saas.overview.manage_payment_method'|trans }}
+                        </a>
+                    {% endif %}
+                    {% if canCancel|default(false) %}
+                        <a href="{{ path('saas_subscription_cancel') }}" class="btn btn-outline-danger ms-auto" data-test="cancel-subscription">
+                            {{ ux_icon('tabler:circle-x', {width: 18, height: 18}) }}
+                            {{ 'saas.cancel.action'|trans }}
                         </a>
                     {% endif %}
                 </div>

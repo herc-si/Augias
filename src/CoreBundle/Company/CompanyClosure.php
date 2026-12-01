@@ -13,12 +13,16 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Company;
 
+use Augias\CoreBundle\Company\Event\CompanyClosureCancelled;
+use Augias\CoreBundle\Company\Event\CompanyClosureScheduled;
+use Augias\CoreBundle\Company\Event\CompanyPurging;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Repository\CompanyRepository;
 use Augias\CoreBundle\Storage\CompanyFiles;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use function sprintf;
 
 /**
@@ -49,6 +53,7 @@ final readonly class CompanyClosure
         private CompanyPurgeContext $context = new CompanyPurgeContext(),
         private ?ClosureArchive $archive = null,
         private ?CompanyFiles $files = null,
+        private ?EventDispatcherInterface $events = null,
     ) {
     }
 
@@ -68,6 +73,8 @@ final readonly class CompanyClosure
     {
         $company->scheduleClosure($closesAt, $reason);
         $this->entityManager->flush();
+
+        $this->events?->dispatch(new CompanyClosureScheduled($company, $reason));
 
         $this->notifier?->notify($company, ClosureNotice::Scheduled);
         $this->archive?->prepare($company);
@@ -107,6 +114,8 @@ final readonly class CompanyClosure
     {
         $company->cancelClosure();
         $this->entityManager->flush();
+
+        $this->events?->dispatch(new CompanyClosureCancelled($company));
     }
 
     /**
@@ -175,6 +184,10 @@ final readonly class CompanyClosure
             // Read before the memberships go with the company.
             $recipients = $this->notifier?->recipients($company) ?? [];
             $companyId = $company->getId();
+
+            // Before the rows go: a subscription at the payment provider
+            // is found through them.
+            $this->events?->dispatch(new CompanyPurging($company));
             $this->archive?->record($company);
 
             $this->context->during($company, fn () => $this->companies->deleteCompany($companyId));

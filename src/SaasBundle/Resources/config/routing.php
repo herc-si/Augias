@@ -14,10 +14,12 @@ declare(strict_types=1);
 use Augias\SaasBundle\Action\AbandonCompanyAction;
 use Augias\SaasBundle\Action\BillingPortalAction;
 use Augias\SaasBundle\Action\CancelDowngradeAction;
+use Augias\SaasBundle\Action\CancelSubscriptionAction;
 use Augias\SaasBundle\Action\ChangePlanAction;
 use Augias\SaasBundle\Action\ChoosePlanAction;
 use Augias\SaasBundle\Action\ConfirmPlanChangeAction;
 use Augias\SaasBundle\Action\CoverCompanyAction;
+use Augias\SaasBundle\Action\ResumeSubscriptionAction;
 use Augias\SaasBundle\Action\SelectPlanAction;
 use Augias\SaasBundle\Action\SubscriptionOverviewAction;
 use Augias\SaasBundle\Controller\PaymentSuccess;
@@ -53,6 +55,14 @@ return static function (RoutingConfigurator $routingConfigurator): void {
 
     $routingConfigurator->add('saas_subscription_change_confirm', '/subscription/change/confirm')
         ->controller(ConfirmPlanChangeAction::class)
+        ->methods(['POST']);
+
+    $routingConfigurator->add('saas_subscription_cancel', '/subscription/cancel')
+        ->controller(CancelSubscriptionAction::class)
+        ->methods(['GET', 'POST']);
+
+    $routingConfigurator->add('saas_subscription_resume', '/subscription/resume')
+        ->controller(ResumeSubscriptionAction::class)
         ->methods(['POST']);
 
     $routingConfigurator->add('saas_company_abandon', '/subscription/abandon')
