@@ -96,6 +96,40 @@ final class SubscriptionInvoiceIssuerTest extends KernelTestCase
         self::assertEmailCount(1);
     }
 
+    /**
+     * Stripe says "subscription_update" for a trial ended early too, which
+     * bills a full period: not a change of plan (FACT-19-2026, app-test).
+     */
+    public function testATrialEndedEarlyIsBilledAsTheSubscription(): void
+    {
+        $invoice = $this->issuer(1, ['billing_reason' => 'subscription_update'])->issue('in_1');
+
+        self::assertInstanceOf(Invoice::class, $invoice);
+        self::assertStringNotContainsString('prorat', (string) $invoice->getLines()->first()->getDescription());
+        self::assertStringContainsString('Solo', (string) $invoice->getLines()->first()->getDescription());
+    }
+
+    /**
+     * An upgrade: the old plan's unused part credited, the new plan's rest
+     * of the period charged. The line names the plan charged.
+     */
+    public function testAChangeOfPlanIsBilledAsSuch(): void
+    {
+        $invoice = $this->issuer(1, [
+            'billing_reason' => 'subscription_update',
+            'amount_paid' => 500,
+            'lines' => ['data' => [
+                ['amount' => -500, 'proration' => true, 'price' => ['id' => 'price_unknown_old'], 'period' => ['start' => 1_789_000_000, 'end' => 1_790_856_000]],
+                ['amount' => 1000, 'proration' => true, 'price' => ['id' => 'price_inv_solo'], 'period' => ['start' => 1_789_000_000, 'end' => 1_790_856_000]],
+            ]],
+        ])->issue('in_1');
+
+        self::assertInstanceOf(Invoice::class, $invoice);
+        $description = (string) $invoice->getLines()->first()->getDescription();
+        self::assertStringContainsString('prorat', $description);
+        self::assertStringContainsString('Solo', $description);
+    }
+
     public function testAPaymentDeliveredTwiceIsInvoicedOnce(): void
     {
         $issuer = $this->issuer(2);

@@ -385,7 +385,16 @@ final readonly class SubscriptionInvoiceIssuer
      */
     private function description(array $remote, Subscription $subscription): string
     {
-        $line = $remote['lines']['data'][0] ?? [];
+        $lines = is_array($remote['lines']['data'] ?? null) ? array_values($remote['lines']['data']) : [];
+
+        // A change of plan is billed as prorations: the unused part of the
+        // old plan credited, the rest of the period on the new one charged.
+        // Stripe also says "subscription_update" for a trial ended early,
+        // which bills a full period: only prorations make it a change of
+        // plan (FACT-19-2026 on app-test read "au prorata", 01/12/2026).
+        $prorated = array_filter($lines, static fn (mixed $line): bool => is_array($line) && ($line['proration'] ?? false) === true);
+        $charged = array_values(array_filter($lines, static fn (mixed $line): bool => is_array($line) && is_int($line['amount'] ?? null) && $line['amount'] > 0));
+        $line = $charged[0] ?? $lines[0] ?? [];
         $priceId = $line['price']['id'] ?? null;
         $plan = is_string($priceId) ? $this->plans->find($priceId) : null;
         $planName = ($plan instanceof Plan ? $plan : $subscription->getPlan())->getName();
@@ -394,7 +403,7 @@ final readonly class SubscriptionInvoiceIssuer
         $end = $line['period']['end'] ?? null;
         $locale = (string) ($this->systemConfig->get('system/company/locale') ?? 'fr');
 
-        $key = ($remote['billing_reason'] ?? null) === 'subscription_update' ? 'saas.billing.invoice_line.plan_change' : 'saas.billing.invoice_line.subscription';
+        $key = $prorated !== [] ? 'saas.billing.invoice_line.plan_change' : 'saas.billing.invoice_line.subscription';
 
         return $this->translator->trans($key, [
             '%plan%' => $planName,
