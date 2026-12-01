@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\BillBundle\Import;
 
 use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Enum\BillKind;
 use Augias\BillBundle\Enum\BillStatus;
 use Augias\BillBundle\Manager\SupplierResolver;
 use Augias\CoreBundle\Entity\Company;
@@ -29,7 +30,8 @@ use Money\Currency;
 use function str_starts_with;
 
 /**
- * Turns a supplier's Factur-X file into a bill to check.
+ * Turns a supplier's Factur-X file into a bill to check — a purchase, or a
+ * credit note tied to the purchase it corrects.
  *
  * The bill is a draft — the figures are the supplier's, but whether it is a
  * payable of this company is for the user to confirm, as with any bill typed
@@ -63,26 +65,34 @@ final readonly class BillImporter
             throw new UnreadableInvoice('not_facturx');
         }
 
-        // A supplier's credit note is not a payable; bills have no credit side yet.
-        if ($invoice->isCreditNote()) {
-            throw new UnreadableInvoice('credit_note');
-        }
-
         if (! $this->currencies->contains($invoice->currency)) {
             throw new UnreadableInvoice('currency');
         }
 
         $currency = new Currency($invoice->currency);
 
+        $supplier = $this->suppliers->resolve($company, $invoice->sellerName, $invoice->sellerIdentifier);
+
         $bill = new Bill();
         $bill->setCompany($company)
-            ->setSupplier($this->suppliers->resolve($company, $invoice->sellerName, $invoice->sellerIdentifier))
+            ->setSupplier($supplier)
             ->setStatus(BillStatus::Draft)
             ->setBillNumber($invoice->number)
             ->setIssueDate($invoice->issueDate)
             ->setDueDate($invoice->dueDate)
             ->setCurrencyCode($invoice->currency)
             ->setTotalAmount($this->minor($invoice->total, $currency));
+
+        // A credit note: tied to the purchase it corrects, set against it once
+        // the draft is confirmed (ApplyCreditNoteOnConfirmListener).
+        if ($invoice->isCreditNote()) {
+            $bill->setKind(BillKind::CreditNote);
+
+            $credited = null !== $invoice->precedingNumber
+                ? $this->entityManager->getRepository(Bill::class)->findOneBy(['supplier' => $supplier, 'billNumber' => $invoice->precedingNumber, 'kind' => BillKind::Invoice])
+                : null;
+            $bill->setCreditedBill($credited instanceof Bill ? $credited : null);
+        }
 
         if (null !== $invoice->tax && ! $this->systemConfig->isVatExempt($company)) {
             $bill->setTaxAmount($this->minor($invoice->tax, $currency));

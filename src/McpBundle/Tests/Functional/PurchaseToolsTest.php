@@ -77,6 +77,32 @@ final class PurchaseToolsTest extends KernelTestCase
         self::assertSame(1, $listed['total']);
     }
 
+    /**
+     * A supplier credit note entered by the assistant is set against the
+     * purchase it corrects once confirmed; what is left is refunded.
+     */
+    public function testASupplierCreditNoteIsSetAgainstItsPurchaseThenRefunded(): void
+    {
+        $this->activateScopes([McpScope::Write->value]);
+
+        $purchase = $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont', bill_number: 'F-2026-118');
+        $purchase = $this->tool()->applyBillTransition($purchase['id'], 'confirm');
+
+        $creditNote = $this->tool()->createBill(15000, supplier_id: $purchase['supplier']['id'], bill_number: 'AV-2026-7', kind: 'credit_note', credited_bill_id: $purchase['id']);
+        self::assertSame('credit_note', $creditNote['kind']);
+
+        $creditNote = $this->tool()->applyBillTransition($creditNote['id'], 'confirm');
+        self::assertSame('pending', $creditNote['status']);
+        self::assertSame('3000', $creditNote['balance'], 'Set against the 120 € owed: 30 € left.');
+
+        $settled = self::getContainer()->get(ResourceQueryTools::class)->getResource('bill', $purchase['id']);
+        self::assertSame('credit_settled', $settled['status']);
+
+        $creditNote = $this->tool()->useSupplierCreditNote($creditNote['id'], 'refund');
+        self::assertSame('settled', $creditNote['status']);
+        self::assertSame(['offset', 'refund'], array_column($creditNote['credits'], 'kind'));
+    }
+
     public function testAReceivedInvoiceBecomesOnePurchase(): void
     {
         $this->activateScopes([McpScope::Write->value]);

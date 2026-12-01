@@ -63,6 +63,13 @@ final class FacturXReader
             $document->getDocumentPaymentTerm($termDescription, $dueDate, $mandate);
         }
 
+        // A credit note names the invoice it corrects (BG-3, BT-25).
+        $precedingNumber = null;
+
+        if ($document->firstDocumentInvoiceReferencedDocument()) {
+            $document->getDocumentInvoiceReferencedDocument($precedingNumber, $precedingType, $precedingDate);
+        }
+
         return new SupplierInvoice(
             number: $this->text($number),
             issueDate: $this->date($issueDate),
@@ -74,6 +81,7 @@ final class FacturXReader
             sellerName: $this->text($sellerName) ?? $this->text($legalName),
             sellerIdentifier: $this->text($legalId) ?? $this->text($taxRegistrations['VA'] ?? null),
             typeCode: $this->text($typeCode) ?? '380',
+            precedingNumber: $this->text($precedingNumber),
         );
     }
 

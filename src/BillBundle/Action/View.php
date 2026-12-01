@@ -24,11 +24,12 @@ final readonly class View
 {
     public function __construct(
         private FormFactoryInterface $formFactory,
+        private CreditUse $creditUse,
     ) {
     }
 
     /**
-     * @return array{bill: Bill, payment_form: \Symfony\Component\Form\FormView}
+     * @return array{bill: Bill, payment_form: \Symfony\Component\Form\FormView, credit_form: ?\Symfony\Component\Form\FormView}
      */
     #[Template('@AugiasBill/Default/view.html.twig')]
     public function __invoke(Bill $bill): array
@@ -41,6 +42,8 @@ final readonly class View
         return [
             'bill' => $bill,
             'payment_form' => $paymentForm->createView(),
+            // A credit note with something left to use: set it against a purchase, or record its refund.
+            'credit_form' => $bill->isCreditNote() && ! $bill->getBalance()->isZero() ? $this->creditUse->form($bill)->createView() : null,
         ];
     }
 }

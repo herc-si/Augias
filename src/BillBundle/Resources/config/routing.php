@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 use Augias\BillBundle\Action\Add;
 use Augias\BillBundle\Action\CreateFromReceipt;
+use Augias\BillBundle\Action\CreditUse;
 use Augias\BillBundle\Action\Delete;
 use Augias\BillBundle\Action\DownloadDocument;
 use Augias\BillBundle\Action\Edit;
@@ -50,6 +51,11 @@ return static function (RoutingConfigurator $routingConfigurator): void {
         ->add('_bills_record_payment', '/payment/{id}')
         ->controller(RecordPayment::class)
         ->methods(['GET', 'POST']);
+
+    $routingConfigurator
+        ->add('_bills_credit_use', '/credit/{id}')
+        ->controller(CreditUse::class)
+        ->methods(['POST']);
 
     $routingConfigurator
         ->add('_bills_action', '/action/{action}/{id}')

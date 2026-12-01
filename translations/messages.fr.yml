@@ -542,10 +542,22 @@ bill:
             credit_note_closed: 'Cet avoir est déjà entièrement utilisé.'
             more_than_left: 'C''est plus que ce qui reste à utiliser sur l''avoir.'
             more_than_owed: 'C''est plus que ce qui reste dû sur cet achat.'
+            no_purchase: 'Choisissez l''achat sur lequel imputer l''avoir.'
             not_a_credit_note: 'Seul un avoir s''impute sur un achat.'
             not_paid: 'Un avoir ne se paie pas : imputez-le sur un achat, ou enregistrez son remboursement.'
             other_supplier: 'L''avoir et l''achat doivent venir du même fournisseur, dans la même devise.'
             purchase_closed: 'Cet achat n''est plus à payer.'
+        flash:
+            offset: 'Avoir imputé sur l''achat.'
+            refund: 'Remboursement enregistré.'
+        form:
+            amount: Montant
+            bill: 'Achat'
+            date: Date
+            kind: 'L''avoir est'
+            notes: Note
+            submit: Enregistrer
+            title: 'Utiliser l''avoir'
         kind:
             offset: 'Imputé sur un achat'
             refund: 'Remboursé par le fournisseur'
@@ -559,6 +571,10 @@ bill:
         category:
             label: Catégorie
             placeholder: 'Aucune catégorie'
+        credited_bill:
+            help: 'Pour un avoir : l''achat qu''il corrige. Il y est imputé à la confirmation.'
+            label: 'Achat corrigé'
+            placeholder: 'Aucun'
         currency:
             label: Devise
         due_date:
@@ -566,6 +582,8 @@ bill:
         edit_title: 'Modifier la facture'
         issue_date:
             label: "Date d'émission"
+        kind:
+            label: 'Nature'
         new_supplier_name:
             help: 'Laissez le champ ci-dessus vide et remplissez celui-ci pour créer un nouveau fournisseur.'
             label: 'Ou créer un nouveau fournisseur'
@@ -606,7 +624,6 @@ bill:
         invalid_token: 'Le formulaire a expiré, recommencez.'
         error:
             not_facturx: "Ce fichier ne contient pas de facture Factur-X lisible : saisissez-la à la main ci-dessous."
-            credit_note: "Ce fichier est un avoir fournisseur, que les factures fournisseurs ne gèrent pas encore."
             currency: "Cette facture est dans une devise que l'application ne sait pas traiter."
     kind:
         credit_note: Avoir

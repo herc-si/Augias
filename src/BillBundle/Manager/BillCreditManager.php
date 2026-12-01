@@ -79,7 +79,8 @@ final readonly class BillCreditManager
     {
         $credited = $creditNote->getCreditedBill();
 
-        if (! $creditNote->isCreditNote() || ! $credited instanceof Bill || ! $this->isOpen($credited)) {
+        if (! $creditNote->isCreditNote() || ! $credited instanceof Bill || ! $this->isOpen($credited)
+            || $credited->getSupplier() !== $creditNote->getSupplier() || $credited->getCurrencyCode() !== $creditNote->getCurrencyCode()) {
             return null;
         }
 

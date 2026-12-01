@@ -247,8 +247,24 @@ final class EntityNormalizer
             ];
         }
 
+        $credits = [];
+
+        // A credit note: how it was used. A purchase: the credit notes set against it.
+        foreach ($bill->isCreditNote() ? $bill->getCreditUses() : $bill->getCreditOffsets() as $credit) {
+            $credits[] = [
+                'kind' => $credit->getKind()->value,
+                'amount' => $this->bigNumber($credit->getAmount()),
+                'date' => $this->date($credit->getAllocatedOn()),
+                'credit_note_id' => $credit->getCreditNote()->getId()?->toRfc4122(),
+                'bill_id' => $credit->getBill()?->getId()?->toRfc4122(),
+            ];
+        }
+
         return [
             'id' => $bill->getId()?->toRfc4122(),
+            // "credit_note": the supplier's credit note; its balance is what is left to use.
+            'kind' => $bill->getKind()->value,
+            'credited_bill_id' => $bill->getCreditedBill()?->getId()?->toRfc4122(),
             'bill_number' => $bill->getBillNumber(),
             'status' => $bill->getStatus()->value,
             'supplier' => $this->clientSummary($bill->getSupplier()),
@@ -267,6 +283,7 @@ final class EntityNormalizer
             'received_invoice_id' => $bill->getElectronicInvoiceReceipt()?->getId()?->toRfc4122(),
             'has_document' => $bill->getDocumentPath() !== null,
             'payments' => $payments,
+            'credits' => $credits,
         ];
     }
 
