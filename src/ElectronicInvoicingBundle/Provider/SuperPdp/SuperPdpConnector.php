@@ -185,11 +185,29 @@ final readonly class SuperPdpConnector
      */
     public function forgetAuthorization(ElectronicInvoiceProviderSetting $setting): void
     {
+        $authorization = $this->revoke($setting);
+
+        if ($authorization instanceof SuperPdpAuthorization) {
+            $this->entityManager->remove($authorization);
+        }
+    }
+
+    /**
+     * Revokes at SUPER PDP the connection $setting holds, and leaves the row
+     * — for a company about to be deleted, whose rows the database removes.
+     * Revoking ends the link between the company's account and HERC SI's
+     * direct subscription (SUPER PDP's terms: an indirect subscription no
+     * longer attached), so that its volumes are no longer billed to HERC SI.
+     *
+     * @return SuperPdpAuthorization|null the connection revoked
+     */
+    public function revoke(ElectronicInvoiceProviderSetting $setting): ?SuperPdpAuthorization
+    {
         $id = $setting->getSettings()[SuperPdpAccessTokens::AUTHORIZATION] ?? null;
         $authorization = is_string($id) && Ulid::isValid($id) ? $this->authorizations->find(Ulid::fromString($id)) : null;
 
         if (! $authorization instanceof SuperPdpAuthorization) {
-            return;
+            return null;
         }
 
         $sealed = $authorization->getRefreshToken();
@@ -205,7 +223,7 @@ final readonly class SuperPdpConnector
             }
         }
 
-        $this->entityManager->remove($authorization);
+        return $authorization;
     }
 
     private function redirectUri(): string

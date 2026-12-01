@@ -14,9 +14,11 @@ declare(strict_types=1);
 namespace Augias\CoreBundle\Company;
 
 use Augias\CoreBundle\Company\Event\CompanyClosureCancelled;
+use Augias\CoreBundle\Company\Event\CompanyClosureDue;
 use Augias\CoreBundle\Company\Event\CompanyClosureScheduled;
 use Augias\CoreBundle\Company\Event\CompanyPurging;
 use Augias\CoreBundle\Entity\Company;
+use Augias\CoreBundle\Entity\ExportJob;
 use Augias\CoreBundle\Repository\CompanyRepository;
 use Augias\CoreBundle\Storage\CompanyFiles;
 use DateTimeImmutable;
@@ -44,6 +46,12 @@ final readonly class CompanyClosure
 
     /** How long before the date the last reminder goes out. */
     public const int REMINDER_DAYS = 7;
+
+    /**
+     * How long the closure waits, once, for an archive made again because
+     * something arrived after the first one.
+     */
+    public const int LAST_CALL_DAYS = 7;
 
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -159,11 +167,58 @@ final readonly class CompanyClosure
                 continue;
             }
 
+            if ($this->archiveIsStale($company)) {
+                continue;
+            }
+
             $this->purge($company);
             $deleted[] = (string) $company->getName();
         }
 
         return $deleted;
+    }
+
+    /**
+     * The last call: what is still due is fetched, and if it brings anything
+     * newer than the archive, the archive is made again and the date moves
+     * LAST_CALL_DAYS on, so that the owners get it (the archive ready e-mail
+     * gives the new date). Once only: an archive made for the last call is
+     * the last one, and what arrives after it stays with the platform.
+     *
+     * @return bool whether the company waits for a new archive
+     */
+    private function archiveIsStale(Company $company): bool
+    {
+        $archive = $this->archive?->ready($company);
+        $completedAt = $archive?->getCompletedAt();
+        $scheduledAt = $company->getClosureScheduledAt();
+        $closesAt = $company->getClosesAt();
+
+        if (! $this->events instanceof EventDispatcherInterface || ! $archive instanceof ExportJob || ! $completedAt instanceof DateTimeImmutable
+            || ! $scheduledAt instanceof DateTimeImmutable || ! $closesAt instanceof DateTimeImmutable) {
+            return false;
+        }
+
+        // Already the last call's: nothing more is waited for.
+        if ($scheduledAt->modify(sprintf('+%d days', self::LAST_CALL_DAYS + 1)) > $closesAt) {
+            return false;
+        }
+
+        $due = $this->events->dispatch(new CompanyClosureDue($company, $completedAt));
+
+        if (! $due instanceof CompanyClosureDue || ! $due->hasSomethingNew()) {
+            return false;
+        }
+
+        $now = DateTimeImmutable::createFromInterface($this->clock->now());
+        // Not scheduleAt(): the closure stands, nothing is to be told again
+        // but the new archive, which its own e-mail announces.
+        $company->scheduleClosure($now->modify(sprintf('+%d days', self::LAST_CALL_DAYS)), $company->getClosureReason() ?? ClosureReason::Requested);
+        $company->markClosureReminded($now);
+        $this->entityManager->flush();
+        $this->archive?->prepare($company);
+
+        return true;
     }
 
     /**
