@@ -1,0 +1,20 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+{% extends '@AugiasSaas/Email/Onboarding/_layout.html.twig' %}
+
+{% set params = {'%company%': company_name, '%date%': date|format_date('long')} %}
+
+{% block title %}{{ 'saas.cancellation.resumed.subject'|trans(params, 'email') }}{% endblock %}
+
+{% block content %}
+    <h1 class="onb-h1">{{ 'saas.cancellation.resumed.heading'|trans(params, 'email') }}</h1>
+    <p class="onb-p lede">{{ 'saas.cancellation.resumed.lede'|trans(params, 'email') }}</p>
+    <p class="onb-p">{{ 'saas.cancellation.resumed.body'|trans(params, 'email') }}</p>
+    <p class="onb-p"><a href="{{ subscription_url }}">{{ 'saas.cancellation.resumed.cta'|trans(params, 'email') }}</a></p>
+{% endblock %}

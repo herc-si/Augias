@@ -17,6 +17,7 @@ use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Repository\CompanyRepository;
 use Augias\SaasBundle\Payment\Stripe\SubscriptionCancellation;
+use Augias\SaasBundle\Payment\SubscriptionCancellationNotifier;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Enum\CompanyRole;
 use DateTimeImmutable;
@@ -44,6 +45,7 @@ final class ResumeSubscriptionAction extends AbstractController
         private readonly CompanyRepository $companyRepository,
         private readonly CompanySelector $companySelector,
         private readonly TranslatorInterface $translator,
+        private readonly SubscriptionCancellationNotifier $notifier,
     ) {
     }
 
@@ -72,6 +74,8 @@ final class ResumeSubscriptionAction extends AbstractController
 
         try {
             if ($this->cancellation->resume($subscription)) {
+                // Read again from Stripe by the resumption: the next renewal.
+                $this->notifier->resumed($company, $subscription->getEndDate());
                 $this->addFlash('success', 'saas.cancel.flash.resumed');
             }
         } catch (PaymentIntegrationException $e) {

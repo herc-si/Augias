@@ -17,6 +17,7 @@ use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Repository\CompanyRepository;
 use Augias\SaasBundle\Payment\Stripe\SubscriptionCancellation;
+use Augias\SaasBundle\Payment\SubscriptionCancellationNotifier;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Enum\CompanyRole;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
@@ -49,6 +50,7 @@ final class CancelSubscriptionAction extends AbstractController
         private readonly CompanyRepository $companyRepository,
         private readonly CompanySelector $companySelector,
         private readonly TranslatorInterface $translator,
+        private readonly SubscriptionCancellationNotifier $notifier,
     ) {
     }
 
@@ -82,9 +84,10 @@ final class CancelSubscriptionAction extends AbstractController
         }
 
         try {
-            $endsAt = $this->cancellation->atPeriodEnd($subscription);
+            $endsAt = $this->cancellation->atPeriodEnd($subscription) ?? $subscription->getEndDate();
+            $this->notifier->cancelled($company, $endsAt);
             $this->addFlash('success', $this->translator->trans('saas.cancel.flash.done', [
-                '%date%' => ($endsAt ?? $subscription->getEndDate())->format('d/m/Y'),
+                '%date%' => $endsAt->format('d/m/Y'),
             ]));
         } catch (PaymentIntegrationException $e) {
             $this->addFlash('error', $this->translator->trans('saas.cancel.flash.failed', ['%error%' => $e->getMessage()]));

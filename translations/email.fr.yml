@@ -436,6 +436,19 @@ reset_password:
     subject: 'Réinitialisez votre mot de passe pour %username%'
 
 saas:
+    cancellation:
+        cancelled:
+            body: "Ensuite, Augias n'est plus accessible pour %company%, mais ses données restent disponibles à l'export pendant quatre-vingt-dix jours. Avant leur suppression, nous vous remettons une archive complète : factures et avoirs en PDF, justificatifs et écritures comptables."
+            cta: "Reprendre l'abonnement"
+            heading: "Votre abonnement pour %company% est résilié."
+            lede: "Il reste actif jusqu'au %date%, fin de la période déjà payée. Rien ne sera plus prélevé. Vous pouvez changer d'avis et le reprendre depuis la page Abonnement jusqu'à cette date."
+            subject: "Résiliation de l'abonnement de %company%"
+        resumed:
+            body: "Rien d'autre à faire : vos données et vos réglages restent comme ils étaient."
+            cta: "Voir l'abonnement"
+            heading: "Votre abonnement pour %company% reprend."
+            lede: "La résiliation est annulée : l'abonnement sera renouvelé normalement le %date%."
+            subject: "Reprise de l'abonnement de %company%"
     gift:
         duration:
             day: '{1}1 jour|]1,Inf]%count% jours'
