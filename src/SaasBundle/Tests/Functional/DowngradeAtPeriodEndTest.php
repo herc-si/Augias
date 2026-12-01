@@ -123,6 +123,56 @@ final class DowngradeAtPeriodEndTest extends WebTestCase
     }
 
     /**
+     * Subscribed during the trial: the plan changes on the Stripe
+     * subscription that exists, instead of a checkout that CheckoutGuard
+     * refuses (the button led back to the billing page, app-test 01/12/2026).
+     */
+    public function testAPlanChangesAtOnceDuringATrialAlreadySubscribed(): void
+    {
+        $decouverte = new Plan()->setName('Découverte')->setPlanId('price_decouverte_month')->setPrice(300);
+        $entreprise = new Plan()->setName('Entreprise')->setPlanId('price_entreprise_month')->setPrice(2000);
+        $this->em->persist($decouverte);
+        $this->em->persist($entreprise);
+        $this->em->flush();
+
+        $owner = UserFactory::new()->withAuthenticatorApp()->create(['companies' => []]);
+        $owner = $this->em->find(User::class, $owner->getId());
+        self::assertInstanceOf(User::class, $owner);
+        $company = CompanyFactory::createOne(['name' => 'Trying Co']);
+        $company = $this->em->find(Company::class, $company->getId());
+        self::assertInstanceOf(Company::class, $company);
+        $owner->addCompany($company, CompanyRole::Owner);
+
+        $subscription = $this->em->getRepository(Subscription::class)->findOneBy(['subscriber' => $company]) ?? new Subscription()->setSubscriber($company);
+        $subscription->setPlan($decouverte)->setStatus(SubscriptionStatus::TRIAL)->setSubscriptionId('sub_1')
+            ->setStartDate(new DateTimeImmutable('-1 day'))
+            ->setEndDate(new DateTimeImmutable('+29 days'));
+        $this->em->persist($subscription);
+        $this->em->flush();
+        $trialEnd = $subscription->getEndDate();
+
+        $client = $this->client([
+            new JsonMockResponse(['id' => 'sub_1', 'status' => 'trialing', 'items' => ['data' => [['id' => 'si_1', 'price' => ['id' => 'price_decouverte_month']]]]]),
+            new JsonMockResponse(['id' => 'sub_1', 'status' => 'trialing', 'current_period_end' => $trialEnd->getTimestamp()]),
+        ]);
+        $client->loginUser($owner);
+        $client->request('GET', '/select-company/' . $company->getId());
+
+        $crawler = $client->request('GET', '/billing/subscription/change');
+        $token = $crawler->filter('input[name=plan][value="price_entreprise_month"]')->closest('form')?->filter('input[name=_token]')->attr('value');
+        $client->request('POST', '/billing/subscription/change/confirm', ['plan' => 'price_entreprise_month', '_token' => $token]);
+
+        self::assertResponseRedirects('/billing/');
+        self::assertSame(['GET subscriptions/sub_1', 'POST subscriptions/sub_1'], $this->requests);
+
+        $subscription = $this->reload($subscription);
+        self::assertSame('price_entreprise_month', $subscription->getPlan()->getPlanId());
+        self::assertSame(SubscriptionStatus::TRIAL, $subscription->getStatus(), 'The trial carries on to its end.');
+        // The column keeps neither microseconds nor the time zone.
+        self::assertSame($trialEnd->format('Y-m-d H:i:s'), $subscription->getEndDate()->format('Y-m-d H:i:s'));
+    }
+
+    /**
      * @param list<JsonMockResponse> $responses
      */
     private function client(array $responses): KernelBrowser

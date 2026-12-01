@@ -3935,6 +3935,7 @@ saas:
         heading: 'Confirm downgrade to %plan%'
         paid_notice: 'Your current plan carries on until the end of the period already paid, then switches to %plan%. Nothing is charged until then: the price of %plan% applies from the next renewal. You can cancel this change until then.'
         title: 'Confirm downgrade'
+        trial_notice: 'You move to %plan% now. Your trial carries on to its end, and the first payment will be for %plan%.'
         uncovered_heading: 'This company will no longer be covered by the subscription:|These %count% companies will no longer be covered by the subscription:'
         uncovered_message: 'The %plan% plan covers fewer companies. They will have to choose their own plan to carry on; their data is kept.'
         what_changes: 'What changes'

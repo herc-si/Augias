@@ -24,7 +24,9 @@ use SolidWorx\Platform\SaasBundle\Entity\Plan;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
 use SolidWorx\Platform\SaasBundle\Enum\SubscriptionStatus;
 use SolidWorx\Platform\SaasBundle\Exception\PaymentIntegrationException;
+use SolidWorx\Platform\SaasBundle\Integration\PaymentIntegrationInterface;
 use SolidWorx\Platform\SaasBundle\Repository\PlanRepositoryInterface;
+use SolidWorx\Platform\SaasBundle\Repository\SubscriptionRepositoryInterface;
 use SolidWorx\Platform\SaasBundle\Subscription\SubscriptionManager;
 use SolidWorx\Platform\SaasBundle\Subscription\SubscriptionProviderInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -47,6 +49,8 @@ final class ConfirmPlanChangeAction extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly PlanPeriods $periods,
         private readonly StripePlanSchedule $planSchedule,
+        private readonly PaymentIntegrationInterface $paymentIntegration,
+        private readonly SubscriptionRepositoryInterface $subscriptionRepository,
         #[Autowire(env: 'AUGIAS_SAAS_PAYMENT_PROVIDER')]
         private readonly string $paymentProvider = 'stripe',
     ) {
@@ -106,11 +110,22 @@ final class ConfirmPlanChangeAction extends AbstractController
                 'currentPlan' => $subscription->getPlan(),
                 'newPlan' => $plan,
                 'uncovered' => $uncovered,
+                'duringTrial' => $subscription->getStatus() === SubscriptionStatus::TRIAL && $subscription->isExternallyBilled(),
             ]);
         }
 
         if ($subscription->getStatus() === SubscriptionStatus::ACTIVE && $subscription->isExternallyBilled()) {
             return $this->handleActivePlanChange($subscription, $plan, $isDowngrade);
+        }
+
+        // Subscribed during the trial: the subscription exists at Stripe,
+        // and a checkout would open a second one, which CheckoutGuard
+        // refuses — the button led back to the billing page (app-test,
+        // 01/12/2026). Nothing has been paid yet, so the plan changes at
+        // once, up or down, with nothing to prorate; the first payment, at
+        // the end of the trial, is the new plan's.
+        if ($subscription->getStatus() === SubscriptionStatus::TRIAL && $subscription->isExternallyBilled()) {
+            return $this->handleTrialPlanChange($subscription, $plan);
         }
 
         // From here the subscription is either pending, on a trial, or
@@ -151,6 +166,30 @@ final class ConfirmPlanChangeAction extends AbstractController
             }
 
             $this->subscriptionManager->changeActivePlan($subscription, $plan);
+            $this->addFlash('success', 'saas.flash.plan_updated');
+        } catch (PaymentIntegrationException $e) {
+            $this->addFlash('error', $this->translator->trans(
+                'saas.flash.plan_update_failed',
+                ['%error%' => $e->getMessage()],
+            ));
+        }
+
+        return $this->redirectToRoute('billing_index');
+    }
+
+    private function handleTrialPlanChange(Subscription $subscription, Plan $plan): Response
+    {
+        try {
+            $this->paymentIntegration->changePlan($subscription, $plan);
+
+            // Not SubscriptionManager::changeActivePlan(): it would mark the
+            // subscription active and end the trial here, while Stripe keeps
+            // it trialing until its first payment.
+            $subscription->setPlan($plan);
+            $subscription->setPendingPlan(null);
+            $subscription->setPendingPlanChangeAt(null);
+            $this->subscriptionRepository->save($subscription);
+
             $this->addFlash('success', 'saas.flash.plan_updated');
         } catch (PaymentIntegrationException $e) {
             $this->addFlash('error', $this->translator->trans(

@@ -3935,6 +3935,7 @@ saas:
         heading: 'Confirmer la rétrogradation vers %plan%'
         paid_notice: 'Votre plan actuel continue jusqu''à la fin de la période déjà payée, puis passe à %plan%. Rien n''est facturé d''ici là : le prix de %plan% s''applique à l''échéance suivante. Vous pouvez annuler ce changement d''ici là.'
         title: 'Confirmer la rétrogradation'
+        trial_notice: 'Vous passez à %plan% dès maintenant. Votre essai continue jusqu''à son terme, et le premier paiement sera celui de %plan%.'
         uncovered_heading: 'Cette société ne sera plus couverte par l''abonnement :|Ces %count% sociétés ne seront plus couvertes par l''abonnement :'
         uncovered_message: 'L''offre %plan% couvre moins de sociétés. Elles devront choisir leur propre offre pour continuer ; leurs données sont conservées.'
         what_changes: 'Ce qui change'

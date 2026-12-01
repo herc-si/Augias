@@ -35,6 +35,8 @@
                     <p>
                         {% if newPlan.isFree() %}
                             {{ 'saas.confirm.free_notice'|trans }}
+                        {% elseif duringTrial|default(false) %}
+                            {{ 'saas.confirm.trial_notice'|trans({'%plan%': plan_label(newPlan)}) }}
                         {% else %}
                             {{ 'saas.confirm.paid_notice'|trans({'%plan%': plan_label(newPlan)}) }}
                         {% endif %}
