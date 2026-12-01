@@ -223,14 +223,50 @@ final class StripeIntegrationTest extends TestCase
     {
         $subscription = $this->subscription('price_solo', '+10 days')->setSubscriptionId('sub_1');
         $integration = $this->integration([
+            new JsonMockResponse(['id' => 'sub_1', 'schedule' => null]),
             new JsonMockResponse(['id' => 'sub_1', 'current_period_end' => 1_800_000_000]),
             new JsonMockResponse(['id' => 'sub_1', 'current_period_end' => 1_800_000_000]),
         ]);
 
         self::assertEquals(new DateTimeImmutable('@1800000000'), $integration->cancelAtPeriodEnd($subscription));
         self::assertEquals(new DateTimeImmutable('@1800000000'), $integration->resume($subscription));
-        self::assertSame('true', $this->requests[0]['body']['cancel_at_period_end']);
-        self::assertSame('false', $this->requests[1]['body']['cancel_at_period_end']);
+        self::assertSame('GET', $this->requests[0]['method']);
+        self::assertSame('true', $this->requests[1]['body']['cancel_at_period_end']);
+        self::assertSame('false', $this->requests[2]['body']['cancel_at_period_end']);
+    }
+
+    /**
+     * Stripe refuses to cancel a subscription a schedule manages: a cheaper
+     * plan waiting for the end of the period is let go first.
+     */
+    public function testCancellingLetsAWaitingPlanChangeGo(): void
+    {
+        $subscription = $this->subscription('price_solo', '+10 days')->setSubscriptionId('sub_1');
+
+        $this->integration([
+            new JsonMockResponse(['id' => 'sub_1', 'schedule' => 'sub_sched_1']),
+            new JsonMockResponse(['id' => 'sub_sched_1']),
+            new JsonMockResponse(['id' => 'sub_1', 'current_period_end' => 1_800_000_000]),
+        ])->cancelAtPeriodEnd($subscription);
+
+        self::assertStringEndsWith('/v1/subscription_schedules/sub_sched_1/release', $this->requests[1]['url']);
+        self::assertSame('true', $this->requests[2]['body']['cancel_at_period_end']);
+    }
+
+    public function testAnUpgradeLetsAWaitingDowngradeGo(): void
+    {
+        $subscription = $this->subscription('price_solo', '+10 days')->setSubscriptionId('sub_1');
+        $business = new Plan()->setName('Entreprise')->setPlanId('price_business')->setPrice(2000);
+
+        $this->integration([
+            new JsonMockResponse(['id' => 'sub_1', 'schedule' => ['id' => 'sub_sched_1'], 'items' => ['data' => [['id' => 'si_1', 'price' => ['id' => 'price_solo']]]]]),
+            new JsonMockResponse(['id' => 'sub_sched_1']),
+            new JsonMockResponse(['id' => 'sub_1', 'current_period_end' => 1_800_000_000]),
+        ])->changePlan($subscription, $business);
+
+        self::assertStringEndsWith('/v1/subscription_schedules/sub_sched_1/release', $this->requests[1]['url']);
+        self::assertSame([['id' => 'si_1', 'price' => 'price_business']], $this->requests[2]['body']['items']);
+        self::assertSame('always_invoice', $this->requests[2]['body']['proration_behavior']);
     }
 
     public function testStripesErrorMessageIsKept(): void

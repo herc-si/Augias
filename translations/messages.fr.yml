@@ -3923,7 +3923,7 @@ saas:
         subtitle: "Votre abonnement a été annulé. Nous serions ravis de vous revoir à %price%/mois dès que vous serez prêt."
         title: 'Nous sommes désolés de vous voir partir'
     change:
-        description: 'Choisissez un autre plan. Les mises à niveau prennent effet immédiatement. Les rétrogradations vers le plan gratuit s''appliquent à la fin de votre période de facturation en cours.'
+        description: 'Choisissez un autre plan. Les mises à niveau prennent effet immédiatement. Les rétrogradations, comme le passage de l''annuel au mensuel, s''appliquent à la fin de la période déjà payée.'
         heading: 'Changer votre plan'
         title: 'Changer de plan'
     company:
@@ -3933,7 +3933,7 @@ saas:
         feature: Fonctionnalité
         free_notice: 'Votre plan payant continuera de fonctionner jusqu''à la fin de votre période de facturation en cours, puis basculera automatiquement vers le plan gratuit.'
         heading: 'Confirmer la rétrogradation vers %plan%'
-        paid_notice: 'Votre plan basculera vers %plan% immédiatement. Le changement est traité par notre prestataire de paiement et tout prorata sera appliqué à votre prochaine facture.'
+        paid_notice: 'Votre plan actuel continue jusqu''à la fin de la période déjà payée, puis passe à %plan%. Rien n''est facturé d''ici là : le prix de %plan% s''applique à l''échéance suivante. Vous pouvez annuler ce changement d''ici là.'
         title: 'Confirmer la rétrogradation'
         uncovered_heading: 'Cette société ne sera plus couverte par l''abonnement :|Ces %count% sociétés ne seront plus couvertes par l''abonnement :'
         uncovered_message: 'L''offre %plan% couvre moins de sociétés. Elles devront choisir leur propre offre pour continuer ; leurs données sont conservées.'

@@ -16,6 +16,7 @@ namespace Augias\SaasBundle\Action;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Repository\CompanyRepository;
+use Augias\SaasBundle\Payment\Stripe\StripePlanSchedule;
 use Augias\SaasBundle\Plan\FreePlanAllowance;
 use Augias\SaasBundle\Plan\PlanPeriods;
 use Augias\SaasBundle\Subscription\CoveredSubscriptionProvider;
@@ -27,6 +28,7 @@ use SolidWorx\Platform\SaasBundle\Repository\PlanRepositoryInterface;
 use SolidWorx\Platform\SaasBundle\Subscription\SubscriptionManager;
 use SolidWorx\Platform\SaasBundle\Subscription\SubscriptionProviderInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Uid\Ulid;
@@ -44,6 +46,9 @@ final class ConfirmPlanChangeAction extends AbstractController
         private readonly FreePlanAllowance $freePlanAllowance,
         private readonly TranslatorInterface $translator,
         private readonly PlanPeriods $periods,
+        private readonly StripePlanSchedule $planSchedule,
+        #[Autowire(env: 'AUGIAS_SAAS_PAYMENT_PROVIDER')]
+        private readonly string $paymentProvider = 'stripe',
     ) {
     }
 
@@ -131,6 +136,15 @@ final class ConfirmPlanChangeAction extends AbstractController
         try {
             if ($isDowngrade && $plan->isFree()) {
                 $this->subscriptionManager->scheduleDowngrade($subscription, $plan);
+                $this->addFlash('success', 'saas.flash.downgrade_scheduled');
+
+                return $this->redirectToRoute('billing_index');
+            }
+
+            // A cheaper paid plan, or monthly instead of yearly, waits for
+            // the end of the period paid: no credit to account for.
+            if ($isDowngrade && $this->paymentProvider === 'stripe') {
+                $this->planSchedule->atPeriodEnd($subscription, $plan);
                 $this->addFlash('success', 'saas.flash.downgrade_scheduled');
 
                 return $this->redirectToRoute('billing_index');

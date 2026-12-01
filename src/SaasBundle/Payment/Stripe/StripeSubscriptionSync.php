@@ -96,6 +96,8 @@ final readonly class StripeSubscriptionSync
             $this->planSync->apply($subscription, $price);
         }
 
+        $this->settlePendingPaidPlan($subscription, $remote);
+
         switch ($status) {
             case 'trialing':
                 $this->subscriptionManager->startTrial($subscription, self::date($remote['trial_end'] ?? null));
@@ -117,7 +119,7 @@ final readonly class StripeSubscriptionSync
                 $this->subscriptionManager->pauseSubscription($subscription);
                 break;
             case 'canceled':
-                if ($subscription->hasPendingPlanChange()) {
+                if ($subscription->getPendingPlan()?->isFree() === true) {
                     $this->subscriptionManager->applyScheduledPlanChange($subscription);
                 } else {
                     $this->subscriptionManager->expireSubscription($subscription);
@@ -128,6 +130,33 @@ final readonly class StripeSubscriptionSync
         }
 
         return $subscription;
+    }
+
+    /**
+     * A cheaper paid plan waits in a Stripe schedule (StripePlanSchedule).
+     * Once Stripe bills it, or once the schedule is gone (released by a
+     * plan change made at once, by a cancellation, from Stripe's dashboard),
+     * nothing is waiting any more.
+     *
+     * @param array<string, mixed> $remote
+     */
+    private function settlePendingPaidPlan(Subscription $subscription, array $remote): void
+    {
+        $pending = $subscription->getPendingPlan();
+
+        if ($pending === null || $pending->isFree()) {
+            return;
+        }
+
+        $applied = $pending->getPlanId() === $subscription->getPlan()->getPlanId();
+
+        if (! $applied && StripePlanSchedule::scheduleOf($remote) !== null) {
+            return;
+        }
+
+        $subscription->setPendingPlan(null);
+        $subscription->setPendingPlanChangeAt(null);
+        $this->subscriptionRepository->save($subscription);
     }
 
     private function stillBilled(string $stripeSubscriptionId): bool

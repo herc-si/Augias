@@ -294,6 +294,10 @@ final readonly class StripeIntegration implements PaymentIntegrationInterface
             throw new PaymentIntegrationException(sprintf('Stripe subscription "%s" has no item to change.', $subscriptionId));
         }
 
+        // A move to a cheaper plan waiting for the end of the period gives
+        // way to this one, or its next phase would undo it.
+        $this->releaseSchedule($remote);
+
         return self::periodEnd($this->api->post('subscriptions/' . $subscriptionId, [
             'items' => [['id' => (string) $item['id'], 'price' => $newPlan->getPlanId()]],
             // Charged the difference now, as Lemon Squeezy did (invoice_immediately).
@@ -304,9 +308,29 @@ final readonly class StripeIntegration implements PaymentIntegrationInterface
     #[Override]
     public function cancelAtPeriodEnd(Subscription $subscription): DateTimeImmutable
     {
-        return self::periodEnd($this->api->post('subscriptions/' . $this->requireSubscriptionId($subscription), [
+        $subscriptionId = $this->requireSubscriptionId($subscription);
+
+        // Stripe refuses to cancel a subscription a schedule manages; the
+        // change of plan it held has no object once the subscription ends.
+        $this->releaseSchedule($this->api->get('subscriptions/' . $subscriptionId));
+
+        return self::periodEnd($this->api->post('subscriptions/' . $subscriptionId, [
             'cancel_at_period_end' => 'true',
         ]));
+    }
+
+    /**
+     * @param array<string, mixed> $remote the Stripe subscription
+     *
+     * @see StripePlanSchedule::release()
+     */
+    private function releaseSchedule(array $remote): void
+    {
+        $schedule = StripePlanSchedule::scheduleOf($remote);
+
+        if ($schedule !== null) {
+            $this->api->post('subscription_schedules/' . $schedule . '/release');
+        }
     }
 
     #[Override]

@@ -134,6 +134,59 @@ final class StripeSubscriptionSyncTest extends TestCase
     }
 
     /**
+     * A cheaper paid plan waits in a Stripe schedule until the end of the
+     * period: nothing changes before Stripe bills it.
+     */
+    public function testACheaperPaidPlanWaitsWhileItsScheduleRuns(): void
+    {
+        $business = new Plan()->setName('Entreprise')->setPlanId('price_business')->setPrice(2000);
+        $this->subscription->setPlan($business)->setSubscriptionId('sub_1')->setPendingPlan($this->solo)->setStatus(SubscriptionStatus::ACTIVE);
+
+        $this->sync(['status' => 'active', 'schedule' => 'sub_sched_1', 'items' => ['data' => [['id' => 'si_1', 'price' => ['id' => 'price_business']]]]]);
+
+        self::assertSame($this->solo, $this->subscription->getPendingPlan());
+    }
+
+    public function testACheaperPaidPlanIsSettledOnceStripeBillsIt(): void
+    {
+        $business = new Plan()->setName('Entreprise')->setPlanId('price_business')->setPrice(2000);
+        $this->subscription->setPlan($business)->setSubscriptionId('sub_1')->setPendingPlan($this->solo)->setStatus(SubscriptionStatus::ACTIVE);
+
+        // The schedule's second phase: still attached, now on the new price.
+        $this->sync(['status' => 'active', 'schedule' => 'sub_sched_1']);
+
+        self::assertSame($this->solo, $this->subscription->getPlan());
+        self::assertNull($this->subscription->getPendingPlan());
+        self::assertNull($this->subscription->getPendingPlanChangeAt());
+    }
+
+    public function testACheaperPaidPlanWhoseScheduleIsGoneIsNoLongerWaiting(): void
+    {
+        $business = new Plan()->setName('Entreprise')->setPlanId('price_business')->setPrice(2000);
+        $this->subscription->setPlan($business)->setSubscriptionId('sub_1')->setPendingPlan($this->solo)->setStatus(SubscriptionStatus::ACTIVE);
+
+        $this->sync(['status' => 'active', 'cancel_at_period_end' => true, 'items' => ['data' => [['id' => 'si_1', 'price' => ['id' => 'price_business']]]]]);
+
+        self::assertNull($this->subscription->getPendingPlan());
+        self::assertSame(SubscriptionStatus::CANCELLED, $this->subscription->getStatus());
+    }
+
+    /**
+     * A subscription that ends is over: a paid plan that was waiting does
+     * not keep it going.
+     */
+    public function testAnEndedSubscriptionDoesNotTakeUpAWaitingPaidPlan(): void
+    {
+        $business = new Plan()->setName('Entreprise')->setPlanId('price_business')->setPrice(2000);
+        $this->subscription->setPlan($business)->setSubscriptionId('sub_1')->setPendingPlan($this->solo)->setStatus(SubscriptionStatus::CANCELLED);
+
+        $this->sync(['status' => 'canceled']);
+
+        self::assertSame(SubscriptionStatus::EXPIRED, $this->subscription->getStatus());
+        self::assertSame($business, $this->subscription->getPlan());
+    }
+
+    /**
      * Two checkouts paid one after the other: the second subscription is
      * cancelled and refunded, the first one stays (Rémi, 23/11/2026).
      */
