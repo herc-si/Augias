@@ -19,6 +19,7 @@ use Augias\CoreBundle\Action\ViewBilling;
 use Augias\CoreBundle\Activity\DocumentActivityRecorder;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
+use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Entity\DocumentActivity;
 use Augias\CoreBundle\Enum\DocumentActivityType;
 use Augias\CoreBundle\Enum\RecordKind;
@@ -34,6 +35,7 @@ use Augias\QuoteBundle\Enum\QuoteStatus;
 use Augias\QuoteBundle\Mailer\QuoteMailer;
 use Augias\QuoteBundle\Model\Graph;
 use Augias\QuoteBundle\Test\Factory\QuoteFactory;
+use Augias\UserBundle\Test\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -136,13 +138,28 @@ final class DocumentActivityTest extends KernelTestCase
     {
         $quote = $this->createQuote(QuoteStatus::Pending);
         $uuid = $quote->getUuid()->toString();
+        UserFactory::createOne(['companies' => [$this->company]]);
 
         $selector = self::getContainer()->get(CompanySelector::class);
         self::assertInstanceOf(CompanySelector::class, $selector);
         $other = CompanyFactory::createOne(['name' => 'Elsewhere']);
         $selector->switchCompany($other->getId());
 
-        $response = $this->buildViewAction(loggedIn: true)->quoteAction(Request::create('/view/quote/' . $uuid), $uuid);
+        // A fresh unit of work, as in a real request: nothing of the quote's
+        // company is loaded yet when the link is opened.
+        self::getContainer()->get('doctrine')->getManager()->clear();
+
+        // Like the hosted e-mail gate, which reads the company's users.
+        $gate = $this->createStub(EmailVerificationGateInterface::class);
+        $gate->method('isCompanyGated')->willReturnCallback(static function (Company $company): bool {
+            foreach ($company->getUsers() as $user) {
+                $user->isVerified();
+            }
+
+            return false;
+        });
+
+        $response = $this->buildViewAction(loggedIn: true, gate: $gate)->quoteAction(Request::create('/view/quote/' . $uuid), $uuid);
 
         self::assertIsArray($response);
         self::assertSame($quote->getId()->toString(), $response['quote']->getId()->toString());
@@ -186,12 +203,14 @@ final class DocumentActivityTest extends KernelTestCase
         ));
     }
 
-    private function buildViewAction(bool $loggedIn): ViewBilling
+    private function buildViewAction(bool $loggedIn, ?EmailVerificationGateInterface $gate = null): ViewBilling
     {
         $container = self::getContainer();
 
-        $gate = $this->createStub(EmailVerificationGateInterface::class);
-        $gate->method('isCompanyGated')->willReturn(false);
+        if (! $gate instanceof EmailVerificationGateInterface) {
+            $gate = $this->createStub(EmailVerificationGateInterface::class);
+            $gate->method('isCompanyGated')->willReturn(false);
+        }
 
         $authChecker = $this->createStub(AuthorizationCheckerInterface::class);
         $authChecker->method('isGranted')->willReturn($loggedIn);

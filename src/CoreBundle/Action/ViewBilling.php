@@ -115,6 +115,12 @@ class ViewBilling
             throw new NotFoundHttpException(sprintf('"%s" with id %s does not exist', ucfirst((string) $options['entity']), $options['uuid']));
         }
 
+        // Everything after reads the document's company (its users for the
+        // e-mail gate, its settings for the page), so it becomes the active
+        // one now: under the session's company, those rows look missing.
+        $working = $this->companySelector->getCompany();
+        $this->companySelector->switchCompany($entity->getCompany()->getId());
+
         if ($this->emailVerificationGate->isCompanyGated($entity->getCompany())) {
             throw new NotFoundHttpException(sprintf('"%s" with id %s does not exist', ucfirst((string) $options['entity']), $options['uuid']));
         }
@@ -123,7 +129,7 @@ class ViewBilling
         // in: someone signed in elsewhere, in another company or another
         // account, gets the client's page like anybody holding the link.
         try {
-            if ($this->companySelector->getCompany()?->equals($entity->getCompany()->getId())
+            if ($working?->equals($entity->getCompany()->getId())
                 && $this->authorizationChecker->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
                 return new RedirectResponse($this->router->generate($options['route'], ['id' => $entity->getId()]));
             }
@@ -131,8 +137,6 @@ class ViewBilling
         }
 
         $entityId = $entity instanceof Invoice ? $entity->getInvoiceId() : $entity->getQuoteId();
-
-        $this->companySelector->switchCompany($entity->getCompany()->getId());
 
         $asPdf = 'pdf' === $request->getRequestFormat() && $this->pdfGenerator->canPrintPdf();
 
