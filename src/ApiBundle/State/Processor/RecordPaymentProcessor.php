@@ -19,6 +19,7 @@ use Augias\ApiBundle\DTO\RecordPaymentInput;
 use Augias\CoreBundle\Contracts\CashRegisterGateInterface;
 use Augias\InvoiceBundle\Model\Graph;
 use Augias\InvoiceBundle\Repository\InvoiceRepository;
+use Augias\InvoiceBundle\Service\InvoiceSettlement;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Enum\PaymentStatus;
@@ -39,6 +40,7 @@ final readonly class RecordPaymentProcessor implements ProcessorInterface
         private ManagerRegistry $registry,
         private WorkflowInterface $invoiceStateMachine,
         private CashRegisterGateInterface $cashRegister,
+        private InvoiceSettlement $settlement,
     ) {
     }
 
@@ -100,9 +102,10 @@ final readonly class RecordPaymentProcessor implements ProcessorInterface
 
         $em = $this->registry->getManager();
         $em->persist($payment);
+        $em->flush();
 
-        $this->invoiceStateMachine->apply($invoice, Graph::TRANSITION_PAY);
-
+        // Paid once nothing is owed: a part payment leaves the rest due.
+        $this->settlement->refresh($invoice);
         $em->flush();
 
         return $payment;

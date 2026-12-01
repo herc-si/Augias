@@ -19,11 +19,14 @@ use Augias\ApiBundle\Test\ApiTestCase;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Test\Factory\CompanyFactory;
+use Augias\InvoiceBundle\Entity\Invoice;
+use Augias\InvoiceBundle\Entity\Line;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Test\Factory\PaymentMethodFactory;
 use Augias\SettingsBundle\SystemConfig;
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -59,6 +62,50 @@ final class RecordPaymentTest extends ApiTestCase
         self::assertSame('captured', $result['status']);
         self::assertSame(1000, $result['totalAmount']);
         self::assertSame('USD', $result['currencyCode']);
+    }
+
+    /**
+     * A part payment leaves the rest due: the invoice used to be marked paid
+     * at the first payment, whatever its amount, and the rest could no longer
+     * be recorded (test instance, 01/12/2026).
+     */
+    public function testAPartPaymentLeavesTheRestDue(): void
+    {
+        $client = ClientFactory::createOne(['currencyCode' => 'EUR']);
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+        // Built with a line: a total set alone is recomputed from the lines on save.
+        $invoice = new Invoice();
+        $invoice->setCompany($client->getCompany());
+        $invoice->setClient($client);
+        $invoice->setStatus(InvoiceStatus::Pending);
+        $invoice->setInvoiceId('FACT-PART-1');
+        $invoice->setInvoiceDate(new DateTimeImmutable('today'));
+        $invoice->addLine(new Line()->setDescription('Consulting')->setPrice(10600)->setQty(1));
+        $entityManager->persist($invoice);
+        $entityManager->flush();
+
+        PaymentMethodFactory::createOne([
+            'factoryName' => 'offline',
+            'enabled' => true,
+            'internal' => false,
+        ]);
+
+        self::$client->request('POST', $this->getIriFromResource($invoice) . '/payments', [
+            'json' => ['amount' => 5000, 'currency' => 'EUR'],
+            'headers' => ['content-type' => 'application/ld+json', 'accept' => 'application/ld+json'],
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+
+        $saved = $this->reload($invoice);
+        self::assertSame(InvoiceStatus::Pending, $saved->getStatus());
+        self::assertSame('5600', (string) $saved->getBalance());
+    }
+
+    private function reload(Invoice $invoice): Invoice
+    {
+        self::getContainer()->get('doctrine.orm.entity_manager')->refresh($invoice);
+
+        return $invoice;
     }
 
     /**

@@ -18,6 +18,7 @@ use Augias\CoreBundle\Contracts\CashRegisterGateInterface;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Model\Graph as InvoiceGraph;
 use Augias\InvoiceBundle\Repository\InvoiceRepository;
+use Augias\InvoiceBundle\Service\InvoiceSettlement;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
 use Augias\McpBundle\Mcp\McpScopeGuard;
 use Augias\McpBundle\Mcp\Tool\EntityNormalizer;
@@ -45,6 +46,7 @@ final readonly class PaymentWriteTools
         private WorkflowInterface $invoiceWorkflow,
         private McpScopeGuard $scopeGuard,
         private CashRegisterGateInterface $cashRegister,
+        private InvoiceSettlement $settlement,
     ) {
     }
 
@@ -60,7 +62,7 @@ final readonly class PaymentWriteTools
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'record_payment', description: 'Record an offline payment against an invoice and transition it to paid.')]
+    #[McpTool(name: 'record_payment', description: 'Record an offline payment against an invoice; it is marked paid once nothing is owed, so a part payment leaves the rest due.')]
     #[McpScopeRequired(McpScope::Write)]
     public function recordPayment(
         string $invoice_id,
@@ -143,7 +145,12 @@ final readonly class PaymentWriteTools
         $payment->setCompany($invoice->getCompany());
 
         $this->entityManager->persist($payment);
-        $this->invoiceWorkflow->apply($invoice, InvoiceGraph::TRANSITION_PAY);
+        $this->entityManager->flush();
+
+        // Paid once nothing is owed, not at the first payment: a part payment
+        // closed the invoice, its balance still due (test instance,
+        // 01/12/2026), and the rest could no longer be recorded.
+        $this->settlement->refresh($invoice);
         $this->entityManager->flush();
 
         return $this->normalizer->normalize($payment);
