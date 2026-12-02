@@ -8,7 +8,7 @@ sidebar_position: 4
 
 ## The invoice list
 
-Go to `Invoices` in the sidebar to see all your invoices. The top of the page shows four summary cards:
+Go to `Services` → `Sales Invoices` in the sidebar to see all your invoices. The top of the page shows four summary cards:
 
 - **Total Invoices** — the number of active invoices.
 - **Pending** — how many invoices are pending (with an overdue count in brackets).

@@ -8,7 +8,7 @@ sidebar_position: 1
 
 La comptabilité est inactive tant que vous n'avez pas choisi de régime fiscal. Le régime fixe les livres à tenir, les seuils de chiffre d'affaires qui vous concernent et le calcul de vos cotisations : rien d'autre dans cette section ne fonctionne avant ce choix.
 
-Cliquez sur `Comptabilité` dans le menu latéral. Tant qu'aucun régime n'est choisi, la page affiche `La comptabilité n'est pas encore configurée` et un bouton `Aller aux réglages`.
+Ouvrez `Comptabilité` → `Vue d'ensemble` dans le menu latéral. Tant qu'aucun régime n'est choisi, la page affiche `La comptabilité n'est pas encore configurée` et un bouton `Aller aux réglages`.
 
 ## Choisir un régime
 
@@ -63,7 +63,7 @@ L'`Exonération ACRE` a besoin de la date de `Début d'activité` pour calculer 
 
 ## Ce qui change une fois le régime choisi
 
-- `Comptabilité` dans le menu latéral affiche votre chiffre d'affaires de l'année, vos livres et la période en cours.
+- `Comptabilité` → `Vue d'ensemble` affiche votre chiffre d'affaires de l'année, vos livres et la période en cours.
 - Chaque paiement enregistré à partir de là s'écrit seul dans le bon livre. Voir [Vos livres](./your-books.md).
 - Le chiffre d'affaires est comparé chaque jour aux seuils de votre régime, et vous êtes prévenu la première fois que vous en approchez ou que vous en dépassez un. Voir [Déclarer votre chiffre d'affaires](./declaring-your-turnover.md).
 

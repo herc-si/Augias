@@ -17,7 +17,7 @@ Open `Catalogue` → `Services and products`, then click `Add an item`.
 - `Name`: shown at the top of the line.
 - `Internal reference`: optional, but unique when filled in.
 - `Type`: `Service` or `Product`. It sets the line's nature (service or goods), which matters for VAT and electronic invoicing.
-- `Category`: to sort the catalogue. `New category` creates one without leaving the item.
+- `Category`: to sort the catalogue. The `+` button next to the field creates one without leaving the item.
 - `Description`: shown under the name on the document line, where it can still be changed.
 
 ### Pricing

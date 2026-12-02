@@ -8,7 +8,7 @@ sidebar_position: 4
 
 ## La liste des factures
 
-Ouvrez `Factures de vente` dans le menu latéral pour voir toutes vos factures. Quatre cartes résument la situation en haut de la page :
+Ouvrez `Prestation` → `Factures de vente` dans le menu latéral pour voir toutes vos factures. Quatre cartes résument la situation en haut de la page :
 
 - **Total des factures** : le nombre de factures actives.
 - **En attente** : le nombre de factures en attente, avec entre parenthèses celles en retard.

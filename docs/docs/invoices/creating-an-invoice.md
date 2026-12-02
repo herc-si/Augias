@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Créer une facture
 
-Pour créer une facture, ouvrez `Factures de vente` dans le menu latéral et cliquez sur `Créer une facture`.
+Pour créer une facture, ouvrez `Prestation` → `Factures de vente` dans le menu latéral et cliquez sur `Créer une facture`.
 
 ![La liste des factures avec le bouton de création](/img/invoices/invoice-list.png)
 
@@ -25,8 +25,10 @@ Le client choisi, renseignez l'en-tête :
 
 | Champ | Obligatoire | Description |
 | --- | --- | --- |
+| **Objet** | Non | En quelques mots, ce sur quoi porte la facture. Il s'affiche au-dessus des lignes. Repris du devis ou de la facture récurrente d'origine. |
 | **Date de facture** | Oui | La date d'émission. Aujourd'hui par défaut. |
 | **Date d'échéance** | Non | La date limite de paiement. Laissez vide s'il n'y en a pas. |
+| **Date de livraison** | Non | Si les biens sont livrés, ou le service rendu, à une autre date que celle de la facture. Laissez vide sinon : la facture l'imprime quand elle est remplie. |
 | **Remise** | Non | Une remise sur toute la facture : saisissez une valeur et choisissez `%` pour un pourcentage, ou le symbole de la devise pour un montant. |
 
 La facture n'a pas encore de numéro : il lui est attribué à la finalisation, dans la suite réglée dans les paramètres. Un brouillon affiche `Numéro attribué à la finalisation`.
@@ -35,7 +37,9 @@ La facture n'a pas encore de numéro : il lui est attribué à la finalisation, 
 
 ## Lignes
 
-Une facture compte au moins une ligne. Le formulaire s'ouvre avec une ligne vide ; cliquez sur `Ajouter un article` pour en ajouter.
+Une facture compte au moins une ligne. Les lignes s'ouvrent une fois le client choisi, puisqu'elles se chiffrent dans sa devise ; cliquez sur `Ajouter un article` pour en ajouter. `Ajouter une note` insère une ligne de texte seul, sans montant, par exemple pour séparer deux parties de la facture.
+
+Pour reprendre une prestation enregistrée, choisissez-la dans `Depuis le catalogue…`, voir [Votre catalogue](../catalog/your-catalogue.md).
 
 Chaque ligne comporte :
 
@@ -45,7 +49,9 @@ Chaque ligne comporte :
 | **Prix** | Le prix unitaire. |
 | **Quantité** | `1` par défaut. Jusqu'à six décimales, pour facturer exactement des fractions d'heure, une consommation ou un poids. |
 | **Unité** | Ce que compte la quantité : `Unité`, `Heure`, `Jour`, `Mois`, `Kilogramme`, `Litre`, `Mètre` ou `Forfait`. Reprise du produit quand vous l'ajoutez depuis le catalogue. Le PDF l'affiche après la quantité, et la facture électronique la transmet. |
-| **TVA** | Un taux de taxe facultatif pour cette ligne. Les taux se gèrent dans `Système` → `Taxes`. |
+| **TVA** | Un taux de taxe facultatif pour cette ligne. Les taux se gèrent dans `Système` → `Taux de taxe`. |
+| **Nature** | `Bien` ou `Service`. Elle fixe quand la TVA est due ; le champ n'apparaît que si vous facturez la TVA. |
+| **Débours** | À cocher pour une somme avancée au nom du client et refacturée à l'euro près, sans taxe. Voir [Refacturer des débours](./disbursements.md). |
 
 La colonne **Total** et le cadre **Totaux** à droite se mettent à jour pendant la saisie.
 

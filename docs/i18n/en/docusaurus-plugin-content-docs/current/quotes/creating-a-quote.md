@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Creating a quote
 
-To create a quote, open `Quotes` in the sidebar and click `Create Quote`. You can also start from a client's page, with `Create Quote`.
+To create a quote, open `Services` → `Quotes` in the sidebar and click `Create Quote`. You can also start from a client's page, with `Create Quote`.
 
 ## Choose the client
 
