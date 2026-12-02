@@ -93,6 +93,8 @@ final readonly class BillingIdGenerator
         // how many digits a number is padded to.
         $options['first_number'] ??= $this->config->get($settingSection . '/id_generation/first_number');
         $options['digits'] ??= $this->config->get($settingSection . '/id_generation/digits');
+        $options['yearly_reset'] ??= $this->config->get($settingSection . '/id_generation/yearly_reset');
+        $options['year'] ??= new DateTimeImmutable()->format('Y');
 
         $invoiceId = $this->generators->get($strategy ?? 'auto_increment')
             ->generate($entity, $options);
@@ -115,33 +117,40 @@ final readonly class BillingIdGenerator
      *
      * @param 'invoice'|'quote'|'credit_note' $section
      *
-     * @return array{next: string|null, last: string|null}
+     * `reset_needs_year` tells the page that starting again every year was
+     * asked for without `{year}` in the number, and is not happening.
+     *
+     * @return array{next: string|null, last: string|null, reset_needs_year: bool}
      *
      * @throws ContainerExceptionInterface
      */
-    public function preview(string $section, ?string $strategy, ?string $prefix, ?string $suffix, ?string $firstNumber, ?string $digits): array
+    public function preview(string $section, ?string $strategy, ?string $prefix, ?string $suffix, ?string $firstNumber, ?string $digits, ?string $yearlyReset = null): array
     {
         [$class, $field] = self::SERIES[$section] ?? throw new InvalidArgumentException('Invalid series ' . $section);
 
         $generator = $this->generators->get($strategy ?: 'auto_increment');
 
         if (! $generator instanceof AutoIncrementIdGenerator) {
-            return ['next' => null, 'last' => null];
+            return ['next' => null, 'last' => null, 'reset_needs_year' => false];
         }
 
-        $prefix ??= '';
-        $suffix ??= '';
-
-        $last = $generator->lastNumber($class, $field, $prefix, $suffix);
-        $next = $generator->generate(new $class(), [
+        $options = [
             'field' => $field,
-            'prefix' => $prefix,
-            'suffix' => $suffix,
+            'prefix' => $prefix ?? '',
+            'suffix' => $suffix ?? '',
             'first_number' => $firstNumber,
             'digits' => $digits,
-        ]);
+            'yearly_reset' => $yearlyReset,
+            'year' => new DateTimeImmutable()->format('Y'),
+        ];
+        $prefix = $options['prefix'];
+        $suffix = $options['suffix'];
+
+        $last = $generator->lastNumber($class, $field, $prefix, $suffix);
+        $next = $generator->generate(new $class(), $options);
 
         return [
+            'reset_needs_year' => '1' === $yearlyReset && ! AutoIncrementIdGenerator::carriesTheYear($options),
             'next' => $this->resolve($prefix) . $next . $this->resolve($suffix),
             // Shown as a count, not as the document's own number: the stored
             // one may have been padded differently.

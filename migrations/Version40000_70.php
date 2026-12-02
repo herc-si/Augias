@@ -18,18 +18,21 @@ use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 use Symfony\Bridge\Doctrine\Types\UlidType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Uid\Ulid;
 use function json_encode;
 
 /**
- * Where a series starts and how many digits its numbers have, given to the
- * companies that already exist for invoices, quotes and credit notes.
+ * Where a series starts, how many digits its numbers have and whether it
+ * starts again every year, given to the companies that already exist for
+ * invoices, quotes and credit notes.
  *
- * Both are given the value that changes nothing: a first number of 1 (and it
- * is only read while a series is empty anyway) and a single digit, so numbers
- * already issued as FACT-12-2026 are not followed by FACT-0013-2026. A company
- * created from now on is seeded with 4 digits instead, by NumberingConfig.
+ * All three are given the value that changes nothing: a first number of 1 (and
+ * it is only read while a series is empty anyway), a single digit, so numbers
+ * already issued as FACT-12-2026 are not followed by FACT-0013-2026, and no
+ * yearly restart. A company created from now on is seeded with 4 digits
+ * instead, by NumberingConfig.
  */
 final class Version40000_70 extends AbstractMigration
 {
@@ -37,7 +40,7 @@ final class Version40000_70 extends AbstractMigration
 
     public function getDescription(): string
     {
-        return 'First number and number of digits of each numbering series';
+        return 'First number, number of digits and yearly restart of each numbering series';
     }
 
     public function up(Schema $schema): void
@@ -57,8 +60,9 @@ final class Version40000_70 extends AbstractMigration
     {
         foreach ($this->connection->fetchFirstColumn('SELECT id FROM companies') as $company) {
             foreach (self::SERIES as $series) {
-                $this->add($company, $series . '/id_generation/first_number', 'settings.page.numbering.first_number_help', ['min' => 1]);
-                $this->add($company, $series . '/id_generation/digits', 'settings.page.numbering.digits_help', ['min' => 1, 'max' => AutoIncrementIdGenerator::MAX_DIGITS]);
+                $this->add($company, $series . '/id_generation/first_number', 'settings.page.numbering.first_number_help', IntegerType::class, ['attr' => ['min' => 1]], '1');
+                $this->add($company, $series . '/id_generation/digits', 'settings.page.numbering.digits_help', IntegerType::class, ['attr' => ['min' => 1, 'max' => AutoIncrementIdGenerator::MAX_DIGITS]], '1');
+                $this->add($company, $series . '/id_generation/yearly_reset', 'settings.page.numbering.yearly_reset_help', CheckboxType::class, [], '0');
             }
         }
     }
@@ -71,15 +75,16 @@ final class Version40000_70 extends AbstractMigration
         foreach (self::SERIES as $series) {
             $this->connection->delete('app_config', ['setting_key' => $series . '/id_generation/first_number']);
             $this->connection->delete('app_config', ['setting_key' => $series . '/id_generation/digits']);
+            $this->connection->delete('app_config', ['setting_key' => $series . '/id_generation/yearly_reset']);
         }
     }
 
     /**
-     * @param array<string, int> $attr
+     * @param array<string, mixed> $formOptions
      *
      * @throws Exception
      */
-    private function add(mixed $company, string $key, string $description, array $attr): void
+    private function add(mixed $company, string $key, string $description, string $fieldType, array $formOptions, string $value): void
     {
         if (false !== $this->connection->fetchOne('SELECT 1 FROM app_config WHERE company_id = ? AND setting_key = ?', [$company, $key])) {
             return;
@@ -90,11 +95,11 @@ final class Version40000_70 extends AbstractMigration
             'id' => new Ulid(),
             'company_id' => $company,
             'setting_key' => $key,
-            'setting_value' => '1',
+            'setting_value' => $value,
             'description' => $description,
-            'field_type' => IntegerType::class,
-            'form_options' => json_encode(['attr' => $attr]),
-            'default_value' => '1',
+            'field_type' => $fieldType,
+            'form_options' => json_encode($formOptions),
+            'default_value' => $value,
         ], ['id' => UlidType::NAME]);
     }
 }

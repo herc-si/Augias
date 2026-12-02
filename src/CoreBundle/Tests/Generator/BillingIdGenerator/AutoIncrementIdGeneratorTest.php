@@ -253,4 +253,51 @@ final class AutoIncrementIdGeneratorTest extends KernelTestCase
         self::assertSame('0144', $generator->generate(new Invoice(), ['field' => 'invoiceId', 'prefix' => 'FACT-', 'suffix' => '-{year}', 'digits' => '4']));
         self::assertSame('0008', $generator->generate(new Invoice(), ['field' => 'invoiceId', 'prefix' => 'FACT-{year}-', 'suffix' => '', 'digits' => '4']));
     }
+
+    /**
+     * Asked to start again every year: the first invoice of 2027 is 1 again,
+     * and the year in the number keeps it apart from the 1 of 2026.
+     */
+    public function testAYearlyResetStartsEachYearAtOne(): void
+    {
+        $client = ClientFactory::new([]);
+        $generator = new AutoIncrementIdGenerator(self::getContainer()->get('doctrine'));
+        $options = ['field' => 'invoiceId', 'prefix' => 'FACT-', 'suffix' => '-{year}', 'digits' => '4', 'yearly_reset' => '1', 'first_number' => '500'];
+
+        InvoiceFactory::createOne(['client' => $client, 'invoiceId' => 'FACT-0143-2026']);
+
+        self::assertSame('0001', $generator->generate(new Invoice(), [...$options, 'year' => '2027']));
+        self::assertSame('0144', $generator->generate(new Invoice(), [...$options, 'year' => '2026']));
+
+        InvoiceFactory::createOne(['client' => $client, 'invoiceId' => 'FACT-0001-2027']);
+
+        self::assertSame('0002', $generator->generate(new Invoice(), [...$options, 'year' => '2027']));
+    }
+
+    /**
+     * The first number still starts a series that has nothing numbered yet,
+     * yearly reset or not: carrying on from another software in June.
+     */
+    public function testAYearlyResetKeepsTheFirstNumberOfAnEmptySeries(): void
+    {
+        $generator = new AutoIncrementIdGenerator(self::getContainer()->get('doctrine'));
+
+        self::assertSame('0143', $generator->generate(new Invoice(), ['field' => 'invoiceId', 'prefix' => 'FACT-{year}-', 'suffix' => '', 'digits' => '4', 'yearly_reset' => '1', 'first_number' => '143', 'year' => '2026']));
+    }
+
+    /**
+     * Without the year in the number, starting again would issue FACT-0001
+     * twice: the series carries on.
+     */
+    public function testAYearlyResetWithoutTheYearCarriesOn(): void
+    {
+        InvoiceFactory::createOne(['client' => ClientFactory::new([]), 'invoiceId' => 'FACT-0143']);
+
+        $generator = new AutoIncrementIdGenerator(self::getContainer()->get('doctrine'));
+
+        self::assertSame('0144', $generator->generate(new Invoice(), ['field' => 'invoiceId', 'prefix' => 'FACT-', 'suffix' => '', 'digits' => '4', 'yearly_reset' => '1', 'year' => '2027']));
+        self::assertFalse(AutoIncrementIdGenerator::resetsYearly(['prefix' => 'FACT-', 'suffix' => '', 'yearly_reset' => '1']));
+        self::assertTrue(AutoIncrementIdGenerator::resetsYearly(['prefix' => 'FACT-', 'suffix' => '-{year}', 'yearly_reset' => true]));
+        self::assertFalse(AutoIncrementIdGenerator::resetsYearly(['prefix' => 'FACT-', 'suffix' => '-{year}', 'yearly_reset' => null]));
+    }
 }

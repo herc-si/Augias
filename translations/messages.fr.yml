@@ -4627,6 +4627,9 @@ settings:
             suffix: 'Suffixe de l''identifiant'
             suffix_help: 'Ajouté après le numéro. Utilisez {year} pour l''année en cours, comme « -{year} »'
             title: 'Schéma de numérotation'
+            yearly_reset: 'Repartir à 1 chaque année'
+            yearly_reset_help: 'Le 1er janvier, la numérotation reprend à 1 : FACT-0001-2027 suit FACT-0143-2026. Décoché, le numéro continue d''une année à l''autre. Il faut {year} dans le préfixe ou le suffixe.'
+            yearly_reset_needs_year: 'Ajoutez {year} au préfixe ou au suffixe pour repartir à 1 chaque année : sans l''année, deux documents porteraient le même numéro. En attendant, la numérotation continue.'
         reminder:
             enable: 'Activer les rappels automatiques'
             enable_help: 'Une fois activés, les rappels de paiement seront envoyés automatiquement selon le calendrier ci-dessous.'

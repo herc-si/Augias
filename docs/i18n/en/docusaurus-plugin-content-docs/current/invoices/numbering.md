@@ -40,9 +40,20 @@ To have no prefix or no suffix, **empty the field**. An empty field prints nothi
 
 `{year}` is replaced by the current year when the number is given. Use it in the prefix or the suffix, never the year typed as digits: `-2026` would still read `-2026` in January. For example, the prefix `INV-{year}-` gives `INV-2026-0001`.
 
-:::info
-The number does not go back to 1 when the year changes. `FACT-0143-2026` is followed by `FACT-0144-2027`: only the year changes.
+## When the year changes
+
+You choose what happens on 1 January with the **`Start again at 1 every year`** box:
+
+- **Unticked** (the default): the number carries on. `FACT-0143-2026` is followed by `FACT-0144-2027`: only the year changes.
+- **Ticked**: the number starts again at 1. `FACT-0143-2026` is followed by `FACT-0001-2027`.
+
+Both are allowed by law: the series stays continuous within each year.
+
+:::warning
+To start again at 1, the year must be part of the number: put `{year}` in the prefix or the suffix. Without the year, `FACT-0001` would exist twice. In that case the page shows a warning and numbering carries on.
 :::
+
+With the box ticked, the first number only counts for the very first year: your previous series carries on until 31 December, then starts again at 1.
 
 ## Carrying on the numbering of another software
 

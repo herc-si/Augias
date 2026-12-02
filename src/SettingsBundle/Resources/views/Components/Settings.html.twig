@@ -415,7 +415,7 @@
                         {# Each field re-renders the component when it changes, so the
                            example follows what is typed before anything is saved. #}
                         {%- set live = {} -%}
-                        {%- for name in ['strategy', 'id_prefix', 'id_suffix', 'first_number', 'digits'] -%}
+                        {%- for name in ['strategy', 'id_prefix', 'id_suffix', 'first_number', 'digits', 'yearly_reset'] -%}
                             {%- if attribute(form.id_generation, name) is defined -%}
                                 {%- set live = live|merge({(name): 'on(change)|' ~ attribute(form.id_generation, name).vars.full_name}) -%}
                             {%- endif -%}
@@ -456,7 +456,8 @@
                                 form.id_generation.id_prefix.vars.value|default(null),
                                 form.id_generation.id_suffix.vars.value|default(null),
                                 form.id_generation.first_number.vars.value|default(null),
-                                form.id_generation.digits.vars.value|default(null)
+                                form.id_generation.digits.vars.value|default(null),
+                                form.id_generation.yearly_reset.vars.checked|default(false)
                             ) %}
                             {% if form.id_generation.first_number is defined %}
                                 <div class="col-md-6">
@@ -478,6 +479,22 @@
                                         help: 'settings.page.numbering.digits_help'|trans,
                                         attr: form.id_generation.digits.vars.attr|merge({'data-model': live.digits})
                                     }) }}
+                                </div>
+                            {% endif %}
+                            {% if form.id_generation.yearly_reset is defined %}
+                                <div class="col-12">
+                                    {# Only possible with the year in the number: without it,
+                                       FACT-0001 would come back every January. #}
+                                    {{ form_row(form.id_generation.yearly_reset, {
+                                        label: 'settings.page.numbering.yearly_reset'|trans,
+                                        help: 'settings.page.numbering.yearly_reset_help'|trans,
+                                        attr: form.id_generation.yearly_reset.vars.attr|merge({'data-model': live.yearly_reset})
+                                    }) }}
+                                    {% if numbering.reset_needs_year %}
+                                        <div class="alert alert-warning mb-0" role="alert" data-test="yearly-reset-needs-year">
+                                            {{ 'settings.page.numbering.yearly_reset_needs_year'|trans }}
+                                        </div>
+                                    {% endif %}
                                 </div>
                             {% endif %}
                         </div>

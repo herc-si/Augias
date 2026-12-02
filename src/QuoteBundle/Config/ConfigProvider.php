@@ -47,7 +47,7 @@ final class ConfigProvider implements ProviderInterface
             // have, since a new prefix would start their series again at 1.
             new Config('quote/id_generation/id_prefix', 'DEV-', 'quote.settings.id_generation.id_prefix.description', TextType::class),
             new Config('quote/id_generation/id_suffix', '-{year}', 'quote.settings.id_generation.id_suffix.description', TextType::class),
-            ...NumberingConfig::startAndWidth('quote'),
+            ...NumberingConfig::forSeries('quote'),
             // What a new quote opens with, worded for a business or for a private
             // individual: suggested in the company's language, the company's to change.
             ...$this->defaultTerms(TermsDocument::Quote, $data['locale'] ?? null),

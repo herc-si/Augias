@@ -82,12 +82,12 @@ final class Settings extends AbstractController
      * one issued. Read from the form rather than from the stored settings, so
      * the example follows what is being typed.
      *
-     * @return array{next: string|null, last: string|null}
+     * @return array{next: string|null, last: string|null, reset_needs_year: bool}
      */
-    public function numberingPreview(string $section, mixed $strategy, mixed $prefix, mixed $suffix, mixed $firstNumber, mixed $digits): array
+    public function numberingPreview(string $section, mixed $strategy, mixed $prefix, mixed $suffix, mixed $firstNumber, mixed $digits, bool $yearlyReset = false): array
     {
         if (null === $this->billingIdGenerator || ! in_array($section, ['invoice', 'quote', 'credit_note'], true)) {
-            return ['next' => null, 'last' => null];
+            return ['next' => null, 'last' => null, 'reset_needs_year' => false];
         }
 
         return $this->billingIdGenerator->preview(
@@ -97,6 +97,7 @@ final class Settings extends AbstractController
             self::text($suffix),
             self::text($firstNumber),
             self::text($digits),
+            $yearlyReset ? '1' : null,
         );
     }
 

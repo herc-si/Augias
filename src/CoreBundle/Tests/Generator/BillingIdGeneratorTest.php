@@ -54,7 +54,7 @@ final class BillingIdGeneratorTest extends TestCase
 
         $systemConfig = $this->createMock(SystemConfig::class);
 
-        $systemConfig->expects(self::exactly(5))
+        $systemConfig->expects(self::exactly(6))
             ->method('get')
             ->willReturnMap([
                 ['invoice/id_generation/strategy', 'auto_increment'],
@@ -99,7 +99,7 @@ final class BillingIdGeneratorTest extends TestCase
 
         $systemConfig = $this->createMock(SystemConfig::class);
 
-        $systemConfig->expects(self::exactly(4))
+        $systemConfig->expects(self::exactly(5))
             ->method('get')
             ->willReturnMap([
                 ['invoice/id_generation/id_prefix', ''],
@@ -138,7 +138,7 @@ final class BillingIdGeneratorTest extends TestCase
 
         $systemConfig = $this->createMock(SystemConfig::class);
 
-        $systemConfig->expects(self::exactly(5))
+        $systemConfig->expects(self::exactly(6))
             ->method('get')
             ->willReturnMap([
                 ['invoice/id_generation/strategy', null, 'auto_increment'],
@@ -320,6 +320,6 @@ final class BillingIdGeneratorTest extends TestCase
             $this->createStub(SystemConfig::class),
         );
 
-        self::assertSame(['next' => null, 'last' => null], $generator->preview('invoice', 'random_number', 'FACT-', '', '1', '4'));
+        self::assertSame(['next' => null, 'last' => null, 'reset_needs_year' => false], $generator->preview('invoice', 'random_number', 'FACT-', '', '1', '4'));
     }
 }

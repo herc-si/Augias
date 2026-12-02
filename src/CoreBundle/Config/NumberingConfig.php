@@ -15,15 +15,18 @@ namespace Augias\CoreBundle\Config;
 
 use Augias\CoreBundle\Generator\BillingIdGenerator\AutoIncrementIdGenerator;
 use Augias\SettingsBundle\DTO\Config;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 
 /**
- * The two numbering settings every series has besides its prefix and suffix,
+ * The numbering settings every series has besides its prefix and suffix,
  * kept in one place so invoices, quotes and credit notes are seeded alike.
  *
  * - `first_number`: where a new series starts, to carry on the numbering of
  *   the software used before. Read only while the series is empty.
  * - `digits`: the least number of digits, padded with zeros (4 gives 0001).
+ * - `yearly_reset`: start again at 1 every January, when the year is part of
+ *   the number.
  *
  * @see \Augias\CoreBundle\Tests\Config\NumberingConfigTest
  */
@@ -41,7 +44,7 @@ final class NumberingConfig
      *
      * @return list<Config>
      */
-    public static function startAndWidth(string $section): array
+    public static function forSeries(string $section): array
     {
         return [
             new Config(
@@ -57,6 +60,14 @@ final class NumberingConfig
                 'settings.page.numbering.digits_help',
                 IntegerType::class,
                 ['attr' => ['min' => 1, 'max' => AutoIncrementIdGenerator::MAX_DIGITS]],
+            ),
+            // Off: the series carries on from one year to the next unless the
+            // company asks otherwise.
+            new Config(
+                $section . '/id_generation/yearly_reset',
+                '0',
+                'settings.page.numbering.yearly_reset_help',
+                CheckboxType::class,
             ),
         ];
     }

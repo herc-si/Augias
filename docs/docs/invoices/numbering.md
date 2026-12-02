@@ -40,9 +40,20 @@ Pour ne mettre ni préfixe ni suffixe, **videz le champ**. Un champ vide n'impri
 
 `{year}` est remplacé par l'année en cours au moment où le numéro est attribué. Utilisez-le dans le préfixe ou dans le suffixe, jamais l'année écrite en chiffres : `-2026` resterait `-2026` en janvier. Par exemple, le préfixe `FACT-{year}-` donne `FACT-2026-0001`.
 
-:::info
-Le nombre ne repart pas à 1 au changement d'année. Après `FACT-0143-2026` vient `FACT-0144-2027` : seule l'année change.
+## Au changement d'année
+
+Vous choisissez ce qui se passe au 1er janvier, avec la case **`Repartir à 1 chaque année`** :
+
+- **Décochée** (par défaut) : le nombre continue. Après `FACT-0143-2026` vient `FACT-0144-2027` : seule l'année change.
+- **Cochée** : le nombre reprend à 1. Après `FACT-0143-2026` vient `FACT-0001-2027`.
+
+Les deux choix respectent la loi : la suite reste continue au sein de chaque année.
+
+:::warning
+Pour repartir à 1, l'année doit faire partie du numéro : mettez `{year}` dans le préfixe ou le suffixe. Sans l'année, `FACT-0001` existerait deux fois. Dans ce cas, la page affiche un avertissement et la numérotation continue.
 :::
+
+Avec la case cochée, le premier numéro ne sert que pour la toute première année : votre ancienne suite continue jusqu'au 31 décembre, puis repart à 1.
 
 ## Reprendre la numérotation d'un autre logiciel
 
