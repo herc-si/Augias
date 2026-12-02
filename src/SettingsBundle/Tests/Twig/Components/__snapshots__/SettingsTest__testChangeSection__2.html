@@ -1,5 +1,5 @@
 <html><body>
-<div class="settings-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="Settings" data-live-url-value="/_components/Settings" data-live-query-mapping-value='{"section":{"name":"section"}}' data-live-props-value='{"section":"invoice","formName":"settings","settings":{"watermark":"1","electronic_invoicing_enabled":null,"bcc_address":"","email_subject":"","id_generation":{"strategy":"auto_increment","id_prefix":"FACT-","id_suffix":"-{year}","first_number":"1","digits":"4","yearly_reset":null},"default_terms":{"business":"Payment due within 30 days of the invoice date.\nNo discount for early payment.\nLate payment penalties are due without reminder, at three times the legal interest rate in force.\nFixed compensation for recovery costs: \u20ac40 (French Commercial Code, art. L441-10 and D441-5).","individual":"Payment due within 30 days of the invoice date.\nInterest at the legal rate may be claimed on late payment after formal notice."},"reminder":{"enabled":"1","pre_due_enabled":"1","pre_due_days":"3"},"_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
+<div class="settings-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="Settings" data-live-url-value="/_components/Settings" data-live-query-mapping-value='{"section":{"name":"section"}}' data-live-props-value='{"section":"invoice","formName":"settings","settings":{"watermark":"1","electronic_invoicing_enabled":null,"bcc_address":"","email_subject":"","id_generation":{"id_prefix":"FACT-","id_suffix":"-{year}","first_number":"1","digits":"4","yearly_reset":null},"default_terms":{"business":"Payment due within 30 days of the invoice date.\nNo discount for early payment.\nLate payment penalties are due without reminder, at three times the legal interest rate in force.\nFixed compensation for recovery costs: \u20ac40 (French Commercial Code, art. L441-10 and D441-5).","individual":"Payment due within 30 days of the invoice date.\nInterest at the legal rate may be claimed on late payment after formal notice."},"reminder":{"enabled":"1","pre_due_enabled":"1","pre_due_days":"3"},"_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
         <ul class="nav nav-underline mb-4" role="tablist">
                                 <li class="nav-item">
                 <a href="/settings?section=system" class="nav-link">
@@ -192,18 +192,7 @@
                             Configure how Invoice numbers are generated.
                         </p>
                                                 <div class="row g-3">
-                                                            <div class="col-12">
-                                                    <div class="mb-3">    
-            <label class="control-label form-label" for="settings_id_generation_strategy">Numbering Strategy</label><select id="settings_id_generation_strategy" name="settings[id_generation][strategy]" data-controller="symfony--ux-autocomplete--autocomplete" data-symfony--ux-autocomplete--autocomplete-max-results-value="10" data-symfony--ux-autocomplete--autocomplete-loading-more-text-value="Loading more results..." data-symfony--ux-autocomplete--autocomplete-no-results-found-text-value="No results found" data-symfony--ux-autocomplete--autocomplete-no-more-results-text-value="No more results" data-symfony--ux-autocomplete--autocomplete-create-option-text-value="Add %placeholder%..." data-symfony--ux-autocomplete--autocomplete-preload-value="focus" data-model="on(change)|settings[id_generation][strategy]" aria-describedby="settings_id_generation_strategy_help" class="form-select"><option value=""></option>
-<option value="auto_increment" selected>Auto Increment</option>
-<option value="random_number">Random Number</option>
-<option value="timestamp">Timestamp</option>
-<option value="ulid">Ulid</option>
-<option value="uuid">Uuid</option></select><div class="form-text text-muted mb-0" id="settings_id_generation_strategy_help">Choose how Invoice IDs are generated.</div>
-</div>
-    
-                                </div>
-                                                                                        <div class="col-md-6">
+                                                            <div class="col-md-6">
                                                     <div class="mb-3">    
             <label class="control-label form-label" for="settings_id_generation_id_prefix">ID Prefix</label><input type="text" id="settings_id_generation_id_prefix" name="settings[id_generation][id_prefix]" placeholder="FACT-" data-model="on(change)|settings[id_generation][id_prefix]" aria-describedby="settings_id_generation_id_prefix_help" class="form-control" value="FACT-"><div class="form-text text-muted mb-0" id="settings_id_generation_id_prefix_help">Added before the number. E.g., "INV-" results in INV-0001</div>
 </div>
@@ -244,8 +233,8 @@
                             <div class="d-flex align-items-center gap-2">
                                 <span class="text-muted small">Example:</span>
                                 <code class="fs-6" data-test="numbering-next">
-                                                                            FACT-0001-YEAR
-                                                                    </code>
+                                    FACT-0001-YEAR
+                                </code>
                             </div>
                         </div>
                     </div>

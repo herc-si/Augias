@@ -79,10 +79,6 @@ Set the first number **before** you finalise your first invoice in Augias. The f
 
 Augias finds the last number by reading the documents that carry the current prefix and suffix. With a new prefix it finds none, and starts again from the first number. Only change the prefix if you really mean to start a new series.
 
-## Numbering strategy
-
-Keep `Auto Increment` under `Numbering Strategy`. It is the only strategy that gives a continuous series, and the only one that uses the first number and the number of digits. The others (random number, timestamp, technical identifiers) can serve as an internal reference, not as an invoice number. For credit notes, only a continuous series is offered.
-
 ## See also
 
 - [Invoice statuses](./invoice-statuses.md)

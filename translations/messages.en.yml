@@ -4494,8 +4494,6 @@ settings:
             placeholder: 'Choose Mail Provider'
     numbering:
         description: 'Configure how %type% numbers are generated.'
-    numbering_strategy:
-        help: 'Choose how %type% IDs are generated.'
     page:
         default_terms:
             credit_note_help: 'How the amount of the credit note comes back to the client. One text, whether the client is a business or a private individual: no penalties or payment term on a credit note. Leave empty to put nothing.'
@@ -4627,7 +4625,6 @@ settings:
             first_number_locked: 'The series has begun: the last number issued is %last%, the next one follows it. The law requires one continuous series, never going back and with no gap.'
             prefix: 'ID Prefix'
             prefix_help: 'Added before the number. E.g., "INV-" results in INV-0001'
-            strategy: 'Numbering Strategy'
             suffix: 'ID Suffix'
             suffix_help: 'Added after the number. Use {year} for the current year, as in "-{year}"'
             title: 'Numbering Scheme'

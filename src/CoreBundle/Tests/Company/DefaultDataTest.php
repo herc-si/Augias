@@ -49,7 +49,7 @@ final class DefaultDataTest extends TestCase
         $entityManager
             ->expects('persist')
             ->with(M::type(Setting::class))
-            ->times(46);
+            ->times(43);
 
         $entityManager->expects('persist')
             ->with(M::type(CustomField::class))

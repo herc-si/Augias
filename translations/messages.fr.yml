@@ -4494,8 +4494,6 @@ settings:
             placeholder: 'Choisir le fournisseur de messagerie'
     numbering:
         description: 'Configurez la génération des numéros de %type%.'
-    numbering_strategy:
-        help: 'Choisissez comment les identifiants %type% sont générés.'
     page:
         default_terms:
             credit_note_help: "Comment le montant de l'avoir revient au client. Un seul texte, que le client soit une entreprise ou un particulier : pas de pénalités ni de délai de paiement sur un avoir. Laissez vide pour ne rien reprendre."
@@ -4627,7 +4625,6 @@ settings:
             first_number_locked: 'La suite a commencé : le dernier numéro émis est le %last%, le prochain le suit. La loi impose une suite continue, sans retour en arrière ni trou.'
             prefix: 'Préfixe de l''identifiant'
             prefix_help: 'Ajouté avant le numéro. Ex. « FACT- » donne FACT-0001'
-            strategy: 'Stratégie de numérotation'
             suffix: 'Suffixe de l''identifiant'
             suffix_help: 'Ajouté après le numéro. Utilisez {year} pour l''année en cours, comme « -{year} »'
             title: 'Schéma de numérotation'
@@ -5052,7 +5049,6 @@ Amount: Montant
 Archive: Archiver
 Archived: Archivée
 "Are you sure you want to delete the selected invitation(s)?": 'Êtes-vous sûr de vouloir supprimer les invitations sélectionnées ?'
-'Auto Increment': 'Incrémentation automatique'
 Authorized: Autorisé
 'Authenticator app': "Application d'authentification"
 Balance: Solde
@@ -5171,7 +5167,6 @@ PUT: PUT
 'Quote id': 'Numéro de devis'
 'Quote Notifications': 'Notifications devis'
 Quote: Devis
-'Random Number': 'Nombre aléatoire'
 Rate: Taux
 Reactivate: Réactiver
 'Recovery Options': 'Options de récupération'
@@ -5194,20 +5189,17 @@ Tax: Taxe
 Terms: Conditions
 Text: Texte
 "This device is trusted and won't require a 2FA code.": 'Cet appareil est approuvé et ne nécessitera pas de code 2FA.'
-Timestamp: Horodatage
 Total: Total
 'Trust this device': 'Faire confiance à cet appareil'
 'Trusted Device': 'Appareil de confiance'
 Type: Type
 'Two-factor Authentication': 'Authentification à deux facteurs'
-Ulid: ULID
 Unknown: Inconnu
 'Upgrade to %plan%': 'Passer au plan %plan%'
 'Upgrade to %plan% to unlock': 'Passez au plan %plan% pour débloquer'
 URL: URL
 'Usage Count': "Nombre d'utilisations"
 'User Agent': 'Agent utilisateur'
-Uuid: UUID
 'View History': "Voir l'historique"
 'Visible to client': 'Visible par le client'
 View: Voir

@@ -415,21 +415,12 @@
                         {# Each field re-renders the component when it changes, so the
                            example follows what is typed before anything is saved. #}
                         {%- set live = {} -%}
-                        {%- for name in ['strategy', 'id_prefix', 'id_suffix', 'first_number', 'digits', 'yearly_reset'] -%}
+                        {%- for name in ['id_prefix', 'id_suffix', 'first_number', 'digits', 'yearly_reset'] -%}
                             {%- if attribute(form.id_generation, name) is defined -%}
                                 {%- set live = live|merge({(name): 'on(change)|' ~ attribute(form.id_generation, name).vars.full_name}) -%}
                             {%- endif -%}
                         {%- endfor %}
                         <div class="row g-3">
-                            {% if form.id_generation.strategy is defined %}
-                                <div class="col-12">
-                                    {{ form_row(form.id_generation.strategy, {
-                                        label: 'settings.page.numbering.strategy'|trans,
-                                        help: 'settings.numbering_strategy.help'|trans({'%type%': ('label.' ~ section)|trans}),
-                                        attr: {'data-model': live.strategy}
-                                    }) }}
-                                </div>
-                            {% endif %}
                             {% if form.id_generation.id_prefix is defined %}
                                 <div class="col-md-6">
                                     {{ form_row(form.id_generation.id_prefix, {
@@ -452,7 +443,6 @@
                                so the example is the number the next document will take. #}
                             {% set numbering = this.numberingPreview(
                                 section,
-                                form.id_generation.strategy.vars.value|default(null),
                                 form.id_generation.id_prefix.vars.value|default(null),
                                 form.id_generation.id_suffix.vars.value|default(null),
                                 form.id_generation.first_number.vars.value|default(null),
@@ -504,13 +494,7 @@
                             <div class="d-flex align-items-center gap-2">
                                 <span class="text-muted small">{{ 'settings.page.numbering.example'|trans }}</span>
                                 <code class="fs-6" data-test="numbering-next">
-                                    {% if numbering.next is not null %}
-                                        {{ numbering.next }}
-                                    {% else %}
-                                        {# Random, uuid and the like: there is no next number to show. #}
-                                        {% set year = 'now'|date('Y') %}
-                                        {{ form.id_generation.id_prefix.vars.value|default('')|replace({'{year}': year}) }}…{{ form.id_generation.id_suffix.vars.value|default('')|replace({'{year}': year}) }}
-                                    {% endif %}
+                                    {{ numbering.next }}
                                 </code>
                             </div>
                         </div>

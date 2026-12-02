@@ -421,42 +421,6 @@ parameters:
 			path: src/CoreBundle/Export/Discovery/EntityDiscovery.php
 
 		-
-			message: '#^Method Augias\\CoreBundle\\Generator\\BillingIdGenerator\\AutoIncrementIdGenerator\:\:getConfigurationFormType\(\) return type with generic interface Symfony\\Component\\Form\\FormTypeInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/CoreBundle/Generator/BillingIdGenerator/AutoIncrementIdGenerator.php
-
-		-
-			message: '#^Method Augias\\CoreBundle\\Generator\\BillingIdGenerator\\IdGeneratorInterface\:\:getConfigurationFormType\(\) return type with generic interface Symfony\\Component\\Form\\FormTypeInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/CoreBundle/Generator/BillingIdGenerator/IdGeneratorInterface.php
-
-		-
-			message: '#^Method Augias\\CoreBundle\\Generator\\BillingIdGenerator\\RandomNumberGenerator\:\:getConfigurationFormType\(\) return type with generic interface Symfony\\Component\\Form\\FormTypeInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/CoreBundle/Generator/BillingIdGenerator/RandomNumberGenerator.php
-
-		-
-			message: '#^Method Augias\\CoreBundle\\Generator\\BillingIdGenerator\\TimestampGenerator\:\:getConfigurationFormType\(\) return type with generic interface Symfony\\Component\\Form\\FormTypeInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/CoreBundle/Generator/BillingIdGenerator/TimestampGenerator.php
-
-		-
-			message: '#^Method Augias\\CoreBundle\\Generator\\BillingIdGenerator\\UlidGenerator\:\:getConfigurationFormType\(\) return type with generic interface Symfony\\Component\\Form\\FormTypeInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/CoreBundle/Generator/BillingIdGenerator/UlidGenerator.php
-
-		-
-			message: '#^Method Augias\\CoreBundle\\Generator\\BillingIdGenerator\\UuidGenerator\:\:getConfigurationFormType\(\) return type with generic interface Symfony\\Component\\Form\\FormTypeInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/CoreBundle/Generator/BillingIdGenerator/UuidGenerator.php
-
-		-
 			message: '#^Call to function assert\(\) with true will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1

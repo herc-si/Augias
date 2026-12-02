@@ -37,7 +37,7 @@ final class BillingIdGeneratorPreviewTest extends KernelTestCase
 
         self::assertSame(
             ['reset_needs_year' => false, 'next' => 'FACT-' . $year . '-0143', 'last' => null],
-            $generator->preview('invoice', 'auto_increment', 'FACT-{year}-', '', '143', '4'),
+            $generator->preview('invoice', 'FACT-{year}-', '', '143', '4'),
         );
     }
 
@@ -49,14 +49,14 @@ final class BillingIdGeneratorPreviewTest extends KernelTestCase
 
         self::assertSame(
             ['reset_needs_year' => false, 'next' => 'FACT-0144-2026', 'last' => '143'],
-            $generator->preview('invoice', 'auto_increment', 'FACT-', '-2026', '1', '4'),
+            $generator->preview('invoice', 'FACT-', '-2026', '1', '4'),
         );
     }
 
     public function testAYearlyResetWithoutTheYearIsFlagged(): void
     {
         $preview = self::getContainer()->get(BillingIdGenerator::class)
-            ->preview('invoice', 'auto_increment', 'FACT-', '', '1', '4', '1');
+            ->preview('invoice', 'FACT-', '', '1', '4', '1');
 
         self::assertTrue($preview['reset_needs_year']);
     }
