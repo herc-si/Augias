@@ -51,6 +51,9 @@ final class NumberOnFinaliseTest extends KernelTestCase
         $config->set('credit_note/id_generation/strategy', 'auto_increment');
         $config->set('credit_note/id_generation/id_prefix', '');
         $config->set('credit_note/id_generation/id_suffix', '');
+        // Bare numbers, so the assertions read as the series itself.
+        $config->set('invoice/id_generation/digits', '1');
+        $config->set('credit_note/id_generation/digits', '1');
     }
 
     /**

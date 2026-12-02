@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Generator;
 
+use Augias\CoreBundle\Generator\BillingIdGenerator\AutoIncrementIdGenerator;
 use Augias\CoreBundle\Generator\BillingIdGenerator\IdGeneratorInterface;
 use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\Invoice;
@@ -42,6 +43,15 @@ final readonly class BillingIdGenerator
     private const string YEAR_PLACEHOLDER = '{year}';
 
     /**
+     * Each series, the document it numbers and the property holding the number.
+     */
+    private const array SERIES = [
+        'invoice' => [Invoice::class, 'invoiceId'],
+        'quote' => [Quote::class, 'quoteId'],
+        'credit_note' => [CreditNote::class, 'creditNoteId'],
+    ];
+
+    /**
      * @param ServiceLocator<IdGeneratorInterface> $generators
      */
     public function __construct(
@@ -69,16 +79,20 @@ final readonly class BillingIdGenerator
 
         $strategy = $strategy ?: $this->config->get($settingSection . '/id_generation/strategy');
 
-        // Resolved before anything else looks at them: the auto-increment
-        // strategy finds the previous number by cutting the prefix and suffix
-        // off by length, and it has to be given the lengths that were actually
-        // written onto the documents.
-        $prefix = $this->resolve($this->config->get($settingSection . '/id_generation/id_prefix') ?? '');
-        $suffix = $this->resolve($this->config->get($settingSection . '/id_generation/id_suffix') ?? '');
+        $prefixTemplate = $this->config->get($settingSection . '/id_generation/id_prefix') ?? '';
+        $suffixTemplate = $this->config->get($settingSection . '/id_generation/id_suffix') ?? '';
+        $prefix = $this->resolve($prefixTemplate);
+        $suffix = $this->resolve($suffixTemplate);
 
-        // Pass prefix and suffix to the generator so it can handle them if needed
-        $options['prefix'] = $prefix;
-        $options['suffix'] = $suffix;
+        // As set, `{year}` included: the sequential strategy finds the last
+        // number by matching the documents against them, and has to match
+        // last year's documents as well as this year's.
+        $options['prefix'] = $prefixTemplate;
+        $options['suffix'] = $suffixTemplate;
+        // Read by the sequential strategy only: where a new series starts, and
+        // how many digits a number is padded to.
+        $options['first_number'] ??= $this->config->get($settingSection . '/id_generation/first_number');
+        $options['digits'] ??= $this->config->get($settingSection . '/id_generation/digits');
 
         $invoiceId = $this->generators->get($strategy ?? 'auto_increment')
             ->generate($entity, $options);
@@ -89,6 +103,50 @@ final readonly class BillingIdGenerator
             $invoiceId,
             $suffix
         );
+    }
+
+    /**
+     * The number the next document of a series would take with these settings,
+     * and the last one issued — for the settings page, before anything is
+     * saved, so it reads the values being typed rather than the stored ones.
+     *
+     * Only the sequential strategy can say which number comes next; for the
+     * others `next` is null and the page shows a placeholder.
+     *
+     * @param 'invoice'|'quote'|'credit_note' $section
+     *
+     * @return array{next: string|null, last: string|null}
+     *
+     * @throws ContainerExceptionInterface
+     */
+    public function preview(string $section, ?string $strategy, ?string $prefix, ?string $suffix, ?string $firstNumber, ?string $digits): array
+    {
+        [$class, $field] = self::SERIES[$section] ?? throw new InvalidArgumentException('Invalid series ' . $section);
+
+        $generator = $this->generators->get($strategy ?: 'auto_increment');
+
+        if (! $generator instanceof AutoIncrementIdGenerator) {
+            return ['next' => null, 'last' => null];
+        }
+
+        $prefix ??= '';
+        $suffix ??= '';
+
+        $last = $generator->lastNumber($class, $field, $prefix, $suffix);
+        $next = $generator->generate(new $class(), [
+            'field' => $field,
+            'prefix' => $prefix,
+            'suffix' => $suffix,
+            'first_number' => $firstNumber,
+            'digits' => $digits,
+        ]);
+
+        return [
+            'next' => $this->resolve($prefix) . $next . $this->resolve($suffix),
+            // Shown as a count, not as the document's own number: the stored
+            // one may have been padded differently.
+            'last' => $last > 0 ? (string) $last : null,
+        ];
     }
 
     /**

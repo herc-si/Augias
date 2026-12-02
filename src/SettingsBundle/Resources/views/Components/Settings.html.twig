@@ -412,12 +412,21 @@
                         <p class="text-muted small mb-3">
                             {{ 'settings.numbering.description'|trans({'%type%': ('label.' ~ section)|trans}) }}
                         </p>
+                        {# Each field re-renders the component when it changes, so the
+                           example follows what is typed before anything is saved. #}
+                        {%- set live = {} -%}
+                        {%- for name in ['strategy', 'id_prefix', 'id_suffix', 'first_number', 'digits'] -%}
+                            {%- if attribute(form.id_generation, name) is defined -%}
+                                {%- set live = live|merge({(name): 'on(change)|' ~ attribute(form.id_generation, name).vars.full_name}) -%}
+                            {%- endif -%}
+                        {%- endfor %}
                         <div class="row g-3">
                             {% if form.id_generation.strategy is defined %}
                                 <div class="col-12">
                                     {{ form_row(form.id_generation.strategy, {
                                         label: 'settings.page.numbering.strategy'|trans,
-                                        help: 'settings.numbering_strategy.help'|trans({'%type%': ('label.' ~ section)|trans})
+                                        help: 'settings.numbering_strategy.help'|trans({'%type%': ('label.' ~ section)|trans}),
+                                        attr: {'data-model': live.strategy}
                                     }) }}
                                 </div>
                             {% endif %}
@@ -426,7 +435,7 @@
                                     {{ form_row(form.id_generation.id_prefix, {
                                         label: 'settings.page.numbering.prefix'|trans,
                                         help: 'settings.page.numbering.prefix_help'|trans,
-                                        attr: {placeholder: {'invoice': 'INV-', 'quote': 'QUO-', 'credit_note': 'AV-'}[section]|default('')}
+                                        attr: {placeholder: {'invoice': 'FACT-', 'quote': 'DEV-', 'credit_note': 'AV-'}[section]|default(''), 'data-model': live.id_prefix}
                                     }) }}
                                 </div>
                             {% endif %}
@@ -435,7 +444,39 @@
                                     {{ form_row(form.id_generation.id_suffix, {
                                         label: 'settings.page.numbering.suffix'|trans,
                                         help: 'settings.page.numbering.suffix_help'|trans,
-                                        attr: {placeholder: '-{year}'}
+                                        attr: {placeholder: '-{year}', 'data-model': live.id_suffix}
+                                    }) }}
+                                </div>
+                            {% endif %}
+                            {# Resolved by BillingIdGenerator with the values on the form,
+                               so the example is the number the next document will take. #}
+                            {% set numbering = this.numberingPreview(
+                                section,
+                                form.id_generation.strategy.vars.value|default(null),
+                                form.id_generation.id_prefix.vars.value|default(null),
+                                form.id_generation.id_suffix.vars.value|default(null),
+                                form.id_generation.first_number.vars.value|default(null),
+                                form.id_generation.digits.vars.value|default(null)
+                            ) %}
+                            {% if form.id_generation.first_number is defined %}
+                                <div class="col-md-6">
+                                    {# Read only once the series has begun: the next number then
+                                       follows the last one, whatever this field says. #}
+                                    {{ form_row(form.id_generation.first_number, {
+                                        label: 'settings.page.numbering.first_number'|trans,
+                                        help: numbering.last is not null
+                                            ? 'settings.page.numbering.first_number_locked'|trans({'%last%': numbering.last})
+                                            : 'settings.page.numbering.first_number_help'|trans,
+                                        attr: numbering.last is not null ? form.id_generation.first_number.vars.attr|merge({readonly: 'readonly', class: (form.id_generation.first_number.vars.attr.class|default('') ~ ' bg-light')|trim}) : form.id_generation.first_number.vars.attr|merge({'data-model': live.first_number})
+                                    }) }}
+                                </div>
+                            {% endif %}
+                            {% if form.id_generation.digits is defined %}
+                                <div class="col-md-6">
+                                    {{ form_row(form.id_generation.digits, {
+                                        label: 'settings.page.numbering.digits'|trans,
+                                        help: 'settings.page.numbering.digits_help'|trans,
+                                        attr: form.id_generation.digits.vars.attr|merge({'data-model': live.digits})
                                     }) }}
                                 </div>
                             {% endif %}
@@ -445,14 +486,14 @@
                         <div class="mt-3 p-3 bg-light rounded-3">
                             <div class="d-flex align-items-center gap-2">
                                 <span class="text-muted small">{{ 'settings.page.numbering.example'|trans }}</span>
-                                <code class="fs-6">
-                                    {# Resolved the way BillingIdGenerator resolves it, so the
-                                       example shows the number that will actually be issued
-                                       rather than the placeholder that produces it. #}
-                                    {% set year = 'now'|date('Y') %}
-                                    {% set prefix = form.id_generation.id_prefix.vars.value|default('')|replace({'{year}': year}) %}
-                                    {% set suffix = form.id_generation.id_suffix.vars.value|default('')|replace({'{year}': year}) %}
-                                    {{ prefix }}001{{ suffix }}
+                                <code class="fs-6" data-test="numbering-next">
+                                    {% if numbering.next is not null %}
+                                        {{ numbering.next }}
+                                    {% else %}
+                                        {# Random, uuid and the like: there is no next number to show. #}
+                                        {% set year = 'now'|date('Y') %}
+                                        {{ form.id_generation.id_prefix.vars.value|default('')|replace({'{year}': year}) }}…{{ form.id_generation.id_suffix.vars.value|default('')|replace({'{year}': year}) }}
+                                    {% endif %}
                                 </code>
                             </div>
                         </div>

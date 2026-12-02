@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\SettingsBundle\Twig\Components;
 
+use Augias\CoreBundle\Generator\BillingIdGenerator;
 use Augias\CoreBundle\Response\FlashResponse;
 use Augias\SaasBundle\Service\SubscriptionService;
 use Augias\SettingsBundle\Entity\Setting;
@@ -36,7 +37,9 @@ use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 use Throwable;
 use function array_key_first;
+use function in_array;
 use function is_array;
+use function is_scalar;
 use function str_replace;
 
 /**
@@ -70,7 +73,36 @@ final class Settings extends AbstractController
         private readonly ?SubscriptionService $subscriptionService = null,
         private readonly string $customDomainDnsRecord = '',
         private readonly ?CompanyAccess $access = null,
+        private readonly ?BillingIdGenerator $billingIdGenerator = null,
     ) {
+    }
+
+    /**
+     * The next number of a series with the values on the form, and the last
+     * one issued. Read from the form rather than from the stored settings, so
+     * the example follows what is being typed.
+     *
+     * @return array{next: string|null, last: string|null}
+     */
+    public function numberingPreview(string $section, mixed $strategy, mixed $prefix, mixed $suffix, mixed $firstNumber, mixed $digits): array
+    {
+        if (null === $this->billingIdGenerator || ! in_array($section, ['invoice', 'quote', 'credit_note'], true)) {
+            return ['next' => null, 'last' => null];
+        }
+
+        return $this->billingIdGenerator->preview(
+            $section,
+            self::text($strategy),
+            self::text($prefix),
+            self::text($suffix),
+            self::text($firstNumber),
+            self::text($digits),
+        );
+    }
+
+    private static function text(mixed $value): ?string
+    {
+        return is_scalar($value) ? (string) $value : null;
     }
 
     #[ExposeInTemplate('custom_domain_dns_record')]
