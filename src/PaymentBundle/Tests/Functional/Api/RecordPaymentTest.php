@@ -101,6 +101,43 @@ final class RecordPaymentTest extends ApiTestCase
         self::assertSame('5600', (string) $saved->getBalance());
     }
 
+    /**
+     * The day the money came in is the date the books record: left out, it
+     * is today; a transfer received last week keeps last week (02/12/2026).
+     */
+    public function testThePaymentKeepsTheDayGiven(): void
+    {
+        $client = ClientFactory::createOne(['currencyCode' => 'USD']);
+        $invoice = InvoiceFactory::createOne(['status' => InvoiceStatus::Pending, 'client' => $client]);
+        PaymentMethodFactory::createOne(['factoryName' => 'offline', 'enabled' => true, 'internal' => false]);
+        $lastWeek = new DateTimeImmutable('today')->modify('-7 days')->format('Y-m-d');
+
+        $response = self::$client->request('POST', $this->getIriFromResource($invoice) . '/payments', [
+            'json' => ['amount' => 1000, 'currency' => 'USD', 'paidDate' => $lastWeek],
+            'headers' => ['content-type' => 'application/ld+json', 'accept' => 'application/ld+json'],
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+
+        $payment = self::getContainer()->get('doctrine.orm.entity_manager')->getRepository(Payment::class)->findOneBy(['invoice' => $invoice->getId()]);
+        self::assertInstanceOf(Payment::class, $payment);
+        self::assertSame($lastWeek, $payment->getCompleted()?->format('Y-m-d'));
+        self::assertArrayHasKey('id', $response->toArray(false));
+    }
+
+    public function testAPaymentCannotBeDatedInTheFuture(): void
+    {
+        $client = ClientFactory::createOne(['currencyCode' => 'USD']);
+        $invoice = InvoiceFactory::createOne(['status' => InvoiceStatus::Pending, 'client' => $client]);
+        PaymentMethodFactory::createOne(['factoryName' => 'offline', 'enabled' => true, 'internal' => false]);
+
+        self::$client->request('POST', $this->getIriFromResource($invoice) . '/payments', [
+            'json' => ['amount' => 1000, 'currency' => 'USD', 'paidDate' => new DateTimeImmutable('tomorrow')->format('Y-m-d')],
+            'headers' => ['content-type' => 'application/ld+json', 'accept' => 'application/ld+json'],
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
+
     private function reload(Invoice $invoice): Invoice
     {
         self::getContainer()->get('doctrine.orm.entity_manager')->refresh($invoice);

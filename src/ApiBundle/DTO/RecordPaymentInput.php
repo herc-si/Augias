@@ -29,4 +29,11 @@ final class RecordPaymentInput
     public ?string $reference = null;
 
     public ?string $notes = null;
+
+    /**
+     * The day the money came in (YYYY-MM-DD), which is the date the books
+     * record. Today when left out; never in the future.
+     */
+    #[Assert\Date]
+    public ?string $paidDate = null;
 }

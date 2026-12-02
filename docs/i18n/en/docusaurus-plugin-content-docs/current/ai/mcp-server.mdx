@@ -222,7 +222,7 @@ With `mcp:finance` **and** `mcp:write`, and the role that may write in the books
 | `apply_invoice_transition`     | Apply a workflow transition (`accept`, `cancel`, `overdue`, `pay`, `reopen`, `archive`) to an invoice. |
 | `apply_quote_transition`       | Apply a workflow transition (`send`, `accept`, `decline`, `cancel`, `reopen`, `archive`) to a quote. |
 | `apply_recurring_transition`   | Apply a workflow transition to a recurring invoice.                                           |
-| `record_payment`               | Record an offline payment against an invoice and transition it to paid.                       |
+| `record_payment`               | Record an offline payment against an invoice, dated the day the money came in (`paid_date`, today by default, never in the future); the invoice is marked paid once settled. |
 | `add_contact`                  | Add a contact (email + optional name) to an existing client.                                  |
 | `send_invoice_reminder`        | Email a manual reminder for an invoice to its contacts.                                       |
 | `create_bill`                  | Enter a purchase (supplier invoice) as a draft: existing or new supplier, total and VAT, dates, the supplier's invoice number. Also a supplier credit note, with the purchase it corrects. |
