@@ -16,6 +16,7 @@ namespace Augias\ClientBundle\Registry;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
+use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Throwable;
 use function array_filter;
@@ -37,6 +38,7 @@ use function preg_replace;
 use function str_replace;
 use function strtoupper;
 use function trim;
+use function usleep;
 
 /**
  * The French companies register, through the State's own search service
@@ -79,6 +81,7 @@ final readonly class CompanyRegistry
         private CacheInterface $cache,
         private LoggerInterface $logger,
         private Towns $towns = new Towns(),
+        private int $retryDelayMs = 700,
     ) {
     }
 
@@ -107,15 +110,22 @@ final readonly class CompanyRegistry
             $siret = mb_strlen($digits) === 14 ? $digits : null;
         }
 
-        return $this->cache->get('company_registry_' . hash('xxh128', $query), function (ItemInterface $item) use ($query, $siret): array {
-            $item->expiresAfter(3600);
+        // A call that failed is not kept: it was, for an hour, and a company
+        // picked in the list then filled nothing in, unsaid, every time it
+        // was picked again (app-test, 02/12/2026).
+        try {
+            return $this->cache->get('company_registry_' . hash('xxh128', $query), function (ItemInterface $item) use ($query, $siret): array {
+                $item->expiresAfter(3600);
 
-            if ($siret !== null) {
-                return $this->ask(['q' => $siret], siret: $siret);
-            }
+                if ($siret !== null) {
+                    return $this->ask(['q' => $siret], siret: $siret);
+                }
 
-            return $this->askWithPlace($query) ?: $this->ask(['q' => $query]);
-        });
+                return $this->askWithPlace($query) ?: $this->ask(['q' => $query]);
+            });
+        } catch (RegistryUnavailable) {
+            return [];
+        }
     }
 
     /**
@@ -219,17 +229,29 @@ final readonly class CompanyRegistry
      */
     private function ask(array $query, bool $placed = false, ?string $siret = null): array
     {
-        try {
-            $response = $this->httpClient->request('GET', self::URL, [
-                'query' => $query + ['per_page' => self::RESULTS],
-                'timeout' => 4,
-                'headers' => ['Accept' => 'application/json'],
-            ]);
-            $data = $response->toArray();
-        } catch (Throwable $e) {
-            $this->logger->warning('Company register unavailable', ['exception' => $e->getMessage()]);
+        $data = null;
 
-            return [];
+        // The register takes a few calls a second from one address, and a
+        // name typed, then a company picked, is a burst of them: one turned
+        // away for that is asked again, once, after a pause.
+        for ($attempt = 1; $data === null; ++$attempt) {
+            try {
+                $data = $this->httpClient->request('GET', self::URL, [
+                    'query' => $query + ['per_page' => self::RESULTS],
+                    'timeout' => 4,
+                    'headers' => ['Accept' => 'application/json'],
+                ])->toArray();
+            } catch (Throwable $e) {
+                $tooMany = $e instanceof HttpExceptionInterface && $e->getResponse()->getStatusCode() === 429;
+
+                if (! $tooMany || $attempt > 1) {
+                    $this->logger->warning('Company register unavailable', ['exception' => $e->getMessage()]);
+
+                    throw new RegistryUnavailable($e->getMessage(), 0, $e);
+                }
+
+                usleep($this->retryDelayMs * 1000);
+            }
         }
 
         $results = is_array($data['results'] ?? null) ? $data['results'] : [];

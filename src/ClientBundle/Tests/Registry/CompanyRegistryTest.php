@@ -263,6 +263,37 @@ final class CompanyRegistryTest extends TestCase
         self::assertSame([], $registry->search('decathlon'), 'The register down: the form is filled by hand.');
     }
 
+    /**
+     * A call that failed was kept for an hour: the company picked then
+     * filled nothing in, every time (app-test, 02/12/2026).
+     */
+    public function testAnOutageIsNotKept(): void
+    {
+        $registry = $this->registry([new MockResponse('', ['http_code' => 503]), new JsonMockResponse(self::DECATHLON)], $requests);
+
+        $first = $registry->find('306138900');
+        $again = $registry->find('306138900');
+
+        self::assertNull($first);
+        self::assertSame('DECATHLON', $again?->name);
+        self::assertCount(2, $requests);
+    }
+
+    /**
+     * Turned away for asking too often (a name typed, then a company
+     * picked): asked again once, then left.
+     */
+    public function testTooManyCallsAreAskedAgainOnce(): void
+    {
+        $registry = $this->registry([new MockResponse('', ['http_code' => 429]), new JsonMockResponse(self::DECATHLON)], $requests);
+        self::assertSame('DECATHLON', $registry->find('306138900')?->name);
+        self::assertCount(2, $requests);
+
+        $registry = $this->registry([new MockResponse('', ['http_code' => 429]), new MockResponse('', ['http_code' => 429]), new JsonMockResponse(self::DECATHLON)], $requests);
+        self::assertNull($registry->find('306138900'));
+        self::assertCount(2, $requests);
+    }
+
     private static function nothing(): JsonMockResponse
     {
         return new JsonMockResponse(['results' => [], 'total_results' => 0]);
@@ -283,6 +314,6 @@ final class CompanyRegistryTest extends TestCase
             return array_shift($responses) ?? new MockResponse('', ['http_code' => 500]);
         });
 
-        return new CompanyRegistry($client, new ArrayAdapter(), new NullLogger(), new Towns(__DIR__ . '/towns.json'));
+        return new CompanyRegistry($client, new ArrayAdapter(), new NullLogger(), new Towns(__DIR__ . '/towns.json'), retryDelayMs: 0);
     }
 }

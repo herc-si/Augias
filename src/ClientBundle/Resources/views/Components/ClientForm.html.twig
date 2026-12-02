@@ -84,6 +84,9 @@
                             <label class="form-label" for="client-registry-query">{{ 'client.registry.label'|trans }}</label>
                             <input type="search" id="client-registry-query" class="form-control" data-model="debounce(400)|registryQuery" value="{{ registryQuery }}" placeholder="{{ 'client.registry.placeholder'|trans }}" autocomplete="off">
                             <small class="form-hint text-muted">{{ 'client.registry.help'|trans }}</small>
+                            {% if registryMissed %}
+                                <div class="alert alert-warning mt-2 mb-0 py-2" role="alert">{{ 'client.registry.missed'|trans }}</div>
+                            {% endif %}
                             {% set registryResults = this.registryResults %}
                             {% if registryResults is not empty %}
                                 <div class="list-group mt-2">

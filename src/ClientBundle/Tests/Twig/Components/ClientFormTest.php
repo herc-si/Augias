@@ -23,6 +23,7 @@ use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
+use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Uid\Ulid;
 
 #[CoversClass(ClientForm::class)]
@@ -67,6 +68,41 @@ final class ClientFormTest extends LiveComponentTest
         self::assertSame('4 BOULEVARD DE MONS', $address['street1']);
         self::assertSame('59650', $address['zip']);
         self::assertSame('FR', $address['country']);
+    }
+
+    /**
+     * A company the register does not answer for is said so, the list left
+     * to pick it again; it used to close the list and fill nothing in,
+     * unsaid (app-test, 02/12/2026).
+     */
+    public function testAPickTheRegisterDoesNotAnswerForIsSaid(): void
+    {
+        $responses = [new JsonMockResponse(CompanyRegistryTest::DECATHLON), new MockResponse('', ['http_code' => 503])];
+        self::getContainer()->set(CompanyRegistry::class, new CompanyRegistry(
+            new MockHttpClient(static function () use (&$responses): MockResponse {
+                return array_shift($responses) ?? new MockResponse('', ['http_code' => 503]);
+            }),
+            new ArrayAdapter(),
+            new NullLogger(),
+            retryDelayMs: 0,
+        ));
+
+        $component = $this
+            ->createLiveComponent(name: ClientForm::class, client: $this->client)
+            ->actingAs($this->getUser());
+
+        $component->set('registryQuery', 'decathlon');
+        self::assertStringContainsString('SIREN 306138900', $component->render()->toString());
+        $component->call('fillFromRegistry', ['siren' => '306138900']);
+
+        $html = $component->render()->toString();
+        self::assertStringContainsString('register did not answer', $html);
+        self::assertStringContainsString('SIREN 306138900', $html, 'The list stays, to pick again.');
+        self::assertSame('decathlon', $component->component()->registryQuery);
+        self::assertNotSame('DECATHLON', $component->component()->formValues['name'] ?? null);
+
+        $component->set('registryQuery', 'decath');
+        self::assertFalse($component->component()->registryMissed);
     }
 
     /**

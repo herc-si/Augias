@@ -47,8 +47,18 @@ class ClientForm extends AbstractController
     /**
      * What is typed in the register search: a name, a SIREN or a SIRET.
      */
-    #[LiveProp(writable: true)]
+    #[LiveProp(writable: true, onUpdated: 'forgetTheMiss')]
     public string $registryQuery = '';
+
+    /** The company picked could not be read from the register. */
+    #[LiveProp]
+    public bool $registryMissed = false;
+
+    /** A new search: the company that was missed is no longer in view. */
+    public function forgetTheMiss(): void
+    {
+        $this->registryMissed = false;
+    }
 
     public function __construct(
         private readonly EntityManagerInterface $manager,
@@ -95,11 +105,17 @@ class ClientForm extends AbstractController
     {
         // An establishment picked by its SIRET: that one, not the head office.
         $company = $siret !== '' ? $this->registry->findEstablishment($siret) : $this->registry->find($siren);
-        $this->registryQuery = '';
 
+        // Not read: said, with the list left to pick again. It used to close
+        // the list and fill nothing in, unsaid (app-test, 02/12/2026).
         if (! $company instanceof RegistryCompany) {
+            $this->registryMissed = true;
+
             return;
         }
+
+        $this->registryQuery = '';
+        $this->registryMissed = false;
 
         $this->formValues['isCompany'] = '1';
         // An entrepreneur not listed by name keeps the name typed.
