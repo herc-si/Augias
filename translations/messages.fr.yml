@@ -4341,7 +4341,7 @@ security:
         username: 'Adresse e-mail'
     register:
         too_many_attempts: "Trop de tentatives d'inscription depuis votre connexion. Réessayez dans une heure."
-        cta: 'Créez votre compte gratuit'
+        cta: 'Créer mon compte'
         email: 'Adresse e-mail'
         features:
             clients:
@@ -4351,14 +4351,14 @@ security:
                 description: 'Créez des factures personnalisables et soignées en quelques secondes'
                 title: 'Factures professionnelles'
             payments:
-                description: 'Acceptez les paiements en ligne et suivez chaque transaction'
+                description: 'Enregistrez chaque règlement et voyez ce qui reste à encaisser'
                 title: 'Suivi des paiements'
-            subtitle: 'Rejoignez des milliers de freelances et petites entreprises qui gèrent leurs finances avec Augias'
+            subtitle: 'Devis, factures, facturation électronique et comptabilité, pour les indépendants et les petites entreprises'
             tax:
                 description: 'Calculs de taxes automatiques et rapports détaillés'
                 title: 'Gestion des taxes'
             title: 'Commencez à facturer en quelques minutes'
-        heading: 'Créez votre compte gratuit'
+        heading: 'Créez votre compte'
         links:
             google: 'S''inscrire avec Google'
             login: 'Vous avez déjà un compte ?'
@@ -4384,7 +4384,7 @@ security:
         title: "S'inscrire"
         trust:
             control: 'Vos données, votre contrôle'
-            encryption: 'Chiffrement de niveau bancaire'
+            encryption: 'Double authentification'
             opensource: 'Open source'
     two_factor:
         code_aria_label: 'Saisir le code de vérification à 6 chiffres'

@@ -4341,7 +4341,7 @@ security:
         username: 'Email Address'
     register:
         too_many_attempts: "Too many sign-up attempts from your connection. Try again in an hour."
-        cta: 'Create your free account'
+        cta: 'Create my account'
         email: 'Email Address'
         features:
             clients:
@@ -4351,14 +4351,14 @@ security:
                 description: 'Create beautiful, customizable invoices in seconds'
                 title: 'Professional Invoices'
             payments:
-                description: 'Accept payments online and track every transaction'
+                description: 'Record every payment and see what is still to be collected'
                 title: 'Payment Tracking'
-            subtitle: 'Join thousands of freelancers and small businesses managing their finances with Augias'
+            subtitle: 'Quotes, invoices, electronic invoicing and bookkeeping, for freelancers and small businesses'
             tax:
                 description: 'Automatic tax calculations and detailed reporting'
                 title: 'Tax Management'
             title: 'Start invoicing in minutes'
-        heading: 'Create your free account'
+        heading: 'Create your account'
         links:
             google: 'Sign up with Google'
             login: 'Already have an account?'
@@ -4384,7 +4384,7 @@ security:
         title: Register
         trust:
             control: 'Your data, your control'
-            encryption: 'Bank-level encryption'
+            encryption: 'Two-factor authentication'
             opensource: 'Open Source'
     two_factor:
         code_aria_label: 'Enter 6-digit verification code'
