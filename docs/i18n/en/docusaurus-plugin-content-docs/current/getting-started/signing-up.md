@@ -14,6 +14,7 @@ On the `Register` page, fill in:
 
 - `Email Address`: your account's address, where the verification link and alerts are sent.
 - `Password`: at least 12 characters mixing upper case, lower case and digits, or a phrase of a few words.
+- `Mobile phone`, optional: so that we can reach you about a security problem on your account. Never printed on your documents.
 
 Tick the box accepting the [terms and conditions](/legal/conditions-generales) (in French) and the privacy policy, then click `Register`.
 

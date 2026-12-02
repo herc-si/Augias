@@ -28,7 +28,7 @@ Concrètement : c'est à vous d'avoir une base légale pour traiter les données
 | Catégorie | Données | Pourquoi |
 |---|---|---|
 | Compte utilisateur | adresse électronique, mot de passe (empreinte), nom affiché, langue, préférences | vous identifier et vous donner accès |
-| Sécurité du compte | secret d'authentification à deux facteurs, demandes de réinitialisation de mot de passe, jetons d'API et d'accès MCP avec leur historique d'utilisation | protéger le compte et vous permettre d'en auditer les accès |
+| Sécurité du compte | secret d'authentification à deux facteurs, demandes de réinitialisation de mot de passe, jetons d'API et d'accès MCP avec leur historique d'utilisation, numéro de téléphone mobile si vous le donnez (facultatif) | protéger le compte et vous permettre d'en auditer les accès ; vous joindre en cas de problème de sécurité, par exemple pour confirmer par SMS une réinitialisation de la double authentification. Le numéro n'est jamais imprimé sur vos documents ni utilisé à d'autres fins |
 | Connexions | date, adresse électronique saisie, résultat (réussite, échec, second facteur refusé, déconnexion), adresse IP et navigateur | vous permettre de repérer un accès que vous ne reconnaissez pas, et à votre entreprise de voir qui accède à ses livres |
 | Entreprise | raison sociale, devise, identifiants fiscaux, régime comptable | paramétrer l'application |
 | Abonnement | plan, statut, dates, consommation des quotas | exécuter le contrat et facturer |

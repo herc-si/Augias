@@ -69,6 +69,8 @@ Sinon, sur le service hébergé, écrivez à [contact@herc-si.fr](mailto:contact
 - le nom d'un de vos clients, tel que vous l'avez saisi dans Augias ;
 - si vous avez déjà émis une facture, le numéro et le montant TTC de la dernière.
 
+Si un téléphone mobile figure sur votre [profil](./user-profile.md), nous pouvons aussi vous envoyer un SMS pour confirmer la demande.
+
 Après vérification, votre double authentification est réinitialisée et vous en êtes prévenu par e-mail. À la connexion suivante, vous configurez de nouveau une application d'authentification.
 
 :::warning

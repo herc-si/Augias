@@ -58,6 +58,19 @@ final readonly class AccountSecurity
         $this->notify($user->getEmail(), 'password_changed', ['%email%' => $user->getEmail()]);
     }
 
+    /**
+     * The mobile HERC SI texts to confirm a second factor reset changed: the
+     * holder is told, a trace of a change they may not have made.
+     */
+    public function mobileChanged(User $user): void
+    {
+        $mobile = (string) $user->getMobile();
+        $this->notify($user->getEmail(), 'mobile_changed', [
+            '%email%' => $user->getEmail(),
+            '%mobile%' => $mobile === '' ? '—' : '…' . substr($mobile, -2),
+        ]);
+    }
+
     public function emailChanged(User $user, string $previousEmail): void
     {
         $this->secure($user);

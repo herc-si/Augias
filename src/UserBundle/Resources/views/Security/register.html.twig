@@ -82,6 +82,15 @@
                                 <div class="form-hint">{{ 'security.register.password_hint'|trans }}</div>
                             </div>
 
+                            {# Optional mobile, for HERC SI to reach the holder about the
+                               account's security; never printed. #}
+                            <div class="mb-3">
+                                {{ form_label(form.mobile) }}
+                                {{ form_widget(form.mobile, {'attr': {'class': 'form-control', 'placeholder': '06 12 34 56 78'}}) }}
+                                {{ form_help(form.mobile) }}
+                                {{ form_errors(form.mobile) }}
+                            </div>
+
                             {# Terms & Conditions Checkbox #}
                             <div class="mb-3">
                                 {{ form_widget(form.acceptTerms, {'attr': {'class': 'form-check-input'}}) }}

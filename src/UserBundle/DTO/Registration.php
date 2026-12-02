@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\UserBundle\DTO;
 
 use Augias\UserBundle\Entity\User;
+use Augias\UserBundle\Security\MobileNumber;
 use EmailChecker\Constraints as EmailChecker;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -38,6 +39,13 @@ final class Registration
         ),
         Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_WEAK, message: 'user.password.weak')]
     public ?string $plainPassword = null;
+
+    /**
+     * Optional: for HERC SI to reach the holder about the account's
+     * security, never printed (MobileNumber).
+     */
+    #[Assert\Regex(pattern: MobileNumber::PATTERN, message: 'user.mobile.invalid')]
+    public ?string $mobile = null;
 
     #[Assert\IsTrue(message: 'user.register.accept_terms')]
     public ?bool $acceptTerms = null;

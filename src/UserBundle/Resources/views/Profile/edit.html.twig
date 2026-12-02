@@ -65,6 +65,14 @@
                                 {{ form_row(form.mobile) }}
                             </div>
 
+                            {% if app.user.totpAuthenticationEnabled or app.user.backUpCodes is not empty %}
+                                <div class="form-field form-field-wide">
+                                    {{ form_row(form.second_factor_code) }}
+                                </div>
+                            {% else %}
+                                {% do form.second_factor_code.setRendered %}
+                            {% endif %}
+
                             <div class="form-field form-field-wide">
                                 {{ form_row(form.current_password) }}
                             </div>

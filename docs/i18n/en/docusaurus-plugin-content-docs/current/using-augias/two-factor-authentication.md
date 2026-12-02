@@ -69,6 +69,8 @@ Otherwise, on the hosted service, write to [contact@herc-si.fr](mailto:contact@h
 - the name of one of your clients, as you entered it in Augias;
 - if you have issued an invoice already, the number and total including tax of the last one.
 
+If a mobile phone is on your [profile](./user-profile.md), we may also text you to confirm the request.
+
 Once checked, your two-factor authentication is reset and you are told by email. At your next sign-in, you set up an authenticator app again.
 
 :::warning

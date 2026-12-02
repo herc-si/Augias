@@ -14,6 +14,7 @@ Sur la page `S'inscrire`, renseignez :
 
 - `Adresse e-mail` : celle de votre compte, où partent le lien de vérification et les alertes.
 - `Mot de passe` : au moins 12 caractères qui mêlent majuscules, minuscules et chiffres, ou une phrase de quelques mots.
+- `Téléphone mobile`, facultatif : pour que nous puissions vous joindre en cas de problème de sécurité sur votre compte. Il n'est jamais imprimé sur vos documents.
 
 Cochez ensuite la case d'acceptation des [conditions générales](/legal/conditions-generales) et de la politique de confidentialité, puis cliquez sur `S'inscrire`.
 

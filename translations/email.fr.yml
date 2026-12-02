@@ -97,6 +97,10 @@ email:
             subject: 'L''adresse de votre compte Augias a été modifiée'
             title: 'Adresse de connexion modifiée'
         not_you: 'Si vous n''êtes pas à l''origine de ce changement, votre compte est peut-être utilisé par quelqu''un d''autre : prévenez l''assistance au plus vite. Pensez aussi à sécuriser votre boîte mail.'
+        mobile_changed:
+            message: 'Le téléphone mobile du compte Augias %email% vient d''être modifié (nouveau numéro se terminant par %mobile%). C''est le numéro auquel HERC SI peut vous joindre en cas de problème de sécurité. Si vous n''avez rien changé, changez votre mot de passe et écrivez à l''assistance.'
+            subject: 'Le téléphone de votre compte Augias a été modifié'
+            title: 'Téléphone modifié'
         password_changed:
             message: 'Le mot de passe du compte Augias %email% vient d''être modifié. Les appareils de confiance ont été oubliés : la double authentification sera redemandée à la prochaine connexion.'
             subject: 'Le mot de passe de votre compte Augias a été modifié'

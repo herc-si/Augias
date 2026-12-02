@@ -21,7 +21,8 @@ Click `Update Profile` to open the edit form.
 | `First Name` | Appears in the UI and on outgoing emails. |
 | `Last Name` | Appears in the UI and on outgoing emails. |
 | `Email` | Your login email. Changing it triggers a new [verification email](./email-verification.md). |
-| `Mobile` | Optional contact number. |
+| `Mobile phone` | Optional. The number HERC SI may reach you on about a security problem on your account, for instance to confirm a two-factor reset by text message. Never printed on your documents. |
+| `Two-factor code` | Only if you change the number: a code from your authenticator app, or a backup code. You are told of the change by email. |
 | `Current Password` | Required to confirm any change to the form. |
 
 Click `Save` when done. You are returned to the profile page with a confirmation message.
