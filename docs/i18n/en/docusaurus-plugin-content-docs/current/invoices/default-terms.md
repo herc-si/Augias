@@ -1,7 +1,7 @@
 ---
 title: Default terms
 description: Set the terms new invoices and quotes open with, one text for business clients and one for private individuals, and the text of credit notes.
-sidebar_position: 7
+sidebar_position: 9
 ---
 
 # Default terms

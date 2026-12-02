@@ -1,0 +1,10 @@
+{
+  "label": "📦 Catalogue",
+  "position": 8,
+  "link": {
+    "type": "generated-index",
+    "title": "Catalogue",
+    "description": "Enregistrer vos prestations et produits une fois, pour les réutiliser sur vos devis et factures.",
+    "slug": "/category/catalog"
+  }
+}

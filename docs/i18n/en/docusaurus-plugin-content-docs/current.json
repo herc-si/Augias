@@ -154,5 +154,17 @@
   "sidebar.docsSidebar.category.📝 Devis.link.generated-index.description": {
     "message": "Draw up quotes, get the client's agreement online, and turn them into invoices.",
     "description": "The generated-index page description for category '📝 Devis' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.📦 Catalogue": {
+    "message": "📦 Catalogue",
+    "description": "The label for category '📦 Catalogue' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.📦 Catalogue.link.generated-index.title": {
+    "message": "Catalogue",
+    "description": "The generated-index page title for category '📦 Catalogue' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.📦 Catalogue.link.generated-index.description": {
+    "message": "Save your services and products once, to reuse them on your quotes and invoices.",
+    "description": "The generated-index page description for category '📦 Catalogue' in sidebar 'docsSidebar'"
   }
 }

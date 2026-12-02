@@ -1,7 +1,7 @@
 ---
 title: Facturer un acompte
 description: Facturer une part d'un devis accepté avant les travaux, puis le solde sur la facture finale.
-sidebar_position: 9
+sidebar_position: 11
 ---
 
 # Facturer un acompte

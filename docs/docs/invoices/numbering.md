@@ -1,7 +1,7 @@
 ---
 title: Numérotation des documents
 description: Régler les numéros des factures, des devis et des avoirs, et reprendre la suite de votre ancien logiciel.
-sidebar_position: 10
+sidebar_position: 12
 ---
 
 # Numérotation des documents

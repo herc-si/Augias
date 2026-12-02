@@ -1,0 +1,53 @@
+---
+title: Équipe et rôles
+description: Inviter des collaborateurs ou votre comptable, et choisir ce que chacun peut faire.
+sidebar_position: 7
+---
+
+# Équipe et rôles
+
+Invitez un associé, un collaborateur ou votre comptable dans votre entreprise, et donnez à chacun un rôle qui fixe ce qu'il peut voir et faire.
+
+## Les rôles
+
+| Rôle | Ce qu'il permet |
+| --- | --- |
+| **Propriétaire** | Tous les droits, y compris fermer l'entreprise et en transférer la propriété. |
+| **Administrateur** | Tout sauf fermer l'entreprise : paramètres, membres, facturation, comptabilité. |
+| **Facturation** | Clients, devis, factures, avoirs, paiements et achats. Pas de paramètres ni de comptabilité. |
+| **Comptable** | Consulte tout, tient la comptabilité et exporte les données. Ne crée ni ne modifie aucun document. |
+
+Une entreprise a toujours un seul propriétaire : celui qui l'a créée, jusqu'à ce qu'il transfère la propriété.
+
+## Inviter quelqu'un
+
+Le propriétaire et les administrateurs peuvent inviter.
+
+1. Ouvrez `Système` → `Utilisateurs`, puis cliquez sur `Inviter un utilisateur`.
+2. Saisissez l'`Adresse e-mail` de la personne et choisissez son `Rôle dans l'entreprise`.
+3. Cliquez sur `Envoyer l'invitation`.
+
+La personne reçoit un e-mail avec un lien valable 7 jours. Si elle a déjà un compte Augias, l'entreprise s'ajoute à ses entreprises ; sinon, elle crée son compte depuis le lien. Tant qu'elle n'a pas accepté, l'invitation est dans l'onglet `Invitations en attente`, où `Renvoyer l'invitation` envoie un nouvel e-mail.
+
+:::info
+Sur le service hébergé, le nombre d'utilisateurs dépend de votre offre. Voir [Votre abonnement](../getting-started/subscription.md).
+:::
+
+## Changer un rôle ou retirer un accès
+
+Dans l'onglet `Utilisateurs actifs`, la colonne `Rôle` se change directement dans la liste. `Retirer` enlève l'accès de la personne à l'entreprise : son compte n'est pas supprimé, et elle garde ses autres entreprises.
+
+Un administrateur ne peut ni donner ni retirer le rôle de propriétaire.
+
+## Transférer la propriété
+
+Le propriétaire peut choisir `Rendre propriétaire` sur un autre membre. Il devient alors administrateur. C'est le seul moyen de changer le propriétaire, et le préalable pour qu'il puisse quitter l'entreprise.
+
+## Quitter une entreprise
+
+Un membre qui n'est pas propriétaire peut `Quitter l'entreprise` depuis la même page. Il n'y aura plus accès, sauf nouvelle invitation.
+
+## Voir aussi
+
+- [Passer d'une entreprise à l'autre](./switching-between-companies.md)
+- [Fermer une entreprise](./deleting-a-company.md)

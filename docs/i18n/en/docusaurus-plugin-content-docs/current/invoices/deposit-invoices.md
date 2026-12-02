@@ -1,7 +1,7 @@
 ---
 title: Billing a deposit
 description: Bill part of an accepted quote ahead of the work, then the balance on the final invoice.
-sidebar_position: 9
+sidebar_position: 11
 ---
 
 # Billing a deposit
