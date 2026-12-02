@@ -1,0 +1,75 @@
+---
+title: Creating your account
+description: Sign up on the hosted service, verify your address and finish the setup.
+sidebar_position: 1
+---
+
+# Creating your account
+
+The hosted service saves you installing Augias: create an account and start invoicing. New accounts start with a free 30-day trial, no card needed.
+
+## Signing up
+
+On the `Register` page, fill in:
+
+- `Email Address`: your account's address, where the verification link and alerts are sent.
+- `Password`: at least 12 characters mixing upper case, lower case and digits, or a phrase of a few words.
+
+Tick the box accepting the [terms and conditions](/legal/conditions-generales) (in French) and the privacy policy, then click `Register`.
+
+:::info
+The service is for businesses and built for France. During setup it asks for your company's SIREN.
+:::
+
+## Verifying your email address
+
+Augias sends you a **"Confirm your email address"** email straight away. Until you click its link, the application stays closed. For an expired link or a missing email, see [Email verification](../using-augias/email-verification.md).
+
+## The setup
+
+Once your address is verified, Augias walks you through four steps, `Getting started`. The first two are required. If you close the page, you pick up where you left off.
+
+### 1. Your business
+
+Enter the `Company Name` as it should appear on your invoices and quotes, and the `Currency` (euro by default).
+
+### 2. Your company
+
+Enter your `SIREN` and click `Look up`: Augias fills in the rest from the French government's company register. Check and correct where needed:
+
+- the `SIRET` of the establishment that invoices, usually your head office;
+- the `VAT`: `VAT franchise (no VAT charged)` or `I charge VAT`, with your `Intra-community VAT number`, worked out from the SIREN;
+- the address.
+
+These details appear on your invoices and are used for electronic invoicing.
+
+:::tip
+A company under partial disclosure has no name or address in the public register. Augias says so: fill those fields in by hand.
+:::
+
+### 3. Your documents
+
+Add your `Logo`, your `IBAN`, your `BIC` and the `Bank name`. They are printed on your invoices and quotes: without an IBAN, your clients don't know where to pay you. To skip this step, click `Later`. You'll find these fields in the settings, see [Bank details](../companies/bank-details.md).
+
+### 4. Protect your account
+
+On the hosted service, every account signs in with an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis…). Click `Set up two-factor authentication`, scan the QR code, then enter the code shown. Keep your backup codes somewhere safe. Details are in [Two-factor authentication](../using-augias/two-factor-authentication.md).
+
+## Next: a few settings
+
+At the end of the setup you land on the dashboard. The `A few things to set up` box lists what is left, such as `Set up electronic invoicing`, `Add a Tax Rate` or `Create Your First Client`. Each line leads to the page concerned. Once everything is done, or if you no longer want it, `Hide checklist` removes it from the dashboard.
+
+To invoice:
+
+1. [Create a client](../managing-clients/create-new-client.md).
+2. Draw up a [quote](../quotes/creating-a-quote.md) or go straight to an [invoice](../invoices/creating-an-invoice.md).
+3. For a business client, turn on electronic invoicing by connecting a [SUPER PDP](../integrations/super-pdp.md) account.
+
+## During the trial
+
+The trial gives you the Découverte plan for 30 days. You can invoice as usual, with one exception: electronic invoicing only connects once a payment method is saved. The days left are shown in `System` → `Subscription`, which is also where you choose your plan, see [Your subscription](./subscription.md).
+
+## Related
+
+- [Your subscription](./subscription.md)
+- [Asking for help](../using-augias/asking-for-help.md)

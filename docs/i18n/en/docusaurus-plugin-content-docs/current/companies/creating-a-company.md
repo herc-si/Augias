@@ -10,9 +10,7 @@ There are three places to start the create-company form. The form itself is the 
 
 ## On your first login
 
-The first time you log in (or any time you log in without belonging to any company yet), Augias opens its welcome wizard. Its first step, `Your Business`, asks for the company name and currency. The next two, `First Client` and `First Invoice`, are optional: skip them to add clients and invoices from the dashboard later. The company exists as soon as you reach the last step, `Ready!`.
-
-![The first step of the welcome wizard, asking for the company name and currency](/img/companies/create-company-first-run.png)
+On your first login (or whenever you sign in without belonging to any company), Augias opens `Getting started`. Its first step asks for the company's name and currency. The next one, `Your company`, asks for its SIREN, SIRET, VAT regime and address. The full walk-through is in [Creating your account](../getting-started/signing-up.md#the-setup).
 
 ## From the topbar
 

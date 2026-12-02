@@ -10,9 +10,7 @@ Le formulaire de création d'une entreprise s'ouvre depuis trois endroits. C'est
 
 ## À la première connexion
 
-À votre première connexion (ou chaque fois que vous vous connectez sans appartenir à aucune entreprise), Augias ouvre son assistant de bienvenue. La première étape, `Votre société`, demande le nom et la devise de l'entreprise. Les deux suivantes, `Premier client` et `Première facture`, sont facultatives : passez-les pour ajouter clients et factures plus tard depuis le tableau de bord. L'entreprise existe dès que vous atteignez la dernière étape, `Prêt !`.
-
-![La première étape de l'assistant de bienvenue, qui demande le nom et la devise de l'entreprise](/img/companies/create-company-first-run.png)
+À votre première connexion (ou chaque fois que vous vous connectez sans appartenir à aucune entreprise), Augias ouvre la `Mise en route`. Sa première étape, `Votre société`, demande le nom et la devise de l'entreprise. La suivante, `Votre entreprise`, demande son SIREN, son SIRET, son régime de TVA et son adresse. Le parcours complet est décrit dans [Créer votre compte](../getting-started/signing-up.md#la-mise-en-route).
 
 ## Depuis la barre du haut
 

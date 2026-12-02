@@ -130,5 +130,29 @@
   "sidebar.docsSidebar.category.🔌 Intégrations.link.generated-index.description": {
     "message": "Connect Augias with external services.",
     "description": "The generated-index page description for category '🔌 Intégrations' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.🚀 Bien démarrer": {
+    "message": "🚀 Getting started",
+    "description": "The label for category '🚀 Bien démarrer' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.🚀 Bien démarrer.link.generated-index.title": {
+    "message": "Getting started",
+    "description": "The generated-index page title for category '🚀 Bien démarrer' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.🚀 Bien démarrer.link.generated-index.description": {
+    "message": "Create your account on the hosted service and manage your subscription.",
+    "description": "The generated-index page description for category '🚀 Bien démarrer' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.📝 Devis": {
+    "message": "📝 Quotes",
+    "description": "The label for category '📝 Devis' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.📝 Devis.link.generated-index.title": {
+    "message": "Quotes",
+    "description": "The generated-index page title for category '📝 Devis' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.📝 Devis.link.generated-index.description": {
+    "message": "Draw up quotes, get the client's agreement online, and turn them into invoices.",
+    "description": "The generated-index page description for category '📝 Devis' in sidebar 'docsSidebar'"
   }
 }

@@ -1,0 +1,75 @@
+---
+title: Créer votre compte
+description: S'inscrire sur le service hébergé, vérifier son adresse et terminer la mise en route.
+sidebar_position: 1
+---
+
+# Créer votre compte
+
+Le service hébergé vous évite d'installer Augias : il suffit de créer un compte pour commencer à facturer. Les nouveaux comptes démarrent par un essai gratuit de 30 jours, sans carte bancaire.
+
+## S'inscrire
+
+Sur la page `S'inscrire`, renseignez :
+
+- `Adresse e-mail` : celle de votre compte, où partent le lien de vérification et les alertes.
+- `Mot de passe` : au moins 12 caractères qui mêlent majuscules, minuscules et chiffres, ou une phrase de quelques mots.
+
+Cochez ensuite la case d'acceptation des [conditions générales](/legal/conditions-generales) et de la politique de confidentialité, puis cliquez sur `S'inscrire`.
+
+:::info
+Le service est réservé aux professionnels et pensé pour la France. Au cours de la mise en route, il vous demande le SIREN de votre entreprise.
+:::
+
+## Vérifier votre adresse e-mail
+
+Augias vous envoie aussitôt un e-mail **« Confirmez votre adresse e-mail »**. Tant que vous n'avez pas cliqué sur son lien, l'application reste fermée. Pour un lien expiré ou un e-mail introuvable, voir [Vérifier son adresse e-mail](../using-augias/email-verification.md).
+
+## La mise en route
+
+L'adresse vérifiée, Augias vous guide en quatre étapes, `Mise en route`. Les deux premières sont obligatoires. Si vous fermez la page, vous reprenez plus tard là où vous vous étiez arrêté.
+
+### 1. Votre société
+
+Saisissez le `Nom de la société`, tel qu'il doit figurer sur vos factures et vos devis, et la `Devise` (l'euro par défaut).
+
+### 2. Votre entreprise
+
+Saisissez votre `SIREN` et cliquez sur `Rechercher` : Augias complète le reste depuis l'annuaire des entreprises de l'État. Vérifiez puis corrigez au besoin :
+
+- le `SIRET` de l'établissement qui facture, en général votre siège ;
+- la `TVA` : `Franchise en base (pas de TVA facturée)` ou `Je facture la TVA`, avec votre `Numéro de TVA intracommunautaire`, calculé depuis le SIREN ;
+- l'adresse.
+
+Ces informations figurent sur vos factures et servent à la facturation électronique.
+
+:::tip
+Une entreprise en diffusion partielle n'a ni nom ni adresse dans l'annuaire public. Augias le signale : complétez ces champs à la main.
+:::
+
+### 3. Vos documents
+
+Ajoutez votre `Logo`, votre `IBAN`, votre `BIC` et le `Nom de la banque`. Ils s'impriment sur vos factures et vos devis : sans IBAN, vos clients ne savent pas où vous payer. Pour passer cette étape, cliquez sur `Plus tard`. Vous retrouverez ces champs dans les paramètres, voir [Coordonnées bancaires](../companies/bank-details.md).
+
+### 4. Protégez votre compte
+
+Sur le service hébergé, chaque compte se connecte avec une application d'authentification (Google Authenticator, Microsoft Authenticator, Aegis…). Cliquez sur `Configurer la double authentification`, scannez le QR code, puis saisissez le code affiché. Gardez vos codes de secours en lieu sûr. Le détail est dans [Authentification à deux facteurs](../using-augias/two-factor-authentication.md).
+
+## Ensuite : quelques réglages
+
+À la fin de la mise en route, vous arrivez sur le tableau de bord. Le cadre `Quelques réglages à effectuer` liste ce qui reste à faire, comme `Activez la facturation électronique`, `Ajoutez un taux de taxe` ou `Créez votre premier client`. Chaque ligne mène à la page concernée. Une fois tout terminé, ou si vous n'en voulez plus, `Masquer la liste` la retire du tableau de bord.
+
+Pour facturer :
+
+1. [Créez un client](../managing-clients/create-new-client.md).
+2. Établissez un [devis](../quotes/creating-a-quote.md) ou directement une [facture](../invoices/creating-an-invoice.md).
+3. Pour un client professionnel, activez la facturation électronique en connectant un compte [SUPER PDP](../integrations/super-pdp.md).
+
+## Pendant l'essai
+
+L'essai vous donne l'offre Découverte pendant 30 jours. Vous pouvez facturer normalement, avec une exception : la facturation électronique ne se connecte qu'une fois un moyen de paiement enregistré. Le nombre de jours restants est affiché dans `Système` → `Abonnement`. C'est aussi là que vous choisissez votre offre, voir [Votre abonnement](./subscription.md).
+
+## Voir aussi
+
+- [Votre abonnement](./subscription.md)
+- [Demander de l'aide](../using-augias/asking-for-help.md)
