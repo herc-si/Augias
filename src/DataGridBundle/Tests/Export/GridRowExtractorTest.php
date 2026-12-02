@@ -23,6 +23,9 @@ use Mockery as M;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\PropertyAccess\PropertyAccess;
+use Symfony\Component\Translation\Loader\ArrayLoader;
+use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Component\Translation\Translator;
 use Symfony\Component\Uid\Ulid;
 
 #[CoversClass(GridRowExtractor::class)]
@@ -72,6 +75,32 @@ final class GridRowExtractorTest extends TestCase
     }
 
     /**
+     * A grid hands some labels over to be translated (a type, a status): the
+     * export translates them instead of leaving the column empty.
+     */
+    public function testATranslatableLabelIsTranslated(): void
+    {
+        $entity = new class(new Ulid()) {
+            public function __construct(
+                public Ulid $id
+            ) {
+            }
+
+            public function getType(): string
+            {
+                return 'service';
+            }
+        };
+
+        $row = $this->makeExtractor($entity, [])->extract(
+            [StringColumn::new('type')->formatValue(static fn (string $value): TranslatableMessage => new TranslatableMessage('catalog.type.' . $value))],
+            $entity,
+        );
+
+        self::assertSame('Prestation', $row['type']);
+    }
+
+    /**
      * @param list<string> $associations
      */
     private function makeExtractor(object $entity, array $associations): GridRowExtractor
@@ -93,9 +122,14 @@ final class GridRowExtractorTest extends TestCase
             ->with($entity::class)
             ->andReturn($manager);
 
+        $translator = new Translator('fr');
+        $translator->addLoader('array', new ArrayLoader());
+        $translator->addResource('array', ['catalog.type.service' => 'Prestation'], 'fr');
+
         return new GridRowExtractor(
             PropertyAccess::createPropertyAccessor(),
             $registry,
+            $translator,
         );
     }
 }

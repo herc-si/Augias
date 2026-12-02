@@ -26,6 +26,8 @@ use Money\Money;
 use Symfony\Component\PropertyAccess\Exception\NoSuchPropertyException;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Uid\Ulid;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use function is_scalar;
 use function str_contains;
 use function strstr;
@@ -55,6 +57,7 @@ final readonly class GridRowExtractor
     public function __construct(
         private PropertyAccessorInterface $propertyAccessor,
         private ManagerRegistry $registry,
+        private TranslatorInterface $translator,
     ) {
         $this->currencies = new ISOCurrencies();
     }
@@ -174,6 +177,14 @@ final readonly class GridRowExtractor
             // that use BigNumber values typically attach a formatValue closure that
             // converts to Money, so this branch is rarely hit in practice.
             return [$field => $value->__toString()];
+        }
+
+        // A label the grid hands over to be translated (a type, a status):
+        // translated here, in the language of whoever exports. Passed on as
+        // is, it was neither scalar nor Stringable and the column came out
+        // empty (02/12/2026).
+        if ($value instanceof TranslatableInterface) {
+            return [$field => $value->trans($this->translator)];
         }
 
         return [$field => ValueFormatter::formatScalar($value)];
