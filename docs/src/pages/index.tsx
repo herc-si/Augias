@@ -21,17 +21,21 @@ function HomepageHeader() {
             {translate({id: 'home.hero.title', message: "Tout ce qu’il faut pour facturer vos clients"})}{' '}
             <span className={styles.heroTitleAccent}>{translate({id: 'home.hero.titleAccent', message: "à votre façon."})}</span>
           </Heading>
-          <p className={styles.heroSubtitle}>{translate({id: 'home.hero.subtitle', message: "Facturation libre pour les indépendants et les petites entreprises. Installez-la sur votre serveur ou utilisez la version hébergée, sans limite de clients."})}</p>
+          <p className={styles.heroSubtitle}>{translate({id: 'home.hero.subtitle', message: "Facturation libre pour les indépendants et les petites entreprises. Utilisez la version hébergée, facturation électronique comprise, ou installez-la sur votre serveur."})}</p>
           <div className={styles.buttons}>
-            <Link className="button button--primary button--lg" to="/intro">
-              {translate({id: 'home.hero.getStarted', message: "Bien démarrer →"})}
+            <Link className="button button--primary button--lg" href="https://app.augias.herc-si.fr/register">
+              {translate({id: 'home.hero.signUp', message: "Créer un compte →"})}
             </Link>
-            <Link
-              className="button button--secondary button--lg"
-              href="https://github.com/herc-si/Augias">
-              {translate({id: 'home.hero.github', message: "Voir sur GitHub"})}
+            <Link className="button button--secondary button--lg" to="/intro">
+              {translate({id: 'home.hero.docs', message: "Lire la documentation"})}
             </Link>
           </div>
+          <p className={styles.heroNote}>
+            {translate({id: 'home.hero.trial', message: "30 jours d’essai gratuit, sans carte bancaire."})}{' '}
+            <Link to="/getting-started/signing-up">{translate({id: 'home.hero.howToSignUp', message: "Comment s’inscrire"})}</Link>
+            {' · '}
+            <Link to="/installation-guide">{translate({id: 'home.hero.selfHost', message: "Installer Augias sur votre serveur"})}</Link>
+          </p>
           <div className={styles.heroBadges}>
             <span className={styles.heroBadge}>
               <span className={styles.heroBadgeDot} /> {translate({id: 'home.badge.mit', message: "Licence MIT"})}

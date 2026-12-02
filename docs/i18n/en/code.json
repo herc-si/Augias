@@ -9,13 +9,7 @@
     "message": "your way."
   },
   "home.hero.subtitle": {
-    "message": "Open-source invoicing for freelancers and small businesses. Run it on your own server, or use the hosted version — no per-client limits, ever."
-  },
-  "home.hero.getStarted": {
-    "message": "Get Started →"
-  },
-  "home.hero.github": {
-    "message": "View on GitHub"
+    "message": "Open-source invoicing for freelancers and small businesses. Use the hosted version, electronic invoicing included, or run it on your own server."
   },
   "home.badge.mit": {
     "message": "MIT licensed"
@@ -489,5 +483,20 @@
   "theme.docs.DocCard.categoryDescription.plurals": {
     "message": "1 item|{count} items",
     "description": "The default description for a category card in the generated index about how many items this category includes"
+  },
+  "home.hero.signUp": {
+    "message": "Sign up →"
+  },
+  "home.hero.docs": {
+    "message": "Read the documentation"
+  },
+  "home.hero.trial": {
+    "message": "30-day free trial, no card needed."
+  },
+  "home.hero.howToSignUp": {
+    "message": "How to sign up"
+  },
+  "home.hero.selfHost": {
+    "message": "Install Augias on your server"
   }
 }

@@ -306,3 +306,23 @@ table thead {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* "Créer un compte" in the navbar: the way into the hosted service. */
+.navbar-signup {
+  background: var(--ifm-color-primary);
+  color: #fff !important;
+  border-radius: 8px;
+  padding: 0.375rem 0.875rem;
+  margin-left: 0.5rem;
+  font-weight: 600;
+}
+
+.navbar-signup:hover {
+  background: var(--ifm-color-primary-dark);
+  text-decoration: none;
+}
+
+/* The external-link arrow doesn't belong on a button. */
+.navbar-signup svg {
+  display: none;
+}

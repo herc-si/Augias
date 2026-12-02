@@ -11,8 +11,8 @@
     "message": "Documentation",
     "description": "Navbar item with label Documentation"
   },
-  "item.label.GitHub": {
-    "message": "GitHub",
-    "description": "Navbar item with label GitHub"
+  "item.label.Créer un compte": {
+    "message": "Sign up",
+    "description": "Navbar item with label Créer un compte"
   }
 }

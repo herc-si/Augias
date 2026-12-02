@@ -156,9 +156,10 @@ const config: Config = {
           position: 'right',
         },
         {
-          href: 'https://github.com/herc-si/Augias',
-          label: 'GitHub',
+          href: 'https://app.augias.herc-si.fr/register',
+          label: 'Créer un compte',
           position: 'right',
+          className: 'navbar-signup',
         },
       ],
     },
@@ -169,12 +170,16 @@ const config: Config = {
           title: 'Documentation',
           items: [
             {
+              label: 'Créer votre compte',
+              to: '/getting-started/signing-up',
+            },
+            {
               label: 'Bien démarrer',
               to: '/intro',
             },
             {
-              label: 'Installation',
-              to: '/installation-guide',
+              label: 'Devis',
+              to: '/quotes/creating-a-quote',
             },
             {
               label: 'Entreprises',
@@ -183,6 +188,10 @@ const config: Config = {
             {
               label: 'Intégrations',
               to: '/integrations/super-pdp',
+            },
+            {
+              label: 'Installation',
+              to: '/installation-guide',
             },
           ],
         },
