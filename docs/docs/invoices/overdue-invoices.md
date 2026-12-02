@@ -1,7 +1,7 @@
 ---
 title: Factures en retard
 description: Passer automatiquement les factures impayées en retard et relancer les clients de plus en plus fermement.
-sidebar_position: 6
+sidebar_position: 8
 ---
 
 # Factures en retard

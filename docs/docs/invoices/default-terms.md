@@ -1,7 +1,7 @@
 ---
 title: Conditions par défaut
 description: Régler les conditions dont s'ouvrent les nouvelles factures et les nouveaux devis, un texte pour les professionnels et un pour les particuliers, et le texte des avoirs.
-sidebar_position: 7
+sidebar_position: 9
 ---
 
 # Conditions par défaut

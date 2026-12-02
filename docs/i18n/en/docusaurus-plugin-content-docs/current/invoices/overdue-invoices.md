@@ -1,7 +1,7 @@
 ---
 title: Overdue invoices
 description: Automatically mark invoices as overdue and notify clients with escalating payment reminders.
-sidebar_position: 6
+sidebar_position: 8
 ---
 
 # Overdue invoices

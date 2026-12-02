@@ -1,7 +1,7 @@
 ---
 title: Relances de paiement
 description: Relancer automatiquement les factures impayées par des e-mails programmés, ou envoyer une relance à la main à tout moment.
-sidebar_position: 5
+sidebar_position: 7
 ---
 
 # Relances de paiement

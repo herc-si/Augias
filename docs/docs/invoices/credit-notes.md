@@ -1,7 +1,7 @@
 ---
 title: Avoirs
 description: Corriger une facture émise par un avoir, le régler par imputation ou par remboursement, et l'envoyer au client.
-sidebar_position: 8
+sidebar_position: 10
 ---
 
 # Avoirs

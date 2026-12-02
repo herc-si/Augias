@@ -1,7 +1,7 @@
 ---
 title: Document numbering
 description: Set the numbers of invoices, quotes and credit notes, and carry on the series of your previous software.
-sidebar_position: 10
+sidebar_position: 12
 ---
 
 # Document numbering

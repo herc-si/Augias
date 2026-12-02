@@ -1,7 +1,7 @@
 ---
 title: Credit notes
 description: Correct an issued invoice with a credit note, settle it by offset or refund, and send it to the client.
-sidebar_position: 8
+sidebar_position: 10
 ---
 
 # Credit notes
