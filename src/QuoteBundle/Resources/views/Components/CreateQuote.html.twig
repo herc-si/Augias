@@ -130,9 +130,10 @@
                     </div>
                 </div>
 
-                {# Right Column: Discount only (no dates for quotes) #}
+                {# Right Column: subject, how long the offer holds, discount #}
                 <div class="billing-details-right">
                     {{ form_row(form.subject) }}
+                    {{ form_row(form.due) }}
                     {{ form_row(form.discount) }}
                 </div>
             </div>

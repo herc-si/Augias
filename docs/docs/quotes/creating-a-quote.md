@@ -17,11 +17,13 @@ Indiquez à qui s'adresse le devis :
 
 Les contacts du client cochés sous `Envoyer le devis à :` recevront le devis par e-mail.
 
-## Numéro et objet
+## Numéro, objet et validité
 
 Le devis reçoit son numéro dès sa création. C'est le suivant dans la série des devis, `DEV-0001-2026` par défaut (voir [Numérotation des documents](../invoices/numbering.md)).
 
 L'`Objet` dit en quelques mots sur quoi porte le devis. Il s'affiche au-dessus des lignes.
+
+`Valable jusqu'au` fixe la durée de l'offre. Passé cette date, le client ne peut plus accepter le devis depuis son lien, et le PDF l'indique. Laissé vide, le devis reste valable jusqu'à la réponse du client. Pensez à accorder cette date avec vos conditions, si elles mentionnent une durée de validité.
 
 ## Lignes
 

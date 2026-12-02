@@ -40,6 +40,7 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -240,6 +241,16 @@ class QuoteType extends AbstractType
             'help' => 'form.field.subject_help',
             'required' => false,
             'attr' => ['maxlength' => 255],
+        ]);
+        // How long the offer holds: past it, the client can no longer accept
+        // the quote from its link (02/12/2026). Left empty, it holds until
+        // answered.
+        $builder->add('due', DateType::class, [
+            'widget' => 'single_text',
+            'label' => 'quote.valid_until',
+            'help' => 'quote.valid_until_help',
+            'required' => false,
+            'input' => 'datetime_immutable',
         ]);
         $builder->add('terms', TextareaType::class, ['label' => 'form.field.terms', 'required' => false, 'attr' => ['rows' => 4]]);
         $builder->add('notes', null, ['help' => 'billing.notes_help']);

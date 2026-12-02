@@ -29,6 +29,7 @@ use Augias\QuoteBundle\Form\Type\QuoteType;
 use Augias\SettingsBundle\SystemConfig;
 use Augias\TaxBundle\Service\TaxAvailability;
 use Brick\Math\BigDecimal;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Mockery as M;
 use Money\Currency;
@@ -59,6 +60,7 @@ final class QuoteTypeTest extends FormTestCase
             ],
             'lines' => [],
             'quoteId' => '10',
+            'due' => '2027-01-31',
             'notes' => $notes,
             'terms' => $terms,
             'total' => '0',
@@ -71,6 +73,8 @@ final class QuoteTypeTest extends FormTestCase
         $dto->clientMode = QuoteClientMode::Existing;
         $dto->client = $client;
         $dto->quoteId = '10';
+        // How long the offer holds, typed as a date (02/12/2026).
+        $dto->due = new DateTimeImmutable('2027-01-31');
         $dto->terms = $terms;
         $dto->notes = $notes;
 
