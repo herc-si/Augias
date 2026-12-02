@@ -97,6 +97,15 @@ class Bill implements Journalled
     #[ORM\Column(name: 'issue_date', type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $issueDate = null;
 
+    /**
+     * The day the bill reached the company: the day it was typed in, imported,
+     * or fetched from the e-invoicing platform. The purchase list is sorted on
+     * it. Nullable in the table only so the column could be added to existing
+     * rows; every new bill gets one in the constructor.
+     */
+    #[ORM\Column(name: 'received_date', type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $receivedDate = null;
+
     #[ORM\Column(name: 'due_date', type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $dueDate = null;
 
@@ -200,6 +209,7 @@ class Bill implements Journalled
         $this->payments = new ArrayCollection();
         $this->creditUses = new ArrayCollection();
         $this->creditOffsets = new ArrayCollection();
+        $this->receivedDate = new DateTimeImmutable('today');
     }
 
     public function getId(): ?Ulid
@@ -275,6 +285,18 @@ class Bill implements Journalled
     public function setIssueDate(?DateTimeImmutable $issueDate): self
     {
         $this->issueDate = $issueDate;
+
+        return $this;
+    }
+
+    public function getReceivedDate(): ?DateTimeImmutable
+    {
+        return $this->receivedDate;
+    }
+
+    public function setReceivedDate(?DateTimeImmutable $receivedDate): self
+    {
+        $this->receivedDate = $receivedDate;
 
         return $this;
     }

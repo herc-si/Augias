@@ -21,6 +21,8 @@ use Augias\CoreBundle\Enum\SupplyType;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceReceipt;
 use Augias\SettingsBundle\SystemConfig;
 use Brick\Math\BigInteger;
+use DateTimeImmutable;
+use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -75,6 +77,12 @@ final readonly class BillManager
             // for debits.
             ->setSupplyType($receipt->getSupplyType() ?? SupplyType::Services)
             ->setSupplierVatOnDebits($receipt->isSupplierVatOnDebits());
+
+        // Received the day the platform handed it over, not the day it is filed.
+        $fetched = $receipt->getCreated();
+        if ($fetched instanceof DateTimeInterface) {
+            $bill->setReceivedDate(new DateTimeImmutable($fetched->format('Y-m-d')));
+        }
 
         // Only for a company that deducts VAT at all — one in franchise en
         // base has no use for it, and is not asked for it on the form either.

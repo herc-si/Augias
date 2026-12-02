@@ -277,6 +277,7 @@ final class EntityNormalizer
             'supply_type' => $bill->getSupplyType()->value,
             'supplier_vat_on_debits' => $bill->isSupplierVatOnDebits(),
             'issue_date' => $this->date($bill->getIssueDate()),
+            'received_date' => $this->date($bill->getReceivedDate()),
             'due_date' => $this->date($bill->getDueDate()),
             'category' => $bill->getCategory() !== null ? ['id' => $bill->getCategory()->getId()?->toRfc4122(), 'name' => $bill->getCategory()->getName()] : null,
             'notes' => $bill->getNotes(),

@@ -129,6 +129,12 @@
                                 <span class="summary-value">{{ bill.issueDate|format_date('long') }}</span>
                             </div>
                         {% endif %}
+                        {% if bill.receivedDate %}
+                            <div class="summary-item">
+                                <span class="summary-label">{{ 'bill.form.received_date.label'|trans }}</span>
+                                <span class="summary-value">{{ bill.receivedDate|format_date('long') }}</span>
+                            </div>
+                        {% endif %}
                         {% if bill.dueDate %}
                             <div class="summary-item">
                                 <span class="summary-label">{{ 'bill.form.due_date.label'|trans }}</span>

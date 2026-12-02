@@ -79,6 +79,34 @@ final class BillManagerTest extends TestCase
     }
 
     /**
+     * Filed later, an e-invoice still counts as received the day the
+     * platform handed it over.
+     */
+    public function testCreateFromReceiptIsReceivedTheDayTheInvoiceWasFetched(): void
+    {
+        $company = new Company();
+        $receipt = new ElectronicInvoiceReceipt();
+        $receipt->setCompany($company)
+            ->setProvider('super_pdp')
+            ->setExternalReference('556')
+            ->setSellerName('Acme Supplies')
+            ->setTotalAmount(BigInteger::of(1000))
+            ->setCurrencyCode('EUR')
+            ->setCreated(new DateTimeImmutable('2026-11-03 16:42:00'));
+
+        $clientRepository = M::mock(ClientRepository::class);
+        $clientRepository->shouldReceive('findOneByName')->andReturnNull();
+
+        $entityManager = M::mock(EntityManagerInterface::class);
+        $entityManager->shouldReceive('persist');
+        $entityManager->shouldReceive('flush');
+
+        $bill = new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository), $this->systemConfig())->createFromReceipt($receipt);
+
+        self::assertEquals(new DateTimeImmutable('2026-11-03'), $bill->getReceivedDate());
+    }
+
+    /**
      * What the e-invoice says about its VAT is not typed again: the amount,
      * goods or services, and the supplier's option for debits decide when the
      * bill's VAT is deductible.

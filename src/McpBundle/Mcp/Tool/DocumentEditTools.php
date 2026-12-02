@@ -218,12 +218,12 @@ final readonly class DocumentEditTools
      * Change a purchase not paid yet. Only the keys given are changed.
      *
      * @param string               $bill_id Purchase ULID
-     * @param array<string, mixed> $changes Any of: bill_number, issue_date, due_date (ISO-8601 or null), total_amount, tax_amount
+     * @param array<string, mixed> $changes Any of: bill_number, issue_date, due_date, received_date (ISO-8601 or null), total_amount, tax_amount
      *                                      (minor unit), supply_type, supplier_vat_on_debits, category_id, notes, supplier_id
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'update_bill', description: 'Change a purchase that is not paid: changes is an object with any of bill_number, issue_date, due_date, total_amount, tax_amount (minor unit), supply_type, supplier_vat_on_debits, category_id, notes, supplier_id.')]
+    #[McpTool(name: 'update_bill', description: 'Change a purchase that is not paid: changes is an object with any of bill_number, issue_date, due_date, received_date, total_amount, tax_amount (minor unit), supply_type, supplier_vat_on_debits, category_id, notes, supplier_id.')]
     #[McpScopeRequired(McpScope::Write)]
     public function updateBill(string $bill_id, #[Schema(type: 'object', additionalProperties: true)] array $changes): array
     {
@@ -242,6 +242,7 @@ final readonly class DocumentEditTools
                 'bill_number' => $bill->setBillNumber($value === null ? null : (string) $value),
                 'issue_date' => $bill->setIssueDate($this->editor->date($value, 'issue_date')),
                 'due_date' => $bill->setDueDate($this->editor->date($value, 'due_date')),
+                'received_date' => $bill->setReceivedDate($this->editor->date($value, 'received_date') ?? throw new ToolCallException('received_date cannot be empty.')),
                 'notes' => $bill->setNotes($value === null ? null : (string) $value),
                 'total_amount' => $bill->setTotalAmount($this->amount($value, 'total_amount') ?? throw new ToolCallException('total_amount cannot be empty.')),
                 'tax_amount' => $vatExempt && $value !== null && $value !== 0 && $value !== '0'
@@ -251,7 +252,7 @@ final readonly class DocumentEditTools
                 'supplier_vat_on_debits' => $bill->setSupplierVatOnDebits((bool) $value),
                 'category_id' => $bill->setCategory($this->purchaseCategory($value)),
                 'supplier_id' => $bill->setSupplier($this->supplier($value)),
-                default => throw new ToolCallException(sprintf('Unknown field "%s". Accepted: bill_number, issue_date, due_date, total_amount, tax_amount, supply_type, supplier_vat_on_debits, category_id, notes, supplier_id.', (string) $key)),
+                default => throw new ToolCallException(sprintf('Unknown field "%s". Accepted: bill_number, issue_date, due_date, received_date, total_amount, tax_amount, supply_type, supplier_vat_on_debits, category_id, notes, supplier_id.', (string) $key)),
             };
         }
 

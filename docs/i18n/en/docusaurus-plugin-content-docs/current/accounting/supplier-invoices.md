@@ -29,6 +29,15 @@ A PDF without embedded data, such as a scan or a photo of a receipt, cannot be r
 
 Fill in the form: the supplier (pick one or type a new name), the invoice number and dates, the total and, if you charge VAT, the VAT amount and whether it is goods or services.
 
+## Received date
+
+Every bill carries a `Received on` date: the day it reached you. The purchase list is sorted on it, newest first. Click another column's header to sort it differently.
+
+- A bill typed in or imported from Factur-X takes today's date. Change it on the form if the invoice arrived earlier.
+- A bill received through the electronic invoicing platform takes the day Augias received it.
+
+The received date changes neither the issue date nor when the VAT is deducted.
+
 ## Supplier credit notes
 
 A credit note from your supplier cancels all or part of a purchase. It is recorded like an invoice, with the `Kind` `Credit note`, and shows in the same list.
