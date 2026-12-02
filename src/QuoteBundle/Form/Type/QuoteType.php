@@ -83,7 +83,6 @@ class QuoteType extends AbstractType
                 'expanded' => true,
                 'label' => false,
                 'choice_label' => static fn (QuoteClientMode $mode): string => 'client_mode.' . $mode->value,
-                'choice_attr' => fn () => ['data-action' => 'live#$render'],
             ]
         );
 

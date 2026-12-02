@@ -50,7 +50,11 @@
                             {# Existing client selection (autocomplete or info card) #}
                             <div{{ form.client is defined and form.client.vars.data is not empty ? ' class="d-none"' }}>
                                 {% if form.client is defined %}
-                                    {{ form_row(form.client, {attr: {'data-action': 'live#$render'}}) }}
+                                    {# No data-action="live#$render" here: it fires before the change
+                                     # reaches the model, so the re-render is sent without the client and its
+                                     # answer empties the picker (01/12/2026).
+                                     # The form's data-model already re-renders on change. -#}
+                                    {{ form_row(form.client) }}
                                 {% endif %}
                             </div>
                             {% if form.client is defined and form.client.vars.data %}
