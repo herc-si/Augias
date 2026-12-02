@@ -81,6 +81,9 @@ notification:
     constraint:
         transport_setting:
             unique_name: 'The name is already in use'
+payment:
+    paid_date:
+        future: 'The payment date cannot be in the future.'
 quote:
     lines:
         min: 'You need to add at least 1 line to the Quote'

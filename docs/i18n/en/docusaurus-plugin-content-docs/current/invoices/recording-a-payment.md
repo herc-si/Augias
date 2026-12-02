@@ -14,10 +14,11 @@ When a client pays you by bank transfer, cheque or cash, record the payment on t
 2. Click `Pay Now`.
 3. Choose the payment method: `Cash` and `Bank transfer` exist from the moment the company is created.
 4. Enter the `Payment Amount`. It is filled in with the balance: for a part payment, enter the amount received.
-5. If needed, add a `Reference` (cheque number, transfer label) and `Notes`, seen only by you.
-6. Confirm.
+5. Set `Paid on`: the day the money came in, today by default. It is the date your books record, and it cannot be in the future.
+6. If needed, add a `Reference` (cheque number, transfer label) and `Notes`, seen only by you.
+7. Confirm.
 
-The payment is dated the day you record it. After a part payment, the invoice stays **Pending** with the remaining balance; record the rest the same way.
+After a part payment, the invoice stays **Pending** with the remaining balance; record the rest the same way.
 
 :::info
 The amount cannot exceed the invoice's balance. An overpayment is handled as [client credit](../managing-clients/client-credit.md).

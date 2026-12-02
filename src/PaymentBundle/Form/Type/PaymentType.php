@@ -15,12 +15,14 @@ namespace Augias\PaymentBundle\Form\Type;
 
 use Augias\PaymentBundle\Entity\PaymentMethod;
 use Brick\Math\BigNumber;
+use DateTimeImmutable;
 use Doctrine\Persistence\ManagerRegistry;
 use Money\Currency;
 use Override;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\MoneyType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -31,7 +33,7 @@ use Symfony\UX\StimulusBundle\Helper\StimulusHelper;
 
 /**
  * @see \Augias\PaymentBundle\Tests\Form\Type\PaymentTypeTest
- * @extends AbstractType<array{payment_method: mixed, amount: string, capture_online: bool, reference: mixed, notes: string}>
+ * @extends AbstractType<array{payment_method: mixed, amount: string, capture_online: bool, paid_date: DateTimeImmutable, reference: mixed, notes: string}>
  */
 class PaymentType extends AbstractType
 {
@@ -92,6 +94,19 @@ class PaymentType extends AbstractType
 
             $builder->add('capture_online', CheckboxType::class, [
                 'label' => 'form.field.capture_online', 'data' => true, 'row_attr' => $attributes->toArray()]);
+            // The day the money came in, which is the date the books record:
+            // a transfer received last week is entered today. Not asked of a
+            // client paying online, whose payment completes as it happens.
+            $builder->add('paid_date', DateType::class, [
+                'label' => 'payment.paid_date.label',
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+                'data' => new DateTimeImmutable('today'),
+                'constraints' => [
+                    new Assert\NotBlank(),
+                    new Assert\LessThanOrEqual('today', message: 'payment.paid_date.future'),
+                ],
+            ]);
             $builder->add('reference', null, [
                 'label' => 'form.field.reference', 'required' => false]);
             $builder->add('notes', TextareaType::class, [

@@ -322,6 +322,16 @@
                                 <small class="form-text text-muted">{{ 'payment.amount.help'|trans }}</small>
                             </div>
 
+                            {# The day the money came in: the date the books record #}
+                            {% if form.paid_date is defined %}
+                                <div class="mb-4">
+                                    {{ form_label(form.paid_date, null, {label_attr: {class: 'form-label required'}}) }}
+                                    {{ form_widget(form.paid_date, {attr: {class: 'form-control'}}) }}
+                                    {{ form_errors(form.paid_date) }}
+                                    <small class="form-text text-muted">{{ 'payment.paid_date.help'|trans }}</small>
+                                </div>
+                            {% endif %}
+
                             {% if form.capture_online is defined %}
                                 {# Capture Online Toggle #}
                                 <div class="mb-4" {{ stimulus_target('payment-method-select', 'captureOnline') }}>

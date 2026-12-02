@@ -81,6 +81,9 @@ notification:
     constraint:
         transport_setting:
             unique_name: 'Ce nom est déjà utilisé'
+payment:
+    paid_date:
+        future: 'La date de paiement ne peut pas être dans le futur.'
 quote:
     lines:
         min: 'Vous devez ajouter au moins 1 ligne au devis'
