@@ -20,11 +20,21 @@ use Augias\CoreBundle\Test\LiveComponentTest;
 use Augias\QuoteBundle\DTO\QuoteFormDTO;
 use Augias\QuoteBundle\Entity\Line;
 use Augias\QuoteBundle\Twig\Components\CreateQuote;
+use Augias\SettingsBundle\SystemConfig;
 use Augias\TaxBundle\Entity\Tax;
 use Brick\Math\Exception\MathException;
 
 final class CreateQuoteTest extends LiveComponentTest
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Without the year: a snapshot holding DEV-0001-2026 would fail on
+        // the first of January.
+        self::getContainer()->get(SystemConfig::class)->set('quote/id_generation/id_suffix', '');
+    }
+
     public function testCreateQuote(): void
     {
         $dto = new QuoteFormDTO();

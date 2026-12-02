@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\QuoteBundle\Config;
 
 use Augias\CoreBundle\Billing\TermsDocument;
+use Augias\CoreBundle\Config\NumberingConfig;
 use Augias\CoreBundle\Form\Type\BillingIdConfigurationType;
 use Augias\SettingsBundle\Config\ProviderInterface;
 use Augias\SettingsBundle\DTO\Config;
@@ -40,8 +41,13 @@ final class ConfigProvider implements ProviderInterface
             new Config('quote/bcc_address', null, 'quote.settings.bcc_address.description', EmailType::class),
             new Config('quote/email_subject', null, 'quote.settings.email_subject.description', TextType::class),
             new Config('quote/id_generation/strategy', 'auto_increment', '', BillingIdConfigurationType::class),
-            new Config('quote/id_generation/id_prefix', '', 'quote.settings.id_generation.id_prefix.description', TextType::class),
-            new Config('quote/id_generation/id_suffix', '', 'quote.settings.id_generation.id_suffix.description', TextType::class),
+            // Given a prefix and the year like invoices and credit notes, so
+            // that a quote number never reads like an invoice one. Only for
+            // companies created from now on: those that exist keep what they
+            // have, since a new prefix would start their series again at 1.
+            new Config('quote/id_generation/id_prefix', 'DEV-', 'quote.settings.id_generation.id_prefix.description', TextType::class),
+            new Config('quote/id_generation/id_suffix', '-{year}', 'quote.settings.id_generation.id_suffix.description', TextType::class),
+            ...NumberingConfig::forSeries('quote'),
             // What a new quote opens with, worded for a business or for a private
             // individual: suggested in the company's language, the company's to change.
             ...$this->defaultTerms(TermsDocument::Quote, $data['locale'] ?? null),

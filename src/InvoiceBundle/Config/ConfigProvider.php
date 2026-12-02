@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\InvoiceBundle\Config;
 
 use Augias\CoreBundle\Billing\TermsDocument;
+use Augias\CoreBundle\Config\NumberingConfig;
 use Augias\CoreBundle\Form\Type\BillingIdConfigurationType;
 use Augias\SaasBundle\Feature\Feature;
 use Augias\SettingsBundle\Config\ProviderInterface;
@@ -57,6 +58,7 @@ final class ConfigProvider implements ProviderInterface
             // would still read 2026 next January. {year} is resolved every time
             // an id is generated.
             new Config('invoice/id_generation/id_suffix', '-{year}', 'invoice.settings.id_generation.id_suffix.description', TextType::class),
+            ...NumberingConfig::forSeries('invoice'),
             // What a new invoice opens with, worded for a business or for a private
             // individual: suggested in the company's language, the company's to change.
             ...$this->defaultTerms(TermsDocument::Invoice, $data['locale'] ?? null),
@@ -67,6 +69,7 @@ final class ConfigProvider implements ProviderInterface
             new Config('credit_note/id_generation/strategy', 'auto_increment', '', BillingIdConfigurationType::class, ['sequential_only' => true]),
             new Config('credit_note/id_generation/id_prefix', 'AV-', 'credit_note.settings.id_generation.id_prefix.description', TextType::class),
             new Config('credit_note/id_generation/id_suffix', '-{year}', 'credit_note.settings.id_generation.id_suffix.description', TextType::class),
+            ...NumberingConfig::forSeries('credit_note'),
             // How a credit note's amount comes back: one text, whoever the client.
             new Config(
                 TermsDocument::CreditNote->settingKey(),

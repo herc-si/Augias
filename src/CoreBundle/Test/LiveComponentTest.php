@@ -120,7 +120,7 @@ abstract class LiveComponentTest extends KernelTestCase
      */
     protected function replaceNumberingYear(string $content): string
     {
-        return (string) preg_replace('#(<code[^>]*>[^<]*?)\d{4}#', '$1YEAR', $content);
+        return (string) preg_replace('#(<code[^>]*>[^<]*?)\b20\d{2}\b#', '$1YEAR', $content);
     }
 
     protected function replaceChecksum(string $content): string

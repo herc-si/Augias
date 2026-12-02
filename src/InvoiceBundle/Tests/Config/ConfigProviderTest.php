@@ -16,7 +16,9 @@ namespace Augias\InvoiceBundle\Tests\Config;
 use Augias\CoreBundle\Generator\BillingIdGenerator;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\InvoiceBundle\Config\ConfigProvider;
+use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\Invoice;
+use Augias\QuoteBundle\Entity\Quote;
 use Augias\SettingsBundle\SystemConfig;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -38,7 +40,7 @@ final class ConfigProviderTest extends KernelTestCase
         $year = new DateTimeImmutable()->format('Y');
 
         self::assertSame(
-            'FACT-1-' . $year,
+            'FACT-0001-' . $year,
             self::getContainer()->get(BillingIdGenerator::class)->generate(new Invoice(), ['field' => 'invoiceId']),
         );
     }
@@ -54,13 +56,26 @@ final class ConfigProviderTest extends KernelTestCase
     }
 
     /**
-     * Quotes are left numbered as they were.
+     * Quotes are given a prefix of their own, so a quote number never reads
+     * like an invoice one.
      */
-    public function testQuoteNumberingIsUnchanged(): void
+    public function testANewCompanyNumbersItsQuotesDevAndTheYear(): void
     {
-        $config = self::getContainer()->get(SystemConfig::class);
+        $year = new DateTimeImmutable()->format('Y');
 
-        self::assertSame('', $config->get('quote/id_generation/id_prefix'));
-        self::assertSame('', $config->get('quote/id_generation/id_suffix'));
+        self::assertSame(
+            'DEV-0001-' . $year,
+            self::getContainer()->get(BillingIdGenerator::class)->generate(new Quote(), ['field' => 'quoteId']),
+        );
+    }
+
+    public function testANewCompanyNumbersItsCreditNotesAvAndTheYear(): void
+    {
+        $year = new DateTimeImmutable()->format('Y');
+
+        self::assertSame(
+            'AV-0001-' . $year,
+            self::getContainer()->get(BillingIdGenerator::class)->generate(new CreditNote(), ['field' => 'creditNoteId']),
+        );
     }
 }

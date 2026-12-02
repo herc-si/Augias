@@ -4619,13 +4619,21 @@ settings:
         general:
             title: 'Paramètres généraux'
         numbering:
+            digits: 'Nombre de chiffres'
+            digits_help: 'Le numéro est complété par des zéros : avec 4, le premier numéro s''écrit 0001. Laissez 1 pour ne pas ajouter de zéros.'
             example: 'Exemple :'
+            first_number: 'Premier numéro'
+            first_number_help: 'Pour continuer la numérotation de votre ancien logiciel : si votre dernier numéro était 142, indiquez 143. Pris en compte tant qu''aucun document de ce type n''est numéroté.'
+            first_number_locked: 'La suite a commencé : le dernier numéro émis est le %last%, le prochain le suit. La loi impose une suite continue, sans retour en arrière ni trou.'
             prefix: 'Préfixe de l''identifiant'
-            prefix_help: 'Ajouté avant le numéro. Ex. « FACT- » donne FACT-001'
+            prefix_help: 'Ajouté avant le numéro. Ex. « FACT- » donne FACT-0001'
             strategy: 'Stratégie de numérotation'
             suffix: 'Suffixe de l''identifiant'
             suffix_help: 'Ajouté après le numéro. Utilisez {year} pour l''année en cours, comme « -{year} »'
             title: 'Schéma de numérotation'
+            yearly_reset: 'Repartir à 1 chaque année'
+            yearly_reset_help: 'Le 1er janvier, la numérotation reprend à 1 : FACT-0001-2027 suit FACT-0143-2026. Décoché, le numéro continue d''une année à l''autre. Il faut {year} dans le préfixe ou le suffixe.'
+            yearly_reset_needs_year: 'Ajoutez {year} au préfixe ou au suffixe pour repartir à 1 chaque année : sans l''année, deux documents porteraient le même numéro. En attendant, la numérotation continue.'
         reminder:
             enable: 'Activer les rappels automatiques'
             enable_help: 'Une fois activés, les rappels de paiement seront envoyés automatiquement selon le calendrier ci-dessous.'

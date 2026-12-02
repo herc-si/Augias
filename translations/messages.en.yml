@@ -4619,13 +4619,21 @@ settings:
         general:
             title: 'General Settings'
         numbering:
+            digits: 'Number of digits'
+            digits_help: 'The number is padded with zeros: with 4, the first number reads 0001. Leave 1 to add no zeros.'
             example: 'Example:'
+            first_number: 'First number'
+            first_number_help: 'To carry on the numbering of your previous software: if your last number was 142, enter 143. Used as long as no document of this type has been numbered.'
+            first_number_locked: 'The series has begun: the last number issued is %last%, the next one follows it. The law requires one continuous series, never going back and with no gap.'
             prefix: 'ID Prefix'
-            prefix_help: 'Added before the number. E.g., "INV-" results in INV-001'
+            prefix_help: 'Added before the number. E.g., "INV-" results in INV-0001'
             strategy: 'Numbering Strategy'
             suffix: 'ID Suffix'
             suffix_help: 'Added after the number. Use {year} for the current year, as in "-{year}"'
             title: 'Numbering Scheme'
+            yearly_reset: 'Start again at 1 every year'
+            yearly_reset_help: 'On 1 January, numbering starts again at 1: FACT-0001-2027 follows FACT-0143-2026. Unticked, the number carries on from one year to the next. Needs {year} in the prefix or the suffix.'
+            yearly_reset_needs_year: 'Add {year} to the prefix or the suffix to start again at 1 every year: without the year, two documents would have the same number. Until then, numbering carries on.'
         reminder:
             enable: 'Enable Automatic Reminders'
             enable_help: 'When enabled, payment reminders will be sent automatically based on the schedule below.'

@@ -15,8 +15,10 @@ namespace Augias\CoreBundle\Tests\Generator;
 
 use Augias\CoreBundle\Generator\BillingIdGenerator;
 use Augias\CoreBundle\Generator\BillingIdGenerator\IdGeneratorInterface;
+use Augias\CoreBundle\Generator\BillingIdGenerator\RandomNumberGenerator;
 use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\Invoice;
+use Augias\QuoteBundle\Entity\Quote;
 use Augias\SettingsBundle\SystemConfig;
 use DateTimeImmutable;
 use JsonException;
@@ -52,7 +54,7 @@ final class BillingIdGeneratorTest extends TestCase
 
         $systemConfig = $this->createMock(SystemConfig::class);
 
-        $systemConfig->expects(self::exactly(3))
+        $systemConfig->expects(self::exactly(6))
             ->method('get')
             ->willReturnMap([
                 ['invoice/id_generation/strategy', 'auto_increment'],
@@ -97,7 +99,7 @@ final class BillingIdGeneratorTest extends TestCase
 
         $systemConfig = $this->createMock(SystemConfig::class);
 
-        $systemConfig->expects(self::exactly(2))
+        $systemConfig->expects(self::exactly(5))
             ->method('get')
             ->willReturnMap([
                 ['invoice/id_generation/id_prefix', ''],
@@ -136,7 +138,7 @@ final class BillingIdGeneratorTest extends TestCase
 
         $systemConfig = $this->createMock(SystemConfig::class);
 
-        $systemConfig->expects(self::exactly(3))
+        $systemConfig->expects(self::exactly(6))
             ->method('get')
             ->willReturnMap([
                 ['invoice/id_generation/strategy', null, 'auto_increment'],
@@ -191,12 +193,13 @@ final class BillingIdGeneratorTest extends TestCase
     }
 
     /**
-     * The auto-increment strategy finds the previous number by cutting the
-     * prefix and suffix off by length, so it has to be handed the resolved
-     * affixes — `-{year}` is seven characters and `-2026` is five, and the
-     * wrong one would slice the number itself.
+     * The auto-increment strategy finds the previous number by matching the
+     * documents against the prefix and suffix, `{year}` standing for any year:
+     * handed `-2026`, it would not see last year's invoices in January and
+     * would start the series again at 1. The number itself carries the
+     * resolved year.
      */
-    public function testTheStrategyIsGivenTheResolvedAffixes(): void
+    public function testTheStrategyIsGivenTheAffixesAsSet(): void
     {
         $autoIncrementGenerator = $this->createMock(IdGeneratorInterface::class);
         $year = new DateTimeImmutable()->format('Y');
@@ -206,7 +209,7 @@ final class BillingIdGeneratorTest extends TestCase
             ->with(
                 self::isInstanceOf(Invoice::class),
                 self::callback(static fn (array $options): bool => $options['prefix'] === 'FACT-'
-                    && $options['suffix'] === '-' . $year),
+                    && $options['suffix'] === '-{year}'),
             )
             ->willReturn('10');
 
@@ -224,7 +227,7 @@ final class BillingIdGeneratorTest extends TestCase
             $systemConfig,
         );
 
-        $generator->generate(new Invoice());
+        self::assertSame('FACT-10-' . $year, $generator->generate(new Invoice()));
     }
 
     /**
@@ -246,7 +249,7 @@ final class BillingIdGeneratorTest extends TestCase
             ->with(
                 self::isInstanceOf(CreditNote::class),
                 self::callback(static fn (array $options): bool => 'AV-' === $options['prefix']
-                    && '-' . $year === $options['suffix']),
+                    && '-{year}' === $options['suffix']),
             )
             ->willReturn('7');
 
@@ -265,5 +268,58 @@ final class BillingIdGeneratorTest extends TestCase
         );
 
         self::assertSame('AV-7-' . $year, $generator->generate(new CreditNote()));
+    }
+
+    /**
+     * Each series carries its own first number and width, handed to the
+     * strategy that knows what to do with them.
+     *
+     * @throws ContainerExceptionInterface
+     */
+    public function testTheFirstNumberAndDigitsOfTheSeriesAreHandedOver(): void
+    {
+        $autoIncrementGenerator = $this->createMock(IdGeneratorInterface::class);
+
+        $autoIncrementGenerator->expects(self::once())
+            ->method('generate')
+            ->with(
+                self::isInstanceOf(Quote::class),
+                self::callback(static fn (array $options): bool => '143' === $options['first_number']
+                    && '4' === $options['digits']),
+            )
+            ->willReturn('0143');
+
+        $systemConfig = $this->createStub(SystemConfig::class);
+
+        $systemConfig->method('get')
+            ->willReturnMap([
+                ['quote/id_generation/strategy', null, 'auto_increment'],
+                ['quote/id_generation/id_prefix', null, 'DEV-'],
+                ['quote/id_generation/id_suffix', null, ''],
+                ['quote/id_generation/first_number', null, '143'],
+                ['quote/id_generation/digits', null, '4'],
+            ]);
+
+        $generator = new BillingIdGenerator(
+            new ServiceLocator(['auto_increment' => static fn () => $autoIncrementGenerator]),
+            $systemConfig,
+        );
+
+        self::assertSame('DEV-0143', $generator->generate(new Quote()));
+    }
+
+    /**
+     * Random numbers, uuids and the like have no next number to show.
+     *
+     * @throws ContainerExceptionInterface
+     */
+    public function testThePreviewHasNoNextNumberForANonSequentialStrategy(): void
+    {
+        $generator = new BillingIdGenerator(
+            new ServiceLocator(['random_number' => static fn () => new RandomNumberGenerator()]),
+            $this->createStub(SystemConfig::class),
+        );
+
+        self::assertSame(['next' => null, 'last' => null, 'reset_needs_year' => false], $generator->preview('invoice', 'random_number', 'FACT-', '', '1', '4'));
     }
 }

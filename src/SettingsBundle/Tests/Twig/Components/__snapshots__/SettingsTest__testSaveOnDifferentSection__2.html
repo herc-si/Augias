@@ -1,5 +1,5 @@
 <html><body>
-<div class="settings-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="Settings" data-live-url-value="/_components/Settings" data-live-query-mapping-value='{"section":{"name":"section"}}' data-live-props-value='{"section":"invoice","formName":"settings","settings":{"watermark":"1","electronic_invoicing_enabled":null,"bcc_address":"","email_subject":"invoice subject","id_generation":{"strategy":"random_number","id_prefix":"FACT-","id_suffix":"-{year}"},"default_terms":{"business":"Payment due within 30 days of the invoice date.\nNo discount for early payment.\nLate payment penalties are due without reminder, at three times the legal interest rate in force.\nFixed compensation for recovery costs: \u20ac40 (French Commercial Code, art. L441-10 and D441-5).","individual":"Payment due within 30 days of the invoice date.\nInterest at the legal rate may be claimed on late payment after formal notice."},"reminder":{"enabled":"1","pre_due_enabled":"1","pre_due_days":"3"},"_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
+<div class="settings-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="Settings" data-live-url-value="/_components/Settings" data-live-query-mapping-value='{"section":{"name":"section"}}' data-live-props-value='{"section":"invoice","formName":"settings","settings":{"watermark":"1","electronic_invoicing_enabled":null,"bcc_address":"","email_subject":"invoice subject","id_generation":{"strategy":"random_number","id_prefix":"FACT-","id_suffix":"-{year}","first_number":"1","digits":"4","yearly_reset":null},"default_terms":{"business":"Payment due within 30 days of the invoice date.\nNo discount for early payment.\nLate payment penalties are due without reminder, at three times the legal interest rate in force.\nFixed compensation for recovery costs: \u20ac40 (French Commercial Code, art. L441-10 and D441-5).","individual":"Payment due within 30 days of the invoice date.\nInterest at the legal rate may be claimed on late payment after formal notice."},"reminder":{"enabled":"1","pre_due_enabled":"1","pre_due_days":"3"},"_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
         <ul class="nav nav-underline mb-4" role="tablist">
                                 <li class="nav-item">
                 <a href="/settings?section=system" class="nav-link">
@@ -191,10 +191,10 @@
                         <p class="text-muted small mb-3">
                             Configure how Invoice numbers are generated.
                         </p>
-                        <div class="row g-3">
+                                                <div class="row g-3">
                                                             <div class="col-12">
                                                     <div class="mb-3">    
-            <label class="control-label form-label" for="settings_id_generation_strategy">Numbering Strategy</label><select id="settings_id_generation_strategy" name="settings[id_generation][strategy]" data-controller="symfony--ux-autocomplete--autocomplete" data-symfony--ux-autocomplete--autocomplete-max-results-value="10" data-symfony--ux-autocomplete--autocomplete-loading-more-text-value="Loading more results..." data-symfony--ux-autocomplete--autocomplete-no-results-found-text-value="No results found" data-symfony--ux-autocomplete--autocomplete-no-more-results-text-value="No more results" data-symfony--ux-autocomplete--autocomplete-create-option-text-value="Add %placeholder%..." data-symfony--ux-autocomplete--autocomplete-preload-value="focus" aria-describedby="settings_id_generation_strategy_help" class="form-select"><option value=""></option>
+            <label class="control-label form-label" for="settings_id_generation_strategy">Numbering Strategy</label><select id="settings_id_generation_strategy" name="settings[id_generation][strategy]" data-controller="symfony--ux-autocomplete--autocomplete" data-symfony--ux-autocomplete--autocomplete-max-results-value="10" data-symfony--ux-autocomplete--autocomplete-loading-more-text-value="Loading more results..." data-symfony--ux-autocomplete--autocomplete-no-results-found-text-value="No results found" data-symfony--ux-autocomplete--autocomplete-no-more-results-text-value="No more results" data-symfony--ux-autocomplete--autocomplete-create-option-text-value="Add %placeholder%..." data-symfony--ux-autocomplete--autocomplete-preload-value="focus" data-model="on(change)|settings[id_generation][strategy]" aria-describedby="settings_id_generation_strategy_help" class="form-select"><option value=""></option>
 <option value="auto_increment">Auto Increment</option>
 <option value="random_number" selected>Random Number</option>
 <option value="timestamp">Timestamp</option>
@@ -205,24 +205,47 @@
                                 </div>
                                                                                         <div class="col-md-6">
                                                     <div class="mb-3">    
-            <label class="control-label form-label" for="settings_id_generation_id_prefix">ID Prefix</label><input type="text" id="settings_id_generation_id_prefix" name="settings[id_generation][id_prefix]" placeholder="INV-" aria-describedby="settings_id_generation_id_prefix_help" class="form-control" value="FACT-"><div class="form-text text-muted mb-0" id="settings_id_generation_id_prefix_help">Added before the number. E.g., "INV-" results in INV-001</div>
+            <label class="control-label form-label" for="settings_id_generation_id_prefix">ID Prefix</label><input type="text" id="settings_id_generation_id_prefix" name="settings[id_generation][id_prefix]" placeholder="FACT-" data-model="on(change)|settings[id_generation][id_prefix]" aria-describedby="settings_id_generation_id_prefix_help" class="form-control" value="FACT-"><div class="form-text text-muted mb-0" id="settings_id_generation_id_prefix_help">Added before the number. E.g., "INV-" results in INV-0001</div>
 </div>
     
                                 </div>
                                                                                         <div class="col-md-6">
                                                     <div class="mb-3">    
-            <label class="control-label form-label" for="settings_id_generation_id_suffix">ID Suffix</label><input type="text" id="settings_id_generation_id_suffix" name="settings[id_generation][id_suffix]" placeholder="-{year}" aria-describedby="settings_id_generation_id_suffix_help" class="form-control" value="-{year}"><div class="form-text text-muted mb-0" id="settings_id_generation_id_suffix_help">Added after the number. Use {year} for the current year, as in "-{year}"</div>
+            <label class="control-label form-label" for="settings_id_generation_id_suffix">ID Suffix</label><input type="text" id="settings_id_generation_id_suffix" name="settings[id_generation][id_suffix]" placeholder="-{year}" data-model="on(change)|settings[id_generation][id_suffix]" aria-describedby="settings_id_generation_id_suffix_help" class="form-control" value="-{year}"><div class="form-text text-muted mb-0" id="settings_id_generation_id_suffix_help">Added after the number. Use {year} for the current year, as in "-{year}"</div>
 </div>
     
                                 </div>
+                                                                                                                                                <div class="col-md-6">
+                                                                                        <div class="mb-3">    
+            <label class="control-label form-label" for="settings_id_generation_first_number">First number</label><input type="number" id="settings_id_generation_first_number" name="settings[id_generation][first_number]" min="1" data-model="on(change)|settings[id_generation][first_number]" aria-describedby="settings_id_generation_first_number_help" class="form-control" value="1"><div class="form-text text-muted mb-0" id="settings_id_generation_first_number_help">To carry on the numbering of your previous software: if your last number was 142, enter 143. Used as long as no document of this type has been numbered.</div>
+</div>
+    
+                                </div>
+                                                                                        <div class="col-md-6">
+                                                    <div class="mb-3">    
+            <label class="control-label form-label" for="settings_id_generation_digits">Number of digits</label><input type="number" id="settings_id_generation_digits" name="settings[id_generation][digits]" max="10" min="1" data-model="on(change)|settings[id_generation][digits]" aria-describedby="settings_id_generation_digits_help" class="form-control" value="4"><div class="form-text text-muted mb-0" id="settings_id_generation_digits_help">The number is padded with zeros: with 4, the first number reads 0001. Leave 1 to add no zeros.</div>
+</div>
+    
+                                </div>
+                                                                                        <div class="col-12">
+                                                                                                                        <div class="form-switch-field">
+            <div class="form-switch-wrapper"><div class="form-check form-switch">
+<input type="checkbox" id="settings_id_generation_yearly_reset" name="settings[id_generation][yearly_reset]" data-model="on(change)|settings[id_generation][yearly_reset]" aria-describedby="settings_id_generation_yearly_reset_help" class="form-check-input" value="1">
+        <label class="form-check-label checkbox-switch" for="settings_id_generation_yearly_reset">Start again at 1 every year</label>
+</div></div>
+<div class="form-text text-muted mb-0" id="settings_id_generation_yearly_reset_help">On 1 January, numbering starts again at 1: FACT-0001-2027 follows FACT-0143-2026. Unticked, the number carries on from one year to the next. Needs {year} in the prefix or the suffix.</div>
+</div>
+    
+    
+                                                                    </div>
                                                     </div>
 
                                                 <div class="mt-3 p-3 bg-light rounded-3">
                             <div class="d-flex align-items-center gap-2">
                                 <span class="text-muted small">Example:</span>
-                                <code class="fs-6">
-                                                                                                                                                                                    FACT-001-YEAR
-                                </code>
+                                <code class="fs-6" data-test="numbering-next">
+                                                                                                                                                            FACT-&acirc;&#128;&brvbar;-YEAR
+                                                                    </code>
                             </div>
                         </div>
                     </div>
