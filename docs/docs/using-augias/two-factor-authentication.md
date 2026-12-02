@@ -8,6 +8,10 @@ sidebar_position: 2
 
 L'authentification à deux facteurs ajoute une seconde vérification après le mot de passe. Même si quelqu'un connaît votre mot de passe, il lui faut encore votre téléphone ou votre messagerie pour se connecter.
 
+:::info Sur le service hébergé
+L'application d'authentification y est obligatoire : la mise en route vous la fait configurer, et vous pouvez ensuite la reconfigurer, pas la retirer. Un appareil marqué de confiance ne vous redemande le code que tous les 30 jours. Le code par e-mail n'y est pas demandé à la connexion et ne la remplace pas, car une messagerie piratée donnerait à la fois le lien de réinitialisation du mot de passe et le code.
+:::
+
 ## Ouvrir les réglages
 
 Dans le menu latéral, cliquez sur votre nom ou votre avatar pour ouvrir le menu du profil, puis choisissez `Authentification à deux facteurs`. L'adresse directe est `/profile/2fa`.

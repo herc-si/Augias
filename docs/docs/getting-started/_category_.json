@@ -1,0 +1,10 @@
+{
+  "label": "🚀 Bien démarrer",
+  "position": 2,
+  "link": {
+    "type": "generated-index",
+    "title": "Bien démarrer",
+    "description": "Créer votre compte sur le service hébergé et gérer votre abonnement.",
+    "slug": "/category/getting-started"
+  }
+}

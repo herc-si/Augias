@@ -7,44 +7,34 @@ slug: /intro
 
 # Documentation Augias
 
-Augias est un logiciel de facturation libre, complet et simple à prendre en main, pensé pour alléger votre facturation et la gestion financière de votre activité.
+Augias est un logiciel de facturation pour les indépendants et les petites entreprises : devis, factures, facturation électronique et comptabilité au même endroit.
 
-Que vous soyez indépendant, dirigeant d'une petite entreprise ou en charge de la facturation d'une structure plus grande, Augias vous offre une plateforme fiable qui s'adapte à vos besoins.
+Vous pouvez l'utiliser de deux façons :
 
-## Fonctionnalités principales
-
-- **Factures** : créez, suivez et envoyez des factures en quelques clics.
-- **Gestion des clients** : tenez à jour les coordonnées, les contacts et les préférences de facturation de vos clients.
-- **Devis** : établissez et envoyez des devis précis, puis transformez-les en factures.
-- **Paiements en ligne** : encaissez par les passerelles intégrées, comme PayPal et Stripe.
-- **Plusieurs devises** : facturez vos clients du monde entier, chacun dans sa devise.
-- **Personnalisation** : adaptez factures, devis et e-mails à l'image de votre entreprise.
-- **Authentification à deux facteurs** : protégez les comptes par une application TOTP ou par un code reçu par e-mail.
-- **Champs personnalisés** : ajoutez vos propres champs aux clients, contacts, factures et devis.
-- **Export de données** : exportez n'importe quelle liste en CSV, JSON ou XML, ou téléchargez une archive complète des données d'une entreprise.
-- **Taxes avancées** : plusieurs taxes par ligne, ajustement de la TVA sur la facture, et taux figés sur les documents émis.
-- **Retards automatisés** : les factures passent seules en retard, et des relances de plus en plus fermes partent vers vos clients.
+- **Le service hébergé**, sur [app.augias.herc-si.fr](https://app.augias.herc-si.fr) : rien à installer, vos données sont hébergées en Suisse, chez Infomaniak, et la facturation électronique est comprise. Commencez par [Créer votre compte](./getting-started/signing-up.md).
+- **L'auto-hébergement** : Augias est un logiciel libre, que vous pouvez installer sur votre propre serveur. Voir le [Guide d'installation](./installation-guide/index.md).
 
 ## Pour commencer
 
-- [**Guide d'installation**](./installation-guide/index.md) : installer Augias pas à pas sur l'hébergement de votre choix.
-- [**Entreprises**](./companies/overview.md) : créer et gérer une ou plusieurs entreprises.
-- [**Clients**](./managing-clients/create-new-client.md) : ajouter et gérer vos clients.
-- [**Factures**](./invoices/creating-an-invoice.md) : créer, envoyer et suivre vos factures.
-- [**Intégrations**](./integrations/super-pdp.md) : relier Augias à des services extérieurs.
+1. [Créer votre compte](./getting-started/signing-up.md) et terminer la mise en route.
+2. [Ajouter un client](./managing-clients/create-new-client.md).
+3. [Établir un devis](./quotes/creating-a-quote.md), puis le [transformer en facture](./quotes/following-up-a-quote.md#transformer-un-devis-en-facture), ou [créer directement une facture](./invoices/creating-an-invoice.md).
+4. [Activer la facturation électronique](./integrations/super-pdp.md) pour vos clients professionnels.
 
-## Ressources
+## Ce que fait Augias
 
-- [**API**](./api/rest-api.md) : intégrer Augias à vos outils et à vos processus.
+- **Devis** : le client les accepte en ligne, puis vous les transformez en factures, avec ou sans acompte.
+- **Factures** : envoi par e-mail, avoirs, relances automatiques, factures récurrentes.
+- **Facturation électronique** : émission et réception par une plateforme agréée, et e-reporting.
+- **Comptabilité** : livre des recettes, déclarations de chiffre d'affaires et de TVA, rapprochement bancaire, factures fournisseurs.
+- **Clients** : coordonnées, contacts, recherche dans l'annuaire des entreprises.
+- **Assistant IA** : posez vos questions sur votre activité, ou pilotez Augias depuis votre propre assistant grâce au [serveur MCP](./ai/mcp-server.mdx).
+- **Sécurité** : double authentification, journal des connexions, export complet de vos données à tout moment.
+
+## Besoin d'aide ?
+
+Sur le service hébergé, demandez de l'aide depuis l'application, voir [Demander de l'aide](./using-augias/asking-for-help.md). Pour une suggestion ou un problème dans le logiciel, ouvrez un ticket sur [GitHub](https://github.com/herc-si/Augias/issues/new/choose).
 
 ## Contribuer
 
 Augias vit des contributions de sa communauté. Pour aider à l'améliorer, consultez le [guide de contribution](https://github.com/herc-si/Augias/blob/main/CONTRIBUTING.md).
-
-## Vos retours
-
-Vos remarques nous aident à améliorer Augias. Pour une suggestion ou un problème, écrivez-nous par les [canaux de support](https://github.com/herc-si/Augias/issues/new/choose).
-
----
-
-Merci d'avoir choisi Augias !

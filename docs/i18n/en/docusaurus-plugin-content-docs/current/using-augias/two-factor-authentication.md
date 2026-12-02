@@ -8,6 +8,10 @@ sidebar_position: 2
 
 Two-factor authentication (2FA) adds a second verification step after your password. Even if someone learns your password, they still need your phone or email to sign in.
 
+:::info On the hosted service
+An authenticator app is required there: the setup has you configure it, and afterwards you can set it up again, not remove it. A trusted device only asks for the code every 30 days. The email code isn't asked for at sign-in and doesn't replace it, since a hacked mailbox would give away both the password reset link and the code.
+:::
+
 ## Open 2FA settings
 
 In the left sidebar, click your name or avatar to open the profile menu, then choose `Two-Factor Authentication`. You can also navigate directly to `/profile/2fa`.

@@ -1,0 +1,86 @@
+---
+title: Votre abonnement
+description: Choisir une offre, changer d'offre, gérer le moyen de paiement et résilier sur le service hébergé.
+sidebar_position: 2
+---
+
+# Votre abonnement
+
+Sur le service hébergé, chaque entreprise a son abonnement. Il se gère dans `Système` → `Abonnement`.
+
+## La page Abonnement
+
+Le cadre `Plan actuel` affiche :
+
+- l'offre et son prix, avec un badge d'état : `Essai`, `Abonné`, `Actif`, `En retard`… ;
+- la date de démarrage ;
+- selon le cas, la `Fin de l'essai`, le `Premier paiement` ou le `Prochain renouvellement`.
+
+En bas du cadre, trois boutons : `Changer de plan`, `Gérer le moyen de paiement` et `Résilier l'abonnement`.
+
+## Les offres
+
+L'offre fixe vos quotas (factures par mois, utilisateurs, sociétés couvertes) et les fonctionnalités ouvertes : paiement en ligne, factures récurrentes, relances automatiques, assistant intégré, API, etc. La page `Changer de plan` montre ce que comprend chaque offre. La facturation électronique est incluse dans toutes les offres.
+
+Chaque offre se paie au mois ou à l'année. L'annuel revient moins cher : la page indique l'économie réalisée.
+
+Si une fonctionnalité n'est pas comprise dans votre offre, la page correspondante le signale et propose de passer à l'offre qui la contient.
+
+## Pendant l'essai
+
+Un nouveau compte démarre par 30 jours d'essai de l'offre Découverte, sans carte bancaire. La page affiche les jours restants.
+
+Pour vous abonner, cliquez sur `Changer de plan`, choisissez une offre et sa période, puis enregistrez votre moyen de paiement sur la page de paiement sécurisée de Stripe. Augias vous demande d'abord votre SIREN si vous ne l'avez pas encore saisi : la facture d'abonnement est établie au nom de votre entreprise.
+
+S'abonner pendant l'essai ne raccourcit pas l'essai : le premier prélèvement a lieu à sa fin. Le badge passe à `Abonné`, et la date du `Premier paiement` s'affiche.
+
+:::info
+Tant qu'aucun moyen de paiement n'est enregistré, la facturation électronique ne peut pas être connectée. Tout le reste est disponible.
+:::
+
+### À la fin de l'essai
+
+Sans abonnement, l'application se ferme à la fin de l'essai et affiche `Votre essai est terminé`. L'export de vos données reste ouvert. Choisissez une offre pour retrouver l'accès : vos données sont intactes.
+
+## Changer d'offre
+
+Cliquez sur `Changer de plan`, choisissez la période (`Mensuel` ou `Annuel`) puis l'offre. Augias récapitule ce qui change avant de confirmer.
+
+- **Une offre supérieure** prend effet immédiatement. Le prorata de la période en cours est prélevé aussitôt, déduction faite de ce qui reste de l'offre actuelle.
+- **Une offre inférieure**, comme le passage de l'annuel au mensuel, s'applique à la fin de la période déjà payée. Rien n'est facturé d'ici là. Un bandeau `Changement de plan programmé` rappelle la date, avec un bouton `Annuler le changement`.
+
+## Moyen de paiement et factures
+
+`Gérer le moyen de paiement` ouvre l'espace client de Stripe, où vous remplacez votre carte.
+
+Chaque prélèvement donne lieu à une facture de HERC SI, l'éditeur du service, établie au nom de votre entreprise. Elle vous est envoyée en facture électronique.
+
+### Paiement refusé
+
+Si un prélèvement est refusé, un bandeau `Paiement refusé` s'affiche. Stripe réessaie dans les jours qui suivent, et vous gardez l'accès d'ici là. Cliquez sur `Changer de carte` pour mettre à jour votre moyen de paiement et éviter l'interruption.
+
+## Résilier
+
+Seul le propriétaire de l'entreprise peut résilier. Cliquez sur `Résilier l'abonnement`, puis confirmez.
+
+- L'abonnement reste actif jusqu'à la fin de la période déjà payée. Rien n'est plus prélevé, et la période en cours n'est pas remboursée.
+- Pendant l'essai, l'abonnement prend fin avec l'essai et rien n'est prélevé.
+- Jusqu'à la fin de l'abonnement, vous pouvez changer d'avis avec `Reprendre l'abonnement`.
+
+### Après la fin de l'abonnement
+
+L'application n'est plus accessible, mais vos données restent disponibles à l'export pendant quatre-vingt-dix jours, le temps de les récupérer ou de vous réabonner. Avant leur suppression, une archive complète de votre entreprise vous est remise : factures et avoirs en PDF, justificatifs et écritures comptables.
+
+:::warning
+Après ce délai, les données sont supprimées définitivement, factures comprises. Vous devez conserver vos factures pendant 10 ans : [exportez-les](../using-augias/exporting-data.md) avant la suppression.
+:::
+
+## Plusieurs sociétés
+
+Une offre qui couvre plusieurs sociétés s'applique aussi aux sociétés que vous créez ensuite, tant qu'il reste de la place. Chacune garde ses propres données. Une société couverte par l'abonnement d'une autre l'indique sur sa page `Abonnement`. Cet abonnement se gère depuis la société qui le porte.
+
+## Voir aussi
+
+- [Créer votre compte](./signing-up.md)
+- [Exporter vos données](../using-augias/exporting-data.md)
+- [Conditions générales](/legal/conditions-generales)
