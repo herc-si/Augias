@@ -12,7 +12,7 @@ Save the services and products you often sell once: they then go onto your quote
 
 Open `Catalogue` → `Services and products`, then click `Add an item`.
 
-**Identification**
+### Identification
 
 - `Name`: shown at the top of the line.
 - `Internal reference`: optional, but unique when filled in.
@@ -20,7 +20,7 @@ Open `Catalogue` → `Services and products`, then click `Add an item`.
 - `Category`: to sort the catalogue. `New category` creates one without leaving the item.
 - `Description`: shown under the name on the document line, where it can still be changed.
 
-**Pricing**
+### Pricing
 
 - `Unit sale price` and `Sold by`: hour, day, flat rate, unit…
 - `Purchase price`: optional, used to work out the margin.

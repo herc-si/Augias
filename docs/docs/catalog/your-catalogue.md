@@ -12,7 +12,7 @@ Enregistrez une fois les prestations et produits que vous vendez souvent : ils s
 
 Ouvrez `Catalogue` → `Prestations et produits`, puis cliquez sur `Ajouter une prestation`.
 
-**Identification**
+### Identification
 
 - `Désignation` : le nom, repris en tête de la ligne.
 - `Référence interne` : facultative, mais unique si vous la renseignez.
@@ -20,7 +20,7 @@ Ouvrez `Catalogue` → `Prestations et produits`, puis cliquez sur `Ajouter une 
 - `Catégorie` : pour ranger le catalogue. `Nouvelle catégorie` en crée une sans quitter la fiche.
 - `Description` : reprise sous la désignation, sur la ligne du document, où elle reste modifiable.
 
-**Tarification**
+### Tarification
 
 - `Prix de vente unitaire` et `Unité de vente` : heure, jour, forfait, unité…
 - `Prix d'achat` : facultatif, sert à calculer la marge.
