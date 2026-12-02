@@ -22,6 +22,9 @@ return App::config([
             // Where "contact support" leads on the hosted service's pages.
             // Empty, those links are left out.
             'saas_support_url' => '%env(AUGIAS_SAAS_SUPPORT_URL)%',
+            // Where to write when the phone and the backup codes are both
+            // lost. Empty, the sign-in code page doesn't mention it.
+            'saas_support_email' => '%env(AUGIAS_SAAS_SUPPORT_EMAIL)%',
         ],
         'form_themes' => [
             '@AugiasNotification/Form/fields.html.twig',

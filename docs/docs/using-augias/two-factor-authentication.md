@@ -57,7 +57,20 @@ Cochez `Faire confiance à cet appareil pendant 30 jours` sur un ordinateur pers
 
 ### Avec un code de secours
 
-Sur la page de vérification, choisissez l'autre méthode et saisissez un code de secours à la place du code à 6 chiffres.
+Si vous n'avez plus votre téléphone, saisissez sur la page de vérification l'un de vos codes de secours (de la forme `A1B2C3-D4E5F6`) à la place du code à 6 chiffres. Reconfigurez ensuite votre application d'authentification sur votre nouveau téléphone.
+
+### Plus de téléphone ni de codes de secours
+
+Sur le service hébergé, écrivez à [contact@herc-si.fr](mailto:contact@herc-si.fr) **depuis l'adresse e-mail de votre compte**. Indiquez :
+
+- le SIREN de votre entreprise ;
+- le numéro et le montant TTC de la dernière facture que vous avez émise.
+
+Après vérification, votre double authentification est réinitialisée et vous en êtes prévenu par e-mail. À la connexion suivante, vous configurez de nouveau une application d'authentification.
+
+:::warning
+Une demande envoyée depuis une autre adresse que celle du compte est refusée, même si vous indiquez que c'est votre nouvelle adresse : c'est ce qui empêche quelqu'un d'autre de se faire passer pour vous.
+:::
 
 ## Appareils de confiance
 
