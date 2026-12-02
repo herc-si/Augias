@@ -78,7 +78,7 @@ final class SecurityTokenPaymentLinkerTest extends TestCase
     public function testPrePersistIgnoresNonConcreteIdentityDetails(): void
     {
         $token = new SecurityToken();
-        $token->setDetails(Mockery::mock(IdentityInterface::class));
+        $token->setDetails(self::anotherIdentity());
 
         $em = Mockery::mock(EntityManagerInterface::class);
         $em->shouldNotReceive('getRepository');
@@ -135,5 +135,49 @@ final class SecurityTokenPaymentLinkerTest extends TestCase
         $listener->preUpdate($token, $args);
 
         self::assertSame($payment, $token->getPayment());
+    }
+
+    /**
+     * An identity that is not Payum's own Identity, written out rather than
+     * mocked: IdentityInterface extends \Serializable, and a generated double
+     * implements it without __serialize(), which PHP flags as deprecated.
+     */
+    private static function anotherIdentity(): IdentityInterface
+    {
+        return new class() implements IdentityInterface {
+            public function getClass(): string
+            {
+                return Payment::class;
+            }
+
+            public function getId(): string
+            {
+                return (string) new Ulid();
+            }
+
+            public function serialize(): string
+            {
+                return '';
+            }
+
+            public function unserialize(string $data): void
+            {
+            }
+
+            /**
+             * @return array<string, never>
+             */
+            public function __serialize(): array
+            {
+                return [];
+            }
+
+            /**
+             * @param array<string, mixed> $data
+             */
+            public function __unserialize(array $data): void
+            {
+            }
+        };
     }
 }
