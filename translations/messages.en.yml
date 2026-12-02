@@ -3902,6 +3902,8 @@ quote:
         exception:
             accept: 'Quote cannot be accepted'
             archive: 'Quote cannot be archived'
+    valid_until: 'Valid until'
+    valid_until_help: 'After this date, the client can no longer accept the quote from its link. Left empty, the quote holds until answered.'
     view:
         online: 'View this quote online at: %url%'
         related_invoice: 'Related Invoice'

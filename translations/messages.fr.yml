@@ -3902,6 +3902,8 @@ quote:
         exception:
             accept: 'Le devis ne peut pas être accepté'
             archive: 'Le devis ne peut pas être archivé'
+    valid_until: 'Valable jusqu''au'
+    valid_until_help: 'Après cette date, le client ne peut plus accepter le devis depuis son lien. Laissé vide, le devis reste valable jusqu''à sa réponse.'
     view:
         online: 'Voir ce devis en ligne sur : %url%'
         related_invoice: 'Facture associée'

@@ -17,11 +17,13 @@ Say who the quote is for:
 
 The client's contacts ticked under `Send quote to:` will receive the quote by email.
 
-## Number and subject
+## Number, subject and validity
 
 A quote gets its number as soon as it is created: the next one in the quote series, `DEV-0001-2026` by default (see [Document numbering](../invoices/numbering.md)).
 
 The `Subject` says in a few words what the quote is about. It is shown above the lines.
+
+`Valid until` sets how long the offer holds. After that date, the client can no longer accept the quote from its link, and the PDF says so. Left empty, the quote holds until the client answers. Keep this date in line with your terms if they mention a validity period.
 
 ## Lines
 
