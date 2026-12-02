@@ -14,16 +14,12 @@ declare(strict_types=1);
 namespace Augias\CoreBundle\Generator;
 
 use Augias\CoreBundle\Generator\BillingIdGenerator\AutoIncrementIdGenerator;
-use Augias\CoreBundle\Generator\BillingIdGenerator\IdGeneratorInterface;
 use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\SettingsBundle\SystemConfig;
 use DateTimeImmutable;
 use InvalidArgumentException;
-use Psr\Container\ContainerExceptionInterface;
-use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
-use Symfony\Component\DependencyInjection\ServiceLocator;
 use function str_replace;
 
 /**
@@ -51,22 +47,16 @@ final readonly class BillingIdGenerator
         'credit_note' => [CreditNote::class, 'creditNoteId'],
     ];
 
-    /**
-     * @param ServiceLocator<IdGeneratorInterface> $generators
-     */
     public function __construct(
-        #[AutowireLocator(IdGeneratorInterface::class)]
-        private ServiceLocator $generators,
+        private AutoIncrementIdGenerator $sequence,
         private SystemConfig $config,
     ) {
     }
 
     /**
      * @param array<string, mixed> $options
-     *
-     * @throws ContainerExceptionInterface
      */
-    public function generate(object $entity, array $options = [], ?string $strategy = null): string
+    public function generate(object $entity, array $options = []): string
     {
         $settingSection = match (true) {
             // Before Invoice: a credit note is not one, but keeping the two
@@ -77,27 +67,28 @@ final readonly class BillingIdGenerator
             default => throw new InvalidArgumentException('Invalid entity type'),
         };
 
-        $strategy = $strategy ?: $this->config->get($settingSection . '/id_generation/strategy');
+        // The property holding the number follows from the document: a caller
+        // naming another one would read the wrong series.
+        $options['field'] ??= self::SERIES[$settingSection][1];
 
         $prefixTemplate = $this->config->get($settingSection . '/id_generation/id_prefix') ?? '';
         $suffixTemplate = $this->config->get($settingSection . '/id_generation/id_suffix') ?? '';
         $prefix = $this->resolve($prefixTemplate);
         $suffix = $this->resolve($suffixTemplate);
 
-        // As set, `{year}` included: the sequential strategy finds the last
+        // As set, `{year}` included: the sequence finds the last
         // number by matching the documents against them, and has to match
         // last year's documents as well as this year's.
         $options['prefix'] = $prefixTemplate;
         $options['suffix'] = $suffixTemplate;
-        // Read by the sequential strategy only: where a new series starts, and
-        // how many digits a number is padded to.
+        // Where a new series starts, how many digits a number is padded to,
+        // and whether it starts again every year.
         $options['first_number'] ??= $this->config->get($settingSection . '/id_generation/first_number');
         $options['digits'] ??= $this->config->get($settingSection . '/id_generation/digits');
         $options['yearly_reset'] ??= $this->config->get($settingSection . '/id_generation/yearly_reset');
         $options['year'] ??= new DateTimeImmutable()->format('Y');
 
-        $invoiceId = $this->generators->get($strategy ?? 'auto_increment')
-            ->generate($entity, $options);
+        $invoiceId = $this->sequence->generate($entity, $options);
 
         return sprintf(
             '%s%s%s',
@@ -112,27 +103,16 @@ final readonly class BillingIdGenerator
      * and the last one issued — for the settings page, before anything is
      * saved, so it reads the values being typed rather than the stored ones.
      *
-     * Only the sequential strategy can say which number comes next; for the
-     * others `next` is null and the page shows a placeholder.
-     *
      * @param 'invoice'|'quote'|'credit_note' $section
      *
      * `reset_needs_year` tells the page that starting again every year was
      * asked for without `{year}` in the number, and is not happening.
      *
-     * @return array{next: string|null, last: string|null, reset_needs_year: bool}
-     *
-     * @throws ContainerExceptionInterface
+     * @return array{next: string, last: string|null, reset_needs_year: bool}
      */
-    public function preview(string $section, ?string $strategy, ?string $prefix, ?string $suffix, ?string $firstNumber, ?string $digits, ?string $yearlyReset = null): array
+    public function preview(string $section, ?string $prefix, ?string $suffix, ?string $firstNumber, ?string $digits, ?string $yearlyReset = null): array
     {
         [$class, $field] = self::SERIES[$section] ?? throw new InvalidArgumentException('Invalid series ' . $section);
-
-        $generator = $this->generators->get($strategy ?: 'auto_increment');
-
-        if (! $generator instanceof AutoIncrementIdGenerator) {
-            return ['next' => null, 'last' => null, 'reset_needs_year' => false];
-        }
 
         $options = [
             'field' => $field,
@@ -146,8 +126,8 @@ final readonly class BillingIdGenerator
         $prefix = $options['prefix'];
         $suffix = $options['suffix'];
 
-        $last = $generator->lastNumber($class, $field, $prefix, $suffix);
-        $next = $generator->generate(new $class(), $options);
+        $last = $this->sequence->lastNumber($class, $field, $prefix, $suffix);
+        $next = $this->sequence->generate(new $class(), $options);
 
         return [
             'reset_needs_year' => '1' === $yearlyReset && ! AutoIncrementIdGenerator::carriesTheYear($options),

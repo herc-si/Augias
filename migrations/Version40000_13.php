@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace DoctrineMigrations;
 
-use Augias\CoreBundle\Form\Type\BillingIdConfigurationType;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
@@ -60,7 +59,7 @@ final class Version40000_13 extends AbstractMigration
     public function postUp(Schema $schema): void
     {
         $settings = [
-            [self::STRATEGY, 'auto_increment', '', BillingIdConfigurationType::class, ['sequential_only' => true]],
+            [self::STRATEGY, 'auto_increment', '', 'Augias\\CoreBundle\\Form\\Type\\BillingIdConfigurationType', ['sequential_only' => true]],
             [self::PREFIX, 'AV-', 'Printed before the number. Example: AV-', TextType::class, []],
             [self::SUFFIX, '-{year}', 'Printed after the number. Use {year} for the current year, as in -{year}', TextType::class, []],
         ];

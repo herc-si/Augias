@@ -84,7 +84,7 @@ final class Settings extends AbstractController
      *
      * @return array{next: string|null, last: string|null, reset_needs_year: bool}
      */
-    public function numberingPreview(string $section, mixed $strategy, mixed $prefix, mixed $suffix, mixed $firstNumber, mixed $digits, bool $yearlyReset = false): array
+    public function numberingPreview(string $section, mixed $prefix, mixed $suffix, mixed $firstNumber, mixed $digits, bool $yearlyReset = false): array
     {
         if (null === $this->billingIdGenerator || ! in_array($section, ['invoice', 'quote', 'credit_note'], true)) {
             return ['next' => null, 'last' => null, 'reset_needs_year' => false];
@@ -92,7 +92,6 @@ final class Settings extends AbstractController
 
         return $this->billingIdGenerator->preview(
             $section,
-            self::text($strategy),
             self::text($prefix),
             self::text($suffix),
             self::text($firstNumber),

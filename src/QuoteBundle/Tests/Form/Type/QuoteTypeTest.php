@@ -34,7 +34,6 @@ use Mockery as M;
 use Money\Currency;
 use Override;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
-use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormExtensionInterface;
 use Symfony\Component\Form\PreloadedExtension;
@@ -161,12 +160,7 @@ final class QuoteTypeTest extends FormTestCase
         $featureGate->method('isEnabled')
             ->willReturn(true);
 
-        $type = new QuoteType($systemConfig, new BillingIdGenerator(new ServiceLocator(['random_number' => static fn () => new class() {
-            public function generate(): string
-            {
-                return '10';
-            }
-        }]), $systemConfig), $featureGate, $this->taxAvailability());
+        $type = new QuoteType($systemConfig, self::getContainer()->get(BillingIdGenerator::class), $featureGate, $this->taxAvailability());
         $itemType = new ItemType($this->taxAvailability());
 
         $customFieldsType = new CustomFieldValueCollectionType(

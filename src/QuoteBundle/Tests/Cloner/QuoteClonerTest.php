@@ -16,7 +16,8 @@ namespace Augias\QuoteBundle\Tests\Cloner;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Generator\BillingIdGenerator;
-use Augias\CoreBundle\Generator\BillingIdGenerator\IdGeneratorInterface;
+use Augias\CoreBundle\Generator\BillingIdGenerator\AutoIncrementIdGenerator;
+use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\QuoteBundle\Cloner\QuoteCloner;
 use Augias\QuoteBundle\Entity\Line;
 use Augias\QuoteBundle\Entity\Quote;
@@ -28,16 +29,17 @@ use Brick\Math\BigInteger;
 use Brick\Math\Exception\MathException;
 use Carbon\Carbon;
 use DateTimeImmutable;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Workflow\Definition;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 use Symfony\Component\Workflow\StateMachine;
 use Symfony\Component\Workflow\Transition;
 
-final class QuoteClonerTest extends TestCase
+final class QuoteClonerTest extends KernelTestCase
 {
+    use EnsureApplicationInstalled;
+
     /**
      * @throws MathException
      */
@@ -94,19 +96,11 @@ final class QuoteClonerTest extends TestCase
 
         $config = $this->createStub(SystemConfig::class);
         $config->method('get')
-            ->willReturn('generator');
-
-        $billingIdGenerator = $this->createMock(IdGeneratorInterface::class);
-        $billingIdGenerator->expects($this->once())
-            ->method('generate')
-            ->willReturn('foo-bar-baz');
+            ->willReturnCallback(static fn (string $key): ?string => ['quote/id_generation/id_prefix' => 'DEV-', 'quote/id_generation/digits' => '4'][$key] ?? null);
 
         $quoteCloner = new QuoteCloner(
             $quoteStateMachine,
-            new BillingIdGenerator(
-                new ServiceLocator(['generator' => fn () => $billingIdGenerator]),
-                $config
-            )
+            new BillingIdGenerator(new AutoIncrementIdGenerator(self::getContainer()->get('doctrine')), $config),
         );
 
         $newQuote = $quoteCloner->clone($quote);
@@ -118,7 +112,7 @@ final class QuoteClonerTest extends TestCase
         self::assertSame($quote->getTerms(), $newQuote->getTerms());
         self::assertSame('Migration to Odoo', $newQuote->getSubject());
         self::assertNotSame($quote->getQuoteId(), $newQuote->getQuoteId());
-        self::assertSame('generatorfoo-bar-bazgenerator', $newQuote->getQuoteId());
+        self::assertSame('DEV-0001', $newQuote->getQuoteId());
         self::assertEquals($quote->getTax(), $newQuote->getTax());
         self::assertSame($client, $newQuote->getClient());
         self::assertSame(QuoteStatus::Draft, $newQuote->getStatus());

@@ -45,10 +45,8 @@ final class NumberOnFinaliseTest extends KernelTestCase
         // Bare numbers, to read the series at a glance.
         $config = self::getContainer()->get(SystemConfig::class);
         self::assertInstanceOf(SystemConfig::class, $config);
-        $config->set('invoice/id_generation/strategy', 'auto_increment');
         $config->set('invoice/id_generation/id_prefix', '');
         $config->set('invoice/id_generation/id_suffix', '');
-        $config->set('credit_note/id_generation/strategy', 'auto_increment');
         $config->set('credit_note/id_generation/id_prefix', '');
         $config->set('credit_note/id_generation/id_suffix', '');
         // Bare numbers, so the assertions read as the series itself.

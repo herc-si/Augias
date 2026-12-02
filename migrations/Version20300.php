@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace DoctrineMigrations;
 
 use Augias\CoreBundle\Doctrine\Type\BigIntegerType;
-use Augias\CoreBundle\Form\Type\BillingIdConfigurationType;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
@@ -261,7 +260,7 @@ final class Version20300 extends AbstractMigration
                         'setting_key' => 'invoice/id_generation/strategy',
                         'setting_value' => 'auto_increment',
                         'description' => '',
-                        'field_type' => BillingIdConfigurationType::class,
+                        'field_type' => 'Augias\\CoreBundle\\Form\\Type\\BillingIdConfigurationType',
                     ]
                 );
 
@@ -300,7 +299,7 @@ final class Version20300 extends AbstractMigration
                         'setting_key' => 'quote/id_generation/strategy',
                         'setting_value' => 'auto_increment',
                         'description' => '',
-                        'field_type' => BillingIdConfigurationType::class,
+                        'field_type' => 'Augias\\CoreBundle\\Form\\Type\\BillingIdConfigurationType',
                     ]
                 );
 

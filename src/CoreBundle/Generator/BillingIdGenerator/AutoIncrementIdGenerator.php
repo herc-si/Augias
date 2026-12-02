@@ -18,7 +18,6 @@ use const STR_PAD_LEFT;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManager;
 use Doctrine\Persistence\ManagerRegistry;
-use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use function assert;
 use function ctype_digit;
 use function is_int;
@@ -33,10 +32,16 @@ use function str_replace;
 use function trim;
 
 /**
+ * Numbers invoices, quotes and credit notes in one unbroken ascending run.
+ *
+ * The only way documents are numbered. Random numbers, timestamps, uuids and
+ * ulids used to be offered too, inherited from SolidInvoice: none of them is
+ * the continuous, chronological series French law asks of an invoice, and no
+ * company used them (02/12/2026).
+ *
  * @see \Augias\CoreBundle\Tests\Generator\BillingIdGenerator\AutoIncrementIdGeneratorTest
  */
-#[AsTaggedItem('auto_increment')]
-final readonly class AutoIncrementIdGenerator implements SequentialIdGeneratorInterface
+final readonly class AutoIncrementIdGenerator
 {
     /**
      * Wide enough for any series a small business keeps, narrow enough that a
@@ -49,16 +54,6 @@ final readonly class AutoIncrementIdGenerator implements SequentialIdGeneratorIn
     public function __construct(
         private ManagerRegistry $registry
     ) {
-    }
-
-    public static function getName(): string
-    {
-        return 'auto_increment';
-    }
-
-    public function getConfigurationFormType(): ?string
-    {
-        return null;
     }
 
     /**
@@ -81,6 +76,8 @@ final readonly class AutoIncrementIdGenerator implements SequentialIdGeneratorIn
      * the number, which keeps FACT-0001-2026 and FACT-0001-2027 apart. Without
      * `{year}` in the prefix or the suffix the two would be the same number,
      * so the series carries on instead.
+     *
+     * @param array<string, mixed> $options
      */
     public function generate(object $entity, array $options): string
     {

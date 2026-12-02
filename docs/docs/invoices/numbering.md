@@ -79,10 +79,6 @@ Réglez le premier numéro **avant** de finaliser votre première facture dans A
 
 Augias retrouve le dernier numéro en lisant les documents qui portent le préfixe et le suffixe actuels. Avec un nouveau préfixe, il n'en trouve aucun et repart du premier numéro. Changez de préfixe uniquement si vous voulez vraiment commencer une nouvelle suite.
 
-## Stratégie de numérotation
-
-Gardez `Incrémentation automatique` dans `Stratégie de numérotation`. C'est la seule stratégie qui donne une suite continue, et la seule qui tient compte du premier numéro et du nombre de chiffres. Les autres (nombre aléatoire, horodatage, identifiants techniques) peuvent servir de référence interne, mais pas de numéro de facture. Pour les avoirs, seule une suite continue est proposée.
-
 ## Voir aussi
 
 - [Statuts des factures](./invoice-statuses.md)

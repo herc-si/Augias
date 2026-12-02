@@ -15,7 +15,6 @@ namespace Augias\QuoteBundle\Config;
 
 use Augias\CoreBundle\Billing\TermsDocument;
 use Augias\CoreBundle\Config\NumberingConfig;
-use Augias\CoreBundle\Form\Type\BillingIdConfigurationType;
 use Augias\SettingsBundle\Config\ProviderInterface;
 use Augias\SettingsBundle\DTO\Config;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -40,7 +39,6 @@ final class ConfigProvider implements ProviderInterface
             new Config('quote/watermark', '1', 'quote.settings.watermark.description', CheckboxType::class),
             new Config('quote/bcc_address', null, 'quote.settings.bcc_address.description', EmailType::class),
             new Config('quote/email_subject', null, 'quote.settings.email_subject.description', TextType::class),
-            new Config('quote/id_generation/strategy', 'auto_increment', '', BillingIdConfigurationType::class),
             // Given a prefix and the year like invoices and credit notes, so
             // that a quote number never reads like an invoice one. Only for
             // companies created from now on: those that exist keep what they

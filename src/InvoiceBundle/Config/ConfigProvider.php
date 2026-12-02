@@ -15,7 +15,6 @@ namespace Augias\InvoiceBundle\Config;
 
 use Augias\CoreBundle\Billing\TermsDocument;
 use Augias\CoreBundle\Config\NumberingConfig;
-use Augias\CoreBundle\Form\Type\BillingIdConfigurationType;
 use Augias\SaasBundle\Feature\Feature;
 use Augias\SettingsBundle\Config\ProviderInterface;
 use Augias\SettingsBundle\DTO\Config;
@@ -52,7 +51,6 @@ final class ConfigProvider implements ProviderInterface
             ),
             new Config('invoice/bcc_address', null, 'invoice.settings.bcc_address.description', EmailType::class),
             new Config('invoice/email_subject', null, 'invoice.settings.email_subject.description', TextType::class),
-            new Config('invoice/id_generation/strategy', 'auto_increment', '', BillingIdConfigurationType::class),
             new Config('invoice/id_generation/id_prefix', 'FACT-', 'invoice.settings.id_generation.id_prefix.description', TextType::class),
             // The year is a placeholder, not a literal: written out as -2026 it
             // would still read 2026 next January. {year} is resolved every time
@@ -62,11 +60,7 @@ final class ConfigProvider implements ProviderInterface
             // What a new invoice opens with, worded for a business or for a private
             // individual: suggested in the company's language, the company's to change.
             ...$this->defaultTerms(TermsDocument::Invoice, $data['locale'] ?? null),
-            // A credit note is numbered in a series of its own, and only in an
-            // unbroken run: a gap in the numbering of a book document is what
-            // an audit looks for first, so the random, uuid, ulid and timestamp
-            // strategies are not offered here at all.
-            new Config('credit_note/id_generation/strategy', 'auto_increment', '', BillingIdConfigurationType::class, ['sequential_only' => true]),
+            // A credit note is numbered in a series of its own.
             new Config('credit_note/id_generation/id_prefix', 'AV-', 'credit_note.settings.id_generation.id_prefix.description', TextType::class),
             new Config('credit_note/id_generation/id_suffix', '-{year}', 'credit_note.settings.id_generation.id_suffix.description', TextType::class),
             ...NumberingConfig::forSeries('credit_note'),
