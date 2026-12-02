@@ -53,7 +53,20 @@ Check `Trust this device for 30 days` if you're on a personal computer you use r
 
 ### Using a backup code
 
-On the verification screen, choose the alternative method and enter one of your backup codes instead of a 6-digit code.
+If you no longer have your phone, enter one of your backup codes (they look like `A1B2C3-D4E5F6`) on the verification screen instead of the 6-digit code. Then set up your authenticator app again on your new phone.
+
+### No phone and no backup codes
+
+On the hosted service, write to [contact@herc-si.fr](mailto:contact@herc-si.fr) **from your account's email address**. Give:
+
+- your company's SIREN;
+- the number and total including tax of the last invoice you issued.
+
+Once checked, your two-factor authentication is reset and you are told by email. At your next sign-in, you set up an authenticator app again.
+
+:::warning
+A request sent from any address other than the account's is refused, even if you say it is your new address: that is what stops someone else from passing themselves off as you.
+:::
 
 ## Trusted devices
 

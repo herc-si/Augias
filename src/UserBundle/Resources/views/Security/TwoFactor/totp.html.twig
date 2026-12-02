@@ -64,6 +64,13 @@
                                     <div class="two-factor-form-hint">
                                         {{ 'security.two_factor.lost_authenticator'|trans }}
                                     </div>
+                                    {# Phone and backup codes both gone: someone has to check who is
+                                       asking before the second factor is reset (02/12/2026). #}
+                                    {% if saas_support_email %}
+                                        <div class="two-factor-form-hint" data-test="lost-everything">
+                                            {{ 'security.two_factor.lost_everything'|trans({'%email%': '<a href="mailto:' ~ saas_support_email|e('html_attr') ~ '">' ~ saas_support_email|e ~ '</a>'})|raw }}
+                                        </div>
+                                    {% endif %}
                                 </div>
 
                                 {# CSRF Token #}

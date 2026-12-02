@@ -4397,6 +4397,7 @@ security:
             resend: 'Resend code'
             title: 'Email Verification'
         lost_authenticator: 'Lost your phone? Enter one of your backup codes instead (they look like A1B2C3-D4E5F6).'
+        lost_everything: 'No phone and no backup codes? Write to %email% from your account''s email address, giving your company''s SIREN and the number and total including tax of your last issued invoice. Once checked, your two-factor authentication is reset and you set it up again at your next sign-in.'
         required:
             cannot_disable: 'An authenticator app is required: you can set it up again, not remove it.'
             flash: 'Set up an authenticator app to continue.'

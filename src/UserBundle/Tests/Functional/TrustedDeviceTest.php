@@ -156,6 +156,40 @@ final class TrustedDeviceTest extends WebTestCase
             ->assertNotOn('/login');
     }
 
+    /**
+     * Phone and backup codes both gone: the page says where to write and
+     * what to give, so that whoever resets the second factor can check who
+     * is asking (02/12/2026).
+     */
+    public function testThePageSaysWhereToWriteWhenEverythingIsLost(): void
+    {
+        $_SERVER['AUGIAS_SAAS_SUPPORT_EMAIL'] = $_ENV['AUGIAS_SAAS_SUPPORT_EMAIL'] = 'help@operator.example';
+
+        try {
+            $this->account();
+
+            $this->signIn($this->browser())
+                ->assertOn('/2fa')
+                ->assertSeeIn('[data-test="lost-everything"]', 'No phone and no backup codes?')
+                ->assertElementAttributeContains('[data-test="lost-everything"] a', 'href', 'mailto:help@operator.example')
+                ->assertSeeIn('[data-test="lost-everything"]', 'SIREN');
+        } finally {
+            unset($_SERVER['AUGIAS_SAAS_SUPPORT_EMAIL'], $_ENV['AUGIAS_SAAS_SUPPORT_EMAIL']);
+        }
+    }
+
+    /**
+     * Without an address to write to, there is nothing to say.
+     */
+    public function testNothingIsSaidWithoutAnAddressToWriteTo(): void
+    {
+        $this->account();
+
+        $this->signIn($this->browser())
+            ->assertOn('/2fa')
+            ->assertNotSeeElement('[data-test="lost-everything"]');
+    }
+
     private function signIn(KernelBrowser $browser): KernelBrowser
     {
         return $browser

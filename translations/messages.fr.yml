@@ -4397,6 +4397,7 @@ security:
             resend: 'Renvoyer le code'
             title: 'Vérification par e-mail'
         lost_authenticator: 'Vous avez perdu votre téléphone ? Saisissez à la place l''un de vos codes de secours (de la forme A1B2C3-D4E5F6).'
+        lost_everything: 'Plus de téléphone ni de codes de secours ? Écrivez à %email% depuis l''adresse e-mail de votre compte, en donnant le SIREN de votre entreprise ainsi que le numéro et le montant TTC de votre dernière facture émise. Après vérification, votre double authentification est réinitialisée et vous la configurez de nouveau à la connexion suivante.'
         required:
             cannot_disable: 'L''application d''authentification est obligatoire : vous pouvez la reconfigurer, pas la retirer.'
             flash: 'Configurez une application d''authentification pour continuer.'
