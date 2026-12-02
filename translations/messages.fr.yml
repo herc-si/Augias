@@ -4975,6 +4975,11 @@ users:
         removed: "L'accès a été retiré."
         ownership_transferred: "La propriété de l'entreprise a été transférée."
         left: "Vous avez quitté l'entreprise."
+        second_factor_reset: "Réinitialiser la double authentification"
+        second_factor_reset_title: "Réinitialiser la double authentification de %email%"
+        second_factor_reset_help: "Pour un membre qui a perdu son téléphone et ses codes de secours. Son application, ses codes et ses appareils de confiance sont effacés ; il en configure une nouvelle à sa prochaine connexion, et il est prévenu par e-mail. Assurez-vous que c'est bien lui qui le demande, de vive voix ou au téléphone."
+        second_factor_reset_password: "Votre mot de passe"
+        second_factor_reset_done: "La double authentification a été réinitialisée ; le membre en est prévenu par e-mail."
         error:
             owner_role: "Le rôle du propriétaire ne change que par un transfert de propriété."
             role_not_assignable: "Vous ne pouvez pas attribuer ou retirer ce rôle."
@@ -4982,6 +4987,9 @@ users:
             owner_leaves: "Le propriétaire ne peut pas quitter l'entreprise : transférez d'abord la propriété à un autre membre."
             not_owner: "Seul le propriétaire peut transférer la propriété."
             not_a_member: "Cette personne n'est pas membre de l'entreprise."
+            second_factor_self: "Vous ne pouvez pas réinitialiser votre propre double authentification : utilisez un code de secours, ou écrivez à l'assistance."
+            second_factor_other_companies: "Ce compte appartient aussi à d'autres entreprises : sa double authentification ne se réinitialise que par l'assistance."
+            wrong_password: "Mot de passe incorrect : la double authentification n'a pas été réinitialisée."
     add: 'Ajouter un utilisateur'
     create:
         generate_password: 'Générer un mot de passe aléatoire'

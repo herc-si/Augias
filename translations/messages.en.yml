@@ -4975,6 +4975,11 @@ users:
         removed: "The access was taken away."
         ownership_transferred: "The company was handed over."
         left: "You left the company."
+        second_factor_reset: "Reset two-factor authentication"
+        second_factor_reset_title: "Reset the two-factor authentication of %email%"
+        second_factor_reset_help: "For a member who lost their phone and their backup codes. Their app, codes and trusted devices are removed; they set up a new app at their next sign-in, and are told by email. Make sure they are the one asking, in person or on the phone."
+        second_factor_reset_password: "Your password"
+        second_factor_reset_done: "The two-factor authentication was reset; the member is told by email."
         error:
             owner_role: "The owner's role only changes by handing the company over."
             role_not_assignable: "You cannot give or take away this role."
@@ -4982,6 +4987,9 @@ users:
             owner_leaves: "The owner cannot leave the company: hand it over to another member first."
             not_owner: "Only the owner can hand the company over."
             not_a_member: "This person is not a member of the company."
+            second_factor_self: "You cannot reset your own two-factor authentication: use a backup code, or write to support."
+            second_factor_other_companies: "This account also belongs to other companies: its two-factor authentication is only reset by support."
+            wrong_password: "Wrong password: the two-factor authentication was not reset."
     add: 'Add User'
     create:
         generate_password: 'Generate Random Password'

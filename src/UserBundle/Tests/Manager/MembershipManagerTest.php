@@ -108,6 +108,50 @@ final class MembershipManagerTest extends TestCase
         $this->manager()->remove($this->member(CompanyRole::Owner), $other);
     }
 
+    public function testAnAdministratorMayResetABillingMembersSecondFactor(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        $this->manager()->assertMayResetSecondFactor($this->member(CompanyRole::Admin), $this->member(CompanyRole::Billing));
+    }
+
+    public function testNobodyResetsTheirOwnSecondFactorHere(): void
+    {
+        $this->expectExceptionObject(new MembershipRuleViolation('users.members.error.second_factor_self'));
+
+        $owner = $this->member(CompanyRole::Owner);
+        $this->manager()->assertMayResetSecondFactor($owner, $owner);
+    }
+
+    public function testAnAdministratorDoesNotResetTheOwnersSecondFactor(): void
+    {
+        $this->expectExceptionObject(new MembershipRuleViolation('users.members.error.role_not_assignable'));
+
+        $this->manager()->assertMayResetSecondFactor($this->member(CompanyRole::Admin), $this->member(CompanyRole::Owner));
+    }
+
+    public function testBillingResetsNobodysSecondFactor(): void
+    {
+        $this->expectExceptionObject(new MembershipRuleViolation('users.members.error.role_not_assignable'));
+
+        $this->manager()->assertMayResetSecondFactor($this->member(CompanyRole::Billing), $this->member(CompanyRole::Accountant));
+    }
+
+    /**
+     * An account in other companies opens those too, where nobody here has
+     * a say (Rémi, 02/12/2026): that one goes to support.
+     */
+    public function testAMemberOfOtherCompaniesIsLeftToSupport(): void
+    {
+        $this->expectExceptionObject(new MembershipRuleViolation('users.members.error.second_factor_other_companies'));
+
+        $user = new User()->addCompany($this->company, CompanyRole::Billing)->addCompany(new Company(), CompanyRole::Owner);
+        $member = $user->getMembership($this->company);
+        self::assertInstanceOf(Membership::class, $member);
+
+        $this->manager()->assertMayResetSecondFactor($this->member(CompanyRole::Owner), $member);
+    }
+
     private function member(CompanyRole $role): Membership
     {
         return new Membership(new User(), $this->company, $role);

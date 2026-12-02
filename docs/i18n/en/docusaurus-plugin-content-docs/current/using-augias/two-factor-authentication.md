@@ -61,10 +61,13 @@ If you no longer have your phone, enter one of your backup codes (they look like
 
 ### No phone and no backup codes
 
-On the hosted service, write to [contact@herc-si.fr](mailto:contact@herc-si.fr) **from your account's email address**. Give:
+If several of you work in a company, ask the owner or an administrator: they can [reset your two-factor authentication](../companies/team-and-roles.md#resetting-a-members-two-factor-authentication) from the team page, provided your account belongs to that company alone.
 
-- your company's SIREN;
-- the number and total including tax of the last invoice you issued.
+Otherwise, on the hosted service, write to [contact@herc-si.fr](mailto:contact@herc-si.fr) **from your account's email address**. Give:
+
+- your company's SIRET (or SIREN);
+- the name of one of your clients, as you entered it in Augias;
+- if you have issued an invoice already, the number and total including tax of the last one.
 
 Once checked, your two-factor authentication is reset and you are told by email. At your next sign-in, you set up an authenticator app again.
 

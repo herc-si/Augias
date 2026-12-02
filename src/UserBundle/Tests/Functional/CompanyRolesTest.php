@@ -32,6 +32,7 @@ use Brick\Math\BigInteger;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Zenstruck\Browser\KernelBrowser;
 use Zenstruck\Browser\Test\HasBrowser;
 
@@ -239,6 +240,65 @@ final class CompanyRolesTest extends WebTestCase
         $this->assertStillMember($owner, CompanyRole::Owner);
     }
 
+    /**
+     * A member who lost their phone and their codes is set free by the owner
+     * or an administrator, on their own password, instead of writing to
+     * support (Rémi, 02/12/2026).
+     */
+    public function testTheOwnerResetsAColleaguesSecondFactor(): void
+    {
+        $owner = $this->member(CompanyRole::Owner);
+        $billing = $this->withSecondFactor($this->member(CompanyRole::Billing));
+        $this->setPassword($owner, 'Owner-Secret-2026');
+        $action = sprintf('/users/members/%s/reset-second-factor', $billing->getId()->toBase32());
+
+        $browser = $this->as($owner)->visit('/users')->assertSuccessful();
+        $token = $browser->crawler()->filter(sprintf('form[action="%s"] input[name=_token]', $action))->attr('value');
+
+        $browser->post($action, ['body' => ['_token' => $token, 'password' => 'not it']])
+            ->assertSuccessful()
+            ->assertSee('Wrong password: the two-factor authentication was not reset.');
+        self::assertTrue($this->reload($billing)->isTotpAuthenticationEnabled());
+
+        $browser->post($action, ['body' => ['_token' => $token, 'password' => 'Owner-Secret-2026']])
+            ->assertSuccessful()
+            ->assertSee('The two-factor authentication was reset; the member is told by email.');
+
+        $billing = $this->reload($billing);
+        self::assertFalse($billing->isTotpAuthenticationEnabled());
+        self::assertSame([], $billing->getBackUpCodes());
+    }
+
+    /**
+     * No button where the rule refuses (MembershipManagerTest has the rule):
+     * not on the owner for an administrator, not on an account that belongs
+     * to other companies too.
+     */
+    public function testTheButtonIsOnlyWhereTheResetIsAllowed(): void
+    {
+        // Made first: making a company selects it, and the members are
+        // then read through the shop's.
+        $other = CompanyFactory::createOne(['name' => 'Elsewhere']);
+        $owner = $this->member(CompanyRole::Owner);
+        $admin = $this->member(CompanyRole::Admin);
+        $billing = $this->member(CompanyRole::Billing);
+        $elsewhere = $this->member(CompanyRole::Accountant);
+
+        $user = $this->reload($elsewhere);
+        $company = $this->em->find(Company::class, $other->getId());
+        self::assertInstanceOf(Company::class, $company);
+        $user->addCompany($company, CompanyRole::Owner);
+        $this->em->flush();
+
+        $browser = $this->as($admin)->visit('/users')->assertSuccessful();
+        $form = static fn (User $user): string => sprintf('form[action="/users/members/%s/reset-second-factor"]', $user->getId()->toBase32());
+
+        self::assertCount(0, $browser->crawler()->filter($form($owner)));
+        self::assertCount(0, $browser->crawler()->filter($form($admin)));
+        self::assertCount(1, $browser->crawler()->filter($form($billing)));
+        self::assertCount(0, $browser->crawler()->filter($form($elsewhere)));
+    }
+
     public function testTheOwnerCannotLeaveButCanHandTheCompanyOver(): void
     {
         $owner = $this->member(CompanyRole::Owner);
@@ -315,6 +375,32 @@ final class CompanyRolesTest extends WebTestCase
             ->assertSuccessful()
             ->post('/api/clients', ['headers' => $headers, 'body' => '{"name":"Nope","currencyCode":"EUR"}'])
             ->assertStatus(403);
+    }
+
+    private function withSecondFactor(User $user): User
+    {
+        $user = $this->reload($user);
+        $user->setTotpSecret('JBSWY3DPEHPK3PXP');
+        $user->setBackUpCodes(['A1B2C3-D4E5F6']);
+        $this->em->flush();
+
+        return $user;
+    }
+
+    private function setPassword(User $user, string $password): void
+    {
+        $user = $this->reload($user);
+        $user->setPassword(self::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($user, $password));
+        $this->em->flush();
+    }
+
+    private function reload(User $user): User
+    {
+        $this->em->clear();
+        $user = $this->em->find(User::class, $user->getId());
+        self::assertInstanceOf(User::class, $user);
+
+        return $user;
     }
 
     private function as(User $user): KernelBrowser

@@ -222,6 +222,7 @@ final class RoutePermissionMap
 
         // Its people.
         '_member_remove' => CompanyPermission::ManageMembers,
+        '_member_second_factor_reset' => CompanyPermission::ManageMembers,
         '_member_role' => CompanyPermission::ManageMembers,
         '_user_delete_invite' => CompanyPermission::ManageMembers,
         '_user_invite' => CompanyPermission::ManageMembers,

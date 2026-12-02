@@ -98,6 +98,29 @@ final readonly class MembershipManager
         $this->entityManager->flush();
     }
 
+    /**
+     * Whether $actor may reset $member's second factor (Rémi, 02/12/2026):
+     * someone else, whose role they could give, and who belongs to this
+     * company alone. An account in other companies opens those too, and an
+     * administrator here has no say over them: that one goes to support.
+     */
+    public function assertMayResetSecondFactor(Membership $actor, Membership $member): void
+    {
+        $this->sameCompany($actor, $member);
+
+        if ($actor->getUser() === $member->getUser()) {
+            throw new MembershipRuleViolation('users.members.error.second_factor_self');
+        }
+
+        if (! in_array($member->getRole(), $actor->getRole()->assignable(), true)) {
+            throw new MembershipRuleViolation('users.members.error.role_not_assignable');
+        }
+
+        if (in_array('ROLE_OPERATOR', $member->getUser()->getRoles(), true) || $member->getUser()->getCompanies()->count() > 1) {
+            throw new MembershipRuleViolation('users.members.error.second_factor_other_companies');
+        }
+    }
+
     private function drop(Membership $member): void
     {
         $member->getUser()->removeCompany($member->getCompany());
