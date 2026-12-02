@@ -20,6 +20,7 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -61,6 +62,15 @@ final class RegisterType extends AbstractType
             'attr' => [
                 'placeholder' => 'security.register.placeholders.password',
                 'autocomplete' => 'new-password',
+            ],
+        ]);
+        $builder->add('mobile', TelType::class, [
+            'required' => false,
+            'label' => 'security.register.mobile',
+            'help' => 'security.register.mobile_help',
+            'attr' => [
+                'autocomplete' => 'tel',
+                'inputmode' => 'tel',
             ],
         ]);
         $builder->add('acceptTerms', CheckboxType::class, [

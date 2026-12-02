@@ -115,6 +115,8 @@ tax:
             flat_rate_compound: 'A flat-rate tax cannot be compound.'
             inclusive_compound: 'A tax cannot be both inclusive and compound.'
 user:
+    mobile:
+        invalid: 'This phone number is not valid.'
     email:
         invalid: 'The email {{ value }} is not a valid email.'
         not_blank: 'Please enter your email'

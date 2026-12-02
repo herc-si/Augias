@@ -97,6 +97,10 @@ email:
             subject: 'Your Augias account address was changed'
             title: 'Sign-in address changed'
         not_you: 'If you did not make this change, someone else may be using your account: contact support as soon as possible. Secure your mailbox as well.'
+        mobile_changed:
+            message: 'The mobile phone of the Augias account %email% was just changed (new number ending in %mobile%). It is the number HERC SI may reach you on about a security problem. If you did not change it, change your password and write to support.'
+            subject: 'The phone of your Augias account was changed'
+            title: 'Phone changed'
         password_changed:
             message: 'The password of the Augias account %email% was just changed. Trusted devices were forgotten: two-factor authentication will be asked again at the next sign-in.'
             subject: 'Your Augias account password was changed'

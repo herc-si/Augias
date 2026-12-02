@@ -19,6 +19,7 @@ use Augias\UserBundle\Entity\UserInvitation;
 use Augias\UserBundle\Form\Type\RegisterType;
 use Augias\UserBundle\Repository\UserInvitationRepository;
 use Augias\UserBundle\Repository\UserRepository;
+use Augias\UserBundle\Security\MobileNumber;
 use SolidWorx\Toggler\ToggleInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -100,6 +101,10 @@ final class Register extends AbstractController
 
             $user = new User();
             $user->setEmail($invitation instanceof UserInvitation ? $invitation->getEmail() : $data->email);
+            $mobile = MobileNumber::normalize($data->mobile);
+            if ($mobile !== '') {
+                $user->setMobile($mobile);
+            }
             $user->setPassword($data->plainPassword);
 
             // If invited, add to existing company

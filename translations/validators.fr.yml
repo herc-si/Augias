@@ -115,6 +115,8 @@ tax:
             flat_rate_compound: 'Une taxe à taux fixe ne peut pas être composée.'
             inclusive_compound: 'Une taxe ne peut pas être à la fois incluse et composée.'
 user:
+    mobile:
+        invalid: 'Ce numéro de téléphone n''est pas valide.'
     email:
         invalid: 'L''e-mail {{ value }} n''est pas une adresse e-mail valide.'
         not_blank: 'Veuillez saisir votre e-mail'

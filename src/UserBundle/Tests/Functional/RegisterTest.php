@@ -54,6 +54,30 @@ final class RegisterTest extends WebTestCase
     }
 
     /**
+     * The mobile, optional, is kept written one way (Rémi, 02/12/2026): it
+     * is the number HERC SI texts to confirm a second factor reset.
+     */
+    public function testTheMobileGivenAtSignUpIsKept(): void
+    {
+        $this->setEnv('AUGIAS_ALLOW_REGISTRATION', '1');
+
+        $client = $this->bootClient();
+        $email = faker()->email();
+
+        $this->signUp($client, [
+            'register[email]' => $email,
+            'register[plainPassword]' => self::PASSWORD,
+            'register[mobile]' => '06 12 34 56 78',
+            'register[acceptTerms]' => '1',
+        ], $this->solvedChallenge($client), false);
+
+        self::assertResponseRedirects();
+        /** @var ManagerRegistry $registry */
+        $registry = self::getContainer()->get('doctrine');
+        self::assertSame('+33612345678', $registry->getRepository(User::class)->findOneBy(['email' => $email])?->getMobile());
+    }
+
+    /**
      * A script that never ran the proof of work is refused: the form re-renders
      * with the anti-bot message and no account is created.
      */

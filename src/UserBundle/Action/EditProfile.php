@@ -20,9 +20,12 @@ use Augias\UserBundle\Repository\UserRepositoryInterface;
 use Augias\UserBundle\Repository\UserSettingRepositoryInterface;
 use Augias\UserBundle\Security\AccountSecurity;
 use Augias\UserBundle\Security\EmailVerifier;
+use Augias\UserBundle\Security\MobileNumber;
 use Psr\Log\LoggerInterface;
+use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Totp\TotpAuthenticatorInterface;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -49,6 +52,7 @@ final readonly class EditProfile
         private EmailVerifier $emailVerifier,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
+        private TotpAuthenticatorInterface $totpAuthenticator,
     ) {
     }
 
@@ -64,6 +68,7 @@ final readonly class EditProfile
         }
 
         $previousEmail = $user->getEmail();
+        $previousMobile = MobileNumber::normalize($user->getMobile());
         $form = $this->formFactory->create(ProfileType::class, $user);
 
         $form->get('locale')->setData($this->userSettingRepository->getSetting($user, UserSettingType::Locale)?->getValue());
@@ -71,6 +76,20 @@ final readonly class EditProfile
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $user->setMobile(MobileNumber::normalize($user->getMobile()));
+            $mobileChanged = $user->getMobile() !== $previousMobile;
+
+            // The number HERC SI texts to confirm a second factor reset: an
+            // account with a second factor changes it on a code from that
+            // factor, so a stolen session or password cannot put its own in
+            // (Rémi, 02/12/2026).
+            if ($mobileChanged && ! $this->secondFactorConfirms($user, (string) $form->get('second_factor_code')->getData())) {
+                $user->setMobile($previousMobile);
+                $form->get('second_factor_code')->addError(new FormError($this->translator->trans('profile.edit.second_factor_code.wrong')));
+
+                return ['form' => $form->createView()];
+            }
+
             $emailChanged = strcasecmp($previousEmail, $user->getEmail()) !== 0;
 
             // A new address is the one password resets will go to: it is
@@ -89,6 +108,10 @@ final readonly class EditProfile
             assert($session instanceof Session);
             $session->getFlashBag()->add('success', 'profile.edit.success');
 
+            if ($mobileChanged) {
+                $this->accountSecurity->mobileChanged($user);
+            }
+
             if ($emailChanged) {
                 $this->accountSecurity->emailChanged($user, $previousEmail);
                 $this->sendConfirmation($user, $session);
@@ -103,6 +126,35 @@ final readonly class EditProfile
         return [
             'form' => $form->createView(),
         ];
+    }
+
+    /**
+     * Without a second factor (an install that does not require one), the
+     * current password the form already asks is all there is to give.
+     */
+    private function secondFactorConfirms(User $user, string $code): bool
+    {
+        $code = trim($code);
+
+        if (! $user->isTotpAuthenticationEnabled() && $user->getBackUpCodes() === []) {
+            return true;
+        }
+
+        if ($code === '') {
+            return false;
+        }
+
+        if ($user->isTotpAuthenticationEnabled() && $this->totpAuthenticator->checkCode($user, $code)) {
+            return true;
+        }
+
+        if ($user->isBackupCode($code)) {
+            $user->invalidateBackupCode($code);
+
+            return true;
+        }
+
+        return false;
     }
 
     private function sendConfirmation(User $user, Session $session): void

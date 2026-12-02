@@ -21,7 +21,8 @@ Cliquez sur `Mettre à jour le profil` pour ouvrir le formulaire.
 | `Prénom` | Affiché dans l'application et dans les e-mails envoyés. |
 | `Nom` | Affiché dans l'application et dans les e-mails envoyés. |
 | `E-mail` | L'adresse de connexion. La changer déclenche un nouvel [e-mail de vérification](./email-verification.md). |
-| `Mobile` | Un numéro de contact, facultatif. |
+| `Téléphone mobile` | Facultatif. Le numéro auquel HERC SI peut vous joindre en cas de problème de sécurité sur votre compte, par exemple pour confirmer par SMS une réinitialisation de la double authentification. Il n'est jamais imprimé sur vos documents. |
+| `Code de double authentification` | Seulement si vous changez de numéro : un code de votre application d'authentification, ou un code de secours. Vous êtes prévenu par e-mail du changement. |
 | `Mot de passe actuel` | Obligatoire pour valider toute modification. |
 
 Cliquez sur `Enregistrer`. Vous revenez sur votre profil avec un message de confirmation.

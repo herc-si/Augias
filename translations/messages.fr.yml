@@ -3634,6 +3634,13 @@ profile:
                 never: Jamais
                 text: '%date% depuis %ip%'
     edit:
+        mobile:
+            help: 'Facultatif. Pour que HERC SI puisse vous joindre en cas de problème de sécurité sur votre compte, par exemple pour confirmer par SMS une réinitialisation de la double authentification. Jamais imprimé sur vos documents.'
+            label: 'Téléphone mobile'
+        second_factor_code:
+            help: 'Uniquement si vous changez de numéro : le code de votre application d''authentification, ou un code de secours.'
+            label: 'Code de double authentification'
+            wrong: 'Pour changer de numéro, saisissez un code valide de votre application d''authentification (ou un code de secours). Le numéro n''a pas été modifié.'
         cancel: Annuler
         email_confirmation_sent: 'Un lien de confirmation est parti vers votre nouvelle adresse : cliquez dessus pour l''activer. Votre ancienne adresse a été prévenue du changement.'
         locale:
@@ -4369,6 +4376,8 @@ security:
             google: 'S''inscrire avec Google'
             login: 'Vous avez déjà un compte ?'
             signin: 'Se connecter'
+        mobile: 'Téléphone mobile (facultatif)'
+        mobile_help: 'Pour vous joindre en cas de problème de sécurité sur votre compte. Jamais imprimé sur vos documents.'
         password_hint: 'Au moins 12 caractères en mêlant majuscules, minuscules et chiffres, ou une phrase de quelques mots.'
         password: 'Mot de passe'
         password_confirm: 'Confirmer le mot de passe'

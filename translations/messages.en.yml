@@ -3634,6 +3634,13 @@ profile:
                 never: Never
                 text: '%date% from %ip%'
     edit:
+        mobile:
+            help: 'Optional. For HERC SI to reach you about a security problem on your account, for instance to confirm a two-factor reset by text message. Never printed on your documents.'
+            label: 'Mobile phone'
+        second_factor_code:
+            help: 'Only if you change the number: the code from your authenticator app, or a backup code.'
+            label: 'Two-factor code'
+            wrong: 'To change the number, enter a valid code from your authenticator app (or a backup code). The number was not changed.'
         cancel: Cancel
         email_confirmation_sent: 'A confirmation link was sent to your new address: click it to activate the address. Your previous address was told about the change.'
         locale:
@@ -4369,6 +4376,8 @@ security:
             google: 'Sign up with Google'
             login: 'Already have an account?'
             signin: 'Sign in'
+        mobile: 'Mobile phone (optional)'
+        mobile_help: 'To reach you about a security problem on your account. Never printed on your documents.'
         password_hint: 'At least 12 characters mixing upper case, lower case and digits, or a phrase of a few words.'
         password: Password
         password_confirm: 'Confirm Password'
