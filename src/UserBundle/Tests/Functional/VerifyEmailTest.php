@@ -22,6 +22,8 @@ use Augias\UserBundle\Security\EmailVerifier;
 use Augias\UserBundle\Test\Factory\UserFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
+use Monolog\Handler\TestHandler;
+use Monolog\Logger;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -190,6 +192,29 @@ final class VerifyEmailTest extends WebTestCase
         self::getContainer()->get(VerifyEmail::class)($request);
 
         self::assertSame(['security.verify_email.flash.no_account'], $session->getFlashBag()->get('error'));
+    }
+
+    /**
+     * A mail scanner opens the link before its reader, its parameters
+     * renamed: said invalid, without an error that alerts the operator
+     * (preprod, 02/12/2026).
+     */
+    public function testALinkAScannerRewroteRaisesNoAlert(): void
+    {
+        $logger = self::getContainer()->get('logger');
+        self::assertInstanceOf(Logger::class, $logger);
+        $logger->pushHandler($records = new TestHandler());
+
+        $request = Request::create('/verify?dqzhmdc=1216725437&oa=3AldMyAnA0k3rlqGMaE5Cb');
+        $session = new Session(new MockArraySessionStorage());
+        $request->setSession($session);
+        self::getContainer()->get('request_stack')->push($request);
+
+        self::getContainer()->get(VerifyEmail::class)($request);
+
+        self::assertSame(['security.verify_email.flash.invalid'], $session->getFlashBag()->get('error'));
+        self::assertFalse($records->hasErrorRecords());
+        self::assertTrue($records->hasNoticeThatContains('without its parameters'));
     }
 
     #[After]

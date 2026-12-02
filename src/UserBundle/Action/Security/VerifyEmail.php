@@ -46,6 +46,16 @@ final class VerifyEmail extends AbstractController
     {
         $id = $request->query->getString('id');
 
+        // No id at all: a mail scanner opening the link before its reader,
+        // its parameters renamed (« dqzhmdc=…&oa=… », preprod, 02/12/2026,
+        // the reader's own click 9 s later went through). Not an error to
+        // alert anyone about.
+        if ($id === '') {
+            $this->logger->notice('Email verification link opened without its parameters');
+
+            return $this->invalid(log: false);
+        }
+
         try {
             $user = $this->findAcrossCompanies(Ulid::fromString($id));
         } catch (InvalidArgumentException) {
@@ -115,9 +125,11 @@ final class VerifyEmail extends AbstractController
         }
     }
 
-    private function invalid(): Response
+    private function invalid(bool $log = true): Response
     {
-        $this->logger->error('Email verification link has no readable account id');
+        if ($log) {
+            $this->logger->error('Email verification link has no readable account id');
+        }
 
         $this->addFlash('error', 'security.verify_email.flash.invalid');
         return $this->redirectToRoute('_login_main');
