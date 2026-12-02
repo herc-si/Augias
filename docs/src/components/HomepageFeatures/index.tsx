@@ -87,14 +87,6 @@ const FeatureList: FeatureItem[] = [
     ),
   },
   {
-    title: translate({id: 'home.feature.selfHosted.title', message: "Auto-hébergé"}),
-    href: '/installation-guide',
-    Icon: ServerIcon,
-    description: (
-      <>{translate({id: 'home.feature.selfHosted.description', message: "Installez-le sur votre serveur avec Docker, Symfony ou un binaire prêt à l’emploi. Vos données restent chez vous."})}</>
-    ),
-  },
-  {
     title: translate({id: 'home.feature.api.title', message: "API REST"}),
     href: '/intro',
     Icon: ApiIcon,
@@ -108,6 +100,14 @@ const FeatureList: FeatureItem[] = [
     Icon: ShieldIcon,
     description: (
       <>{translate({id: 'home.feature.openSource.description', message: "Sous licence MIT et développé en public. Sans limite de clients, sans enfermement, sans surprise."})}</>
+    ),
+  },
+  {
+    title: translate({id: 'home.feature.selfHosted.title', message: "Auto-hébergé"}),
+    href: '/installation-guide',
+    Icon: ServerIcon,
+    description: (
+      <>{translate({id: 'home.feature.selfHosted.description', message: "Installez-le sur votre serveur avec Docker, Symfony ou un binaire prêt à l’emploi. Vos données restent chez vous."})}</>
     ),
   },
 ];

@@ -110,6 +110,12 @@
   justify-content: center;
   gap: 0.875rem;
   flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.heroNote {
+  font-size: 0.9375rem;
+  color: var(--si-color-muted);
   margin-bottom: 2.5rem;
 }
 

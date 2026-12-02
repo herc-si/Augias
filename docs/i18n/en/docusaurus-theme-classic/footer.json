@@ -54,5 +54,13 @@
   "copyright": {
     "message": "Copyright © 2026 Augias. Built with Docusaurus.",
     "description": "The footer copyright"
+  },
+  "link.item.label.Créer votre compte": {
+    "message": "Creating your account",
+    "description": "The label of footer link with label=Créer votre compte linking to /getting-started/signing-up"
+  },
+  "link.item.label.Devis": {
+    "message": "Quotes",
+    "description": "The label of footer link with label=Devis linking to /quotes/creating-a-quote"
   }
 }
