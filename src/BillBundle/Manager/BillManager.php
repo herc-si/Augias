@@ -21,9 +21,9 @@ use Augias\CoreBundle\Enum\SupplyType;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceReceipt;
 use Augias\SettingsBundle\SystemConfig;
 use Brick\Math\BigInteger;
-use Doctrine\ORM\EntityManagerInterface;
 use DateTimeImmutable;
 use DateTimeInterface;
+use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * Converts an imported {@see ElectronicInvoiceReceipt} into a tracked
