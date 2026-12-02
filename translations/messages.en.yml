@@ -3546,6 +3546,9 @@ payment:
         help: 'These notes are for internal use only'
         label: Notes
         placeholder: 'Add any additional notes about this payment...'
+    paid_date:
+        label: 'Paid on'
+        help: 'The day the money came in: the date your books record.'
     reference:
         help: 'Optional reference number for this payment'
         label: Reference

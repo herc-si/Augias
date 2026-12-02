@@ -14,10 +14,11 @@ Quand un client vous règle par virement, chèque ou espèces, enregistrez le pa
 2. Cliquez sur `Payer maintenant`.
 3. Choisissez le moyen de paiement : `Espèces` et `Virement bancaire` existent dès la création de l'entreprise.
 4. Saisissez le `Montant du paiement`. Il est prérempli avec le solde : pour un règlement partiel, saisissez la somme reçue.
-5. Au besoin, ajoutez une `Référence` (numéro de chèque, libellé du virement) et des `Notes`, qui ne sont visibles que de vous.
-6. Validez.
+5. Indiquez `Payé le` : le jour où l'argent est arrivé, aujourd'hui par défaut. C'est la date retenue dans vos livres ; elle ne peut pas être dans le futur.
+6. Au besoin, ajoutez une `Référence` (numéro de chèque, libellé du virement) et des `Notes`, qui ne sont visibles que de vous.
+7. Validez.
 
-Le paiement est daté du jour où vous l'enregistrez. Pour un règlement partiel, la facture reste **En attente** avec le solde restant ; vous enregistrerez la suite de la même façon.
+Pour un règlement partiel, la facture reste **En attente** avec le solde restant ; vous enregistrerez la suite de la même façon.
 
 :::info
 Le montant ne peut pas dépasser le solde de la facture. Un trop-perçu se gère en [crédit client](../managing-clients/client-credit.md).

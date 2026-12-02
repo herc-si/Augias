@@ -15,6 +15,7 @@ namespace Augias\PaymentBundle\Action;
 
 use const FILTER_VALIDATE_BOOLEAN;
 use Augias\ClientBundle\Entity\Client;
+use Augias\ClientBundle\Entity\Contact;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\CashRegisterGateInterface;
@@ -224,7 +225,11 @@ final class Prepare
                 }
             }
 
-            $data['capture_online'] ??= ! in_array($paymentName, $offlinePaymentGateways, true);
+            // An offline method (cash, transfer, credit) has nothing to capture:
+            // the toggle is hidden for it, but stays ticked in the form, and
+            // the detour through the gateway redated the payment to today.
+            $isOffline = in_array($paymentName, $offlinePaymentGateways, true);
+            $data['capture_online'] = ! $isOffline && filter_var($data['capture_online'] ?? true, FILTER_VALIDATE_BOOLEAN);
 
             $payment = new Payment();
             $payment->setInvoice($invoice);
@@ -237,13 +242,16 @@ final class Prepare
             $payment->setDescription('');
             $payment->setClient($invoice->getClient());
             $payment->setNumber($invoice->getId()?->toString());
-            $payment->setClientEmail($invoice->getClient()->getContacts()->first()->getEmail());
+            // A client may have no contact (one created from the MCP server or
+            // the API): the payment is recorded all the same, without an address.
+            $contact = $invoice->getClient()->getContacts()->first();
+            $payment->setClientEmail($contact instanceof Contact ? $contact->getEmail() : null);
             $payment->setReference($data['reference'] ?? null);
             $payment->setNotes($data['notes'] ?? null);
             $invoice->addPayment($payment);
             $this->save($payment);
 
-            if (filter_var($data['capture_online'], FILTER_VALIDATE_BOOLEAN)) {
+            if ($data['capture_online']) {
                 $captureToken = $this->payum
                     ->getTokenFactory()
                     ->createCaptureToken(
@@ -256,7 +264,8 @@ final class Prepare
             }
 
             $payment->setStatus(PaymentStatus::Captured);
-            $payment->setCompleted(Carbon::now());
+            // Recorded by hand: dated the day the money came in, as entered.
+            $payment->setCompleted($data['paid_date'] ?? Carbon::now());
             $this->save($payment);
 
             $event = new PaymentCompleteEvent($payment);

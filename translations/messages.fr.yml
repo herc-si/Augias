@@ -3546,6 +3546,9 @@ payment:
         help: 'Ces notes sont pour un usage interne uniquement'
         label: Notes
         placeholder: 'Ajoutez des notes complémentaires sur ce paiement...'
+    paid_date:
+        label: 'Payé le'
+        help: 'Le jour où l''argent est arrivé : c''est la date retenue dans vos livres.'
     reference:
         help: 'Numéro de référence facultatif pour ce paiement'
         label: Référence
