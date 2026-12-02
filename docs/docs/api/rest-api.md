@@ -145,6 +145,8 @@ Les principales ressources :
 
 Toutes les ressources acceptent les verbes habituels : `GET` pour les collections et les éléments, `POST` pour créer, `PATCH` pour modifier, `DELETE` pour supprimer. Les montants sont exprimés dans la **plus petite unité de la devise** (les centimes pour l'euro), et la devise vient du client concerné.
 
+Pour enregistrer un paiement reçu, envoyez un `POST` sur `/api/invoices/{id}/payments` avec `amount`, `currency` et, si l'argent n'est pas arrivé aujourd'hui, `paidDate` au format `AAAA-MM-JJ` : c'est la date que retiennent les livres. Une date future est refusée (`422`). La facture passe payée une fois soldée.
+
 ## Dépannage
 
 ### `401 Unauthorized` à chaque requête

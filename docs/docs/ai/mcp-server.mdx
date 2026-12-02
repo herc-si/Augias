@@ -221,7 +221,7 @@ Avec `mcp:finance` **et** `mcp:write`, et le rôle qui permet d'écrire dans les
 | `apply_invoice_transition` | Applique une transition de statut (`accept`, `cancel`, `overdue`, `pay`, `reopen`, `archive`) à une facture. |
 | `apply_quote_transition` | Applique une transition de statut (`send`, `accept`, `decline`, `cancel`, `reopen`, `archive`) à un devis. |
 | `apply_recurring_transition` | Applique une transition de statut à une facture récurrente. |
-| `record_payment` | Enregistre un paiement hors ligne sur une facture et la passe payée. |
+| `record_payment` | Enregistre un paiement hors ligne sur une facture, à la date où l'argent est arrivé (`paid_date`, aujourd'hui par défaut, jamais dans le futur) ; la facture passe payée une fois soldée. |
 | `add_contact` | Ajoute un contact (e-mail et nom facultatif) à un client existant. |
 | `send_invoice_reminder` | Envoie aux contacts d'une facture une relance manuelle par e-mail. |
 | `create_bill` | Saisit un achat (facture fournisseur) en brouillon : fournisseur existant ou nouveau, montant TTC et TVA, dates, numéro de la facture du fournisseur. Saisit aussi un avoir fournisseur, avec l'achat qu'il corrige. |

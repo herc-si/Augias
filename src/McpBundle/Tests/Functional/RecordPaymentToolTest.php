@@ -23,6 +23,8 @@ use Augias\McpBundle\Security\McpOAuthAuthenticator;
 use Augias\McpBundle\Security\McpScope;
 use Augias\PaymentBundle\Mcp\PaymentWriteTools;
 use Augias\SettingsBundle\SystemConfig;
+use DateTimeImmutable;
+use Mcp\Exception\ToolCallException;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -62,6 +64,38 @@ final class RecordPaymentToolTest extends KernelTestCase
         $saved = $this->invoice($invoice['id']);
         self::assertSame(InvoiceStatus::Paid, $saved->getStatus());
         self::assertSame('0', (string) $saved->getBalance());
+    }
+
+    /**
+     * The day the money came in is the date the books record: a transfer
+     * received last week keeps last week, and a later day is refused
+     * (02/12/2026).
+     */
+    public function testThePaymentKeepsTheDayGiven(): void
+    {
+        $this->actAsAssistant();
+
+        $currency = self::getContainer()->get(SystemConfig::class)->getCurrency()->getCode();
+        $client = ClientFactory::createOne(['company' => $this->company, 'currencyCode' => $currency]);
+
+        $invoices = self::getContainer()->get(InvoiceWriteTools::class);
+        $invoice = $invoices->createInvoice($client->getId()->toRfc4122(), [['description' => 'Mission', 'price' => 10600]]);
+        $invoices->applyInvoiceTransition($invoice['id'], 'accept');
+
+        $payments = self::getContainer()->get(PaymentWriteTools::class);
+        $lastWeek = new DateTimeImmutable('today')->modify('-7 days')->format('Y-m-d');
+
+        try {
+            $payments->recordPayment($invoice['id'], 1000, $currency, paid_date: new DateTimeImmutable('tomorrow')->format('Y-m-d'));
+            self::fail('A payment dated tomorrow was recorded.');
+        } catch (ToolCallException $e) {
+            self::assertStringContainsString('not in the future', $e->getMessage());
+        }
+
+        $payment = $payments->recordPayment($invoice['id'], 1000, $currency, paid_date: $lastWeek);
+
+        self::assertSame($lastWeek, substr((string) $payment['completed'], 0, 10));
+        self::assertCount(1, $this->invoice($invoice['id'])->getPayments());
     }
 
     private function invoice(string $id): Invoice

@@ -27,8 +27,10 @@ use Augias\McpBundle\Security\McpScope;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Enum\PaymentStatus;
+use Augias\PaymentBundle\PaidDate;
 use Augias\PaymentBundle\Repository\PaymentMethodRepository;
 use Carbon\CarbonImmutable;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Exception\ToolCallException;
@@ -59,10 +61,11 @@ final readonly class PaymentWriteTools
      * @param string      $currency   ISO 4217 currency code (must match the invoice's currency)
      * @param string|null $reference  Optional reference (e.g. bank transaction ID)
      * @param string|null $notes      Optional notes
+     * @param string|null $paid_date  The day the money came in, YYYY-MM-DD (defaults to today, never in the future)
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'record_payment', description: 'Record an offline payment against an invoice; it is marked paid once nothing is owed, so a part payment leaves the rest due.')]
+    #[McpTool(name: 'record_payment', description: 'Record an offline payment against an invoice, dated the day the money came in (paid_date, today by default); it is marked paid once nothing is owed, so a part payment leaves the rest due.')]
     #[McpScopeRequired(McpScope::Write)]
     public function recordPayment(
         string $invoice_id,
@@ -70,6 +73,7 @@ final readonly class PaymentWriteTools
         string $currency,
         ?string $reference = null,
         ?string $notes = null,
+        ?string $paid_date = null,
     ): array {
         $this->scopeGuard->require(McpScope::Write);
 
@@ -121,6 +125,14 @@ final readonly class PaymentWriteTools
             ));
         }
 
+        // The day the money came in, which the books record: a transfer
+        // received last week and entered today landed on today (02/12/2026).
+        $paidOn = PaidDate::parse($paid_date, CarbonImmutable::today());
+
+        if (! $paidOn instanceof DateTimeImmutable) {
+            throw new ToolCallException(sprintf('paid_date "%s" must be a date (YYYY-MM-DD) that is not in the future.', $paid_date));
+        }
+
         $offlineMethod = $this->paymentMethodRepository->findOneBy(['factoryName' => PaymentMethod::FACTORY_OFFLINE]);
 
         if (! $offlineMethod instanceof PaymentMethod) {
@@ -140,7 +152,7 @@ final readonly class PaymentWriteTools
         }
 
         $payment->setStatus(PaymentStatus::Captured);
-        $payment->setCompleted(CarbonImmutable::now());
+        $payment->setCompleted($paidOn);
         // Company is bound from the invoice; never accept client-supplied company.
         $payment->setCompany($invoice->getCompany());
 

@@ -23,8 +23,10 @@ use Augias\InvoiceBundle\Service\InvoiceSettlement;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Enum\PaymentStatus;
+use Augias\PaymentBundle\PaidDate;
 use Augias\PaymentBundle\Repository\PaymentMethodRepository;
 use Carbon\CarbonImmutable;
+use DateTimeImmutable;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
@@ -85,6 +87,12 @@ final readonly class RecordPaymentProcessor implements ProcessorInterface
             );
         }
 
+        $paidOn = PaidDate::parse($data->paidDate, CarbonImmutable::today());
+
+        if (! $paidOn instanceof DateTimeImmutable) {
+            throw new UnprocessableEntityHttpException(sprintf('paidDate "%s" must be a date (YYYY-MM-DD) that is not in the future.', $data->paidDate));
+        }
+
         $payment = new Payment();
         $payment->setTotalAmount($data->amount);
         $payment->setCurrencyCode($data->currency);
@@ -97,7 +105,7 @@ final readonly class RecordPaymentProcessor implements ProcessorInterface
         }
 
         $payment->setStatus(PaymentStatus::Captured);
-        $payment->setCompleted(CarbonImmutable::now());
+        $payment->setCompleted($paidOn);
         $payment->setCompany($invoice->getCompany());
 
         $em = $this->registry->getManager();

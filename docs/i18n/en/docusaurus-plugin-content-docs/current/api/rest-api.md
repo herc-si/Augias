@@ -146,6 +146,8 @@ The main resource roots are:
 
 All resources support standard CRUD verbs: `GET` for collections and items, `POST` to create, `PATCH` to update, `DELETE` to remove. Monetary amounts are expressed in **minor currency units** (e.g. cents for USD), and the currency itself comes from the associated client.
 
+To record a payment received, send a `POST` to `/api/invoices/{id}/payments` with `amount`, `currency` and, if the money did not come in today, `paidDate` as `YYYY-MM-DD`: that is the date the books record. A future date is refused (`422`). The invoice is marked paid once settled.
+
 ## Troubleshooting
 
 ### `401 Unauthorized` on every request
