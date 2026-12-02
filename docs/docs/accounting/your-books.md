@@ -8,7 +8,7 @@ sidebar_position: 2
 
 Vos livres obligatoires s'écrivent pour vous. Chaque paiement qu'Augias enregistre (une facture payée, une facture fournisseur réglée) devient une écriture dans le bon livre, à la date où l'argent a bougé.
 
-Cliquez sur `Comptabilité` dans le menu latéral, puis choisissez un livre dans la carte `Livres`.
+Ouvrez `Comptabilité` → `Vue d'ensemble` dans le menu latéral, puis choisissez un livre dans la carte `Livres`.
 
 ## Les livres que vous tenez
 

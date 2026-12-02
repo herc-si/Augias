@@ -102,7 +102,7 @@ Si vous ne l'avez pas envoyé à l'émission, ouvrez l'avoir et cliquez sur `Env
 
 ## Retrouver les avoirs
 
-- `Avoirs` dans le menu latéral liste tous les avoirs avec leur statut : `Brouillon`, `Émis` ou `Soldé`.
+- `Prestation` → `Avoirs`, dans le menu latéral, liste tous les avoirs avec leur statut : `Brouillon`, `Émis` ou `Soldé`.
 - L'onglet `Avoirs` de la fiche d'un client liste les siens.
 
 ## Voir aussi

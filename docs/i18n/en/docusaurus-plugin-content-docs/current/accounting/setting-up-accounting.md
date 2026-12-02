@@ -8,7 +8,7 @@ sidebar_position: 1
 
 Accounting is off until you pick a tax regime. The regime decides which books you have to keep, which turnover limits apply to you, and how your contributions are worked out — so nothing else in this section does anything until it is set.
 
-Click `Accounting` in the sidebar. Until a regime is chosen the page shows `Accounting is not set up yet` and a `Go to settings` button.
+Open `Accounting` → `Overview` in the sidebar. Until a regime is chosen the page shows `Accounting is not set up yet` and a `Go to settings` button.
 
 ## Choose a regime
 
@@ -62,7 +62,7 @@ This does not apply if you are not liable for VAT (franchise en base), or if all
 
 ## What changes once a regime is set
 
-- `Accounting` in the sidebar shows your turnover for the year, your books, and the period you are currently in.
+- `Accounting` → `Overview` shows your turnover for the year, your books, and the period you are currently in.
 - Every payment you record from now on writes itself into the right book. See [Your books](./your-books.md).
 - Turnover is compared with the limits of your regime once a day, and you are told the first time you approach or pass one. See [Declaring your turnover](./declaring-your-turnover.md).
 

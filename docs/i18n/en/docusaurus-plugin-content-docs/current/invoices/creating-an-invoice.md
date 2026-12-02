@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Creating an invoice
 
-To create a new invoice, go to `Invoices` in the sidebar and click `+ Create Invoice`, or use the global `+ Create` button at the top of the page.
+To create a new invoice, go to `Services` → `Sales Invoices` in the sidebar and click `Create Invoice`, or use the global `+ Create` button at the top of the page.
 
 ![The invoice list with the Create Invoice button](/img/invoices/invoice-list.png)
 
@@ -37,7 +37,7 @@ The invoice has no number yet: it is given one when it is finalised, in the seri
 
 ## Line items
 
-Every invoice needs at least one line item. The form starts with one blank row; click `Add Item` to add more.
+Every invoice needs at least one line item. The lines open once the client is chosen, since they are priced in the client's currency; click `Add Item` to add more. `Add a note` inserts a line of text alone, with no amount, for instance to separate two parts of the invoice.
 
 To reuse a saved service, pick it in `From the catalogue…`, see [Your catalogue](../catalog/your-catalogue.md).
 
@@ -49,7 +49,7 @@ Each line item has these fields:
 | **Price** | The unit price. |
 | **Qty** | The quantity. Defaults to `1`. Fractional quantities are supported to six decimal places, so you can bill part-hours, metered usage or weights exactly. |
 | **Unit** | What the quantity counts: `Unit`, `Hour`, `Day`, `Month`, `Kilogram`, `Litre`, `Metre` or `Flat rate`. Filled in from the product when you add one from the catalogue. The PDF shows it after the quantity (`3 h`, `2 d`), and the electronic invoice carries it. |
-| **Tax** | An optional tax rate to apply to this line. Tax rates are managed in `System` → `Taxes`. |
+| **Tax** | An optional tax rate to apply to this line. Tax rates are managed in `System` → `Tax Rates`. |
 | **Supply** | `Goods` or `Service`. It sets when the VAT falls due; the field only shows if you charge VAT. |
 | **Disbursement** | Tick it for money advanced in the client's name and re-billed at cost, with no tax. See [Re-billing disbursements](./disbursements.md). |
 

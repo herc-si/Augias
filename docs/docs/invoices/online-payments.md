@@ -14,15 +14,15 @@ Sur le service hébergé, le paiement en ligne est compris à partir de l'offre 
 
 ## Ajouter une passerelle
 
-1. Ouvrez `Système` → `Moyens de paiement`, onglet `Marketplace`.
-2. Dans `Passerelles de paiement en ligne`, choisissez par exemple `Stripe Checkout` ou `PayPal Express Checkout`, puis `Configurer`.
+1. Ouvrez `Système` → `Moyens de paiement`.
+2. Dans la colonne `Passerelles de paiement`, sous `Passerelles de paiement en ligne`, choisissez par exemple `Stripe Checkout` ou `PayPal Express Checkout`, puis `Configurer`.
 3. Donnez-lui un `Nom affiché`, qui ne sert qu'à vous.
 4. Collez les identifiants de votre compte. Pour Stripe : la `Clé publiable` (`pk_…`) et la `Clé secrète` (`sk_…`), depuis le tableau de bord Stripe. Le lien d'aide de la fenêtre explique où les trouver.
 5. Cochez `Activé`, puis `Enregistrer le moyen de paiement`.
 
 `Mode test (bac à sable)` fait fonctionner la passerelle avec des identifiants de test, sans argent réel : pratique pour essayer, à décocher avant de facturer pour de vrai.
 
-L'onglet `Actifs` liste vos moyens de paiement, pour les modifier ou les supprimer.
+La colonne `Moyens de paiement actifs` liste vos moyens de paiement, pour les modifier ou les supprimer. Sur téléphone, les deux colonnes deviennent les onglets `Marketplace` et `Actifs`.
 
 ## Ce que voit le client
 

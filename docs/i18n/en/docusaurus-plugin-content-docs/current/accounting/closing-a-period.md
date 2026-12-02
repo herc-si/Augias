@@ -12,7 +12,7 @@ Periods follow your `Declaration frequency`: monthly or quarterly. They are crea
 
 ## Close the current period
 
-Click `Accounting` in the sidebar. The `Current period` card shows the period you are in — `2026-Q1`, `2026-03` and so on — with its state, `Open` or `Closed`.
+Open `Accounting` → `Overview` in the sidebar. The `Current period` card shows the period you are in — `2026-Q1`, `2026-03` and so on — with its state, `Open` or `Closed`.
 
 While it is open you get a `Close 2026-Q1` button, under the warning *Closing numbers the entries, seals them and freezes the totals. It cannot be undone.*
 

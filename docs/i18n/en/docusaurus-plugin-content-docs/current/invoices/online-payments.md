@@ -14,15 +14,15 @@ On the hosted service, online payments come with the Solo plan and above. See [Y
 
 ## Add a gateway
 
-1. Open `System` → `Payment Methods`, `Marketplace` tab.
-2. Under `Online payment gateways`, pick for example `Stripe Checkout` or `PayPal Express Checkout`, then `Configure`.
+1. Open `System` → `Payment Methods`.
+2. In the `Payment Gateways` column, under `Online payment gateways`, pick for example `Stripe Checkout` or `PayPal Express Checkout`, then `Configure`.
 3. Give it a `Display name`, seen only by you.
 4. Paste your account's credentials. For Stripe: the `Publishable key` (`pk_…`) and the `Secret key` (`sk_…`), from the Stripe dashboard. The help link in the window says where to find them.
 5. Tick `Enabled`, then `Save Payment Method`.
 
 `Test (sandbox) mode` runs the gateway with test credentials and no real money: handy to try it out, to untick before charging for real.
 
-The `Active` tab lists your payment methods, to change or delete them.
+The `Active Payment Methods` column lists your payment methods, to change or delete them. On a phone, the two columns become the `Marketplace` and `Active` tabs.
 
 ## What the client sees
 

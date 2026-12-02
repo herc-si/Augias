@@ -102,7 +102,7 @@ If you did not send it when issuing, open the credit note and click `Send to the
 
 ## Find credit notes
 
-- `Credit Notes` in the sidebar lists every credit note with its status: `Draft`, `Issued` or `Settled`.
+- `Services` → `Credit Notes`, in the sidebar, lists every credit note with its status: `Draft`, `Issued` or `Settled`.
 - The `Credit Notes` tab on a client's page lists theirs.
 
 ## See also

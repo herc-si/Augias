@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Créer un devis
 
-Pour créer un devis, ouvrez `Devis` dans le menu latéral, puis cliquez sur `Créer un devis`. Vous pouvez aussi partir de la fiche d'un client, avec `Créer un devis`.
+Pour créer un devis, ouvrez `Prestation` → `Devis` dans le menu latéral, puis cliquez sur `Créer un devis`. Vous pouvez aussi partir de la fiche d'un client, avec `Créer un devis`.
 
 ## Choisir le client
 

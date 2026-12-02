@@ -17,7 +17,7 @@ Ouvrez `Catalogue` → `Prestations et produits`, puis cliquez sur `Ajouter une 
 - `Désignation` : le nom, repris en tête de la ligne.
 - `Référence interne` : facultative, mais unique si vous la renseignez.
 - `Type` : `Prestation` ou `Produit`. Il donne la nature de la ligne (service ou bien), qui compte pour la TVA et la facturation électronique.
-- `Catégorie` : pour ranger le catalogue. `Nouvelle catégorie` en crée une sans quitter la fiche.
+- `Catégorie` : pour ranger le catalogue. Le bouton `+` à côté du champ en crée une sans quitter la fiche.
 - `Description` : reprise sous la désignation, sur la ligne du document, où elle reste modifiable.
 
 ### Tarification

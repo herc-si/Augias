@@ -10,7 +10,7 @@ Augias works out what you have to report and what it will cost you. It files not
 
 ## Where you stand this year
 
-Click `Accounting` in the sidebar. The turnover card, headed with the current year (`2026 turnover`), shows what you have received since 1 January, split by activity when there is more than one, and a bar for every limit that has something to measure.
+Open `Accounting` → `Overview` in the sidebar. The turnover card, headed with the current year (`2026 turnover`), shows what you have received since 1 January, split by activity when there is more than one, and a bar for every limit that has something to measure.
 
 Three limits apply under the French micro-entreprise regime:
 

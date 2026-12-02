@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Créer une facture
 
-Pour créer une facture, ouvrez `Factures de vente` dans le menu latéral et cliquez sur `Créer une facture`.
+Pour créer une facture, ouvrez `Prestation` → `Factures de vente` dans le menu latéral et cliquez sur `Créer une facture`.
 
 ![La liste des factures avec le bouton de création](/img/invoices/invoice-list.png)
 
@@ -37,7 +37,7 @@ La facture n'a pas encore de numéro : il lui est attribué à la finalisation, 
 
 ## Lignes
 
-Une facture compte au moins une ligne. Le formulaire s'ouvre avec une ligne vide ; cliquez sur `Ajouter un article` pour en ajouter.
+Une facture compte au moins une ligne. Les lignes s'ouvrent une fois le client choisi, puisqu'elles se chiffrent dans sa devise ; cliquez sur `Ajouter un article` pour en ajouter. `Ajouter une note` insère une ligne de texte seul, sans montant, par exemple pour séparer deux parties de la facture.
 
 Pour reprendre une prestation enregistrée, choisissez-la dans `Depuis le catalogue…`, voir [Votre catalogue](../catalog/your-catalogue.md).
 
@@ -49,7 +49,7 @@ Chaque ligne comporte :
 | **Prix** | Le prix unitaire. |
 | **Quantité** | `1` par défaut. Jusqu'à six décimales, pour facturer exactement des fractions d'heure, une consommation ou un poids. |
 | **Unité** | Ce que compte la quantité : `Unité`, `Heure`, `Jour`, `Mois`, `Kilogramme`, `Litre`, `Mètre` ou `Forfait`. Reprise du produit quand vous l'ajoutez depuis le catalogue. Le PDF l'affiche après la quantité, et la facture électronique la transmet. |
-| **TVA** | Un taux de taxe facultatif pour cette ligne. Les taux se gèrent dans `Système` → `Taxes`. |
+| **TVA** | Un taux de taxe facultatif pour cette ligne. Les taux se gèrent dans `Système` → `Taux de taxe`. |
 | **Nature** | `Bien` ou `Service`. Elle fixe quand la TVA est due ; le champ n'apparaît que si vous facturez la TVA. |
 | **Débours** | À cocher pour une somme avancée au nom du client et refacturée à l'euro près, sans taxe. Voir [Refacturer des débours](./disbursements.md). |
 

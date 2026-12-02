@@ -14,7 +14,7 @@ Les périodes suivent votre `Périodicité de déclaration` : mensuelle ou trime
 
 Une période ne se clôture qu'une fois terminée : l'argent reçu avant sa date de fin lui appartient encore. Fermez-la quand la dernière recette de la période est enregistrée.
 
-Cliquez sur `Comptabilité` dans le menu latéral. La carte `Période en cours` montre la période (`2026-Q1`, `2026-03`, etc.) et son état, ouverte ou clôturée. Une fois la période terminée, la carte affiche un bouton `Clôturer` suivi du nom de la période, sous l'avertissement *La clôture numérote les écritures, les scelle et fige les totaux. C'est définitif.* Le même bouton figure sur la page de déclaration de chaque période terminée. Voir [Déclarer votre chiffre d'affaires](./declaring-your-turnover.md).
+Ouvrez `Comptabilité` → `Vue d'ensemble` dans le menu latéral. La carte `Période en cours` montre la période (`2026-Q1`, `2026-03`, etc.) et son état, ouverte ou clôturée. Une fois la période terminée, la carte affiche un bouton `Clôturer` suivi du nom de la période, sous l'avertissement *La clôture numérote les écritures, les scelle et fige les totaux. C'est définitif.* Le même bouton figure sur la page de déclaration de chaque période terminée. Voir [Déclarer votre chiffre d'affaires](./declaring-your-turnover.md).
 
 :::danger
 Une période clôturée ne se rouvre pas. Une erreur ne se corrige ensuite que par une écriture d'extourne dans une période ultérieure : voir [Corriger une écriture scellée](#corriger-une-écriture-scellée).

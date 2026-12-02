@@ -10,7 +10,7 @@ Le FEC reprend les écritures d'un exercice au format fixé par l'administration
 
 ## Télécharger le FEC
 
-Ouvrez `Comptabilité`. Le cadre `Fichier des écritures comptables (FEC)` liste chaque exercice qui a des écritures, le plus récent en tête :
+Ouvrez `Comptabilité` → `Vue d'ensemble`. Le cadre `Fichier des écritures comptables (FEC)` liste chaque exercice qui a des écritures, le plus récent en tête :
 
 - `Télécharger le FEC` donne le fichier de l'exercice ;
 - `Notice descriptive` donne la notice qui l'accompagne.

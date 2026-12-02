@@ -10,7 +10,7 @@ Augias calcule ce que vous avez à déclarer et ce que cela vous coûtera. Il ne
 
 ## Où vous en êtes cette année
 
-Cliquez sur `Comptabilité` dans le menu latéral. La carte du chiffre d'affaires, titrée avec l'année (`Chiffre d'affaires 2026`), montre ce que vous avez encaissé depuis le 1er janvier, par activité quand il y en a plusieurs, et une barre pour chaque seuil qui a quelque chose à mesurer.
+Ouvrez `Comptabilité` → `Vue d'ensemble` dans le menu latéral. La carte du chiffre d'affaires, titrée avec l'année (`Chiffre d'affaires 2026`), montre ce que vous avez encaissé depuis le 1er janvier, par activité quand il y en a plusieurs, et une barre pour chaque seuil qui a quelque chose à mesurer.
 
 Trois seuils s'appliquent en micro-entreprise :
 

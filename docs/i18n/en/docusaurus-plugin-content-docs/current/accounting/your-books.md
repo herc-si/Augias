@@ -8,7 +8,7 @@ sidebar_position: 2
 
 Your statutory books are written for you. Every payment Augias records — an invoice paid, a supplier bill settled — becomes an entry in the right book, on the day the money moved.
 
-Click `Accounting` in the sidebar, then pick a book from the `Books` card.
+Open `Accounting` → `Overview` in the sidebar, then pick a book from the `Books` card.
 
 ## Which books you keep
 

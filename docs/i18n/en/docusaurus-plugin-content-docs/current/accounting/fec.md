@@ -10,7 +10,7 @@ The FEC (*fichier des écritures comptables*) holds a financial year's entries i
 
 ## Downloading the FEC
 
-Open `Accounting`. The `Accounting entries file (FEC)` panel lists each financial year that has entries, the latest first:
+Open `Accounting` → `Overview`. The `Accounting entries file (FEC)` panel lists each financial year that has entries, the latest first:
 
 - `Download the FEC` gives the year's file;
 - `Descriptive notice` gives the notice that goes with it.
