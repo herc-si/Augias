@@ -24,6 +24,7 @@ use Augias\UserBundle\Action\LoginHistory;
 use Augias\UserBundle\Action\Member\ChangeMemberRole;
 use Augias\UserBundle\Action\Member\LeaveCompany;
 use Augias\UserBundle\Action\Member\RemoveMember;
+use Augias\UserBundle\Action\Member\ResetMemberSecondFactor;
 use Augias\UserBundle\Action\Member\TransferOwnership;
 use Augias\UserBundle\Action\Notifications;
 use Augias\UserBundle\Action\Profile;
@@ -83,6 +84,11 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_member_remove', '/users/members/{id}/remove')
         ->controller(RemoveMember::class)
+        ->methods(['POST']);
+
+    $routingConfigurator
+        ->add('_member_second_factor_reset', '/users/members/{id}/reset-second-factor')
+        ->controller(ResetMemberSecondFactor::class)
         ->methods(['POST']);
 
     $routingConfigurator

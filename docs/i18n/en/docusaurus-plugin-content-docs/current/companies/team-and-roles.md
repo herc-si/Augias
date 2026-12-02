@@ -39,6 +39,18 @@ In the `Active Users` tab, the `Role` column is changed right in the list. `Remo
 
 An administrator can neither give nor take away the owner role.
 
+## Resetting a member's two-factor authentication
+
+A member who lost their phone and their backup codes can no longer sign in. The owner, or an administrator for the roles they can give, chooses `Reset two-factor authentication` on their row, then confirms with **their own password**.
+
+The member's app, backup codes and trusted devices are removed. They are told by email, and set up a new app at their next sign-in.
+
+:::warning
+Make sure they are the one asking, in person or on the phone: the reset opens their account to anyone who knows their password.
+:::
+
+The button does not show for an account that also belongs to other companies: its two-factor authentication is only reset by support, see [No phone and no backup codes](../using-augias/two-factor-authentication.md#no-phone-and-no-backup-codes). Nobody resets their own from this page.
+
 ## Handing ownership over
 
 The owner can choose `Make owner` on another member. They then become an administrator. It is the only way to change the owner, and what must happen first for them to leave the company.

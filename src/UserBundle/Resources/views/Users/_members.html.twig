@@ -55,6 +55,29 @@
                                     <button class="btn btn-sm btn-ghost-primary">{{ 'users.members.make_owner'|trans }}</button>
                                 </form>
                             {% endif %}
+                            {% if canManage and me is not null and member.role in me.role.assignable and user.companies|length == 1 %}
+                                <button type="button" class="btn btn-sm btn-ghost-secondary" data-bs-toggle="modal" data-bs-target="#second-factor-{{ user.id.toBase32 }}">{{ 'users.members.second_factor_reset'|trans }}</button>
+                                <div class="modal fade text-start text-wrap" id="second-factor-{{ user.id.toBase32 }}" tabindex="-1" aria-labelledby="second-factor-{{ user.id.toBase32 }}-title" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <form method="post" action="{{ path('_member_second_factor_reset', {id: user.id.toBase32}) }}" class="modal-content">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('member_second_factor_' ~ user.id.toBase32) }}">
+                                            <div class="modal-header">
+                                                <h2 class="modal-title h3" id="second-factor-{{ user.id.toBase32 }}-title">{{ 'users.members.second_factor_reset_title'|trans({'%email%': user.email}) }}</h2>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'action.cancel'|trans }}"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>{{ 'users.members.second_factor_reset_help'|trans }}</p>
+                                                <label class="form-label required" for="second-factor-{{ user.id.toBase32 }}-password">{{ 'users.members.second_factor_reset_password'|trans }}</label>
+                                                <input type="password" class="form-control" id="second-factor-{{ user.id.toBase32 }}-password" name="password" required autocomplete="current-password">
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-link" data-bs-dismiss="modal">{{ 'action.cancel'|trans }}</button>
+                                                <button type="submit" class="btn btn-danger">{{ 'users.members.second_factor_reset'|trans }}</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            {% endif %}
                             {% if canManage and not isOwner and member.role in assignable %}
                                 <form method="post" action="{{ path('_member_remove', {id: user.id.toBase32}) }}" class="d-inline" onsubmit="return confirm('{{ 'users.members.remove_confirm'|trans({'%email%': user.email})|e('js') }}')">
                                     <input type="hidden" name="_token" value="{{ csrf_token('member_remove_' ~ user.id.toBase32) }}">

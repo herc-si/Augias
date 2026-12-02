@@ -61,10 +61,13 @@ Si vous n'avez plus votre téléphone, saisissez sur la page de vérification l'
 
 ### Plus de téléphone ni de codes de secours
 
-Sur le service hébergé, écrivez à [contact@herc-si.fr](mailto:contact@herc-si.fr) **depuis l'adresse e-mail de votre compte**. Indiquez :
+Si vous travaillez à plusieurs dans une entreprise, demandez au propriétaire ou à un administrateur : il peut [réinitialiser votre double authentification](../companies/team-and-roles.md#réinitialiser-la-double-authentification-dun-membre) depuis la page de l'équipe, à condition que votre compte n'appartienne qu'à cette entreprise.
 
-- le SIREN de votre entreprise ;
-- le numéro et le montant TTC de la dernière facture que vous avez émise.
+Sinon, sur le service hébergé, écrivez à [contact@herc-si.fr](mailto:contact@herc-si.fr) **depuis l'adresse e-mail de votre compte**. Indiquez :
+
+- le SIRET (ou le SIREN) de votre entreprise ;
+- le nom d'un de vos clients, tel que vous l'avez saisi dans Augias ;
+- si vous avez déjà émis une facture, le numéro et le montant TTC de la dernière.
 
 Après vérification, votre double authentification est réinitialisée et vous en êtes prévenu par e-mail. À la connexion suivante, vous configurez de nouveau une application d'authentification.
 

@@ -39,6 +39,18 @@ Dans l'onglet `Utilisateurs actifs`, la colonne `Rôle` se change directement da
 
 Un administrateur ne peut ni donner ni retirer le rôle de propriétaire.
 
+## Réinitialiser la double authentification d'un membre
+
+Un membre qui a perdu son téléphone et ses codes de secours ne peut plus se connecter. Le propriétaire, ou un administrateur pour les rôles qu'il peut attribuer, choisit `Réinitialiser la double authentification` sur sa ligne, puis confirme avec **son propre mot de passe**.
+
+L'application, les codes de secours et les appareils de confiance du membre sont effacés. Il en est prévenu par e-mail, et configure une nouvelle application à sa prochaine connexion.
+
+:::warning
+Assurez-vous que c'est bien lui qui le demande, de vive voix ou au téléphone : la réinitialisation ouvre son compte à quiconque connaît son mot de passe.
+:::
+
+Le bouton n'apparaît pas pour un compte qui appartient aussi à d'autres entreprises : sa double authentification ne se réinitialise que par l'assistance, voir [Plus de téléphone ni de codes de secours](../using-augias/two-factor-authentication.md#plus-de-téléphone-ni-de-codes-de-secours). Personne ne réinitialise la sienne depuis cette page.
+
 ## Transférer la propriété
 
 Le propriétaire peut choisir `Rendre propriétaire` sur un autre membre. Il devient alors administrateur. C'est le seul moyen de changer le propriétaire, et le préalable pour qu'il puisse quitter l'entreprise.

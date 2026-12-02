@@ -76,13 +76,37 @@ final readonly class AccountSecurity
      */
     public function secondFactorReset(User $user): void
     {
+        $this->removeSecondFactor($user);
+        $this->notify($user->getEmail(), 'two_factor_reset', ['%email%' => $user->getEmail()]);
+    }
+
+    /**
+     * The same, done by an owner or an administrator of the holder's only
+     * company (Rémi, 02/12/2026): a colleague who lost their phone and their
+     * codes need not write to support. The notice names who did it.
+     */
+    public function secondFactorResetByColleague(User $user, User $colleague, string $company): void
+    {
+        $this->removeSecondFactor($user);
+        $this->logger->warning('A colleague reset the second factor of an account', [
+            'account' => $user->getEmail(),
+            'by' => $colleague->getEmail(),
+        ]);
+        $this->notify($user->getEmail(), 'two_factor_reset_by_colleague', [
+            '%email%' => $user->getEmail(),
+            '%by%' => $colleague->getEmail(),
+            '%company%' => $company,
+        ]);
+    }
+
+    private function removeSecondFactor(User $user): void
+    {
         $user->setTotpSecret('');
         $user->enableEmailAuth(false);
         $user->setBackUpCodes([]);
         $this->entityManager->flush();
 
         $this->forgetTrustedDevices($user);
-        $this->notify($user->getEmail(), 'two_factor_reset', ['%email%' => $user->getEmail()]);
     }
 
     /**
