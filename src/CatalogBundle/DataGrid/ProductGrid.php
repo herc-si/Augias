@@ -72,8 +72,16 @@ final class ProductGrid extends Grid
             StringColumn::new('tax')
                 ->label('catalog.grid.tax')
                 ->searchable(false),
+            // A boolean read as is printed « 1 », or nothing for an inactive
+            // item: say yes or no instead (02/12/2026). Title-cased and
+            // translated by the formatter, like the other statuses.
             StatusColumn::new('active')
-                ->label('catalog.grid.active'),
+                ->label('catalog.grid.active')
+                ->formatValue(static fn (mixed $value): string => (bool) $value ? 'yes' : 'no')
+                ->statusMap([
+                    'yes' => 'success',
+                    'no' => 'secondary',
+                ]),
         ];
     }
 

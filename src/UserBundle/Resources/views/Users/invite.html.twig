@@ -59,7 +59,10 @@
                             {% for choice in form.role %}
                                 <label class="form-selectgroup-item flex-fill mb-2 d-block">
                                     <div class="form-check">
-                                        {{ form_widget(choice, {attr: {class: 'form-check-input'}}) }}
+                                        {# Written by hand: the theme printed the role's label a second
+                                         # time, with a « required » star on every option. #}
+                                        <input type="radio" class="form-check-input" id="{{ choice.vars.id }}" name="{{ choice.vars.full_name }}" value="{{ choice.vars.value }}"{{ choice.vars.checked ? ' checked' }} required>
+                                        {% do choice.setRendered %}
                                         <span class="form-check-label fw-medium">{{ choice.vars.label|trans }}</span>
                                         <div class="form-hint">{{ ('users.role_description.' ~ choice.vars.value)|trans }}</div>
                                     </div>

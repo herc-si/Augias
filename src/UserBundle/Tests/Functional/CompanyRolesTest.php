@@ -255,6 +255,21 @@ final class CompanyRolesTest extends WebTestCase
         $this->assertStillMember($owner, CompanyRole::Admin);
     }
 
+    /**
+     * Each role is named once, next to its radio button: the theme printed
+     * it a second time, with a « required » star on every option (02/12/2026).
+     */
+    public function testTheInvitationFormNamesEachRoleOnce(): void
+    {
+        $owner = $this->member(CompanyRole::Owner);
+
+        $crawler = $this->as($owner)->visit('/users/invite')->assertSuccessful()->crawler();
+
+        self::assertCount(3, $crawler->filter('input[name="user_invite[role]"]'));
+        self::assertCount(0, $crawler->filter('label.required[for^="user_invite_role_"]'));
+        self::assertCount(3, $crawler->filter('.form-selectgroup-item .form-check-label'));
+    }
+
     public function testAnInvitationBringsItsRole(): void
     {
         $owner = $this->member(CompanyRole::Owner);

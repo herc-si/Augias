@@ -5146,6 +5146,7 @@ Mobile: Mobile
 Name: Nom
 'Never': Jamais
 New: Nouvelle
+No: 'Non'
 Notes: Notes
 NewClient: 'Nouveau client'
 'Next Run Date': 'Prochaine exécution'
@@ -5210,6 +5211,7 @@ URL: URL
 'Visible to client': 'Visible par le client'
 View: Voir
 Website: 'Site web'
+Yes: 'Oui'
 'Zero-Rated': 'Taux zéro'
 "We sent a verification code to your email.": 'Nous avons envoyé un code de vérification à votre adresse e-mail.'
 '{1} %count% day|]1,Inf[ %count% days': '{1} %count% jour|]1,Inf[ %count% jours'
