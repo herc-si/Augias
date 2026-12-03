@@ -89,12 +89,31 @@
 
     {{ email.info_row('invoice.number'|trans({}, 'email'), invoice_number(invoice)) }}
     {{ email.spacer('xs') }}
-    {{ email.info_row('invoice.created'|trans({}, 'email'), invoice.created|format_date('long')) }}
+    {# The invoice's own date, not the day the record was created: they differ
+     # for an invoice dated back, or issued from a payment (Rémi, 03/12/2026). #}
+    {{ email.info_row('invoice.date'|trans({}, 'email'), invoice.invoiceDate|format_date('long')) }}
+    {% if invoice.subject is not empty %}
+        {{ email.spacer('xs') }}
+        {{ email.info_row('invoice.object'|trans({}, 'email'), invoice.subject) }}
+    {% endif %}
     {% if invoice.due %}
         {{ email.spacer('xs') }}
         {{ email.info_row('invoice.due'|trans({}, 'email'), invoice.due|format_date('long')) }}
     {% endif %}
 
+    {{ email.divider('md') }}
+
+    {# What is billed, line by line: the email said only how much, never for
+     # what (Rémi, 03/12/2026). #}
+    {% for line in invoice.lines %}
+        {% if not loop.first %}{{ email.spacer('xs') }}{% endif %}
+        {% if line.note %}
+            {{ email.info_row(line.description, '') }}
+        {% else %}
+            {% set quantity = line.qty.isEqualTo(1) ? '' : ' (' ~ line|line_quantity ~ ' × ' ~ line.price|formatCurrency(invoice.client.currency) ~ ')' %}
+            {{ email.info_row(line.description ~ quantity, line.total|formatCurrency(invoice.client.currency), false, 8) }}
+        {% endif %}
+    {% endfor %}
     {{ email.divider('md') }}
 
     {{ email.info_row('invoice.subtotal'|trans({}, 'email'), invoice.baseTotal|formatCurrency(invoice.client.currency)) }}
@@ -134,6 +153,14 @@
         hasOutstandingBalance ? invoice.balance|formatCurrency(invoice.client.currency) : invoice.total|formatCurrency(invoice.client.currency),
         true
     ) }}
+
+    {# Settled already (a card payment, a subscription): said, rather than a
+     # total that reads as owed. #}
+    {% if isPaid and invoice.paidDate %}
+        {% set method = (invoice_captured_payments(invoice)|filter((p) => p.method)|first).method.name|default('') %}
+        {{ email.spacer('xs') }}
+        {{ email.info_row('invoice.paid'|trans({}, 'email'), invoice.paidDate|format_date('long') ~ (method ? ' (' ~ method ~ ')' : '')) }}
+    {% endif %}
     {% if invoice.withholdingAmount.positive %}
         {{ email.spacer('xs') }}
         {{ email.info_row('invoice.withholding'|trans({}, 'email'), '-' ~ invoice.withholdingAmount|formatCurrency(invoice.client.currency)) }}
@@ -155,7 +182,7 @@
         {% endapply %}
     {% endif %}
 
-    {% if payments_configured(false) %}
+    {% if payments_configured(false) and hasOutstandingBalance %}
         {{ email.divider('lg') }}
         {{ email.button('invoice.pay_now'|trans([], 'email'), url('_payments_create', {'uuid': invoice.uuid}), 'primary', 'large') }}
     {% endif %}

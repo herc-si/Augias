@@ -39,6 +39,7 @@ use SolidWorx\Platform\SaasBundle\Enum\SubscriptionStatus;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use function array_fill;
 use function array_map;
 use function array_values;
@@ -94,6 +95,15 @@ final class SubscriptionInvoiceIssuerTest extends KernelTestCase
         self::assertStringContainsString('Solo', (string) $invoice->getLines()->first()->getDescription());
         self::assertStringContainsString('01/09/2026', (string) $invoice->getLines()->first()->getDescription());
         self::assertEmailCount(1);
+
+        // The email says what was billed and that it is paid, not only how much.
+        $email = self::getMailerMessage();
+        self::assertNotNull($email);
+        $translator = self::getContainer()->get('translator');
+        self::assertInstanceOf(TranslatorInterface::class, $translator);
+        self::assertEmailHtmlBodyContains($email, (string) $invoice->getLines()->first()->getDescription());
+        self::assertEmailHtmlBodyContains($email, $translator->trans('invoice.paid', [], 'email'));
+        self::assertEmailHtmlBodyNotContains($email, $translator->trans('invoice.pay_now', [], 'email'));
     }
 
     /**
@@ -113,6 +123,18 @@ final class SubscriptionInvoiceIssuerTest extends KernelTestCase
      * An upgrade: the old plan's unused part credited, the new plan's rest
      * of the period charged. The line names the plan charged.
      */
+    /**
+     * A Stripe test clock moved forward reports a payment in the future: the
+     * invoice is dated today, or the e-invoicing platform refuses it (BT-2).
+     */
+    public function testAPaymentReportedInTheFutureIsInvoicedToday(): void
+    {
+        $invoice = $this->issuer(1, ['status_transitions' => ['paid_at' => 1_801_440_000]])->issue('in_1');
+
+        self::assertInstanceOf(Invoice::class, $invoice);
+        self::assertSame(new DateTimeImmutable()->format('Y-m-d'), $invoice->getInvoiceDate()->format('Y-m-d'));
+    }
+
     public function testAChangeOfPlanIsBilledAsSuch(): void
     {
         $invoice = $this->issuer(1, [

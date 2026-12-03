@@ -143,6 +143,7 @@ invoice:
     amount_payable: 'Montant à payer'
     balance: 'Solde dû'
     created: Créée
+    date: 'Date de facture'
     disbursements: Débours
     discount: Remise
     due: 'Date d''échéance'
@@ -159,6 +160,7 @@ invoice:
         status: Statut
         view_invoice: 'Voir les détails de la facture'
     number: 'Facture n°'
+    object: Objet
     overdue:
         action_required: 'Veuillez prendre les mesures nécessaires pour régler cette facture dans les meilleurs délais.'
         alert: 'Paiement de facture en retard'
@@ -170,6 +172,7 @@ invoice:
         message: 'Cette facture est désormais en retard. Veuillez organiser son paiement dès que possible afin d''éviter des frais de retard ou une interruption de service.'
         outstanding_balance: 'Solde impayé'
         view_and_pay: 'Voir la facture et payer'
+    paid: 'Payée le'
     pay_now: 'Payer maintenant'
     payment_method: 'Paiement (%method%)'
     reminder_subject:

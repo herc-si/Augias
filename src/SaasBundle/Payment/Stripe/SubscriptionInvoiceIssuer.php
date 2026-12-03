@@ -38,6 +38,7 @@ use Augias\TaxBundle\Repository\TaxIdentifierRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
+use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use SolidWorx\Platform\SaasBundle\Entity\Plan;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
@@ -56,6 +57,7 @@ use function in_array;
 use function is_array;
 use function is_int;
 use function is_string;
+use function min;
 use function strcasecmp;
 use function strtoupper;
 
@@ -109,6 +111,7 @@ final readonly class SubscriptionInvoiceIssuer
         private SubscriptionRefundCreditor $refunds,
         #[Autowire(env: 'AUGIAS_SAAS_BILLING_COMPANY')]
         private string $billingCompany,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -417,9 +420,16 @@ final readonly class SubscriptionInvoiceIssuer
      */
     private function paidAt(array $remote): DateTimeImmutable
     {
+        $now = DateTimeImmutable::createFromInterface($this->clock->now());
         $paidAt = $remote['status_transitions']['paid_at'] ?? null;
+        $paidAt = is_int($paidAt) ? StripeIntegration::fromTimestamp($paidAt) : $now;
 
-        return is_int($paidAt) ? StripeIntegration::fromTimestamp($paidAt) : new DateTimeImmutable();
+        // Never later than today: an invoice dated in the future is refused by
+        // the e-invoicing platform (BT-2 after the date of its check). A Stripe
+        // test clock moved forward reports payments in the future — app-test
+        // issued FACT-24 and FACT-25-2026 dated January and February 2027 on
+        // 01/12/2026, and SUPER PDP turned both down.
+        return min($paidAt, $now);
     }
 
     private function recordPayment(Invoice $invoice, Client $client, int $amount, string $currency, string $stripeInvoiceId, DateTimeImmutable $paidAt): void
