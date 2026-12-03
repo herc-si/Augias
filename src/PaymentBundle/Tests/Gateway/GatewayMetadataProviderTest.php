@@ -45,7 +45,7 @@ final class GatewayMetadataProviderTest extends TestCase
 
     public function testSecondaryVariantIsMarkedAdvanced(): void
     {
-        $info = $this->provider->get('stripe_js');
+        $info = $this->provider->get('paypal_pro_checkout');
 
         self::assertFalse($info->recommended);
         self::assertTrue($info->isAdvanced());

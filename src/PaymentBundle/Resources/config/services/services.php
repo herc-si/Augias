@@ -13,8 +13,13 @@ declare(strict_types=1);
 
 use Augias\PaymentBundle\AugiasPaymentBundle;
 use Augias\PaymentBundle\PaymentAction\Offline\StatusAction;
+use Augias\PaymentBundle\PaymentAction\PaypalExpress\ConvertPaymentAction;
 use Augias\PaymentBundle\PaymentAction\PaypalExpress\PaymentDetailsStatusAction;
 use Augias\PaymentBundle\Payum\Extension\UpdatePaymentDetailsExtension;
+use Augias\PaymentBundle\Stripe\StripeCaptureAction;
+use Augias\PaymentBundle\Stripe\StripeGatewayFactory;
+use Augias\PaymentBundle\Stripe\StripeStatusAction;
+use Payum\Bundle\PayumBundle\Builder\GatewayFactoryBuilder;
 use Payum\Core\Registry\RegistryInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
@@ -44,9 +49,30 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         ->tag('payum.action', ['factory' => 'paypal_express_checkout', 'prepend' => true]);
 
     $services
+        ->set(ConvertPaymentAction::class)
+        ->public()
+        ->tag('payum.action', ['factory' => 'paypal_express_checkout', 'prepend' => true]);
+
+    $services
         ->set(StatusAction::class)
         ->public()
         ->tag('payum.action', ['factory' => 'offline']);
+
+    // Stripe Checkout Sessions, in place of payum/stripe's legacy checkout.js.
+    $services
+        ->set('augias.payum.stripe_gateway_factory', GatewayFactoryBuilder::class)
+        ->args([StripeGatewayFactory::class])
+        ->tag('payum.gateway_factory_builder', ['factory' => StripeGatewayFactory::NAME]);
+
+    $services
+        ->set(StripeCaptureAction::class)
+        ->public()
+        ->tag('payum.action', ['factory' => StripeGatewayFactory::NAME, 'prepend' => true]);
+
+    $services
+        ->set(StripeStatusAction::class)
+        ->public()
+        ->tag('payum.action', ['factory' => StripeGatewayFactory::NAME, 'prepend' => true]);
 
     $services
         ->set(UpdatePaymentDetailsExtension::class)

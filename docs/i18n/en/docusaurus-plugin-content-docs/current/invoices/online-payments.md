@@ -17,7 +17,7 @@ On the hosted service, online payments come with the Solo plan and above. See [Y
 1. Open `System` → `Payment Methods`.
 2. In the `Payment Gateways` column, under `Online payment gateways`, pick for example `Stripe Checkout` or `PayPal Express Checkout`, then `Configure`.
 3. Give it a `Display name`, seen only by you.
-4. Paste your account's credentials. For Stripe: the `Publishable key` (`pk_…`) and the `Secret key` (`sk_…`), from the Stripe dashboard. The help link in the window says where to find them.
+4. Paste your account's credentials. For Stripe: the `Secret key` (`sk_live_…`), from the Stripe dashboard, or a restricted key (`rk_live_…`) with write access to Checkout Sessions. For PayPal: the API username, password and signature (the "NVP/SOAP" credentials of your business account). The help link in the window says where to find them.
 5. Tick `Enabled`, then `Save Payment Method`.
 
 `Test (sandbox) mode` runs the gateway with test credentials and no real money: handy to try it out, to untick before charging for real.
@@ -27,6 +27,10 @@ The `Active Payment Methods` column lists your payment methods, to change or del
 ## What the client sees
 
 As soon as an online payment method is enabled, the invoice email and its online page show `Pay Now`. The client goes to the Stripe or PayPal payment page, then comes back to the invoice. The payment is recorded and the invoice becomes **Paid**, with nothing to do on your side.
+
+With Stripe, the client pays by card, Apple Pay or Google Pay, with 3-D Secure when their bank asks for it. With PayPal, they pay from their PayPal account, or by card without opening one.
+
+If they come back without paying, the payment is recorded as cancelled and the invoice stays due.
 
 A method ticked `Internal use only` is never offered to clients: that is the case for cash and bank transfer, which you record yourself.
 

@@ -16,6 +16,7 @@ namespace Augias\PaymentBundle\Twig\Components;
 use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Factory\PaymentFactories;
 use Augias\PaymentBundle\Gateway\GatewayCategory;
+use Augias\PaymentBundle\Gateway\GatewayInfo;
 use Augias\PaymentBundle\Gateway\GatewayMetadataProvider;
 use Augias\PaymentBundle\Repository\PaymentMethodRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -168,8 +169,16 @@ final class PaymentMarketplace extends AbstractController
         return $this->repository->findBy([], ['name' => 'ASC']);
     }
 
-    public function iconFor(string $name): string
+    /**
+     * By the gateway when it is a known one (Stripe Checkout's factory is
+     * augias_stripe), by the factory otherwise (a custom offline method).
+     */
+    public function iconFor(string $name, ?string $factory = null): string
     {
+        if (null !== $factory && ! $this->metadata->find($name) instanceof GatewayInfo) {
+            return $this->metadata->icon($factory);
+        }
+
         return $this->metadata->icon($name);
     }
 

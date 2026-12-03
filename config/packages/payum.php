@@ -25,7 +25,7 @@ use Augias\PaymentBundle\Form\Methods\Payex;
 use Augias\PaymentBundle\Form\Methods\PaypalExpressCheckout;
 use Augias\PaymentBundle\Form\Methods\PaypalProCheckout;
 use Augias\PaymentBundle\Form\Methods\StripeCheckout;
-use Augias\PaymentBundle\Form\Methods\StripeJs;
+use Augias\PaymentBundle\Stripe\StripeGatewayFactory;
 
 return App::config([
     'parameters' => [
@@ -61,8 +61,9 @@ return App::config([
             ['name' => 'bank_transfer', 'factory' => 'offline'],
             ['name' => 'paypal_express_checkout', 'factory' => 'paypal_express_checkout', 'form' => PaypalExpressCheckout::class],
             ['name' => 'paypal_pro_checkout', 'factory' => 'paypal_pro_checkout', 'form' => PaypalProCheckout::class],
-            ['name' => 'stripe_checkout', 'factory' => 'stripe_checkout', 'form' => StripeCheckout::class],
-            ['name' => 'stripe_js', 'factory' => 'stripe_js', 'form' => StripeJs::class],
+            // Checkout Sessions (StripeGatewayFactory): payum/stripe's
+            // checkout.js and Stripe.js gateways had no 3-D Secure.
+            ['name' => 'stripe_checkout', 'factory' => StripeGatewayFactory::NAME, 'form' => StripeCheckout::class],
             ['name' => 'klarna_invoice', 'factory' => 'klarna_invoice', 'form' => KlarnaInvoice::class],
             ['name' => 'klarna_checkout', 'factory' => 'klarna_checkout', 'form' => KlarnaCheckout::class],
             ['name' => 'be2bill_offsite', 'factory' => 'be2bill_offsite', 'form' => Be2billOffsite::class],

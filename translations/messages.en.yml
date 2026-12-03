@@ -3405,11 +3405,8 @@ payment:
                 help: "Use the gateway's test environment with test credentials - no real money changes hands. Turn this off to accept live payments."
                 label: 'Test (sandbox) mode'
             stripe:
-                publishable_key:
-                    help: 'Starts with "pk_". This key is safe to share publicly - it only identifies your Stripe account in the browser.'
-                    label: 'Publishable key'
                 secret_key:
-                    help: 'Starts with "sk_". Keep this private - it authorises charges on your account. Never share it.'
+                    help: "Starts with \"sk_live_\" (or \"rk_live_\" for a restricted key, with write access to Checkout Sessions). Keep it private: it lets payments be taken on your account."
                     label: 'Secret key'
         klarna_checkout:
             display_name: 'Klarna Checkout'
@@ -3456,16 +3453,12 @@ payment:
         setup:
             default_label: 'How to get your API keys'
         stripe:
-            comparison: "Stripe Checkout (recommended): Stripe hosts the payment page - it's the simplest to set up and the most secure, with no extra compliance work for you. Stripe.js: the card fields are embedded directly in Augias for a more seamless look, but you take on more PCI-compliance responsibility. If you're unsure, choose Stripe Checkout."
+            comparison: "Stripe hosts the payment page: your client enters their card there, with 3-D Secure when their bank asks for it, then comes back to their invoice. No card data goes through Augias."
             setup_label: 'Get your Stripe API keys'
         stripe_checkout:
             display_name: 'Stripe Checkout'
-            overview: "Stripe redirects your client to a secure payment page hosted by Stripe, then brings them back once they've paid. It's the quickest and safest way to accept cards, because Stripe handles all the sensitive card data for you."
-            tagline: 'Accept cards on a secure, Stripe-hosted payment page.'
-        stripe_js:
-            display_name: Stripe.js
-            overview: 'Stripe.js embeds the card input fields directly inside Augias instead of redirecting to Stripe. It gives a more seamless checkout, but you take on more responsibility for PCI compliance. Most businesses should use Stripe Checkout instead.'
-            tagline: 'Embed card fields directly in Augias (advanced).'
+            overview: "Your client is sent to a Stripe payment page for the amount due, authenticates with their bank if it asks (3-D Secure), then comes back to their invoice, marked paid. Cards, Apple Pay and Google Pay."
+            tagline: "Take card payments on a secure, Stripe-hosted page, with 3-D Secure."
     grid:
         amount: "Amount"
         client: "Client"
@@ -3547,6 +3540,9 @@ payment:
         help: 'These notes are for internal use only'
         label: Notes
         placeholder: 'Add any additional notes about this payment...'
+    online:
+        line_item: "Invoice %number%"
+        line_item_without_invoice: "Payment"
     paid_date:
         label: 'Paid on'
         help: 'The day the money came in: the date your books record.'
