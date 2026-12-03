@@ -7,10 +7,6 @@ description: Quelles données Augias traite, à quel titre, avec qui, et pendant
 
 Dernière mise à jour : 1er décembre 2026
 
-:::warning À compléter avant publication
-Projet rédigé à partir du fonctionnement réel de l'application, à relire par un juriste. Les mentions **[À COMPLÉTER]** attendent une information ou une décision de HERC SI. Une politique qui décrirait des traitements différents de ceux réellement effectués serait sans valeur, et la section 4 dépend de choix d'exploitation encore ouverts.
-:::
-
 ## 1. Deux rôles qu'il faut distinguer
 
 Cette distinction commande tout le reste.
