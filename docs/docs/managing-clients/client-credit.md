@@ -61,7 +61,7 @@ Le crédit s'utilise **au moment du paiement**, jamais automatiquement à la cr�
 Une fois le paiement enregistré, le solde créditeur du client baisse d'autant, et la facture avance vers **Payée** comme avec tout autre paiement.
 
 :::info
-Rien n'oblige à utiliser tout le crédit sur une seule facture : payez une partie, gardez le reste sur le compte et utilisez-le plus tard. Une facture peut aussi être payée en partie par le crédit et en partie par un autre moyen (Stripe, PayPal, espèces…), avec deux paiements.
+Rien n'oblige à utiliser tout le crédit sur une seule facture : payez une partie, gardez le reste sur le compte et utilisez-le plus tard. Une facture peut aussi être payée en partie par le crédit et en partie par un autre moyen (Stripe, espèces, virement…), avec deux paiements.
 :::
 
 Augias refuse un paiement par crédit qui dépasse le crédit disponible ou le solde de la facture.

@@ -16,6 +16,7 @@ namespace Augias\PaymentBundle\Tests\Gateway;
 use Augias\PaymentBundle\Gateway\GatewayCategory;
 use Augias\PaymentBundle\Gateway\GatewayInfo;
 use Augias\PaymentBundle\Gateway\GatewayMetadataProvider;
+use Augias\PaymentBundle\Stripe\StripeGatewayFactory;
 use PHPUnit\Framework\TestCase;
 
 final class GatewayMetadataProviderTest extends TestCase
@@ -41,6 +42,16 @@ final class GatewayMetadataProviderTest extends TestCase
         self::assertNotNull($info->overview);
         self::assertNotNull($info->comparison);
         self::assertSame('https://dashboard.stripe.com/apikeys', $info->setupUrl);
+    }
+
+    public function testStripeCheckoutIsFoundByItsFactoryToo(): void
+    {
+        // A saved Stripe method is named after its label: only its factory
+        // leads back to the gateway's description and icon.
+        $info = $this->provider->get(StripeGatewayFactory::NAME);
+
+        self::assertSame('stripe_checkout', $info->name);
+        self::assertSame('tabler:brand-stripe', $this->provider->icon(StripeGatewayFactory::NAME));
     }
 
     public function testSecondaryVariantIsMarkedAdvanced(): void

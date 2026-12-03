@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\PaymentBundle\Gateway;
 
+use Augias\PaymentBundle\Stripe\StripeGatewayFactory;
 use function preg_replace;
 use function str_replace;
 use function ucwords;
@@ -48,6 +49,12 @@ final class GatewayMetadataProvider
      */
     public function find(string $name): ?GatewayInfo
     {
+        // A saved method is looked up by its Payum factory, and Stripe
+        // Checkout's (augias_stripe) is not named after its gateway.
+        if (StripeGatewayFactory::NAME === $name) {
+            $name = 'stripe_checkout';
+        }
+
         return $this->metadata()[$name] ?? null;
     }
 

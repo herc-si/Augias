@@ -110,9 +110,10 @@ final class PaymentSettings extends AbstractController
         $factory = $paymentMethod->getFactoryName();
 
         try {
-            // By the gateway first: Stripe Checkout's factory is no longer
-            // named after it (augias_stripe).
-            $config = $this->factories->getForm($paymentMethod->getGatewayName() ?? $this->method) ?? $this->factories->getForm((string) $factory);
+            // By the gateway first, then by the factory: a saved method is
+            // named after its label, and Stripe Checkout's factory is not
+            // named after its gateway (augias_stripe).
+            $config = $this->factories->getForm($paymentMethod->getGatewayName() ?? $this->method) ?? $this->factories->getFormForFactory((string) $factory);
         } catch (InvalidGatewayException) {
             throw $this->createNotFoundException(sprintf('Payment gateway form for "%s" not found', $factory));
         }
