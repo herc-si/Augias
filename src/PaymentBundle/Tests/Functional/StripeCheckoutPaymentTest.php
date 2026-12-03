@@ -26,6 +26,8 @@ use Augias\PaymentBundle\Stripe\StripeCaptureAction;
 use Augias\PaymentBundle\Stripe\StripeCheckoutClient;
 use Augias\PaymentBundle\Stripe\StripeGatewayFactory;
 use Augias\PaymentBundle\Test\Factory\PaymentMethodFactory;
+use Augias\UserBundle\Entity\User;
+use Augias\UserBundle\Test\Factory\UserFactory;
 use Brick\Math\BigInteger;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -212,6 +214,77 @@ final class StripeCheckoutPaymentTest extends WebTestCase
         $paid = $em->getRepository(Invoice::class)->findOneBy(['uuid' => $uuid]);
         self::assertInstanceOf(Invoice::class, $paid);
         self::assertSame(InvoiceStatus::Paid, $paid->getStatus());
+    }
+
+    /**
+     * Signed in to another company, the visitor is the client like anyone
+     * else: no "Traiter le paiement en ligne" to untick, no date to enter,
+     * so no way to mark the invoice paid without going through Stripe.
+     */
+    public function testSignedInToAnotherCompanyTheClientCannotSkipStripe(): void
+    {
+        $company = $this->company;
+        $other = CompanyFactory::createOne(['name' => 'Other']);
+        $user = UserFactory::createOne(['companies' => [$other]]);
+
+        $selector = self::getContainer()->get(CompanySelector::class);
+        self::assertInstanceOf(CompanySelector::class, $selector);
+        $selector->switchCompany($company->getId());
+
+        $client = ClientFactory::createOne(['company' => $company, 'currencyCode' => 'EUR']);
+        $invoice = InvoiceFactory::createOne([
+            'company' => $company,
+            'client' => $client,
+            'status' => InvoiceStatus::Pending,
+            'total' => BigInteger::of(12000),
+            'balance' => BigInteger::of(12000),
+        ]);
+        $method = PaymentMethodFactory::createOne([
+            'company' => $company,
+            'name' => 'Carte bancaire',
+            'gatewayName' => 'stripe_checkout',
+            'factoryName' => StripeGatewayFactory::NAME,
+            'config' => ['secret_key' => 'sk_test_company'],
+            'enabled' => true,
+            'internal' => false,
+        ]);
+        $uuid = $invoice->getUuid();
+
+        // A user is seen through their memberships: read from their company.
+        $selector->switchCompany($other->getId());
+        $this->em->clear();
+        $user = $this->em->find(User::class, $user->getId());
+        self::assertInstanceOf(User::class, $user);
+
+        $browser = $this->browser()->disableReboot()->actingAs($user)->client();
+        self::assertInstanceOf(KernelBrowser::class, $browser);
+        $browser->followRedirects(false);
+
+        $this->freshRequestAs($selector, $other->getId());
+        $crawler = $browser->request('GET', '/payments/create/' . $uuid);
+        self::assertResponseIsSuccessful();
+        self::assertCount(0, $crawler->filter('[name="payment[capture_online]"]'));
+        self::assertCount(0, $crawler->filter('[name="payment[paid_date]"]'));
+
+        // Sent as the internal form would send it: refused for its extra
+        // fields, the form comes back and nothing is recorded.
+        $token = (string) $crawler->filter('[name="payment[_token]"]')->attr('value');
+        $this->freshRequestAs($selector, $other->getId());
+        $browser->request('POST', '/payments/create/' . $uuid, ['payment' => [
+            'payment_method' => (string) $method->getId(),
+            'amount' => '120',
+            'capture_online' => '0',
+            'paid_date' => date('Y-m-d'),
+            '_token' => $token,
+        ]]);
+        self::assertResponseIsSuccessful();
+
+        $selector->switchCompany($company->getId());
+        $this->em->clear();
+        self::assertNull($this->em->getRepository(Payment::class)->findOneBy([]));
+        $unpaid = $this->em->getRepository(Invoice::class)->findOneBy(['uuid' => $uuid]);
+        self::assertInstanceOf(Invoice::class, $unpaid);
+        self::assertSame(InvoiceStatus::Pending, $unpaid->getStatus());
     }
 
     /**
