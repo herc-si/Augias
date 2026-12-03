@@ -32,11 +32,11 @@ Le client paie par carte bancaire, Apple Pay ou Google Pay, avec l'authentificat
 
 S'il revient sans payer, le paiement est enregistré comme annulé et la facture reste à régler.
 
-Un moyen coché `Usage interne uniquement` n'est jamais proposé aux clients : c'est le cas des espèces et du virement, que vous enregistrez vous-même.
+Les espèces, le virement et l'avoir ne sont jamais proposés aux clients : c'est vous qui les enregistrez.
 
 ## Encaisser vous-même en ligne
 
-En enregistrant un paiement depuis la facture, vous pouvez aussi choisir une passerelle en ligne et laisser `Traiter le paiement en ligne` coché, par exemple pour une carte donnée par téléphone : vous êtes envoyé sur la page de paiement.
+En enregistrant un paiement depuis la facture, vous pouvez aussi choisir une passerelle en ligne et laisser `Traiter le paiement en ligne` coché, par exemple pour un client présent qui paie sur votre ordinateur ou votre téléphone : vous êtes envoyé sur la page de paiement, et c'est lui qui valide le 3-D Secure auprès de sa banque. Une carte donnée par téléphone ne passe pas : sa banque demanderait cette validation au client.
 
 ## Voir aussi
 

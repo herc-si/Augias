@@ -78,9 +78,6 @@
 
                 {{ form_row(form.name) }}
                 {{ form_row(form.enabled) }}
-                {% if form.internal is defined %}
-                    {{ form_row(form.internal) }}
-                {% endif %}
             </section>
 
             {# Credentials: the gateway-specific keys / API details #}

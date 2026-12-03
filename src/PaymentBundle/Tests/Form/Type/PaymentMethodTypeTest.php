@@ -22,18 +22,15 @@ final class PaymentMethodTypeTest extends FormTestCase
     {
         $name = $this->faker->name();
         $enabled = $this->faker->boolean();
-        $internal = $this->faker->boolean();
 
         $formData = [
             'name' => $name,
             'enabled' => $enabled,
-            'internal' => $internal,
         ];
 
         $object = [
             'name' => $name,
             'enabled' => $enabled,
-            'internal' => $internal,
         ];
 
         $this->assertFormData($this->factory->create(PaymentMethodType::class, [], ['config' => null]), $formData, $object);

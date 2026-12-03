@@ -122,8 +122,9 @@ final class PaymentSettings extends AbstractController
             PaymentMethodType::class,
             $paymentMethod,
             [
+                // No "internal only" switch: offline methods always are, and
+                // an online gateway is there for clients to pay with.
                 'config' => $config,
-                'internal' => $factory === 'offline',
             ]
         );
     }

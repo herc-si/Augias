@@ -3340,10 +3340,6 @@ payment:
             suspended: 'Payment has been suspended'
             unknown: 'An unknown error occurred'
     form:
-        help:
-            internal: "Selecting this option will make this payment option only available for internal use. Clients won't be able to select the method to complete a payment."
-        label:
-            internal: 'Internal use only'
         payment_method:
             placeholder: 'Choose Payment Method'
     gateway:
