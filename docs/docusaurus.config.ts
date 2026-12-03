@@ -154,6 +154,11 @@ const config: Config = {
           label: 'Documentation',
         },
         {
+          to: '/tarifs',
+          label: 'Tarifs',
+          position: 'left',
+        },
+        {
           type: 'localeDropdown',
           position: 'right',
         },
@@ -213,6 +218,10 @@ const config: Config = {
         {
           title: 'Plus',
           items: [
+            {
+              label: 'Tarifs',
+              to: '/tarifs',
+            },
             {
               label: 'GitHub',
               href: 'https://github.com/herc-si/Augias',

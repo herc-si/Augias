@@ -10,5 +10,9 @@
   "item.label.Créer un compte": {
     "message": "Sign up",
     "description": "Navbar item with label Créer un compte"
+  },
+  "item.label.Tarifs": {
+    "message": "Pricing",
+    "description": "Navbar item with label Tarifs"
   }
 }
