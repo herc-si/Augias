@@ -32,11 +32,11 @@ The client pays by card, Apple Pay or Google Pay, with 3-D Secure when their ban
 
 If they come back without paying, the payment is recorded as cancelled and the invoice stays due.
 
-A method ticked `Internal use only` is never offered to clients: that is the case for cash and bank transfer, which you record yourself.
+Cash, bank transfer and credit are never offered to clients: you record them yourself.
 
 ## Charging online yourself
 
-When you record a payment from the invoice, you can also choose an online gateway and leave `Process payment online` ticked, for example for a card given over the phone: you are taken to the payment page.
+When you record a payment from the invoice, you can also choose an online gateway and leave `Process payment online` ticked, for example for a client in front of you who pays on your computer or phone: you are taken to the payment page, and they confirm 3-D Secure with their bank themselves. A card given over the phone won't go through: the bank would ask the client for that confirmation.
 
 ## See also
 

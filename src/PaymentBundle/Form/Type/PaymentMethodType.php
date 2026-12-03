@@ -22,7 +22,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * @see \Augias\PaymentBundle\Tests\Form\Type\PaymentMethodTypeTest
- * @extends AbstractType<array{name: mixed, enabled: bool, internal: bool, config: mixed}>
+ * @extends AbstractType<array{name: mixed, enabled: bool, config: mixed}>
  */
 class PaymentMethodType extends AbstractType
 {
@@ -49,20 +49,6 @@ class PaymentMethodType extends AbstractType
             ]
         );
 
-        if (false === $options['internal']) {
-            $builder->add(
-                'internal',
-                CheckboxType::class,
-                [
-                    'label_attr' => ['class' => 'switch-custom'],
-                    'label' => 'payment.form.label.internal',
-                    'help' => 'payment.form.help.internal',
-                    'help_type' => 'block',
-                    'required' => false,
-                ]
-            );
-        }
-
         if (null !== $options['config']) {
             $builder->add('config', $options['config']);
         }
@@ -75,7 +61,6 @@ class PaymentMethodType extends AbstractType
 
         $resolver->setDefaults(
             [
-                'internal' => false,
                 'validation_groups' => function (FormInterface $form): bool | string {
                     // If the method is disabled, don't use any constraints
                     if (false === $form->get('enabled')->getData()) {
