@@ -81,17 +81,6 @@ final class GatewayMetadataProvider
                 setupUrlLabel: $key('stripe', 'setup_label'),
             ),
             new GatewayInfo(
-                name: 'stripe_js',
-                displayName: $key('stripe_js', 'display_name'),
-                tagline: $key('stripe_js', 'tagline'),
-                icon: 'tabler:brand-stripe',
-                category: GatewayCategory::Online,
-                overview: $key('stripe_js', 'overview'),
-                comparison: $key('stripe', 'comparison'),
-                setupUrl: 'https://dashboard.stripe.com/apikeys',
-                setupUrlLabel: $key('stripe', 'setup_label'),
-            ),
-            new GatewayInfo(
                 name: 'paypal_express_checkout',
                 displayName: $key('paypal_express_checkout', 'display_name'),
                 tagline: $key('paypal_express_checkout', 'tagline'),

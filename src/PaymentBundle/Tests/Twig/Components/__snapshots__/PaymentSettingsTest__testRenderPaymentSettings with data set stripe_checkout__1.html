@@ -1,5 +1,5 @@
 <html><body>
-<div id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="PaymentSettings" data-live-url-value="/_components/PaymentSettings" data-live-query-mapping-value='{"method":{"name":"method"}}' data-live-props-value='{"method":"stripe_checkout","showDeleteConfirmation":false,"formName":"payment_methods","payment_methods":{"name":"","enabled":null,"internal":null,"config":{"publishable_key":"","secret_key":""},"_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
+<div id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="PaymentSettings" data-live-url-value="/_components/PaymentSettings" data-live-query-mapping-value='{"method":{"name":"method"}}' data-live-props-value='{"method":"stripe_checkout","showDeleteConfirmation":false,"formName":"payment_methods","payment_methods":{"name":"","enabled":null,"internal":null,"config":{"secret_key":""},"_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
     
 
 
@@ -17,7 +17,7 @@
                         Stripe Checkout
                     </h3>
                     <p class="text-muted small mb-0">
-                        Accept cards on a secure, Stripe-hosted payment page.
+                        Take card payments on a secure, Stripe-hosted page, with 3-D Secure.
                     </p>
                 </div>
                 <a href="/payments/methods" class="btn btn-ghost btn-icon" aria-label="Close">
@@ -40,10 +40,10 @@
                             <h4 class="alert-title">About this gateway</h4>
             
             <div class="text-body-secondary">
-                                        <p class="mb-0">Stripe redirects your client to a secure payment page hosted by Stripe, then brings them back once they've paid. It's the quickest and safest way to accept cards, because Stripe handles all the sensitive card data for you.</p>
+                                        <p class="mb-0">Your client is sent to a Stripe payment page for the amount due, authenticates with their bank if it asks (3-D Secure), then comes back to their invoice, marked paid. Cards, Apple Pay and Google Pay.</p>
                                                                 <details class="mt-2 payment-gateway-compare">
                             <summary class="fw-bold">Not sure which one to choose?</summary>
-                            <p class="mb-0 mt-1">Stripe Checkout (recommended): Stripe hosts the payment page - it's the simplest to set up and the most secure, with no extra compliance work for you. Stripe.js: the card fields are embedded directly in Augias for a more seamless look, but you take on more PCI-compliance responsibility. If you're unsure, choose Stripe Checkout.</p>
+                            <p class="mb-0 mt-1">Stripe hosts the payment page: your client enters their card there, with 3-D Secure when their bank asks for it, then comes back to their invoice. No card data goes through Augias.</p>
                         </details>
                                                                 <a href="https://dashboard.stripe.com/apikeys" class="btn btn-sm btn-outline-primary mt-3" target="_blank" rel="noopener noreferrer">
                             <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6m-7 1l9-9m-5 0h5v5"></path></svg>
@@ -95,15 +95,10 @@
                     <p class="text-muted small mb-3">Connect your account. You'll find these keys in your provider's dashboard.</p>
 
                                         
-                    <div id="payment_methods_config">
-<div class="mb-3">    
-                                <label class="control-label required form-label required" for="payment_methods_config_publishable_key">Publishable key</label><input type="text" id="payment_methods_config_publishable_key" name="payment_methods[config][publishable_key]" data-required="required" placeholder="pk_live_..." aria-describedby="payment_methods_config_publishable_key_help" class="form-control"><div class="form-text text-muted mb-0" id="payment_methods_config_publishable_key_help">Starts with "pk_". This key is safe to share publicly - it only identifies your Stripe account in the browser.</div>
-</div>
-<div class="mb-3">    
-                                <label class="control-label required form-label required" for="payment_methods_config_secret_key">Secret key</label><div class="toggle-password-container"><input type="password" id="payment_methods_config_secret_key" name="payment_methods[config][secret_key]" data-required="required" placeholder="sk_live_..." data-controller="symfony--ux-toggle-password--toggle-password" data-symfony--ux-toggle-password--toggle-password-hidden-label-value="Hide" data-symfony--ux-toggle-password--toggle-password-visible-label-value="Show" data-symfony--ux-toggle-password--toggle-password-hidden-icon-value="Default" data-symfony--ux-toggle-password--toggle-password-visible-icon-value="Default" data-symfony--ux-toggle-password--toggle-password-button-classes-value='["toggle-password-button"]' aria-describedby="payment_methods_config_secret_key_help" class="form-control"></div>
-<div class="form-text text-muted mb-0" id="payment_methods_config_secret_key_help">Starts with "sk_". Keep this private - it authorises charges on your account. Never share it.</div>
-</div>
-</div>
+                    <div id="payment_methods_config"><div class="mb-3">    
+                                <label class="control-label required form-label required" for="payment_methods_config_secret_key">Secret key</label><div class="toggle-password-container"><input type="password" id="payment_methods_config_secret_key" name="payment_methods[config][secret_key]" data-required="required" placeholder="sk_live_..." autocomplete="off" data-controller="symfony--ux-toggle-password--toggle-password" data-symfony--ux-toggle-password--toggle-password-hidden-label-value="Hide" data-symfony--ux-toggle-password--toggle-password-visible-label-value="Show" data-symfony--ux-toggle-password--toggle-password-hidden-icon-value="Default" data-symfony--ux-toggle-password--toggle-password-visible-icon-value="Default" data-symfony--ux-toggle-password--toggle-password-button-classes-value='["toggle-password-button"]' aria-describedby="payment_methods_config_secret_key_help" class="form-control"></div>
+<div class="form-text text-muted mb-0" id="payment_methods_config_secret_key_help">Starts with "sk_live_" (or "rk_live_" for a restricted key, with write access to Checkout Sessions). Keep it private: it lets payments be taken on your account.</div>
+</div></div>
                 </section>
             
             <input type="hidden" id="payment_methods__token" name="payment_methods[_token]" data-controller="csrf-protection">
