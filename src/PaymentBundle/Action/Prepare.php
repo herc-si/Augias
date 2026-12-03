@@ -168,7 +168,11 @@ final class Prepare
                 'amount' => $invoice->getBalance(),
             ],
             [
-                'user' => $this->getUser(),
+                // The internal form (untick "process online", enter the date
+                // the money came in) is for the invoice's own company only.
+                // Signed in to another one, unticking it marked the invoice
+                // paid without going through the gateway.
+                'user' => $isAuthenticated ? $this->getUser() : null,
                 'currency' => $invoice->getClient()->getCurrency(),
                 'preferred_choices' => $preferredChoices,
             ]
