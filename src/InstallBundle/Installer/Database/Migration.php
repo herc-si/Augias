@@ -28,8 +28,12 @@ use Generator;
 use function array_filter;
 use function array_values;
 use function count;
+use function glob;
+use function hash;
+use function implode;
 use function in_array;
 use function is_string;
+use function sort;
 use function sprintf;
 
 final readonly class Migration
@@ -46,6 +50,23 @@ final readonly class Migration
         private array $preservedTables = [],
     ) {
         $this->sqlFormatter = new SqlFormatter();
+    }
+
+    /**
+     * Names the migrations this code ships, without asking the database: it
+     * changes when an upgrade brings new ones, and only then.
+     */
+    public function fingerprint(): string
+    {
+        $files = [];
+
+        foreach ($this->migrationDependencyFactory->getConfiguration()->getMigrationDirectories() as $directory) {
+            $files = [...$files, ...(glob($directory . '/*.php') ?: [])];
+        }
+
+        sort($files);
+
+        return hash('xxh128', implode("\n", $files));
     }
 
     public function isUpToDate(): bool
