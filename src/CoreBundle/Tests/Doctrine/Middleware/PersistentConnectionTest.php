@@ -37,7 +37,7 @@ final class PersistentConnectionTest extends TestCase
             return $this->createStub(Connection::class);
         });
 
-        new PersistentConnection()->wrap($driver)->connect($params);
+        new PersistentConnection(true)->wrap($driver)->connect($params);
 
         self::assertIsArray($received);
         self::assertSame($expected, $received['persistent'] ?? null);
@@ -57,7 +57,15 @@ final class PersistentConnectionTest extends TestCase
         $driver = $this->createStub(Driver::class);
         $driver->method('connect')->willReturnOnConsecutiveCalls($dead, $alive);
 
-        self::assertSame($alive, new PersistentConnection()->wrap($driver)->connect(['driver' => 'pdo_pgsql']));
+        self::assertSame($alive, new PersistentConnection(true)->wrap($driver)->connect(['driver' => 'pdo_pgsql']));
+    }
+
+    public function testCommandsKeepAPlainConnection(): void
+    {
+        $driver = $this->createStub(Driver::class);
+
+        self::assertSame($driver, new PersistentConnection(false)->wrap($driver));
+        self::assertSame($driver, new PersistentConnection()->wrap($driver), 'PHPUnit runs on the CLI');
     }
 
     /**

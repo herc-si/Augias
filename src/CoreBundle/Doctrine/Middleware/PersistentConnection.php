@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Doctrine\Middleware;
 
+use const PHP_SAPI;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsMiddleware;
 use Doctrine\DBAL\Driver;
 use Doctrine\DBAL\Driver\Connection;
@@ -40,6 +41,11 @@ use function in_array;
  * SQLite opens a file, which costs nothing, and its foreign keys pragma is
  * per connection state that must not outlive a request that switched it off.
  *
+ * Web requests only. A command (worker, cron, migrations, the test suite)
+ * keeps its connection for as long as it runs anyway, and a persistent one
+ * would outlive close(): the test suite could no longer drop its databases
+ * ("being accessed by other users").
+ *
  * `?persistent=0` in AUGIAS_DATABASE_URL turns it off, e.g. behind a pooler
  * that counts connections.
  */
@@ -48,8 +54,17 @@ final class PersistentConnection implements Middleware
 {
     public const array DRIVERS = ['pdo_pgsql', 'pdo_mysql'];
 
+    public function __construct(
+        private readonly bool $enabled = PHP_SAPI !== 'cli',
+    ) {
+    }
+
     public function wrap(Driver $driver): Driver
     {
+        if (! $this->enabled) {
+            return $driver;
+        }
+
         return new class($driver) extends AbstractDriverMiddleware {
             public function connect(
                 #[SensitiveParameter]
