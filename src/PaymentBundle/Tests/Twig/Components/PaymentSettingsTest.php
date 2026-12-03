@@ -92,43 +92,39 @@ final class PaymentSettingsTest extends LiveComponentTest
 
         $component = $this->createLiveComponent(
             name: PaymentSettings::class,
-            data: ['method' => 'payex'],
+            data: ['method' => 'stripe_checkout'],
             client: $this->client,
         )->actingAs($this->getUser());
 
-        $paymentMethod = $paymentMethodRepository->findOneBy(['gatewayName' => 'payex']);
+        $paymentMethod = $paymentMethodRepository->findOneBy(['gatewayName' => 'stripe_checkout']);
 
         self::assertNull($paymentMethod);
 
         $component->set('payment_methods', [
-            'name' => 'Payex Test',
+            'name' => 'Stripe Test',
             'config' => [
-                'account_number' => 12345,
-                'encryption_key' => 'foo-bar-baz',
-                'sandbox' => true,
+                'secret_key' => 'sk_test_foo',
             ],
             'enabled' => true,
         ])->call('save');
 
-        $paymentMethod = $paymentMethodRepository->findOneBy(['gatewayName' => 'payex-test']);
+        $paymentMethod = $paymentMethodRepository->findOneBy(['gatewayName' => 'stripe-test']);
         self::assertInstanceOf(PaymentMethod::class, $paymentMethod);
 
-        self::assertSame('Payex Test', $paymentMethod->getName());
-        self::assertSame('payex', $paymentMethod->getFactoryName());
-        self::assertSame('payex-test', $paymentMethod->getGatewayName());
+        self::assertSame('Stripe Test', $paymentMethod->getName());
+        self::assertSame('augias_stripe', $paymentMethod->getFactoryName());
+        self::assertSame('stripe-test', $paymentMethod->getGatewayName());
         self::assertTrue($paymentMethod->isEnabled());
         self::assertSame([
-            'factory' => 'payex',
-            'account_number' => '12345',
-            'encryption_key' => 'foo-bar-baz',
-            'sandbox' => true,
+            'factory' => 'augias_stripe',
+            'secret_key' => 'sk_test_foo',
         ], $paymentMethod->getConfig());
 
         $this->assertMatchesHtmlSnapshot($this->replaceChecksum($component->render()->toString()));
 
         $component = $this->createLiveComponent(
             name: PaymentSettings::class,
-            data: ['method' => 'payex-test'],
+            data: ['method' => 'stripe-test'],
             client: $this->client,
         )->actingAs($this->getUser());
 
@@ -187,50 +183,45 @@ final class PaymentSettingsTest extends LiveComponentTest
         $doctrine = self::getContainer()->get('doctrine');
         $paymentMethodRepository = $doctrine->getRepository(PaymentMethod::class);
 
-        // Create a payment method with a password
+        // Create a payment method with a secret
         $component = $this->createLiveComponent(
             name: PaymentSettings::class,
-            data: ['method' => 'payex'],
+            data: ['method' => 'stripe_checkout'],
             client: $this->client,
         )->actingAs($this->getUser());
 
         $component->set('payment_methods', [
-            'name' => 'Payex Test',
+            'name' => 'Stripe Test',
             'config' => [
-                'account_number' => '12345',
-                'encryption_key' => 'secret-password-123',
-                'sandbox' => true,
+                'secret_key' => 'sk_test_secret123',
             ],
             'enabled' => true,
         ])->call('save');
 
-        $paymentMethod = $paymentMethodRepository->findOneBy(['gatewayName' => 'payex-test']);
+        $paymentMethod = $paymentMethodRepository->findOneBy(['gatewayName' => 'stripe-test']);
         self::assertInstanceOf(PaymentMethod::class, $paymentMethod);
-        self::assertSame('secret-password-123', $paymentMethod->getConfig()['encryption_key']);
+        self::assertSame('sk_test_secret123', $paymentMethod->getConfig()['secret_key']);
 
-        // Update with a new password
+        // Update with a new secret
         $component = $this->createLiveComponent(
             name: PaymentSettings::class,
-            data: ['method' => 'payex-test'],
+            data: ['method' => 'stripe-test'],
             client: $this->client,
         )->actingAs($this->getUser());
 
         $component->set('payment_methods', [
-            'name' => 'Payex Updated',
+            'name' => 'Stripe Updated',
             'config' => [
-                'account_number' => '54321',
-                'encryption_key' => 'new-password-456',
-                'sandbox' => true, // Keep as true to avoid checkbox handling issues
+                'secret_key' => 'sk_test_new456',
             ],
             'enabled' => true,
         ])->call('save');
 
-        $paymentMethod = $paymentMethodRepository->findOneBy(['gatewayName' => 'payex-test']);
+        $paymentMethod = $paymentMethodRepository->findOneBy(['gatewayName' => 'stripe-test']);
         self::assertInstanceOf(PaymentMethod::class, $paymentMethod);
-        self::assertSame('Payex Updated', $paymentMethod->getName());
-        self::assertSame('54321', $paymentMethod->getConfig()['account_number']);
-        // Password should be updated to the new value
-        self::assertSame('new-password-456', $paymentMethod->getConfig()['encryption_key']);
+        self::assertSame('Stripe Updated', $paymentMethod->getName());
+        // The secret should be updated to the new value
+        self::assertSame('sk_test_new456', $paymentMethod->getConfig()['secret_key']);
     }
 
     public function testModalClosesAfterSave(): void

@@ -60,6 +60,19 @@ final class PaymentFactoriesTest extends TestCase
         self::assertSame([], $paymentFactories->getFactories('paypal_pro'));
     }
 
+    public function testTheFormOfASavedMethodIsFoundByItsFactory(): void
+    {
+        $paymentFactories = new PaymentFactories();
+        $paymentFactories->setGatewayFactories(['cash' => 'offline', 'stripe_checkout' => 'augias_stripe']);
+        $paymentFactories->setGatewayForms(['stripe_checkout' => 'StripeForm']);
+
+        // A method set up from the settings is named after its label.
+        self::assertNull($paymentFactories->getForm('carte-bancaire'));
+        self::assertSame('StripeForm', $paymentFactories->getFormForFactory('augias_stripe'));
+        self::assertNull($paymentFactories->getFormForFactory('offline'));
+        self::assertNull($paymentFactories->getFormForFactory('payex'));
+    }
+
     public function testIsOffline(): void
     {
         $data = [

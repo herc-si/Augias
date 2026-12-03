@@ -67,6 +67,23 @@ class PaymentFactories
     }
 
     /**
+     * The form of the gateway built by this Payum factory. A method set up
+     * from the settings is named after its label ("carte-bancaire"), so only
+     * its factory leads back to the form, and Stripe Checkout's factory
+     * (augias_stripe) is not named after its gateway (stripe_checkout).
+     */
+    public function getFormForFactory(string $factory): ?string
+    {
+        foreach ($this->factories ?? [] as $gateway => $gatewayFactory) {
+            if ($gatewayFactory === $factory && isset($this->forms[$gateway])) {
+                return $this->forms[$gateway];
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @throws InvalidGatewayException
      */
     public function getFactory(string $gateway): ?string

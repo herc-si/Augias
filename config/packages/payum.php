@@ -16,14 +16,6 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Entity\SecurityToken;
-use Augias\PaymentBundle\Form\Methods\AuthorizeNetAim;
-use Augias\PaymentBundle\Form\Methods\Be2billDirect;
-use Augias\PaymentBundle\Form\Methods\Be2billOffsite;
-use Augias\PaymentBundle\Form\Methods\KlarnaCheckout;
-use Augias\PaymentBundle\Form\Methods\KlarnaInvoice;
-use Augias\PaymentBundle\Form\Methods\Payex;
-use Augias\PaymentBundle\Form\Methods\PaypalExpressCheckout;
-use Augias\PaymentBundle\Form\Methods\PaypalProCheckout;
 use Augias\PaymentBundle\Form\Methods\StripeCheckout;
 use Augias\PaymentBundle\Stripe\StripeGatewayFactory;
 
@@ -59,17 +51,13 @@ return App::config([
             ['name' => 'custom', 'factory' => 'offline'],
             ['name' => 'cash', 'factory' => 'offline'],
             ['name' => 'bank_transfer', 'factory' => 'offline'],
-            ['name' => 'paypal_express_checkout', 'factory' => 'paypal_express_checkout', 'form' => PaypalExpressCheckout::class],
-            ['name' => 'paypal_pro_checkout', 'factory' => 'paypal_pro_checkout', 'form' => PaypalProCheckout::class],
             // Checkout Sessions (StripeGatewayFactory): payum/stripe's
             // checkout.js and Stripe.js gateways had no 3-D Secure.
+            // The only online gateway on offer for now: PayPal Express (its
+            // form is kept) comes back once tried against PayPal's sandbox;
+            // Klarna, Be2bill, Authorize.Net, Payex and PayPal Pro were never
+            // set up or tested.
             ['name' => 'stripe_checkout', 'factory' => StripeGatewayFactory::NAME, 'form' => StripeCheckout::class],
-            ['name' => 'klarna_invoice', 'factory' => 'klarna_invoice', 'form' => KlarnaInvoice::class],
-            ['name' => 'klarna_checkout', 'factory' => 'klarna_checkout', 'form' => KlarnaCheckout::class],
-            ['name' => 'be2bill_offsite', 'factory' => 'be2bill_offsite', 'form' => Be2billOffsite::class],
-            ['name' => 'be2bill_direct', 'factory' => 'be2bill_direct', 'form' => Be2billDirect::class],
-            ['name' => 'authorize_net_aim', 'factory' => 'authorize_net_aim', 'form' => AuthorizeNetAim::class],
-            ['name' => 'payex', 'factory' => 'payex', 'form' => Payex::class],
         ],
     ],
 ]);

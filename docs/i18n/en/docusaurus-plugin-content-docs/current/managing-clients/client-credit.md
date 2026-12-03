@@ -49,7 +49,7 @@ Credit is **applied at payment time**, not automatically when an invoice is crea
 When the payment captures, the client's credit balance is automatically reduced by the payment amount, and the invoice's balance moves toward `Paid` like any other payment.
 
 :::info
-You don't have to use the entire credit balance on a single invoice — pay a portion, leave the rest on the account, and apply it later. Likewise, an invoice can be partly paid with credit and partly paid via another method (Stripe, PayPal, manual cash, etc.) using two payment entries.
+You don't have to use the entire credit balance on a single invoice — pay a portion, leave the rest on the account, and apply it later. Likewise, an invoice can be partly paid with credit and partly paid via another method (Stripe, cash, bank transfer, etc.) using two payment entries.
 :::
 
 If the amount entered exceeds either limit:
