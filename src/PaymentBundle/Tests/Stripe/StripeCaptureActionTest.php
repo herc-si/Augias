@@ -21,6 +21,7 @@ use Augias\PaymentBundle\Stripe\StripeCaptureAction;
 use Augias\PaymentBundle\Stripe\StripeCheckoutClient;
 use Augias\PaymentBundle\Stripe\StripeKeys;
 use Augias\PaymentBundle\Stripe\StripeStatusAction;
+use Carbon\Carbon;
 use Doctrine\ORM\EntityManagerInterface;
 use Payum\Core\Model\Token;
 use Payum\Core\Reply\HttpRedirect;
@@ -53,11 +54,15 @@ final class StripeCaptureActionTest extends TestCase
         $payment = $this->payment();
         $action = $this->action(new JsonMockResponse(['id' => 'cs_1', 'url' => 'https://checkout.stripe.com/c/pay/cs_1']));
 
+        Carbon::setTestNow('2026-12-03 20:00:00');
+
         try {
             $action->execute($this->capture($payment));
             self::fail('Expected a redirect to Stripe.');
         } catch (HttpRedirect $redirect) {
             self::assertSame('https://checkout.stripe.com/c/pay/cs_1', $redirect->getUrl());
+        } finally {
+            Carbon::setTestNow();
         }
 
         self::assertSame('cs_1', $payment->getDetails()[StripeCaptureAction::DETAIL_SESSION] ?? null);
@@ -76,6 +81,8 @@ final class StripeCaptureActionTest extends TestCase
         self::assertSame('https://app.example/payment/capture/abc', $sent['success_url']);
         self::assertSame('https://app.example/payment/capture/abc', $sent['cancel_url']);
         self::assertSame('FACT-7-2026', $sent['metadata']['invoice']);
+        // Closed after an hour rather than Stripe's 24.
+        self::assertSame((string) Carbon::parse('2026-12-03 21:00:00')->getTimestamp(), $sent['expires_at']);
     }
 
     public function testAPaidSessionCapturesThePayment(): void

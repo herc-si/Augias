@@ -29,6 +29,7 @@ use Augias\PaymentBundle\Test\Factory\PaymentMethodFactory;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Test\Factory\UserFactory;
 use Brick\Math\BigInteger;
+use Carbon\Carbon;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -100,6 +101,7 @@ final class StripeCheckoutPaymentTest extends WebTestCase
         // Back from Stripe, on the same capture address.
         $browser->request('GET', $capture);
         self::assertResponseRedirects();
+        $done = (string) $browser->getResponse()->headers->get('Location');
         $browser->followRedirect();
 
         $em = self::getContainer()->get(EntityManagerInterface::class);
@@ -107,6 +109,25 @@ final class StripeCheckoutPaymentTest extends WebTestCase
         $payment = $em->getRepository(Payment::class)->findOneBy([]);
         self::assertInstanceOf(Payment::class, $payment);
         self::assertSame(PaymentStatus::Captured, $payment->getStatus());
+        $completed = $payment->getCompleted();
+        self::assertNotNull($completed);
+
+        // The end address opened again (back button, history): back to the
+        // invoice, the payment left as it was.
+        Carbon::setTestNow(Carbon::now()->addMinutes(5));
+
+        try {
+            $browser->request('GET', $done);
+        } finally {
+            Carbon::setTestNow();
+        }
+
+        self::assertResponseRedirects('/view/invoice/' . $uuid);
+        $em->clear();
+        $again = $em->getRepository(Payment::class)->findOneBy([]);
+        self::assertInstanceOf(Payment::class, $again);
+        self::assertSame(PaymentStatus::Captured, $again->getStatus());
+        self::assertEquals($completed, $again->getCompleted());
 
         $paid = $em->getRepository(Invoice::class)->findOneBy(['uuid' => $uuid]);
         self::assertInstanceOf(Invoice::class, $paid);

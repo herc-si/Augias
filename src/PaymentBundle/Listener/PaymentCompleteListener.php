@@ -68,7 +68,7 @@ class PaymentCompleteListener implements EventSubscriberInterface
         if (($invoice = $event->getPayment()->getInvoice()) instanceof Invoice) {
             $em = $this->registry->getManager();
 
-            if (PaymentStatus::Captured->value === $status && $em->getRepository(Invoice::class)->isFullyPaid($invoice)) {
+            if (PaymentStatus::Captured->value === $status && $em->getRepository(Invoice::class)->isFullyPaid($invoice) && $this->invoiceStateMachine->can($invoice, Graph::TRANSITION_PAY)) {
                 $this->invoiceStateMachine->apply($invoice, Graph::TRANSITION_PAY);
             } else {
                 $paymentRepository = $this->registry->getRepository(Payment::class);
