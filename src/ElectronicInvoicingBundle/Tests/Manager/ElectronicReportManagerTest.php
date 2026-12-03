@@ -13,8 +13,6 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Tests\Manager;
 
-use Symfony\Component\Clock\MockClock;
-use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceSubmissionEvent;
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Enum\BillPaymentMethod;
 use Augias\BillBundle\Manager\BillManager;
@@ -23,6 +21,7 @@ use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceReceipt;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceSubmission;
+use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceSubmissionEvent;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicReport;
 use Augias\ElectronicInvoicingBundle\Enum\ElectronicInvoicingProblem;
 use Augias\ElectronicInvoicingBundle\Enum\ReceiptResponse;
@@ -53,6 +52,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use function json_decode;
