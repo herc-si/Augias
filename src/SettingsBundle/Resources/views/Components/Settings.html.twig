@@ -712,11 +712,14 @@
             {% endif %}
         </div>
 
-        {# Save Button Footer #}
+        {# Save Button Footer. A live request has no timeout: on a phone whose
+         # network drops it can hang, and every later click waits behind it, so
+         # the button shows it is busy instead of looking dead. #}
         <div class="card-footer bg-transparent border-top">
             <div class="d-flex justify-content-end">
-                <button type="submit" class="btn btn-primary btn-save" aria-label="{{ 'settings.page.save'|trans }}">
-                    {{ ux_icon('tabler:device-floppy', {width: 18, height: 18, 'aria-hidden': 'true'}) }}
+                <button type="submit" class="btn btn-primary btn-save" aria-label="{{ 'settings.page.save'|trans }}" data-loading="addAttribute(disabled)">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true" data-loading="show"></span>
+                    <span data-loading="hide">{{ ux_icon('tabler:device-floppy', {width: 18, height: 18, 'aria-hidden': 'true'}) }}</span>
                     {{ 'settings.page.save'|trans }}
                 </button>
             </div>
