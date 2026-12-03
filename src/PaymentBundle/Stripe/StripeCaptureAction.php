@@ -15,6 +15,7 @@ namespace Augias\PaymentBundle\Stripe;
 
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\PaymentBundle\Entity\Payment;
+use Carbon\Carbon;
 use Doctrine\ORM\EntityManagerInterface;
 use Payum\Core\Action\ActionInterface;
 use Payum\Core\ApiAwareInterface;
@@ -141,6 +142,11 @@ final class StripeCaptureAction implements ActionInterface, ApiAwareInterface
             'success_url' => $token->getTargetUrl(),
             'cancel_url' => $token->getTargetUrl(),
             'locale' => 'auto',
+            // Left by the browser's back button, the page told Augias nothing
+            // and stayed payable for Stripe's 24 hours, next to the new one a
+            // second try opens. An hour leaves time to pay (Stripe's floor is
+            // 30 minutes), and a forgotten page closes by itself.
+            'expires_at' => Carbon::now()->addHour()->getTimestamp(),
         ];
 
         if (is_string($payment->getClientEmail()) && '' !== $payment->getClientEmail()) {

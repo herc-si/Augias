@@ -21,6 +21,7 @@ use Augias\PaymentBundle\Event\PaymentCompleteEvent;
 use Augias\PaymentBundle\Event\PaymentEvents;
 use Augias\PaymentBundle\PaymentAction\Request\StatusRequest;
 use Carbon\Carbon;
+use DateTimeImmutable;
 use Payum\Core\Model\Token;
 use Payum\Core\Payum;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -54,16 +55,21 @@ final class Done
         /** @var Payment $payment */
         $payment = $status->getFirstModel();
 
-        $payment->setStatus(PaymentStatus::from((string) $status->getValue()));
-        $payment->setCompleted(Carbon::now());
+        // Already through here: a second visit (the back button, the address
+        // opened again) redated the payment and paid the paid invoice again,
+        // which failed. It now only goes back to where the first one went.
+        if (! $payment->getCompleted() instanceof DateTimeImmutable) {
+            $payment->setStatus(PaymentStatus::from((string) $status->getValue()));
+            $payment->setCompleted(Carbon::now());
 
-        $this->save($payment);
+            $this->save($payment);
 
-        $event = new PaymentCompleteEvent($payment);
-        $this->eventDispatcher->dispatch($event, PaymentEvents::PAYMENT_COMPLETE);
+            $event = new PaymentCompleteEvent($payment);
+            $this->eventDispatcher->dispatch($event, PaymentEvents::PAYMENT_COMPLETE);
 
-        if (($response = $event->getResponse()) instanceof Response) {
-            return $response;
+            if (($response = $event->getResponse()) instanceof Response) {
+                return $response;
+            }
         }
 
         try {
