@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Tests\Manager;
 
+use Symfony\Component\Clock\MockClock;
+use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceSubmissionEvent;
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Enum\BillPaymentMethod;
 use Augias\BillBundle\Manager\BillManager;
@@ -188,6 +190,7 @@ final class ElectronicReportManagerTest extends KernelTestCase
             self::getContainer()->get(ReportDataBuilder::class),
             self::getContainer()->get('doctrine.orm.entity_manager'),
             new ElectronicInvoicingAlerts($notifications, new NullLogger()),
+            new MockClock(),
         );
 
         self::assertSame(['reported' => 0, 'failed' => 1], $manager->reportPending($this->company));
@@ -295,6 +298,13 @@ final class ElectronicReportManagerTest extends KernelTestCase
             'date' => new DateTimeImmutable('today')->format('Y-m-d'),
             'value_percent' => '0.00',
         ]], $this->lastEvent['details'][0]['reported_data'] ?? null);
+
+        // Paid on the invoice at once, under the platform's id for the event,
+        // rather than "pending" until the next hourly read of the platform.
+        $submission = $invoice->getElectronicInvoiceSubmissions()->first();
+        self::assertInstanceOf(ElectronicInvoiceSubmission::class, $submission);
+        self::assertSame('fr:212', $submission->getStatusCode());
+        self::assertContains('2634088', $submission->getEvents()->map(static fn (ElectronicInvoiceSubmissionEvent $event): string => $event->getProviderEventId())->toArray());
     }
 
     /**
