@@ -46,7 +46,7 @@ final class InvoiceGrid extends BaseInvoiceGrid
         $query = parent::query($entityManager, $query);
 
         $query->getQueryBuilder()
-            ->select(ORMSource::ALIAS, 'client')
+            ->addSelect('client')
             ->innerJoin(ORMSource::ALIAS . '.client', 'client');
 
         if (array_key_exists('client_id', $this->context)) {

@@ -24,6 +24,7 @@ use Augias\ElectronicInvoicingBundle\Enum\ReportKind;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicBuyerDirectoryInterface;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicInvoiceProviderRegistry;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicReporterInterface;
+use Augias\ElectronicInvoicingBundle\Provider\SuperPdpProvider;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicInvoiceProviderSettingRepository;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicReportRepository;
 use Augias\InvoiceBundle\Entity\CreditNote;
@@ -39,10 +40,12 @@ use Brick\Math\RoundingMode;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use RuntimeException;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
 use function implode;
+use function in_array;
 use function trim;
 
 /**
@@ -75,6 +78,7 @@ final readonly class ElectronicReportManager
         private ReportDataBuilder $builder,
         private EntityManagerInterface $entityManager,
         private ElectronicInvoicingAlerts $alerts,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -140,7 +144,9 @@ final readonly class ElectronicReportManager
                 continue;
             }
 
-            $this->file($company, $setting, ReportKind::PaymentReceived, $payment->getId(), $stats, static fn (): array => $reporter->reportPaymentReceived($setting->getSettings(), $invoiceReference, $data), $payment->getInvoice());
+            $events = $this->file($company, $setting, ReportKind::PaymentReceived, $payment->getId(), $stats, static fn (): array => $reporter->reportPaymentReceived($setting->getSettings(), $invoiceReference, $data), $payment->getInvoice());
+
+            $this->markPaid($payment->getInvoice(), $setting->getProvider(), $invoiceReference, $events);
         }
 
         foreach ($this->billPaymentsOnReceivedInvoices($company, $since, $setting->getProvider()) as [$billPayment, $invoiceReference]) {
@@ -163,17 +169,19 @@ final readonly class ElectronicReportManager
     /**
      * @param array{reported: int, failed: int} $stats
      * @param callable(): list<string>          $send
+     *
+     * @return list<string> What the platform stored, when sent just now
      */
-    private function file(Company $company, ElectronicInvoiceProviderSetting $setting, ReportKind $kind, ?Ulid $sourceId, array &$stats, callable $send, ?Invoice $invoice = null): void
+    private function file(Company $company, ElectronicInvoiceProviderSetting $setting, ReportKind $kind, ?Ulid $sourceId, array &$stats, callable $send, ?Invoice $invoice = null): array
     {
         if (! $sourceId instanceof Ulid) {
-            return;
+            return [];
         }
 
         $report = $this->reports->findForSource($company->getId(), $kind, $sourceId);
 
         if ($report instanceof ElectronicReport && $report->isSuccess()) {
-            return;
+            return [];
         }
 
         $first = ! $report instanceof ElectronicReport;
@@ -185,8 +193,11 @@ final readonly class ElectronicReportManager
         }
 
         try {
-            $report->succeeded(implode(',', $send()));
+            $ids = $send();
+            $report->succeeded(implode(',', $ids));
             ++$stats['reported'];
+
+            return $ids;
         } catch (RuntimeException $e) {
             $report->failed($e->getMessage());
             ++$stats['failed'];
@@ -205,6 +216,8 @@ final readonly class ElectronicReportManager
                 );
             }
         }
+
+        return [];
     }
 
     /**
@@ -294,6 +307,36 @@ final readonly class ElectronicReportManager
         foreach ($this->paymentsSince($company, $since) as $payment) {
             if ($this->builder->isPrivateIndividual($payment->getInvoice()?->getClient())) {
                 yield $payment;
+            }
+        }
+    }
+
+    /**
+     * The paid status Augias has just given the invoice on the platform, on
+     * the invoice at once: it waited for the next hourly read of the
+     * platform, and a paid invoice read "pending" in between (FACT-29-2026,
+     * app-test, 03/12/2026). Under the id the platform gave the event, so
+     * that read finds it already there.
+     *
+     * @param list<string> $events
+     */
+    private function markPaid(?Invoice $invoice, string $provider, string $invoiceReference, array $events): void
+    {
+        if ([] === $events || ! $invoice instanceof Invoice) {
+            return;
+        }
+
+        foreach ($invoice->getElectronicInvoiceSubmissions() as $submission) {
+            if ($provider !== $submission->getProvider() || $invoiceReference !== $submission->getExternalReference()) {
+                continue;
+            }
+
+            foreach ($events as $event) {
+                $submission->recordEvent($event, SuperPdpProvider::PAID_STATUS_CODE, $this->clock->now());
+            }
+
+            if (! in_array($submission->getStatusCode(), SuperPdpProvider::REJECTED_STATUS_CODES, true)) {
+                $submission->setStatusCode(SuperPdpProvider::PAID_STATUS_CODE);
             }
         }
     }

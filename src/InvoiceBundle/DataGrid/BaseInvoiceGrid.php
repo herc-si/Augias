@@ -24,7 +24,6 @@ use Augias\DataGridBundle\GridBuilder\Column\RelativeDateColumn;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
 use Augias\DataGridBundle\GridBuilder\Filter\DateRangeFilter;
-use Augias\DataGridBundle\GridBuilder\Order\NumberedOrder;
 use Augias\DataGridBundle\GridBuilder\Query;
 use Augias\DataGridBundle\Source\ORMSource;
 use Augias\InvoiceBundle\Entity\Invoice;
@@ -36,6 +35,7 @@ use Brick\Math\RoundingMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Money\Money;
 use Override;
+use function sprintf;
 
 abstract class BaseInvoiceGrid extends Grid
 {
@@ -160,12 +160,20 @@ abstract class BaseInvoiceGrid extends Grid
     {
         $queryBuilder = $query->getQueryBuilder();
 
-        // Most recent first, and within a day the highest number first: a list
-        // of invoices issued on the same date was otherwise in whatever order
-        // the database felt like returning them.
-        $queryBuilder->orderBy(ORMSource::ALIAS . '.invoiceDate', 'DESC');
-
-        NumberedOrder::apply($queryBuilder, ORMSource::ALIAS . '.invoiceId', 'DESC');
+        // Drafts first (no number yet), then the highest number first. By the
+        // number rather than the date: the numbering is the order invoices were
+        // issued in, and an invoice dated ahead (a Stripe test clock put two in
+        // 2027 on app-test) jumped above every later one (Rémi, 03/12/2026).
+        // The date only breaks a tie between drafts.
+        //
+        // A numbering that restarts at 1 each year sorts January's short
+        // numbers under December's long ones until they catch up in length —
+        // see \Augias\DataGridBundle\GridBuilder\Order\NumberedOrder.
+        // DQL takes COALESCE in a select only, hence the hidden column.
+        $queryBuilder->addSelect(sprintf('COALESCE(LENGTH(%s.invoiceId), 1000) AS HIDDEN numberLength', ORMSource::ALIAS));
+        $queryBuilder->orderBy('numberLength', 'DESC');
+        $queryBuilder->addOrderBy(ORMSource::ALIAS . '.invoiceId', 'DESC');
+        $queryBuilder->addOrderBy(ORMSource::ALIAS . '.invoiceDate', 'DESC');
 
         return $query;
     }
