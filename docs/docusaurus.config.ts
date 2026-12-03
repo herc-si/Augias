@@ -137,11 +137,13 @@ const config: Config = {
       respectPrefersColorScheme: true,
     },
     navbar: {
-      title: 'Documentation Augias',
+      // No title: the logo already says Augias, and the first item reads
+      // « Documentation ».
       logo: {
         alt: 'Logo Augias',
         src: 'img/logo.png',
-        width: 32,
+        // The logo is the A and the word: 1040 × 320, not a square.
+        width: 104,
         height: 32,
       },
       items: [

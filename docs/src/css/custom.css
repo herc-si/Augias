@@ -1,25 +1,27 @@
 /**
  * Augias Docs theme — brand-aligned overrides on top of Infima.
- * Mirrors the landing site at augias.herc-si.fr (green primary, navy text,
- * orange accent, 8px radius, frosted-glass navbar).
+ * The application's own colours (assets/scss/app.scss): ink blue primary,
+ * terracotta accent — they were still the green and orange left from the
+ * project this one was forked from (Rémi, 03/12/2026). 8px radius,
+ * frosted-glass navbar.
  */
 
 /* ---------- Light mode ---------- */
 :root {
-  /* Primary green — generated from #22c55e */
-  --ifm-color-primary: #22c55e;
-  --ifm-color-primary-dark: #1ab055;
-  --ifm-color-primary-darker: #18a650;
-  --ifm-color-primary-darkest: #148842;
-  --ifm-color-primary-light: #3ccc71;
-  --ifm-color-primary-lighter: #4ad07a;
-  --ifm-color-primary-lightest: #6dd994;
+  /* Primary ink blue — the application's $ink-base, #1e4976 */
+  --ifm-color-primary: #1e4976;
+  --ifm-color-primary-dark: #1b426a;
+  --ifm-color-primary-darker: #1a3e64;
+  --ifm-color-primary-darkest: #153353;
+  --ifm-color-primary-light: #215082;
+  --ifm-color-primary-lighter: #235488;
+  --ifm-color-primary-lightest: #275f99;
 
   /* Brand accents (used in hero gradient, badges) */
-  --si-color-accent: #f97316;
-  --si-color-accent-light: #fdba74;
-  --si-color-navy: hsl(222.2, 47.4%, 11.2%);
-  --si-color-navy-soft: hsl(222.2, 47.4%, 18%);
+  --si-color-accent: #a94e28;
+  --si-color-accent-light: #e8a07e;
+  --si-color-navy: #12293f;
+  --si-color-navy-soft: #1e3a57;
   --si-color-muted: hsl(215.4, 16.3%, 46.9%);
   --si-color-border: hsl(214.3, 31.8%, 91.4%);
   --si-color-bg-subtle: hsl(210, 40%, 98%);
@@ -50,7 +52,7 @@
   --ifm-code-padding-vertical: 0.15rem;
   --ifm-code-padding-horizontal: 0.4rem;
   --ifm-code-background: hsl(210, 40%, 96.1%);
-  --docusaurus-highlighted-code-line-bg: rgba(34, 197, 94, 0.12);
+  --docusaurus-highlighted-code-line-bg: rgba(30, 73, 118, 0.12);
 
   /* Navbar */
   --ifm-navbar-background-color: rgba(255, 255, 255, 0.85);
@@ -73,13 +75,14 @@
 
 /* ---------- Dark mode ---------- */
 [data-theme='dark'] {
-  --ifm-color-primary: #4ade80;
-  --ifm-color-primary-dark: #22c55e;
-  --ifm-color-primary-darker: #1ab055;
-  --ifm-color-primary-darkest: #148842;
-  --ifm-color-primary-light: #6ee896;
-  --ifm-color-primary-lighter: #86eea8;
-  --ifm-color-primary-lightest: #b6f5cb;
+  /* Ink blue, lightened to read on a dark background */
+  --ifm-color-primary: #7aa7d6;
+  --ifm-color-primary-dark: #6096ce;
+  --ifm-color-primary-darker: #538eca;
+  --ifm-color-primary-darkest: #3774b4;
+  --ifm-color-primary-light: #94b8de;
+  --ifm-color-primary-lighter: #a1c0e2;
+  --ifm-color-primary-lightest: #c7daee;
 
   --si-color-navy: hsl(222.2, 84%, 4.9%);
   --si-color-navy-soft: hsl(222.2, 47%, 11%);
@@ -98,7 +101,7 @@
   --ifm-navbar-link-color: hsl(210, 40%, 88%);
   --ifm-navbar-link-hover-color: var(--ifm-color-primary);
   --ifm-code-background: hsl(217.2, 32.6%, 17.5%);
-  --docusaurus-highlighted-code-line-bg: rgba(74, 222, 128, 0.18);
+  --docusaurus-highlighted-code-line-bg: rgba(122, 167, 214, 0.18);
 }
 
 /* ---------- Frosted-glass navbar (the landing site signature) ---------- */
@@ -161,7 +164,7 @@ h1, h2, h3, h4, h5, h6,
   border-color: var(--ifm-color-primary-dark);
   color: #ffffff;
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px -6px rgba(34, 197, 94, 0.5);
+  box-shadow: 0 6px 16px -6px rgba(30, 73, 118, 0.5);
 }
 
 .button--secondary {
@@ -234,12 +237,12 @@ code {
 
 .menu__link--active {
   font-weight: 600;
-  background: rgba(34, 197, 94, 0.1);
+  background: rgba(30, 73, 118, 0.1);
   color: var(--ifm-color-primary-dark);
 }
 
 [data-theme='dark'] .menu__link--active {
-  background: rgba(74, 222, 128, 0.12);
+  background: rgba(122, 167, 214, 0.12);
   color: var(--ifm-color-primary);
 }
 
