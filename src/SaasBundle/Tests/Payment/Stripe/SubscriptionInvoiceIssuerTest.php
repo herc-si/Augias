@@ -16,6 +16,7 @@ namespace Augias\SaasBundle\Tests\Payment\Stripe;
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Enum\BillPaymentMethod;
 use Augias\BillBundle\Enum\BillStatus;
+use Augias\BillBundle\Storage\BillDocuments;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
@@ -43,6 +44,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use function array_fill;
 use function array_map;
 use function array_values;
+use function file_get_contents;
 use function strrpos;
 use function strtok;
 use function substr;
@@ -294,6 +296,13 @@ final class SubscriptionInvoiceIssuerTest extends KernelTestCase
         self::assertSame(BillPaymentMethod::CreditCard, $payment->getMethod());
         self::assertSame('in_1', $payment->getReference());
         self::assertTrue($bill->getBalance()->isZero());
+
+        // HERC SI's PDF on the purchase from the start, not only once the
+        // e-invoice arrives.
+        self::assertSame('application/pdf', $bill->getDocumentMimeType());
+        $document = self::getContainer()->get(BillDocuments::class)->path($bill);
+        self::assertNotNull($document);
+        self::assertStringStartsWith('%PDF', (string) file_get_contents($document));
     }
 
     private function seed(bool $withMethod = true, bool $withSiren = true): void
