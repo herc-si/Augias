@@ -24,6 +24,10 @@ use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Enum\SupplyType;
+use Augias\CoreBundle\Pdf\Generator;
+use Augias\CoreBundle\Storage\DocumentStorage;
+use Augias\CoreBundle\Templates\BillingTemplateChannel;
+use Augias\CoreBundle\Templates\BillingTemplateResolver;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\TaxBundle\Entity\TaxIdentifier;
 use Augias\TaxBundle\Form\Type\TaxIdentifierType;
@@ -33,6 +37,8 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Twig\Environment;
+use function sprintf;
 
 /**
  * The subscriber's side of a subscription paid by card: HERC SI's invoice,
@@ -55,6 +61,10 @@ final readonly class SubscriberPurchaseRecorder
         private BillRepository $bills,
         private BillPaymentManager $billPayments,
         private LoggerInterface $logger,
+        private Generator $pdf,
+        private Environment $twig,
+        private BillingTemplateResolver $templates,
+        private DocumentStorage $storage,
     ) {
     }
 
@@ -67,6 +77,12 @@ final readonly class SubscriberPurchaseRecorder
         // subscriber's, and the subscriber's company filters its own queries.
         $this->companySelector->reset();
         $siren = $this->siren($seller);
+
+        // Drawn while HERC SI's company is still the selected one: its name,
+        // logo and settings are on the page, not the subscriber's.
+        $this->companySelector->switchCompany($seller->getId());
+        $document = $this->document($invoice);
+        $this->companySelector->reset();
 
         $this->companySelector->switchCompany($subscriber->getId());
 
@@ -106,6 +122,14 @@ final readonly class SubscriberPurchaseRecorder
                 $bill->setTaxAmount(BigInteger::of((string) $invoice->getTax()));
             }
 
+            // HERC SI's PDF, on the purchase from the start: it waited for
+            // the e-invoice, an hour at best, never for a subscriber not
+            // receiving e-invoices in Augias (Rémi, 03/12/2026).
+            if (null !== $document) {
+                $stored = $this->storage->storeGenerated($document, sprintf('facture-%s.pdf', $invoice->getInvoiceId()), $subscriber);
+                $bill->setDocumentPath($stored->storagePath)->setDocumentMimeType($stored->mimeType);
+            }
+
             $this->entityManager->persist($bill);
             $this->entityManager->flush();
 
@@ -118,6 +142,26 @@ final readonly class SubscriberPurchaseRecorder
             if ($previous !== null) {
                 $this->companySelector->switchCompany($previous);
             }
+        }
+    }
+
+    /**
+     * HERC SI's invoice as a PDF, as its own invoice page prints it; none
+     * when PDFs cannot be printed here, which leaves the purchase to wait for
+     * the e-invoice as before.
+     */
+    private function document(Invoice $invoice): ?string
+    {
+        if (! $this->pdf->canPrintPdf()) {
+            return null;
+        }
+
+        try {
+            return $this->pdf->generate($this->twig->render($this->templates->resolve($invoice, BillingTemplateChannel::Pdf), ['invoice' => $invoice]));
+        } catch (Throwable $e) {
+            $this->logger->warning('Could not draw the subscription invoice for the subscriber\'s purchase.', ['exception' => $e, 'invoice' => $invoice->getInvoiceId()]);
+
+            return null;
         }
     }
 
