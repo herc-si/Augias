@@ -143,6 +143,7 @@ invoice:
     amount_payable: 'Amount payable'
     balance: 'Balance Due'
     created: Created
+    date: 'Invoice date'
     disbursements: Disbursements
     discount: Discount
     due: 'Due Date'
@@ -159,6 +160,7 @@ invoice:
         status: Status
         view_invoice: 'View Invoice Details'
     number: 'Invoice #'
+    object: Subject
     overdue:
         action_required: 'Please take action to settle this invoice at your earliest convenience.'
         alert: 'Invoice Payment Overdue'
@@ -170,6 +172,7 @@ invoice:
         message: 'This invoice is now overdue. Please arrange payment as soon as possible to avoid any late fees or service interruptions.'
         outstanding_balance: 'Outstanding Balance'
         view_and_pay: 'View Invoice & Make Payment'
+    paid: 'Paid on'
     pay_now: 'Pay Now'
     payment_method: 'Payment (%method%)'
     reminder_subject:

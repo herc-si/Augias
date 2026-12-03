@@ -39,6 +39,7 @@ use SolidWorx\Platform\SaasBundle\Enum\SubscriptionStatus;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use function array_fill;
 use function array_map;
 use function array_values;
@@ -94,6 +95,15 @@ final class SubscriptionInvoiceIssuerTest extends KernelTestCase
         self::assertStringContainsString('Solo', (string) $invoice->getLines()->first()->getDescription());
         self::assertStringContainsString('01/09/2026', (string) $invoice->getLines()->first()->getDescription());
         self::assertEmailCount(1);
+
+        // The email says what was billed and that it is paid, not only how much.
+        $email = self::getMailerMessage();
+        self::assertNotNull($email);
+        $translator = self::getContainer()->get('translator');
+        self::assertInstanceOf(TranslatorInterface::class, $translator);
+        self::assertEmailHtmlBodyContains($email, (string) $invoice->getLines()->first()->getDescription());
+        self::assertEmailHtmlBodyContains($email, $translator->trans('invoice.paid', [], 'email'));
+        self::assertEmailHtmlBodyNotContains($email, $translator->trans('invoice.pay_now', [], 'email'));
     }
 
     /**
