@@ -32,7 +32,8 @@ function HomepageHeader() {
           </div>
           <p className={styles.heroNote}>
             {translate({id: 'home.hero.trial', message: "30 jours d’essai gratuit, sans carte bancaire."})}{' '}
-            <Link to="/getting-started/signing-up">{translate({id: 'home.hero.howToSignUp', message: "Comment s’inscrire"})}</Link>
+            <Link to="/getting-started/signing-up">{translate({id: 'home.hero.howToSignUp', message: "Comment s’inscrire"})}</Link>{' · '}
+            <Link to="/tarifs">{translate({id: 'home.hero.pricing', message: "Voir les tarifs"})}</Link>
             {' · '}
             <Link to="/installation-guide">{translate({id: 'home.hero.selfHost', message: "Installer Augias sur votre serveur"})}</Link>
           </p>

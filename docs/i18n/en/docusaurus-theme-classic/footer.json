@@ -62,5 +62,9 @@
   "link.item.label.Devis": {
     "message": "Quotes",
     "description": "The label of footer link with label=Devis linking to /quotes/creating-a-quote"
+  },
+  "link.item.label.Tarifs": {
+    "message": "Pricing",
+    "description": "The label of footer link with label=Tarifs linking to /tarifs"
   }
 }

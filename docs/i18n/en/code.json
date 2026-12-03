@@ -498,5 +498,212 @@
   },
   "home.hero.selfHost": {
     "message": "Install Augias on your server"
+  },
+  "home.hero.pricing": {
+    "message": "See pricing"
+  },
+  "pricing.value.unlimited": {
+    "message": "Unlimited"
+  },
+  "pricing.plan.decouverte.pitch": {
+    "message": "To get started: quotes, invoices and electronic invoicing, driven from your AI assistant, with support."
+  },
+  "pricing.plan.decouverte.h1": {
+    "message": "50 invoices a month"
+  },
+  "pricing.plan.decouverte.h2": {
+    "message": "Unlimited quotes and clients"
+  },
+  "pricing.plan.decouverte.h3": {
+    "message": "Electronic invoicing (outside the trial period)"
+  },
+  "pricing.plan.decouverte.h4": {
+    "message": "Access for AI agents (MCP)"
+  },
+  "pricing.plan.solo.pitch": {
+    "message": "For freelancers: online payment, recurring invoices and the built-in assistant."
+  },
+  "pricing.plan.solo.h1": {
+    "message": "250 invoices a month"
+  },
+  "pricing.plan.solo.h2": {
+    "message": "Online payment by your clients"
+  },
+  "pricing.plan.solo.h3": {
+    "message": "Recurring invoices"
+  },
+  "pricing.plan.solo.h4": {
+    "message": "Built-in assistant: 200 questions a month"
+  },
+  "pricing.plan.entreprise.pitch": {
+    "message": "For teams: automatic reminders, your brand on documents, API and custom fields."
+  },
+  "pricing.plan.entreprise.h1": {
+    "message": "Unlimited invoices"
+  },
+  "pricing.plan.entreprise.h2": {
+    "message": "5 users"
+  },
+  "pricing.plan.entreprise.h3": {
+    "message": "Automatic reminders, your brand, REST API"
+  },
+  "pricing.plan.entreprise.h4": {
+    "message": "Built-in assistant: 500 questions a month"
+  },
+  "pricing.plan.agence.pitch": {
+    "message": "Everything in Entreprise, for several companies and an unlimited team."
+  },
+  "pricing.plan.agence.h1": {
+    "message": "5 companies on one subscription"
+  },
+  "pricing.plan.agence.h2": {
+    "message": "Unlimited users"
+  },
+  "pricing.plan.agence.h3": {
+    "message": "Everything in Entreprise"
+  },
+  "pricing.plan.agence.h4": {
+    "message": "Built-in assistant: 1,500 questions a month"
+  },
+  "pricing.row.invoices": {
+    "message": "Invoices per month"
+  },
+  "pricing.row.quotes": {
+    "message": "Quotes"
+  },
+  "pricing.row.clients": {
+    "message": "Clients"
+  },
+  "pricing.row.einvoicing": {
+    "message": "Electronic invoicing"
+  },
+  "pricing.value.outsideTrial": {
+    "message": "Yes, outside the trial period"
+  },
+  "pricing.row.mcp": {
+    "message": "Access for AI agents (MCP)"
+  },
+  "pricing.row.support": {
+    "message": "Support"
+  },
+  "pricing.row.users": {
+    "message": "Users"
+  },
+  "pricing.row.companies": {
+    "message": "Companies covered"
+  },
+  "pricing.row.onlinePayments": {
+    "message": "Online payments"
+  },
+  "pricing.row.recurring": {
+    "message": "Recurring invoices"
+  },
+  "pricing.row.assistant": {
+    "message": "AI assistant (questions per month)"
+  },
+  "pricing.row.reminders": {
+    "message": "Automatic reminders"
+  },
+  "pricing.row.branding": {
+    "message": "Your brand on documents"
+  },
+  "pricing.row.templates": {
+    "message": "Document templates"
+  },
+  "pricing.row.customFields": {
+    "message": "Custom fields"
+  },
+  "pricing.row.api": {
+    "message": "REST API"
+  },
+  "pricing.value.included": {
+    "message": "Included"
+  },
+  "pricing.value.notIncluded": {
+    "message": "Not included"
+  },
+  "pricing.recommended": {
+    "message": "Recommended"
+  },
+  "pricing.perMonth": {
+    "message": "/month"
+  },
+  "pricing.orYearly": {
+    "message": "or {price} a year, 2 months free"
+  },
+  "pricing.cta.trial": {
+    "message": "Try free for 30 days"
+  },
+  "pricing.cta.choose": {
+    "message": "Sign up"
+  },
+  "pricing.trialNote": {
+    "message": "No credit card"
+  },
+  "pricing.meta.title": {
+    "message": "Pricing"
+  },
+  "pricing.meta.description": {
+    "message": "Pricing of the hosted version of Augias: €3 to €40 a month, a 30-day free trial with no credit card, electronic invoicing included."
+  },
+  "pricing.title": {
+    "message": "Simple pricing, no commitment"
+  },
+  "pricing.subtitle": {
+    "message": "The version hosted by HERC SI, in France. Start with a 30-day free trial on the Découverte plan, no credit card needed, and change plans whenever you like."
+  },
+  "pricing.vat": {
+    "message": "Prices in euros. VAT not applicable, article 293 B of the French tax code: the price shown is the price you pay. Payment by card or SEPA direct debit."
+  },
+  "pricing.compare.title": {
+    "message": "Compare plans"
+  },
+  "pricing.compare.feature": {
+    "message": "Feature"
+  },
+  "pricing.row.monthly": {
+    "message": "Monthly price"
+  },
+  "pricing.row.yearly": {
+    "message": "Yearly price"
+  },
+  "pricing.faq.title": {
+    "message": "Good to know"
+  },
+  "pricing.faq.trial.q": {
+    "message": "How does the trial work?"
+  },
+  "pricing.faq.trial.a": {
+    "message": "Thirty free days on the Découverte plan, with no payment method to give, once per user. The connection to the electronic invoicing platform opens as soon as you subscribe to a plan. When the trial ends, access is suspended until you subscribe; your data is kept."
+  },
+  "pricing.faq.quota.q": {
+    "message": "What happens when I reach a quota?"
+  },
+  "pricing.faq.quota.a": {
+    "message": "Augias tells you and offers the plan that lifts it. Nothing extra is charged and nothing is deleted: the action is simply refused until you change plans."
+  },
+  "pricing.faq.cancel.q": {
+    "message": "Can I cancel?"
+  },
+  "pricing.faq.cancel.a": {
+    "message": "At any time, from your account. Cancellation takes effect at the end of the current period, month or year, and you keep access until then."
+  },
+  "pricing.faq.selfHost.q": {
+    "message": "What if I install Augias myself?"
+  },
+  "pricing.faq.selfHost.a": {
+    "message": "Augias is free software under the MIT licence: installing it on your own server costs nothing and has no quotas. This pricing only applies to the hosted version."
+  },
+  "pricing.faq.selfHost.link": {
+    "message": "Installation guide"
+  },
+  "pricing.terms": {
+    "message": "The details are set out in the"
+  },
+  "pricing.terms.link": {
+    "message": "terms and conditions"
+  },
+  "pricing.value.assistantAgence": {
+    "message": "1,500"
   }
 }
