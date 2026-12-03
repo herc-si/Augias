@@ -1,8 +1,4 @@
 {
-  "title": {
-    "message": "Augias Docs",
-    "description": "The title in the navbar"
-  },
   "logo.alt": {
     "message": "Augias Logo",
     "description": "The alt text of navbar logo"
