@@ -113,6 +113,18 @@ final class SubscriptionInvoiceIssuerTest extends KernelTestCase
      * An upgrade: the old plan's unused part credited, the new plan's rest
      * of the period charged. The line names the plan charged.
      */
+    /**
+     * A Stripe test clock moved forward reports a payment in the future: the
+     * invoice is dated today, or the e-invoicing platform refuses it (BT-2).
+     */
+    public function testAPaymentReportedInTheFutureIsInvoicedToday(): void
+    {
+        $invoice = $this->issuer(1, ['status_transitions' => ['paid_at' => 1_801_440_000]])->issue('in_1');
+
+        self::assertInstanceOf(Invoice::class, $invoice);
+        self::assertSame(new DateTimeImmutable()->format('Y-m-d'), $invoice->getInvoiceDate()->format('Y-m-d'));
+    }
+
     public function testAChangeOfPlanIsBilledAsSuch(): void
     {
         $invoice = $this->issuer(1, [
