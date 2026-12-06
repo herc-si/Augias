@@ -249,6 +249,12 @@ onboarding:
                 title: 'Choisissez le nom d''expéditeur'
         steps_heading: 'Deux réglages'
         subject: 'Mettez votre logo sur vos factures'
+    finish_setup:
+        cta: 'Reprendre la configuration'
+        heading: 'Votre compte est presque prêt.'
+        lede: 'Vous avez commencé à configurer Augias sans aller jusqu''au bout. Quelques minutes suffisent, et ce que vous avez déjà saisi est conservé.'
+        subject: 'Terminez la configuration de votre compte Augias'
+        then: 'Ensuite, vous pourrez ajouter votre premier client et envoyer votre première facture.'
     footer:
         reason: 'Vous recevez cet e-mail parce que vous avez ouvert un compte Augias.'
         tagline: 'La facturation et la facture électronique pour les indépendants et les petites entreprises.'
@@ -363,6 +369,14 @@ onboarding:
         per_year: '/ an'
         ps: 'sans abonnement, Augias se met en pause à la fin de l''essai ; vos données sont conservées 90 jours.'
         subject: 'Continuez avec Augias après votre essai'
+    verify_reminder:
+        alternative: 'Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :'
+        cta: 'Confirmer mon adresse e-mail'
+        heading: 'Plus qu''un clic pour ouvrir votre compte.'
+        ignore: 'Vous n''avez pas ouvert de compte ? Ignorez cet e-mail : sans confirmation, le compte reste fermé. Nous ne vous relancerons plus.'
+        lede: 'Vous avez ouvert un compte Augias, mais votre adresse e-mail n''est pas encore confirmée. Tant qu''elle ne l''est pas, le compte est inutilisable.'
+        subject: 'Confirmez votre adresse pour ouvrir votre compte Augias'
+        validity: 'Ce lien est valable trois jours. Passé ce délai, connectez-vous pour en demander un nouveau.'
     welcome:
         closing: 'Commencez par votre entreprise : avec le SIREN, l''annuaire remplit le reste.'
         cta: 'Ouvrir Augias'

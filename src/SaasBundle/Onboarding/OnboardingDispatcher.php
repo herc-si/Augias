@@ -17,6 +17,7 @@ use Augias\SaasBundle\Message\SendOnboardingEmailMessage;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Enum\UserSettingType;
 use Augias\UserBundle\Repository\UserSettingRepositoryInterface;
+use DateTimeImmutable;
 use LogicException;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
@@ -42,6 +43,7 @@ final readonly class OnboardingDispatcher
     public function __construct(
         private OnboardingStepRegistry $registry,
         private OnboardingScheduleCalculator $scheduleCalculator,
+        private UnfinishedSetup $unfinishedSetup,
         private UserSettingRepositoryInterface $userSettingRepository,
         private MessageBusInterface $messageBus,
         private ClockInterface $clock,
@@ -72,8 +74,23 @@ final readonly class OnboardingDispatcher
 
         $target = $this->scheduleCalculator->targetTimeFor($subscription, $index, $stepCount);
 
-        if ($this->clock->now() < $target) {
+        $now = $this->clock->now();
+
+        if ($now < $target) {
             return;
+        }
+
+        // The welcome goes out whatever happens; the others wait for their turn.
+        if ($index > 0) {
+            $previous = $lastSetting?->getUpdated();
+
+            if ($previous instanceof DateTimeImmutable && $now < $this->scheduleCalculator->earliestAfter($previous, $subscription, $stepCount)) {
+                return;
+            }
+
+            if ($this->unfinishedSetup->holdsTrialEmails($user)) {
+                return;
+            }
         }
 
         $userId = $user->getId() ?? throw new LogicException('User must be persisted before dispatching onboarding email.');

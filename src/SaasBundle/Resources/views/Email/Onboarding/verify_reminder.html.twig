@@ -1,0 +1,29 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+{% extends '@AugiasSaas/Email/Onboarding/_layout.html.twig' %}
+
+{% block title %}{{ 'onboarding.verify_reminder.subject'|trans({}, 'email') }}{% endblock %}
+
+{% block content %}
+    <h1 class="onb-h1">{{ 'onboarding.verify_reminder.heading'|trans({}, 'email') }}</h1>
+    <p class="onb-p lede">{{ 'onboarding.verify_reminder.lede'|trans({}, 'email') }}</p>
+
+    <div class="onb-cta-wrapper">
+        <a href="{{ signedUrl }}" class="onb-cta" rel="external" target="_blank">
+            {{ 'onboarding.verify_reminder.cta'|trans({}, 'email') }} &rarr;
+        </a>
+    </div>
+
+    <p class="onb-p" style="margin-top: 24px; Margin-top: 24px;">{{ 'onboarding.verify_reminder.validity'|trans({}, 'email') }}</p>
+    <p class="onb-p">
+        {{ 'onboarding.verify_reminder.alternative'|trans({}, 'email') }}<br />
+        <a href="{{ signedUrl }}" rel="external" target="_blank" style="word-break: break-all;">{{ signedUrl }}</a>
+    </p>
+    <p class="onb-p">{{ 'onboarding.verify_reminder.ignore'|trans({}, 'email') }}</p>
+{% endblock %}

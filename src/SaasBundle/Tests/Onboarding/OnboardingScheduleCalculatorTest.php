@@ -53,6 +53,17 @@ final class OnboardingScheduleCalculatorTest extends TestCase
         self::assertSame('2025-01-13 00:00:00', $calculator->targetTimeFor($subscription, 6, 7)->format('Y-m-d H:i:s'));
     }
 
+    public function testTheFirstClientAndInvoiceComeEarlyHoweverLongTheTrial(): void
+    {
+        $calculator = new OnboardingScheduleCalculator();
+        $subscription = $this->subscription('2026-12-02 19:13:48', '2027-02-02 19:13:48');
+
+        self::assertSame('2026-12-04 19:13:48', $calculator->targetTimeFor($subscription, 1, 8)->format('Y-m-d H:i:s'));
+        self::assertSame('2026-12-07 19:13:48', $calculator->targetTimeFor($subscription, 2, 8)->format('Y-m-d H:i:s'));
+        // From the third on, spread over the trial: 62 days / 8 x 3.
+        self::assertSame('2026-12-26 01:13:48', $calculator->targetTimeFor($subscription, 3, 8)->format('Y-m-d H:i:s'));
+    }
+
     public function testSingleStepAlwaysTargetsTrialStart(): void
     {
         $calculator = new OnboardingScheduleCalculator();

@@ -4473,6 +4473,7 @@ security:
         verify_continue: 'Vérifier et continuer'
     verify_email:
         flash:
+            already_verified: 'Cette adresse e-mail est déjà vérifiée. Vous pouvez vous connecter.'
             invalid: 'Le lien de vérification d''e-mail est invalide.'
             no_account: 'Ce lien de vérification concerne un compte qui n''existe plus. Utilisez le courriel reçu pour votre inscription la plus récente.'
             success: 'Votre adresse e-mail a été vérifiée.'

@@ -1,0 +1,24 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+{% extends '@AugiasSaas/Email/Onboarding/_layout.html.twig' %}
+
+{% block title %}{{ 'onboarding.finish_setup.subject'|trans({}, 'email') }}{% endblock %}
+
+{% block content %}
+    <h1 class="onb-h1">{{ 'onboarding.finish_setup.heading'|trans({}, 'email') }}</h1>
+    <p class="onb-p lede">{{ 'onboarding.finish_setup.lede'|trans({}, 'email') }}</p>
+
+    <div class="onb-cta-wrapper">
+        <a href="{{ url('_onboarding') }}" class="onb-cta" rel="external" target="_blank">
+            {{ 'onboarding.finish_setup.cta'|trans({}, 'email') }} &rarr;
+        </a>
+    </div>
+
+    <p class="onb-p" style="margin-top: 24px; Margin-top: 24px;">{{ 'onboarding.finish_setup.then'|trans({}, 'email') }}</p>
+{% endblock %}

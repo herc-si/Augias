@@ -169,6 +169,31 @@ final class VerifyEmailTest extends WebTestCase
         self::assertTrue($user->isVerified());
     }
 
+    /**
+     * The link signs in and lives three days: it must not do so twice.
+     */
+    public function testTheLinkSignsInOnlyOnce(): void
+    {
+        $user = UserFactory::createOne(['companies' => [CompanyFactory::createOne()], 'verified' => false]);
+        $email = new TemplatedEmail()->to((string) $user->getEmail())->htmlTemplate('@AugiasUser/Email/confirm_email.html.twig');
+        self::getContainer()->get(EmailVerifier::class)->sendEmailConfirmation('_verify_email', $user, $email);
+        $link = $email->getContext()['signedUrl'] ?? null;
+        self::assertIsString($link);
+
+        self::ensureKernelShutdown();
+        $client = self::createClient();
+        $client->request(Request::METHOD_GET, $link);
+        self::assertNotNull($client->getCookieJar()->get('MOCKSESSID'));
+        self::assertStringNotContainsString('/login', (string) $client->getResponse()->headers->get('Location'));
+
+        $client->getCookieJar()->clear();
+        $client->request(Request::METHOD_GET, $link);
+        self::assertResponseRedirects('/login');
+        $client->request(Request::METHOD_GET, '/profile');
+        self::assertResponseRedirects();
+        self::assertStringContainsString('/login', (string) $client->getResponse()->headers->get('Location'));
+    }
+
     public function testALinkToADeletedAccountSaysSo(): void
     {
         $gone = UserFactory::createOne(['companies' => [CompanyFactory::createOne()], 'verified' => false]);

@@ -17,6 +17,7 @@ use Augias\CoreBundle\Entity\Company;
 use Augias\UserBundle\Entity\User;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\QueryBuilder;
@@ -68,6 +69,21 @@ class UserRepository extends \SolidWorx\Platform\PlatformBundle\Repository\UserR
         } catch (NoResultException | NonUniqueResultException | Exception) {
             return 0;
         }
+    }
+
+    /**
+     * @return list<User>
+     */
+    public function findEnabledCreatedSince(DateTimeImmutable $since): array
+    {
+        return $this->createQueryBuilder('u')
+            ->where('u.enabled = :enabled')
+            ->andWhere('u.created >= :since')
+            ->setParameter('enabled', true)
+            ->setParameter('since', $since, Types::DATETIME_IMMUTABLE)
+            ->orderBy('u.created', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     public function getGridQuery(): QueryBuilder

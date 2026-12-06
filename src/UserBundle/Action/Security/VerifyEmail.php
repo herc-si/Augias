@@ -72,6 +72,14 @@ final class VerifyEmail extends AbstractController
             return $this->redirectToRoute('_login_main');
         }
 
+        // The link signs in: once only. Opened again, or after a mail scanner
+        // opened it first, the address is fine and the password is asked for.
+        if ($user->isVerified()) {
+            $this->addFlash('success', 'security.verify_email.flash.already_verified');
+
+            return $this->redirectToRoute('_login_main');
+        }
+
         // validate the email confirmation link, sets User::isVerified=true and persists
         try {
             $this->emailVerifier->handleEmailConfirmation($request, $user);

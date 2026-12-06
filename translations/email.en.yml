@@ -249,6 +249,12 @@ onboarding:
                 title: 'Choose the sender name'
         steps_heading: 'Two settings'
         subject: 'Put your logo on your invoices'
+    finish_setup:
+        cta: 'Resume the setup'
+        heading: 'Your account is almost ready.'
+        lede: 'You started setting up Augias but did not get to the end. A few minutes are enough, and what you already entered is kept.'
+        subject: 'Finish setting up your Augias account'
+        then: 'Once that is done, you can add your first client and send your first invoice.'
     footer:
         reason: 'You are receiving this email because you opened an Augias account.'
         tagline: 'Invoicing and electronic invoicing for freelancers and small businesses.'
@@ -363,6 +369,14 @@ onboarding:
         per_year: '/ year'
         ps: 'without a subscription, Augias is paused when the trial ends; your data is kept for 90 days.'
         subject: 'Keep going with Augias after your trial'
+    verify_reminder:
+        alternative: 'If the button does not work, copy this link into your browser:'
+        cta: 'Confirm my email address'
+        heading: 'One click to open your account.'
+        ignore: 'You did not open an account? Ignore this email: without confirmation, the account stays closed. We will not remind you again.'
+        lede: 'You signed up for Augias, but your email address is not confirmed yet. Until it is, the account cannot be used.'
+        subject: 'Confirm your address to open your Augias account'
+        validity: 'This link works for three days. After that, sign in to ask for a new one.'
     welcome:
         closing: 'Start with your company: with the SIREN, the register fills in the rest.'
         cta: 'Open Augias'
