@@ -88,6 +88,10 @@
 
 	#	vulcain
 
+	# The front controller exists on disk, so asking for it by name skipped the
+	# rewrite below and file_server answered with its source code.
+	redir /index.php / permanent
+
 	@phpRoute {
 		not path /.well-known/mercure*
 		not path /health
