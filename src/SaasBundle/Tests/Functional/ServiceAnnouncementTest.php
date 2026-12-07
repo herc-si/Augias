@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\SaasBundle\Tests\Functional;
 
+use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\CoreBundle\Test\Traits\DoctrineTestTrait;
@@ -188,7 +189,9 @@ final class ServiceAnnouncementTest extends WebTestCase
         $shop = $this->company('Shop');
         // The public pages of a company without a confirmed owner are closed.
         $this->member('owner@example.test', [[$shop, CompanyRole::Owner]]);
-        $invoice = InvoiceFactory::createOne(['company' => $shop, 'status' => InvoiceStatus::Pending]);
+        // Named: the factory draws the client's company at random.
+        $client = ClientFactory::createOne(['company' => $shop]);
+        $invoice = InvoiceFactory::createOne(['company' => $shop, 'client' => $client, 'status' => InvoiceStatus::Pending]);
         $this->service()->publish($this->incident(email: false));
 
         $this->browser()
