@@ -29,6 +29,8 @@ use Augias\Test\SaasKernel;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Test\Factory\UserFactory;
 use DateTimeImmutable;
+use DateTimeZone;
+use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -222,6 +224,18 @@ final class TrialInvitationTest extends WebTestCase
         $this->em->flush();
 
         return [$company, $subscription];
+    }
+
+    public function testTheLastDayEndsAtMidnightWhereItWasTyped(): void
+    {
+        $midnight = new DateTimeImmutable('2030-01-01 00:00', new DateTimeZone('Pacific/Auckland'));
+        $invitation = $this->invitation(expiresAt: $midnight);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+
+        $saved = $em->find(TrialInvitation::class, $invitation->getId());
+        self::assertInstanceOf(TrialInvitation::class, $saved);
+        self::assertSame($midnight->getTimestamp(), $saved->getExpiresAt()?->getTimestamp());
     }
 
     private function invitation(?int $maxUses = null, ?DateTimeImmutable $expiresAt = null): TrialInvitation
