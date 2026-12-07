@@ -82,6 +82,46 @@ final class SetupJourneyTest extends WebTestCase
         $browser->visit('/onboarding')->assertOn('/dashboard');
     }
 
+    public function testAMistypedIbanDoesNotLoseTheLogo(): void
+    {
+        $logo = (string) tempnam(sys_get_temp_dir(), 'logo');
+        file_put_contents($logo, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true));
+
+        $browser = $this->browser()->actingAs($this->createUser('jo@journey.test'));
+        $this->startWithCompany($browser);
+
+        try {
+            $this->saveIdentity($browser)
+                ->assertOn('/onboarding/documents')
+                ->assertNotSee('Your logo is saved')
+                ->attachFile('form[logo]', $logo)
+                ->fillField('form[bankName]', 'Banque Populaire')
+                ->fillField('form[iban]', 'FR76 3000 6000 0112 3456 7890 188')
+                ->click('Continue')
+                ->assertOn('/onboarding/documents')
+                ->assertSee('not a valid International Bank Account Number')
+                ->assertSee('Your logo is saved');
+        } finally {
+            unlink($logo);
+        }
+
+        $config = self::getContainer()->get(SystemConfig::class);
+        self::assertInstanceOf(SystemConfig::class, $config);
+        $user = $this->em->getRepository(User::class)->findOneBy(['email' => 'jo@journey.test']);
+        self::assertInstanceOf(User::class, $user);
+        $company = $user->getCompanies()->first() ?: null;
+        self::assertStringStartsWith('png|', (string) $config->get('system/company/logo', $company));
+        self::assertSame('Banque Populaire', $config->get(CompanyBankDetails::BANK_NAME, $company));
+        self::assertSame('', (string) $config->get(CompanyBankDetails::IBAN, $company));
+
+        // Corrected, without choosing the logo again.
+        $browser
+            ->fillField('form[iban]', 'FR76 3000 6000 0112 3456 7890 189')
+            ->click('Continue')
+            ->assertOn('/onboarding/security');
+        self::assertStringStartsWith('png|', (string) $config->get('system/company/logo', $company));
+    }
+
     public function testWhoTheCompanyIsCannotBeLeftForLater(): void
     {
         $browser = $this->browser()->actingAs($this->createUser('jo@journey.test'));

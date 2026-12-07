@@ -25,6 +25,7 @@ use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Onboarding\Journey\JourneyStep;
 use Augias\UserBundle\Onboarding\Journey\SetupJourney;
 use Augias\UserBundle\Onboarding\Journey\SetupStep;
+use Augias\UserBundle\Onboarding\RefusedFields;
 use Augias\UserBundle\Twig\Components\TwoFactorSettings;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\ClickableInterface;
@@ -56,6 +57,7 @@ final class OnboardingStep extends AbstractController
         private readonly SetupJourney $journey,
         private readonly ElectronicInvoicingOnboarding $einvoicing,
         private readonly SystemConfig $systemConfig,
+        private readonly RefusedFields $refusedFields,
     ) {
     }
 
@@ -81,7 +83,7 @@ final class OnboardingStep extends AbstractController
         }
 
         $view = match ($step) {
-            SetupStep::Identity => $this->identity($request),
+            SetupStep::Identity => $this->identity($request, $user),
             SetupStep::Documents => $this->documents($request, $user),
             SetupStep::Security => $this->security($request, $user),
         };
@@ -104,7 +106,7 @@ final class OnboardingStep extends AbstractController
     /**
      * @return array<string, mixed>|Response
      */
-    private function identity(Request $request): array | Response
+    private function identity(Request $request, User $user): array | Response
     {
         $form = $this->identityForm($this->einvoicing->identity());
         $form->handleRequest($request);
@@ -126,10 +128,9 @@ final class OnboardingStep extends AbstractController
             } elseif ($form->isValid()) {
                 $this->einvoicing->saveIdentity($typed);
 
-                $user = $this->getUser();
-                assert($user instanceof User);
-
                 return $this->carryOn($user);
+            } else {
+                $this->refusedFields->log($user, SetupStep::Identity, $form);
             }
         }
 
@@ -147,6 +148,9 @@ final class OnboardingStep extends AbstractController
     }
 
     /**
+     * Each field is saved on its own: an IBAN mistyped does not lose the logo
+     * sent with it, which the browser would not send again.
+     *
      * @return array<string, mixed>|Response
      */
     private function documents(Request $request, User $user): array | Response
@@ -164,27 +168,43 @@ final class OnboardingStep extends AbstractController
             ->getForm()
             ->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{logo: ?string, bankName: ?string, iban: ?string, bic: ?string} $data */
-            $data = $form->getData();
-
-            if (is_string($data['logo']) && $data['logo'] !== '') {
-                $this->systemConfig->set('system/company/logo', $data['logo']);
+        if ($form->isSubmitted()) {
+            // An error of the form itself (an expired token) vouches for nothing.
+            if (count($form->getErrors()) === 0) {
+                $this->saveDocuments($form);
             }
 
-            $this->systemConfig->set(CompanyBankDetails::BANK_NAME, trim((string) $data['bankName']));
-            $this->systemConfig->set(CompanyBankDetails::IBAN, (string) $data['iban']);
-            $this->systemConfig->set(CompanyBankDetails::BIC, (string) $data['bic']);
+            if ($form->isValid()) {
+                // Saved without an IBAN: the person chose to go on without one.
+                if (! $this->stepOf($user, SetupStep::Documents)->done) {
+                    $this->journey->skip($user, SetupStep::Documents);
+                }
 
-            // Saved without an IBAN: the person chose to go on without one.
-            if (! $this->stepOf($user, SetupStep::Documents)->done) {
-                $this->journey->skip($user, SetupStep::Documents);
+                return $this->carryOn($user);
             }
 
-            return $this->carryOn($user);
+            $this->refusedFields->log($user, SetupStep::Documents, $form);
         }
 
-        return ['form' => $form->createView()];
+        return ['form' => $form->createView(), 'logoSaved' => (string) $this->systemConfig->get('system/company/logo') !== ''];
+    }
+
+    /**
+     * @param FormInterface<mixed> $form
+     */
+    private function saveDocuments(FormInterface $form): void
+    {
+        $logo = $form->get('logo');
+        if ($logo->isValid() && is_string($logo->getData()) && $logo->getData() !== '') {
+            $this->systemConfig->set('system/company/logo', $logo->getData());
+        }
+
+        foreach (['bankName' => CompanyBankDetails::BANK_NAME, 'iban' => CompanyBankDetails::IBAN, 'bic' => CompanyBankDetails::BIC] as $name => $setting) {
+            $field = $form->get($name);
+            if ($field->isValid()) {
+                $this->systemConfig->set($setting, trim((string) $field->getData()));
+            }
+        }
     }
 
     /**
