@@ -19,6 +19,7 @@ use Augias\SaasBundle\Entity\TrialInvitation;
 use Augias\SaasBundle\Entity\TrialInvitationClaim;
 use Augias\UserBundle\Entity\User;
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Clock\ClockInterface;
@@ -31,6 +32,7 @@ use SolidWorx\Platform\SaasBundle\Trial\TrialManagerInterface;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\String\ByteString;
+use function date_default_timezone_get;
 use function sprintf;
 use function trim;
 
@@ -86,7 +88,9 @@ final readonly class TrialInvitations
             reason: $reason,
             label: trim($label),
             maxUses: $maxUses,
-            expiresAt: $expiresAt,
+            // Doctrine drops the zone: midnight typed in Paris, saved as it is,
+            // would be read back as midnight UTC, one or two hours later.
+            expiresAt: $expiresAt?->setTimezone(new DateTimeZone(date_default_timezone_get())),
             createdBy: $operator,
             createdAt: $this->now(),
         );
