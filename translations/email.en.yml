@@ -258,6 +258,23 @@ onboarding:
     footer:
         reason: 'You are receiving this email because you opened an Augias account.'
         tagline: 'Invoicing and electronic invoicing for freelancers and small businesses.'
+    install_phone:
+        android:
+            1: 'Open Augias in <b>Chrome</b> and sign in.'
+            2: 'Tap the <b>⋮</b> menu, at the top right.'
+            3: 'Tap <b>Install app</b> or <b>Add to Home screen</b>, then confirm.'
+        android_heading: 'On Android'
+        cta: 'Open Augias'
+        heading: 'Your account is ready. Keep it in your pocket.'
+        iphone:
+            1: 'Open Augias in <b>Safari</b> and sign in.'
+            2: 'Tap the share button (the square with an arrow pointing up). Depending on your iOS version, it is in the Safari bar or in the <b>•••</b> menu.'
+            3: 'Tap <b>Add to Home Screen</b>, then <b>Add</b>.'
+        iphone_heading: 'On iPhone'
+        lede: 'Augias installs on your phone in a minute and opens like an app. There is nothing to download from an app store.'
+        missing_menu: 'Cannot find these menus? Your mail app may have opened Augias in its own window: type <b>%address%</b> directly in Chrome or Safari.'
+        note: 'On iPhone, you may have to sign in again the first time you open it. The app needs an internet connection.'
+        subject: 'Install Augias on your phone'
     recurring_billing:
         after:
             1: 'Invoices go out on their own, on the schedule you chose'
