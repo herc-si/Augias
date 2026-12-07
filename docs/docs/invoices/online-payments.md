@@ -1,34 +1,52 @@
 ---
 title: Proposer le paiement en ligne
-description: Permettre à vos clients de régler leurs factures par carte, avec Stripe, depuis l'e-mail ou la page de la facture.
+description: Permettre à vos clients de régler leurs factures par carte avec Stripe, ou avec PayPal, depuis l'e-mail ou la page de la facture.
 sidebar_position: 6
 ---
 
 # Proposer le paiement en ligne
 
-Branchez votre compte Stripe : vos clients paient la facture par carte depuis son e-mail, et le paiement s'enregistre tout seul.
+Branchez votre compte Stripe, votre compte PayPal ou les deux : vos clients paient la facture depuis son e-mail, et le paiement s'enregistre tout seul.
 
 :::info
 Sur le service hébergé, le paiement en ligne est compris à partir de l'offre Solo. Voir [Votre abonnement](../getting-started/subscription.md).
 :::
 
-## Ajouter une passerelle
+## Brancher Stripe
 
 1. Ouvrez `Système` → `Moyens de paiement`.
-2. Dans la colonne `Passerelles de paiement`, sous `Passerelles de paiement en ligne`, choisissez `Stripe Checkout`, puis `Configurer`. C'est pour l'instant la seule passerelle en ligne proposée.
-3. Donnez-lui un `Nom affiché`, qui ne sert qu'à vous.
+2. Dans la colonne `Passerelles de paiement`, sous `Passerelles de paiement en ligne`, choisissez `Stripe Checkout`, puis `Configurer`.
+3. Donnez-lui un `Nom affiché`, que votre client lira au moment de payer, par exemple « Carte bancaire ».
 4. Collez la `Clé secrète` de votre compte Stripe (`sk_live_…`), depuis le tableau de bord Stripe, ou une clé restreinte (`rk_live_…`) qui a l'écriture sur « Checkout Sessions ». Le lien d'aide de la fenêtre explique où la trouver.
 5. Cochez `Activé`, puis `Enregistrer le moyen de paiement`.
 
 Pour essayer sans argent réel, collez une clé de test (`sk_test_…`) : la page de paiement accepte alors les cartes de test de Stripe. Remplacez-la par la clé de production avant de facturer pour de vrai.
 
+## Brancher PayPal
+
+Il vous faut un compte PayPal professionnel.
+
+1. Ouvrez l'[espace développeur PayPal](https://developer.paypal.com/dashboard/applications/live) et connectez-vous avec ce compte.
+2. Dans `Apps & Credentials`, onglet `Live`, créez une application, puis copiez son `Client ID` et sa clé secrète.
+3. Dans Augias, ouvrez `Système` → `Moyens de paiement`, choisissez `PayPal`, puis `Configurer`.
+4. Donnez-lui un `Nom affiché`, par exemple « PayPal », puis collez le `Client ID` et la `Clé secrète`.
+5. Laissez `Mode test (bac à sable)` décoché, cochez `Activé`, puis `Enregistrer le moyen de paiement`.
+
+Pour essayer sans argent réel, prenez les identifiants de l'onglet `Sandbox` et cochez `Mode test (bac à sable)`. Les deux vont ensemble : des identifiants de test sont refusés en mode réel, et inversement.
+
+## Modifier ou supprimer
+
 La colonne `Moyens de paiement actifs` liste vos moyens de paiement, pour les modifier ou les supprimer. Sur téléphone, les deux colonnes deviennent les onglets `Marketplace` et `Actifs`.
 
 ## Ce que voit le client
 
-Dès qu'un moyen de paiement en ligne est activé, l'e-mail de la facture et sa page en ligne affichent `Payer maintenant`. Le client est envoyé sur la page de paiement de Stripe, puis revient sur sa facture. Le paiement est enregistré et la facture passe au statut **Payée**, sans rien faire de votre côté.
+Dès qu'un moyen de paiement en ligne est activé, l'e-mail de la facture et sa page en ligne affichent `Payer maintenant`. Le client est envoyé sur la page de paiement de Stripe ou de PayPal, puis revient sur sa facture. Le paiement est enregistré et la facture passe au statut **Payée**, sans rien faire de votre côté.
 
-Le client paie par carte bancaire, Apple Pay ou Google Pay, avec l'authentification 3-D Secure quand sa banque la demande. La page de paiement reste ouverte une heure : passé ce délai, il repart de `Payer maintenant`.
+Avec Stripe, le client paie par carte bancaire, Apple Pay ou Google Pay, avec l'authentification 3-D Secure quand sa banque la demande. La page de paiement reste ouverte une heure : passé ce délai, il repart de `Payer maintenant`.
+
+Avec PayPal, il se connecte à son compte et approuve le paiement. L'argent n'est prélevé qu'à son retour sur Augias : s'il ferme la page de PayPal avant, rien ne lui est débité. Si sa carte est refusée, PayPal lui propose d'en choisir une autre.
+
+Il arrive que PayPal retienne un paiement, pour le vérifier ou parce que vous devez l'accepter dans votre compte PayPal. Le paiement est alors **En attente** et la facture reste à régler. Augias interroge PayPal toutes les heures : la facture passe au statut **Payée** quand l'argent est libéré.
 
 S'il revient sans payer, le paiement est enregistré comme annulé et la facture reste à régler.
 

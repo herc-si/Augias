@@ -3378,10 +3378,16 @@ payment:
                 help: 'Turn this on to make the payment method available. Leave it off while you finish setting it up.'
                 label: Enabled
             name:
-                help: 'A label to help you recognise this method inside Augias - only you see it, not your clients. For example "Stripe - main account".'
+                help: 'The name this method goes by in Augias. For an online payment, your client reads it when paying: for example "Card" or "PayPal".'
                 label: 'Display name'
-                placeholder: 'e.g. Stripe - main account'
+                placeholder: 'e.g. Card'
             paypal:
+                client_id:
+                    help: 'In the PayPal developer dashboard, "Apps & Credentials", "Live" tab, on your application.'
+                    label: 'Client ID'
+                client_secret:
+                    help: 'Below the client ID of the same application. Keep it private: it lets payments be taken on your account.'
+                    label: 'Secret key'
                 partner:
                     help: 'Your Payflow partner, usually "PayPal".'
                     label: Partner
@@ -3422,6 +3428,11 @@ payment:
         paypal:
             comparison: 'PayPal Express Checkout (recommended): works with a standard PayPal Business account and is the right choice for almost everyone. PayPal Pro (Payflow): keeps customers on your site but needs a paid PayPal Payments Pro / Payflow account. Only choose Pro if PayPal has specifically set you up with it.'
             setup_label: 'Get your PayPal API credentials'
+        paypal_checkout:
+            comparison: 'You need a PayPal Business account. PayPal takes its fee on each payment, and the money arrives in your PayPal balance.'
+            display_name: PayPal
+            overview: 'Your client is sent to PayPal for the amount due, approves the payment, then comes back to their invoice, marked paid. If PayPal holds the payment for review, the invoice is marked paid once PayPal releases it.'
+            tagline: 'Let your clients pay with their PayPal account.'
         paypal_express_checkout:
             display_name: 'PayPal Express Checkout'
             overview: 'PayPal Express Checkout sends your client to PayPal to approve the payment, then returns them to Augias. Clients can pay with their PayPal balance or a credit/debit card - no PayPal account required for card payments.'

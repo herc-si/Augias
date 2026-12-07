@@ -3378,10 +3378,16 @@ payment:
                 help: 'Activez cette option pour rendre le moyen de paiement disponible. Laissez-la désactivée pendant que vous finalisez la configuration.'
                 label: Activé
             name:
-                help: 'Un libellé pour vous aider à reconnaître ce moyen dans Augias - seul vous le voyez, pas vos clients. Par exemple « Stripe - compte principal ».'
+                help: 'Le nom sous lequel ce moyen apparaît dans Augias. Pour un paiement en ligne, votre client le lit au moment de payer : par exemple « Carte bancaire » ou « PayPal ».'
                 label: 'Nom affiché'
-                placeholder: 'ex. Stripe - compte principal'
+                placeholder: 'ex. Carte bancaire'
             paypal:
+                client_id:
+                    help: 'Dans l''espace développeur PayPal, « Apps & Credentials », onglet « Live », sur votre application.'
+                    label: 'Client ID'
+                client_secret:
+                    help: 'Sous le Client ID de la même application. Gardez-la confidentielle : elle permet d''encaisser sur votre compte.'
+                    label: 'Clé secrète'
                 partner:
                     help: 'Votre partenaire Payflow, généralement « PayPal ».'
                     label: Partenaire
@@ -3422,6 +3428,11 @@ payment:
         paypal:
             comparison: 'PayPal Express Checkout (recommandé) : fonctionne avec un compte PayPal Business standard et convient à presque tout le monde. PayPal Pro (Payflow) : garde les clients sur votre site mais nécessite un compte PayPal Payments Pro / Payflow payant. Choisissez Pro uniquement si PayPal vous l''a spécifiquement configuré.'
             setup_label: 'Obtenir vos identifiants API PayPal'
+        paypal_checkout:
+            comparison: 'Il faut un compte PayPal professionnel. PayPal prélève ses frais sur chaque paiement ; l''argent arrive sur votre solde PayPal.'
+            display_name: PayPal
+            overview: 'Votre client est envoyé chez PayPal pour le montant à régler, approuve le paiement, puis revient sur sa facture, marquée payée. Si PayPal retient le paiement pour vérification, la facture est marquée payée quand il le libère.'
+            tagline: 'Laissez vos clients payer avec leur compte PayPal.'
         paypal_express_checkout:
             display_name: 'PayPal Express Checkout'
             overview: 'PayPal Express Checkout envoie votre client vers PayPal pour approuver le paiement, puis le ramène vers Augias. Les clients peuvent payer avec leur solde PayPal ou une carte de crédit/débit - aucun compte PayPal requis pour les paiements par carte.'

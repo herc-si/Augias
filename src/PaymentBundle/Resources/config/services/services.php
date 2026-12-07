@@ -15,6 +15,9 @@ use Augias\PaymentBundle\AugiasPaymentBundle;
 use Augias\PaymentBundle\PaymentAction\Offline\StatusAction;
 use Augias\PaymentBundle\PaymentAction\PaypalExpress\ConvertPaymentAction;
 use Augias\PaymentBundle\PaymentAction\PaypalExpress\PaymentDetailsStatusAction;
+use Augias\PaymentBundle\PayPal\PayPalCaptureAction;
+use Augias\PaymentBundle\PayPal\PayPalGatewayFactory;
+use Augias\PaymentBundle\PayPal\PayPalStatusAction;
 use Augias\PaymentBundle\Payum\Extension\UpdatePaymentDetailsExtension;
 use Augias\PaymentBundle\Stripe\StripeCaptureAction;
 use Augias\PaymentBundle\Stripe\StripeGatewayFactory;
@@ -73,6 +76,22 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         ->set(StripeStatusAction::class)
         ->public()
         ->tag('payum.action', ['factory' => StripeGatewayFactory::NAME, 'prepend' => true]);
+
+    // PayPal's Orders v2, in place of Payum's NVP gateways.
+    $services
+        ->set('augias.payum.paypal_gateway_factory', GatewayFactoryBuilder::class)
+        ->args([PayPalGatewayFactory::class])
+        ->tag('payum.gateway_factory_builder', ['factory' => PayPalGatewayFactory::NAME]);
+
+    $services
+        ->set(PayPalCaptureAction::class)
+        ->public()
+        ->tag('payum.action', ['factory' => PayPalGatewayFactory::NAME, 'prepend' => true]);
+
+    $services
+        ->set(PayPalStatusAction::class)
+        ->public()
+        ->tag('payum.action', ['factory' => PayPalGatewayFactory::NAME, 'prepend' => true]);
 
     $services
         ->set(UpdatePaymentDetailsExtension::class)

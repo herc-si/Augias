@@ -16,7 +16,9 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Entity\SecurityToken;
+use Augias\PaymentBundle\Form\Methods\PayPalCheckout;
 use Augias\PaymentBundle\Form\Methods\StripeCheckout;
+use Augias\PaymentBundle\PayPal\PayPalGatewayFactory;
 use Augias\PaymentBundle\Stripe\StripeGatewayFactory;
 
 return App::config([
@@ -53,11 +55,11 @@ return App::config([
             ['name' => 'bank_transfer', 'factory' => 'offline'],
             // Checkout Sessions (StripeGatewayFactory): payum/stripe's
             // checkout.js and Stripe.js gateways had no 3-D Secure.
-            // The only online gateway on offer for now: PayPal Express (its
-            // form is kept) comes back once tried against PayPal's sandbox;
-            // Klarna, Be2bill, Authorize.Net, Payex and PayPal Pro were never
-            // set up or tested.
             ['name' => 'stripe_checkout', 'factory' => StripeGatewayFactory::NAME, 'form' => StripeCheckout::class],
+            // Orders v2 (PayPalGatewayFactory): Payum's PayPal Express and
+            // PayPal Pro speak an API PayPal calls legacy. Klarna, Be2bill,
+            // Authorize.Net and Payex were never set up or tested.
+            ['name' => 'paypal_checkout', 'factory' => PayPalGatewayFactory::NAME, 'form' => PayPalCheckout::class],
         ],
     ],
 ]);
