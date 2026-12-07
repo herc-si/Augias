@@ -1475,6 +1475,9 @@ dashboard:
         set_up_einvoicing:
             description: 'Receive and send your electronic invoices, required since September 2026'
             name: 'Set up electronic invoicing'
+        set_up_second_factor:
+            description: 'A code from your phone on top of your password, so nobody else opens your account'
+            name: 'Set up two-factor authentication'
         activate_subscription:
             description: 'Pick a plan to keep your account active'
             name: 'Activate Your Subscription'
@@ -4415,15 +4418,13 @@ security:
             resend: 'Resend code'
             title: 'Email Verification'
         lost_authenticator: 'Lost your phone? Enter one of your backup codes instead (they look like A1B2C3-D4E5F6).'
-        lost_everything: 'No phone and no backup codes? Write to %email% from your account''s email address, giving your company''s SIREN and the number and total including tax of your last issued invoice. Once checked, your two-factor authentication is reset and you set it up again at your next sign-in.'
-        required:
-            cannot_disable: 'An authenticator app is required: you can set it up again, not remove it.'
-            flash: 'Set up an authenticator app to continue.'
-            message: 'Your IBAN is on your invoices: Augias protects your account the way your bank protects its own. At every sign-in you are asked for a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…). Tick “Trust this device” when you enter it: you will only be asked again every 30 days on that computer or phone. A code by email is not enough, as a hacked mailbox would hold both the reset link and the code. Click “Set Up” next to “Authenticator App” below.'
+        lost_everything: 'No phone and no backup codes? Write to %email% from your account''s email address, giving your company''s SIREN and the number and total including tax of your last issued invoice. Once checked, your two-factor authentication is reset: you sign in with your password, then set it up again from your profile.'
+        recommended:
+            message: 'Your IBAN is on your invoices: protect your Augias account the way you would your bank''s. Once the app is set up, you are asked at every sign-in for a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…). Tick “Trust this device” when you enter it: you will only be asked again every 30 days on that computer or phone. A code by email is not offered, as a hacked mailbox would hold both the reset link and the code. Click “Set Up” next to “Authenticator App” below.'
             resume: 'Carry on'
             resume_saved: 'I have saved my codes, carry on'
             resume_text: 'Your authenticator app is set up. Pick up where you were: your company, your plan, electronic invoicing.'
-            title: 'Authenticator app required'
+            title: 'Authenticator app recommended'
         security_notice: 'This is an additional security step to protect your account'
         settings:
             backup:
@@ -4991,7 +4992,7 @@ users:
         left: "You left the company."
         second_factor_reset: "Reset two-factor authentication"
         second_factor_reset_title: "Reset the two-factor authentication of %email%"
-        second_factor_reset_help: "For a member who lost their phone and their backup codes. Their app, codes and trusted devices are removed; they set up a new app at their next sign-in, and are told by email. Make sure they are the one asking, in person or on the phone."
+        second_factor_reset_help: "For a member who lost their phone and their backup codes. Their app, codes and trusted devices are removed, and they are told by email. They then sign in with their password alone, until they set up a new app from their profile. Make sure they are the one asking, in person or on the phone."
         second_factor_reset_password: "Your password"
         second_factor_reset_done: "The two-factor authentication was reset; the member is told by email."
         error:

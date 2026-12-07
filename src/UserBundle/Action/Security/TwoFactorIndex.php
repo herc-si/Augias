@@ -14,14 +14,14 @@ declare(strict_types=1);
 namespace Augias\UserBundle\Action\Security;
 
 use Augias\UserBundle\Entity\User;
-use Augias\UserBundle\Security\AuthenticatorAppPolicy;
+use Augias\UserBundle\Security\EmailCodePolicy;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 class TwoFactorIndex extends AbstractController
 {
     public function __construct(
-        private readonly AuthenticatorAppPolicy $authenticatorAppPolicy,
+        private readonly EmailCodePolicy $emailCodePolicy,
     ) {
     }
 
@@ -34,8 +34,8 @@ class TwoFactorIndex extends AbstractController
         $user = $this->getUser();
 
         return [
-            'authenticatorAppMissing' => $user instanceof User && $this->authenticatorAppPolicy->isMissingFor($user),
-            'authenticatorAppRequired' => $this->authenticatorAppPolicy->isRequired(),
+            // Where the email code does not count, the app is the only second factor.
+            'recommendAuthenticatorApp' => $user instanceof User && ! $this->emailCodePolicy->isAccepted() && ! $user->isTotpAuthenticationEnabled(),
         ];
     }
 }

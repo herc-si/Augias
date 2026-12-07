@@ -54,11 +54,11 @@ Ajoutez votre `Logo`, votre `IBAN`, votre `BIC` et le `Nom de la banque`. Ils s'
 
 ### 4. Protégez votre compte
 
-Sur le service hébergé, chaque compte se connecte avec une application d'authentification (Google Authenticator, Microsoft Authenticator, Aegis…). Cliquez sur `Configurer la double authentification`, scannez le QR code, puis saisissez le code affiché. Gardez vos codes de secours en lieu sûr. Le détail est dans [Authentification à deux facteurs](../using-augias/two-factor-authentication.md).
+Cette étape est facultative, mais recommandée : un code donné par une application d'authentification (Google Authenticator, Microsoft Authenticator, Aegis…) s'ajoute à votre mot de passe. Cliquez sur `Configurer la double authentification`, scannez le QR code, puis saisissez le code affiché. Gardez vos codes de secours en lieu sûr. Pour passer cette étape, cliquez sur `Plus tard` : elle vous attend dans la liste du tableau de bord. Le détail est dans [Authentification à deux facteurs](../using-augias/two-factor-authentication.md).
 
 ## Ensuite : quelques réglages
 
-À la fin de la mise en route, vous arrivez sur le tableau de bord. Le cadre `Quelques réglages à effectuer` liste ce qui reste à faire, comme `Activez la facturation électronique`, `Ajoutez un taux de taxe` ou `Créez votre premier client`. Chaque ligne mène à la page concernée. Une fois tout terminé, ou si vous n'en voulez plus, `Masquer la liste` la retire du tableau de bord.
+À la fin de la mise en route, vous arrivez sur le tableau de bord. Le cadre `Quelques réglages à effectuer` liste ce qui reste à faire, comme `Activez la facturation électronique`, `Activez la double authentification`, `Ajoutez un taux de taxe` ou `Créez votre premier client`. Chaque ligne mène à la page concernée. Une fois tout terminé, ou si vous n'en voulez plus, `Masquer la liste` la retire du tableau de bord.
 
 Pour facturer :
 

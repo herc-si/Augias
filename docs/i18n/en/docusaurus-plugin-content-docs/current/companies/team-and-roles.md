@@ -43,7 +43,7 @@ An administrator can neither give nor take away the owner role.
 
 A member who lost their phone and their backup codes can no longer sign in. The owner, or an administrator for the roles they can give, chooses `Reset two-factor authentication` on their row, then confirms with **their own password**.
 
-The member's app, backup codes and trusted devices are removed. They are told by email, and set up a new app at their next sign-in.
+The member's app, backup codes and trusted devices are removed. They are told by email. They then sign in with their password alone, until they set up a new app from their profile.
 
 :::warning
 Make sure they are the one asking, in person or on the phone: the reset opens their account to anyone who knows their password.

@@ -22,10 +22,10 @@ use Augias\ElectronicInvoicingBundle\Onboarding\CompanyIdentity;
 use Augias\ElectronicInvoicingBundle\Onboarding\ElectronicInvoicingOnboarding;
 use Augias\SettingsBundle\SystemConfig;
 use Augias\UserBundle\Entity\User;
-use Augias\UserBundle\Listener\RequireAuthenticatorAppListener;
 use Augias\UserBundle\Onboarding\Journey\JourneyStep;
 use Augias\UserBundle\Onboarding\Journey\SetupJourney;
 use Augias\UserBundle\Onboarding\Journey\SetupStep;
+use Augias\UserBundle\Twig\Components\TwoFactorSettings;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\ClickableInterface;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -189,7 +189,7 @@ final class OnboardingStep extends AbstractController
 
     /**
      * Set up on the second factor's own page: it offers to come back here
-     * once the app is there (RequireAuthenticatorAppListener).
+     * once the app is there (TwoFactorSettings::resume).
      *
      * @return array<string, mixed>|Response
      */
@@ -200,7 +200,7 @@ final class OnboardingStep extends AbstractController
                 return $this->carryOn($user);
             }
 
-            $request->getSession()->set(RequireAuthenticatorAppListener::RESUME_SESSION_KEY, $this->generateUrl('_onboarding'));
+            $request->getSession()->set(TwoFactorSettings::RESUME_SESSION_KEY, $this->generateUrl('_onboarding'));
 
             return $this->redirectToRoute('_2fa_list');
         }

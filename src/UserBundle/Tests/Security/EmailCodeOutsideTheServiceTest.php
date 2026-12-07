@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace Augias\UserBundle\Tests\Security;
 
-use Augias\UserBundle\Security\AuthenticatorAppPolicy;
 use Augias\UserBundle\Security\EmailCodeOutsideTheService;
+use Augias\UserBundle\Security\EmailCodePolicy;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Scheb\TwoFactorBundle\Security\TwoFactor\AuthenticationContextInterface;
@@ -50,6 +50,6 @@ final class EmailCodeOutsideTheServiceTest extends TestCase
         $inner->method('beginAuthentication')->willReturn(true);
         $inner->method('validateAuthenticationCode')->willReturn(true);
 
-        return new EmailCodeOutsideTheService($inner, new AuthenticatorAppPolicy($appMode));
+        return new EmailCodeOutsideTheService($inner, new EmailCodePolicy($appMode));
     }
 }

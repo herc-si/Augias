@@ -21,7 +21,6 @@ use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Entity\UserSetting;
 use Augias\UserBundle\Enum\UserSettingType;
 use Augias\UserBundle\Repository\UserSettingRepository;
-use Augias\UserBundle\Security\AuthenticatorAppPolicy;
 use Carbon\CarbonImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Ulid;
@@ -44,8 +43,9 @@ use function json_encode;
  * Each step says whether it is done from the data itself — a SIREN saved
  * from the settings counts as much as one typed here — and the journey
  * resumes at the first step neither done nor left for later. A step that
- * cannot be left (the company, who it is, the second factor on the service)
- * has to be done before the next one is reached.
+ * cannot be left (the company, who it is) has to be done before the next one
+ * is reached. The second factor was one of those on the service until
+ * 07/12/2026; left for later, it waits in the dashboard's checklist.
  *
  * @see \Augias\UserBundle\Tests\Functional\SetupJourneyTest
  */
@@ -57,7 +57,6 @@ final readonly class SetupJourney
         private CompanySelector $companySelector,
         private ElectronicInvoicingOnboarding $einvoicing,
         private CompanyBankDetails $bankDetails,
-        private AuthenticatorAppPolicy $authenticatorApp,
     ) {
     }
 
@@ -81,7 +80,6 @@ final readonly class SetupJourney
 
             $skippable = match ($step) {
                 SetupStep::Company, SetupStep::Identity => false,
-                SetupStep::Security => ! $this->authenticatorApp->isRequired(),
                 default => true,
             };
 

@@ -76,8 +76,7 @@ final class UserFactory extends PersistentObjectFactory
     }
 
     /**
-     * An account with an authenticator app set up: what the service
-     * requires before a company opens ({@see \Augias\UserBundle\Security\AuthenticatorAppPolicy}).
+     * An account with an authenticator app set up.
      */
     public function withAuthenticatorApp(): static
     {

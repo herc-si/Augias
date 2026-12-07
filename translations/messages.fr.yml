@@ -1475,6 +1475,9 @@ dashboard:
         set_up_einvoicing:
             description: 'Recevez et envoyez vos factures électroniques, obligatoires depuis septembre 2026'
             name: 'Activez la facturation électronique'
+        set_up_second_factor:
+            description: 'Un code de votre téléphone en plus du mot de passe, pour que personne d''autre n''ouvre votre compte'
+            name: 'Activez la double authentification'
         activate_subscription:
             description: 'Choisissez un plan pour garder votre compte actif'
             name: 'Activez votre abonnement'
@@ -4415,15 +4418,13 @@ security:
             resend: 'Renvoyer le code'
             title: 'Vérification par e-mail'
         lost_authenticator: 'Vous avez perdu votre téléphone ? Saisissez à la place l''un de vos codes de secours (de la forme A1B2C3-D4E5F6).'
-        lost_everything: 'Plus de téléphone ni de codes de secours ? Écrivez à %email% depuis l''adresse e-mail de votre compte, en donnant le SIREN de votre entreprise ainsi que le numéro et le montant TTC de votre dernière facture émise. Après vérification, votre double authentification est réinitialisée et vous la configurez de nouveau à la connexion suivante.'
-        required:
-            cannot_disable: 'L''application d''authentification est obligatoire : vous pouvez la reconfigurer, pas la retirer.'
-            flash: 'Configurez une application d''authentification pour continuer.'
-            message: 'Votre IBAN figure sur vos factures : Augias protège votre compte comme votre banque protège le sien. À chaque connexion, un code à 6 chiffres vous est demandé, donné par une application d''authentification sur votre téléphone (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…). Cochez « Faire confiance à cet appareil » en le saisissant : il ne vous sera redemandé que tous les 30 jours sur cet ordinateur ou ce téléphone. Le code par e-mail ne suffit pas, car une boîte mail piratée donnerait à la fois le lien de réinitialisation et le code. Cliquez sur « Configurer » à côté d''« Application d''authentification » ci-dessous.'
+        lost_everything: 'Plus de téléphone ni de codes de secours ? Écrivez à %email% depuis l''adresse e-mail de votre compte, en donnant le SIREN de votre entreprise ainsi que le numéro et le montant TTC de votre dernière facture émise. Après vérification, votre double authentification est réinitialisée : vous vous connectez avec votre mot de passe, puis vous la configurez de nouveau depuis votre profil.'
+        recommended:
+            message: 'Votre IBAN figure sur vos factures : protégez votre compte Augias comme celui de votre banque. Une fois l''application configurée, un code à 6 chiffres vous est demandé à chaque connexion, donné par une application d''authentification sur votre téléphone (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…). Cochez « Faire confiance à cet appareil » en le saisissant : il ne vous sera redemandé que tous les 30 jours sur cet ordinateur ou ce téléphone. Le code par e-mail n''est pas proposé, car une boîte mail piratée donnerait à la fois le lien de réinitialisation et le code. Cliquez sur « Configurer » à côté d''« Application d''authentification » ci-dessous.'
             resume: 'Continuer'
             resume_saved: 'J''ai noté mes codes, continuer'
             resume_text: 'Votre application d''authentification est configurée. Reprenez où vous en étiez : votre entreprise, votre offre, la facturation électronique.'
-            title: 'Application d''authentification obligatoire'
+            title: 'Application d''authentification recommandée'
         security_notice: 'Ceci est une étape de sécurité supplémentaire pour protéger votre compte'
         settings:
             backup:
@@ -4991,7 +4992,7 @@ users:
         left: "Vous avez quitté l'entreprise."
         second_factor_reset: "Réinitialiser la double authentification"
         second_factor_reset_title: "Réinitialiser la double authentification de %email%"
-        second_factor_reset_help: "Pour un membre qui a perdu son téléphone et ses codes de secours. Son application, ses codes et ses appareils de confiance sont effacés ; il en configure une nouvelle à sa prochaine connexion, et il est prévenu par e-mail. Assurez-vous que c'est bien lui qui le demande, de vive voix ou au téléphone."
+        second_factor_reset_help: "Pour un membre qui a perdu son téléphone et ses codes de secours. Son application, ses codes et ses appareils de confiance sont effacés, et il est prévenu par e-mail. Il se connecte ensuite avec son seul mot de passe, jusqu'à ce qu'il configure une nouvelle application depuis son profil. Assurez-vous que c'est bien lui qui le demande, de vive voix ou au téléphone."
         second_factor_reset_password: "Votre mot de passe"
         second_factor_reset_done: "La double authentification a été réinitialisée ; le membre en est prévenu par e-mail."
         error:

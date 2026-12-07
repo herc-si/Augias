@@ -15,10 +15,9 @@ namespace Augias\UserBundle\Twig\Components;
 
 use Augias\UserBundle\Entity\TrustedDevice;
 use Augias\UserBundle\Entity\User;
-use Augias\UserBundle\Listener\RequireAuthenticatorAppListener;
 use Augias\UserBundle\Repository\UserRepository;
 use Augias\UserBundle\Security\AccountSecurity;
-use Augias\UserBundle\Security\AuthenticatorAppPolicy;
+use Augias\UserBundle\Security\EmailCodePolicy;
 use Augias\UserBundle\Security\TrustedDevices;
 use Carbon\Carbon;
 use Endroid\QrCode\Builder\Builder;
@@ -65,6 +64,12 @@ final class TwoFactorSettings extends AbstractController
     use ComponentWithFormTrait;
     use ComponentToolsTrait;
 
+    /**
+     * Where to carry on once the app is set up: the setup journey sends the
+     * person here, and they go back to it.
+     */
+    public const string RESUME_SESSION_KEY = '_augias_after_authenticator_app';
+
     #[LiveProp]
     public string $totpSecret;
 
@@ -89,7 +94,7 @@ final class TwoFactorSettings extends AbstractController
         private readonly TrustedDevices $trustedDevices,
         private readonly BackupCodeGeneratorInterface $backupCodeGenerator,
         private readonly TokenStorageInterface $tokenStorage,
-        private readonly AuthenticatorAppPolicy $authenticatorAppPolicy,
+        private readonly EmailCodePolicy $emailCodePolicy,
         private readonly RequestStack $requestStack,
         private readonly AccountSecurity $accountSecurity,
     ) {
@@ -108,7 +113,7 @@ final class TwoFactorSettings extends AbstractController
      */
     public function isEmailCodeOffered(): bool
     {
-        return ! $this->authenticatorAppPolicy->isRequired();
+        return $this->emailCodePolicy->isAccepted();
     }
 
     #[LiveAction]
@@ -200,13 +205,6 @@ final class TwoFactorSettings extends AbstractController
         $user = $this->getUser();
         assert($user instanceof UserTwoFactorInterface);
 
-        // Required here: the app can be replaced (set up again), not removed.
-        if ($this->authenticatorAppPolicy->isRequired()) {
-            $this->addFlash('error', 'security.two_factor.required.cannot_disable');
-
-            return;
-        }
-
         $user->setTotpSecret('');
 
         if (! $user->is2FaEnabled()) {
@@ -265,7 +263,7 @@ final class TwoFactorSettings extends AbstractController
 
     /**
      * Where to carry on once the app is set up, when the person was sent
-     * here on their way somewhere (see RequireAuthenticatorAppListener).
+     * here on their way somewhere, as the setup journey does.
      * Only once the app is there: before, the page is the next step.
      */
     #[ExposeInTemplate]
@@ -275,7 +273,7 @@ final class TwoFactorSettings extends AbstractController
             return null;
         }
 
-        $resume = $this->requestStack->getSession()->get(RequireAuthenticatorAppListener::RESUME_SESSION_KEY);
+        $resume = $this->requestStack->getSession()->get(self::RESUME_SESSION_KEY);
 
         return is_string($resume) && str_starts_with($resume, '/') && ! str_starts_with($resume, '//') ? $resume : null;
     }
@@ -284,7 +282,7 @@ final class TwoFactorSettings extends AbstractController
     public function resume(): RedirectResponse
     {
         $resume = $this->getResumeUrl() ?? $this->generateUrl('_dashboard');
-        $this->requestStack->getSession()->remove(RequireAuthenticatorAppListener::RESUME_SESSION_KEY);
+        $this->requestStack->getSession()->remove(self::RESUME_SESSION_KEY);
 
         return new RedirectResponse($resume);
     }
