@@ -79,12 +79,36 @@ final class SignupRemindersTest extends WebTestCase
         $finished = $this->user('finished@example.test', '-3 days');
         $this->start($finished);
         $this->settings()->saveSetting($finished, UserSettingType::OnboardComplete, 'true');
+        $this->settings()->saveSetting($finished, UserSettingType::PhoneInstallSentAt, '2026-01-01T00:00:00+00:00');
         $this->user('invited@example.test', '-3 days');
 
         $emails = $this->remind();
 
         self::assertSame(['halfway@example.test'], array_map($this->recipient(...), $emails));
         self::assertStringContainsString('/onboarding', (string) $emails[0]->getTextBody());
+        self::assertSame([], $this->remind());
+    }
+
+    public function testAFinishedSetupIsToldOnceHowToInstallOnAPhone(): void
+    {
+        foreach (['done@example.test' => '-1 hour', 'old@example.test' => '-30 days'] as $email => $created) {
+            $user = $this->user($email, $created);
+            $this->start($user);
+            $this->settings()->saveSetting($user, UserSettingType::OnboardComplete, 'true');
+        }
+
+        $dismissed = $this->user('dismissed@example.test', '-1 hour');
+        $this->start($dismissed);
+        $this->settings()->saveSetting($dismissed, UserSettingType::OnboardComplete, 'dismissed');
+        $this->start($this->user('underway@example.test', '-1 hour'));
+        $this->user('invited@example.test', '-1 hour');
+
+        $emails = $this->remind();
+
+        self::assertSame(['done@example.test'], array_map($this->recipient(...), $emails));
+        self::assertStringContainsString('Safari', (string) $emails[0]->getHtmlBody());
+        self::assertStringNotContainsString('onboarding.install_phone', $emails[0]->getSubject() . $emails[0]->getHtmlBody() . $emails[0]->getTextBody());
+        self::assertStringNotContainsString('<b>', (string) $emails[0]->getTextBody());
         self::assertSame([], $this->remind());
     }
 

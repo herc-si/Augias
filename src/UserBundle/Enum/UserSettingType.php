@@ -27,5 +27,6 @@ enum UserSettingType: string
     case OnboardingEmailSequenceLastStep = 'onboarding_email_sequence_last_step';
     case VerifyReminderSentAt = 'verify_reminder_sent_at';
     case SetupReminderSentAt = 'setup_reminder_sent_at';
+    case PhoneInstallSentAt = 'phone_install_sent_at';
     case DashboardLayout = 'dashboard_layout';
 }

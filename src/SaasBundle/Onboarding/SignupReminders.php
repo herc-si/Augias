@@ -34,6 +34,9 @@ use Throwable;
  * use: the address never verified (after a day), then the setup journey left
  * half way (after two quiet days). The trial emails only start with a company.
  *
+ * Whoever does finish the setup is told, once, how to put Augias on their
+ * phone.
+ *
  * Accounts older than two weeks are left alone: they have moved on, and
  * nobody wants a reminder months later.
  *
@@ -77,6 +80,10 @@ final readonly class SignupReminders
                     $this->mailer->send($this->email($user, 'finish_setup'));
                     $this->unfinishedSetup->markReminded($user);
                     ++$sent;
+                } elseif ($this->isPhoneInstallDue($user)) {
+                    $this->mailer->send($this->email($user, 'install_phone'));
+                    $this->settings->saveSetting($user, UserSettingType::PhoneInstallSentAt, $this->clock->now()->format(DateTimeInterface::ATOM));
+                    ++$sent;
                 }
             } catch (Throwable $e) {
                 // Not marked as sent: the next run tries again.
@@ -95,6 +102,18 @@ final readonly class SignupReminders
         return ! $user->isVerified()
             && $user->getCreated() <= $this->clock->now()->modify(self::UNVERIFIED_AFTER)
             && ! $this->settings->getSetting($user, UserSettingType::VerifyReminderSentAt) instanceof UserSetting;
+    }
+
+    /**
+     * The journey gone through to its end: not dismissed, and not skipped by
+     * someone invited into a company.
+     */
+    private function isPhoneInstallDue(User $user): bool
+    {
+        return $user->isVerified()
+            && $this->settings->getSetting($user, UserSettingType::OnboardingStartedAt) instanceof UserSetting
+            && $this->settings->getSetting($user, UserSettingType::OnboardComplete)?->getValue() === 'true'
+            && ! $this->settings->getSetting($user, UserSettingType::PhoneInstallSentAt) instanceof UserSetting;
     }
 
     private function email(User $user, string $key): TemplatedEmail

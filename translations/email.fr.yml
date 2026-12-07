@@ -258,6 +258,23 @@ onboarding:
     footer:
         reason: 'Vous recevez cet e-mail parce que vous avez ouvert un compte Augias.'
         tagline: 'La facturation et la facture électronique pour les indépendants et les petites entreprises.'
+    install_phone:
+        android:
+            1: 'Ouvrez Augias dans <b>Chrome</b> et connectez-vous.'
+            2: 'Touchez le menu <b>⋮</b>, en haut à droite.'
+            3: 'Touchez <b>Installer l''application</b> ou <b>Ajouter à l''écran d''accueil</b>, puis confirmez.'
+        android_heading: 'Sur Android'
+        cta: 'Ouvrir Augias'
+        heading: 'Votre compte est prêt. Gardez-le dans votre poche.'
+        iphone:
+            1: 'Ouvrez Augias dans <b>Safari</b> et connectez-vous.'
+            2: 'Touchez le bouton de partage (le carré avec une flèche vers le haut). Selon votre version d''iOS, il est dans la barre de Safari ou dans le menu <b>•••</b>.'
+            3: 'Touchez <b>Sur l''écran d''accueil</b>, puis <b>Ajouter</b>.'
+        iphone_heading: 'Sur iPhone'
+        lede: 'Augias s''installe sur votre téléphone en une minute et s''ouvre comme une application. Il n''y a rien à télécharger dans une boutique d''applications.'
+        missing_menu: 'Vous ne trouvez pas ces menus ? Votre messagerie a peut-être ouvert Augias dans sa propre fenêtre : tapez <b>%address%</b> directement dans Chrome ou Safari.'
+        note: 'Sur iPhone, il faudra peut-être vous reconnecter à la première ouverture. L''application a besoin d''une connexion internet.'
+        subject: 'Installez Augias sur votre téléphone'
     recurring_billing:
         after:
             1: 'Les factures partent seules, au rythme choisi'

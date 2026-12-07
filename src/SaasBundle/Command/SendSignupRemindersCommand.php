@@ -27,7 +27,7 @@ use function sprintf;
  */
 #[AsCommand(
     name: 'augias:saas:send-signup-reminders',
-    description: 'Remind people who did not verify their address or finish setting up their account',
+    description: 'Remind people who did not verify their address or finish setting up their account, and tell those who did how to install Augias on their phone',
 )]
 #[AsCronTask(expression: '#hourly', schedule: 'onboarding_emails')]
 final class SendSignupRemindersCommand extends Command
@@ -56,7 +56,7 @@ final class SendSignupRemindersCommand extends Command
             }
         }
 
-        $this->io->success(sprintf('Sent %d sign-up reminder(s)', $sent));
+        $this->io->success(sprintf('Sent %d sign-up email(s)', $sent));
 
         return self::SUCCESS;
     }
