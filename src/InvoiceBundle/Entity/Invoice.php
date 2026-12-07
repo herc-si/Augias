@@ -64,7 +64,9 @@ use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
+use function array_filter;
 use function array_values;
+use function trim;
 
 #[ORM\Table(name: Invoice::TABLE_NAME)]
 #[ORM\UniqueConstraint(name: Invoice::NUMBER_INDEX, columns: ['company_id', 'invoice_id'])]
@@ -711,6 +713,40 @@ class Invoice extends BaseInvoice implements Stringable, Journalled
         }
 
         return $this;
+    }
+
+    /**
+     * Who an email about this invoice goes to: its own contacts or, when it
+     * has none, its client's that have an email address. Not a getter: it is
+     * no property of the invoice for the API to show.
+     *
+     * @return list<Contact>
+     */
+    public function recipients(): array
+    {
+        if (! $this->users->isEmpty()) {
+            return array_values($this->users->toArray());
+        }
+
+        return array_values(array_filter(
+            $this->client?->getContacts()->toArray() ?? [],
+            static fn (Contact $contact): bool => trim((string) $contact->getEmail()) !== '',
+        ));
+    }
+
+    /**
+     * Puts those recipients on the invoice, before it is emailed. Once it is
+     * saved, the automated reminders go to the same people.
+     *
+     * @return bool whether there is anyone to send it to
+     */
+    public function addressToRecipients(): bool
+    {
+        foreach ($this->recipients() as $contact) {
+            $this->addUser($contact);
+        }
+
+        return ! $this->users->isEmpty();
     }
 
     public function __clone()

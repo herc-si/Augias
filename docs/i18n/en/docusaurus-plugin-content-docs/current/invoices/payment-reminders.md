@@ -78,10 +78,12 @@ A confirmation modal appears showing the invoice number and the email addresses 
 
 ![The Send Payment Reminder confirmation modal showing the recipient address and Send Reminder button](/img/invoices/send-reminder-modal.png)
 
-Click **Send Reminder** to dispatch the email immediately. If the invoice has no contacts with an email address on file, the option will not be available.
+Click **Send Reminder** to dispatch the email immediately.
 
 :::warning
-The invoice must have at least one contact with an email address. If the client has no contacts set up, the `Send Reminder` option will not appear.
+The reminder goes to the invoice's contacts or, when it has none, to the client's contacts that have an email address. Without any contact, the `Send Reminder` option does not appear.
+
+Automated reminders are only sent when the invoice has a contact. Emailing the invoice gives it one.
 :::
 
 ## After the final reminder

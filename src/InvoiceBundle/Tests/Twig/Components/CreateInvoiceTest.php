@@ -362,6 +362,50 @@ final class CreateInvoiceTest extends LiveComponentTest
     }
 
     /**
+     * Nobody ticked: "Save and send" goes to the client's contacts, and the
+     * confirmation names them (test instance, 07/12/2026).
+     */
+    public function testSaveSendGoesToTheClientsContactsWhenNobodyIsTicked(): void
+    {
+        $em = self::getContainer()->get('doctrine')->getManager();
+
+        $client = ClientFactory::createOne(['name' => 'Acme Corp', 'currencyCode' => 'USD', 'contacts' => []]);
+        $client->addContact(ContactFactory::createOne(['email' => 'compta@example.org', 'client' => $client]));
+
+        $invoice = new Invoice();
+        $invoice->setStatus(InvoiceStatus::Pending);
+        $invoice->setClient($client);
+        $invoice->setInvoiceId('INV-TEST-002');
+        $invoice->setInvoiceDate(CarbonImmutable::parse('2024-01-15'));
+        $invoice->addLine(new Line()->setDescription('Consulting')->setPrice(10000)->setQty(1));
+
+        $em->persist($invoice);
+        $em->flush();
+
+        $formManager = self::getContainer()->get(InvoiceFormManager::class);
+        self::assertInstanceOf(InvoiceFormManager::class, $formManager);
+
+        $component = $this->createLiveComponent(
+            name: CreateInvoice::class,
+            data: ['dto' => $formManager->createDTOFromInvoice($invoice), 'isEdit' => true, 'invoice' => $invoice],
+            client: $this->client,
+        )->actingAs($this->getUser());
+
+        self::assertStringContainsString('compta@example.org', $component->render()->crawler()->filter('#invoice-send-confirm-modal')->text());
+
+        $component->call('saveSend');
+
+        self::assertInstanceOf(RedirectResponse::class, $this->client->getResponse());
+
+        $em = self::getContainer()->get('doctrine')->getManager();
+        $em->clear();
+        $saved = $em->find(Invoice::class, $invoice->getId());
+        self::assertInstanceOf(Invoice::class, $saved);
+        self::assertCount(1, $saved->getUsers());
+        self::assertSame('compta@example.org', $saved->getUsers()->first()->getEmail());
+    }
+
+    /**
      * No client, no lines: they are priced in the client's currency and taxes,
      * and the totals wait for it (test instance, 05/10/2026).
      */

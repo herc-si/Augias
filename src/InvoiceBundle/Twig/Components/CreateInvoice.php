@@ -424,6 +424,10 @@ final class CreateInvoice extends AbstractController
 
             $this->formManager->updateInvoiceFromDTO($this->invoice, $dto);
 
+            if ('send' === $action) {
+                $this->invoice->addressToRecipients();
+            }
+
             if (('send' === $action || 'publish' === $action) && $this->invoiceStateMachine->can($this->invoice, Graph::TRANSITION_ACCEPT)) {
                 $this->invoiceStateMachine->apply($this->invoice, Graph::TRANSITION_ACCEPT);
             }
@@ -449,6 +453,10 @@ final class CreateInvoice extends AbstractController
         }
 
         $invoice = $this->formManager->createInvoiceFromDTO($dto);
+
+        if ('send' === $action) {
+            $invoice->addressToRecipients();
+        }
 
         // One invoice per quote: a second form opened from the same quote
         // saves an invoice of its own, not tied to it.
@@ -557,7 +565,16 @@ final class CreateInvoice extends AbstractController
                 $emails[] = $this->dto->newContactEmail;
             }
         } else {
-            foreach ($this->dto->users as $contact) {
+            // Nobody ticked: it goes to the client's contacts, named here.
+            $addressed = new Invoice();
+
+            if ($client instanceof Client) {
+                $addressed->setClient($client);
+            }
+
+            $contacts = [...$this->dto->users];
+
+            foreach ($contacts === [] ? $addressed->recipients() : $contacts as $contact) {
                 $email = $contact->getEmail();
 
                 if ($email !== null && $email !== '') {

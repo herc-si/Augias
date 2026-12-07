@@ -17,7 +17,9 @@ Click `Send` in the invoice toolbar to email the invoice to the client.
 Clicking `Send` does two things:
 
 1. Transitions the invoice status from **Draft** to **Pending** (if it was still a draft).
-2. Emails the invoice to every contact on the client that has an email address on file.
+2. Emails the invoice to the contacts selected on it. When it has none, it goes to every contact of the client that has an email address.
+
+The confirmation dialog shows the addresses before anything is sent.
 
 The email includes a link the client can use to view and pay the invoice online, and the invoice PDF is attached automatically.
 
@@ -34,6 +36,12 @@ If the client missed the first email or requests a copy, click `Send` again from
 ### Manual payment reminders
 
 To send a payment reminder without re-sending the full invoice, use `Send Reminder` from the **More Actions** (`···`) menu. See [Payment reminders](./payment-reminders.md) for details.
+
+## Giving the client the link
+
+On an issued invoice, the `Copy the client link` button in the **Client** card copies the address of the page where the client views and pays the invoice. Paste it into a text message, a chat, or your own email.
+
+Anyone with this link can open the invoice, so only give it to the client. If you open it while signed in to Augias, you land on your own invoice page; use a private window to see the client's.
 
 ## Downloading as PDF
 

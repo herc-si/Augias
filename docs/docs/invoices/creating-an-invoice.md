@@ -75,7 +75,7 @@ En bas du formulaire :
 | Bouton | Effet |
 | --- | --- |
 | **Enregistrer comme brouillon** | Enregistre la facture sans l'envoyer, au statut **Brouillon**. Vous pourrez la modifier puis la finaliser plus tard. |
-| **Enregistrer et envoyer au client** | Émet la facture (elle prend son numéro et passe **En attente**), la transmet par facturation électronique si le client est concerné, et l'envoie par e-mail aux contacts choisis. |
+| **Enregistrer et envoyer au client** | Émet la facture (elle prend son numéro et passe **En attente**), la transmet par facturation électronique si le client est concerné, et l'envoie par e-mail aux contacts choisis (à ceux du client si aucun n'est coché). |
 | **Émettre sans e-mail** | Dans le menu à côté du bouton d'envoi : émet la facture et la transmet par facturation électronique si le client est concerné, sans e-mail. Vous pourrez l'envoyer par e-mail plus tard. |
 
 Avant d'émettre, Augias affiche un récapitulatif : la facture prendra son numéro définitif et ne pourra plus être modifiée, et elle partira par facturation électronique, par e-mail (avec les adresses), ou les deux.

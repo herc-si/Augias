@@ -425,17 +425,9 @@ final readonly class InvoiceWriteTools
      */
     private function recipientsProblem(Invoice $invoice): ?string
     {
-        if ($invoice->getUsers()->isEmpty()) {
-            foreach ($invoice->getClient()?->getContacts() ?? [] as $contact) {
-                if (trim((string) $contact->getEmail()) !== '') {
-                    $invoice->addUser($contact);
-                }
-            }
-        }
-
-        return $invoice->getUsers()->isEmpty()
-            ? 'Neither the invoice nor its client has a contact with an e-mail address to send it to: add one to the client with add_contact first.'
-            : null;
+        return $invoice->addressToRecipients()
+            ? null
+            : 'Neither the invoice nor its client has a contact with an e-mail address to send it to: add one to the client with add_contact first.';
     }
 
     /**
