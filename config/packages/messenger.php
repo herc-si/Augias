@@ -17,6 +17,7 @@ use Augias\CoreBundle\Export\Message\RequestCompanyExport;
 use Augias\CoreBundle\Telemetry\Message\SendTelemetryMessage;
 use Augias\CronBundle\Messenger\ScheduledTaskJournalMiddleware;
 use Augias\InvoiceBundle\Message\SendInvoiceReminderMessage;
+use Augias\SaasBundle\Message\SendAnnouncementEmail;
 use Augias\SaasBundle\Message\SendOnboardingEmailMessage;
 
 return App::config([
@@ -46,6 +47,9 @@ return App::config([
                 // scheduler returns quickly and Messenger's retry strategy handles
                 // transient mailer failures.
                 SendOnboardingEmailMessage::class => ['async'],
+                // One message per recipient of a service announcement: the operator's
+                // request returns at once, and each address is retried on its own.
+                SendAnnouncementEmail::class => ['async'],
                 // Route invoice reminder dispatch through the async transport for the same
                 // reason: the hourly cron command must return quickly (seconds), not block
                 // while sending one SMTP email per qualifying invoice.  Without this routing
