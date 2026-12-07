@@ -1,0 +1,20 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+{% extends '@AugiasSaas/Email/Onboarding/_layout.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    <span class="onb-eyebrow">{{ ('saas.announcement.state.' ~ state)|trans({}, 'email') }}</span>
+    <h1 class="onb-h1">{{ title }}</h1>
+    {% if when %}
+        <p class="onb-p lede">{{ when }}</p>
+    {% endif %}
+    <p class="onb-p">{{ message|nl2br }}</p>
+{% endblock %}

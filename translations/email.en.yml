@@ -472,6 +472,23 @@ reset_password:
     subject: 'Reset your password for %username%'
 
 saas:
+    announcement:
+        state:
+            maintenance: 'Planned maintenance'
+            incident: 'Ongoing incident'
+            cancelled: 'Maintenance cancelled'
+            finished: 'Maintenance finished'
+            resolved: 'Incident resolved'
+        subject:
+            maintenance: 'Planned maintenance: %title%'
+            incident: 'Ongoing incident: %title%'
+            cancelled: 'Maintenance cancelled: %title%'
+            finished: 'Maintenance finished: %title%'
+            resolved: 'Incident resolved: %title%'
+        when:
+            same_day: '%date%, from %start% to %end% (Paris time)'
+            several_days: 'from %date% at %start% to %end_date% at %end% (Paris time)'
+            since: 'since %date% at %time% (Paris time)'
     cancellation:
         cancelled:
             body: "After that, Augias can no longer be used for %company%, but its data stays available for export for ninety days. Before it is deleted, we give you a full archive: invoices and credit notes as PDF, receipts and accounting entries."

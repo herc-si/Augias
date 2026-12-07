@@ -1,0 +1,19 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+<div class="alert alert-{{ incident ? 'danger' : 'info' }} alert-banner mb-0 d-print-none" role="alert">
+    <div class="d-flex align-items-start gap-3">
+        <div class="alert-icon">
+            {{ ux_icon(incident ? 'tabler:alert-triangle' : 'tabler:settings', {width: 24, height: 24}) }}
+        </div>
+        <div class="flex-grow-1">
+            <strong>{{ title }}</strong> — {{ when }}
+            <div>{{ message|nl2br }}</div>
+        </div>
+    </div>
+</div>

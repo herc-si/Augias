@@ -472,6 +472,23 @@ reset_password:
     subject: 'Réinitialisez votre mot de passe pour %username%'
 
 saas:
+    announcement:
+        state:
+            maintenance: 'Maintenance prévue'
+            incident: 'Incident en cours'
+            cancelled: 'Maintenance annulée'
+            finished: 'Maintenance terminée'
+            resolved: 'Incident résolu'
+        subject:
+            maintenance: 'Maintenance prévue : %title%'
+            incident: 'Incident en cours : %title%'
+            cancelled: 'Maintenance annulée : %title%'
+            finished: 'Maintenance terminée : %title%'
+            resolved: 'Incident résolu : %title%'
+        when:
+            same_day: '%date%, de %start% à %end% (heure de Paris)'
+            several_days: 'du %date% à %start% au %end_date% à %end% (heure de Paris)'
+            since: 'depuis le %date% à %time% (heure de Paris)'
     cancellation:
         cancelled:
             body: "Ensuite, Augias n'est plus accessible pour %company%, mais ses données restent disponibles à l'export pendant quatre-vingt-dix jours. Avant leur suppression, nous vous remettons une archive complète : factures et avoirs en PDF, justificatifs et écritures comptables."
