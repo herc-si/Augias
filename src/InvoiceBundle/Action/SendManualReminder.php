@@ -56,8 +56,8 @@ final class SendManualReminder extends AbstractController
             };
         }
 
-        // Check if invoice has contacts to send to
-        if ($invoice->getUsers()->isEmpty()) {
+        // Its contacts, or its client's when it has none
+        if (! $invoice->addressToRecipients()) {
             return $this->createErrorResponse($invoice, 'invoice.manual_reminder.error.no_contacts');
         }
 

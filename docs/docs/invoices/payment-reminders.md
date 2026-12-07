@@ -77,7 +77,9 @@ Une fenêtre de confirmation affiche le numéro de la facture et les adresses qu
 Cliquez sur `Envoyer le rappel` pour l'envoyer aussitôt.
 
 :::warning
-La facture doit avoir au moins un contact avec une adresse e-mail. Sans contact, `Envoyer un rappel` n'apparaît pas.
+Le rappel part aux contacts de la facture ou, si elle n'en a aucun, à ceux du client qui ont une adresse e-mail. Sans aucun contact, `Envoyer un rappel` n'apparaît pas.
+
+Les relances automatiques, elles, ne partent que si la facture a un contact. Envoyer la facture par e-mail lui en donne un.
 :::
 
 ## Après la dernière relance

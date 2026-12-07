@@ -16,7 +16,8 @@
  # this version, and what left before it is not in it.
  #
  # Expects `document`, `sendRoute` (the route that sends it, taking `id`) and
- # `message` (a translation key).
+ # `message` (a translation key). `sendModal`, when the page has one, is the
+ # dialog that says who it goes to before sending it.
  #}
 {% set sent = document_activity(document)|filter(entry => entry.type.value == 'sent') %}
 
@@ -27,7 +28,7 @@
             <span>{{ message|trans }}</span>
         </div>
         {% if not is_email_verification_gated() and route_allowed(sendRoute) %}
-            <a href="{{ path(sendRoute, {'id': document.id}) }}" class="btn btn-sm btn-primary">
+            <a href="{{ path(sendRoute, {'id': document.id}) }}"{% if sendModal|default(null) %} data-bs-toggle="modal" data-bs-target="{{ sendModal }}"{% endif %} class="btn btn-sm btn-primary">
                 {{ ux_icon('tabler:send', {width: 16, height: 16}) }}
                 {{ 'document_activity.not_sent.send'|trans }}
             </a>

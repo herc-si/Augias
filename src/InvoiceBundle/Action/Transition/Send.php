@@ -60,7 +60,7 @@ final class Send
             };
         }
 
-        if ($invoice->getUsers()->isEmpty()) {
+        if (! $invoice->addressToRecipients()) {
             return new class($route) extends RedirectResponse implements FlashResponse {
                 public function getFlash(): Generator
                 {

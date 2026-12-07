@@ -77,7 +77,7 @@ Click the dropdown arrow next to `Save as Draft` to see all save options:
 | Option | What it does |
 | --- | --- |
 | **Save as Draft** | Saves the invoice without sending it. Status is set to **Draft**. You can edit and issue it later. |
-| **Save and send to the client** | Issues the invoice (it gets its number and becomes **Pending**), sends it through electronic invoicing when the client is concerned, and emails it to the selected contacts. |
+| **Save and send to the client** | Issues the invoice (it gets its number and becomes **Pending**), sends it through electronic invoicing when the client is concerned, and emails it to the selected contacts (the client's contacts if none is ticked). |
 | **Issue without email** | In the menu next to the send button: issues the invoice and sends it through electronic invoicing when the client is concerned, without email. You can email it later. |
 
 Before issuing, Augias shows a summary: the invoice gets its final number and can no longer be edited, and it leaves through electronic invoicing, by email (with the addresses), or both.

@@ -17,7 +17,9 @@ Cliquez sur `Envoyer au client` dans la barre d'outils de la facture.
 Ce bouton :
 
 1. finalise la facture si c'était encore un brouillon : elle prend son numéro et passe **En attente** ;
-2. l'envoie par e-mail aux contacts choisis.
+2. l'envoie par e-mail aux contacts choisis. Si la facture n'en a aucun, elle part à tous les contacts du client qui ont une adresse e-mail.
+
+La fenêtre de confirmation affiche les adresses avant l'envoi.
 
 L'e-mail contient un lien pour consulter et payer la facture en ligne, et le PDF de la facture en pièce jointe.
 
@@ -34,6 +36,12 @@ Si le client n'a pas reçu le premier e-mail ou demande une copie, cliquez de no
 ### Relance manuelle
 
 Pour relancer sans renvoyer toute la facture, choisissez `Envoyer un rappel` dans le menu `Plus d'actions`. Voir [Relances de paiement](./payment-reminders.md).
+
+## Donner le lien au client
+
+Sur une facture émise, le bouton `Copier le lien client`, dans le cadre **Client**, copie l'adresse de la page où le client consulte et paie sa facture. Collez-la dans un SMS, une messagerie ou votre propre e-mail.
+
+Toute personne qui a ce lien peut ouvrir la facture : ne le donnez qu'au client. Si vous l'ouvrez en étant connecté à Augias, vous arrivez sur votre page de la facture ; pour voir celle du client, utilisez une fenêtre privée.
 
 ## Télécharger le PDF
 

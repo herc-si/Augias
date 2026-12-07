@@ -2567,11 +2567,14 @@ invoice:
     capture_payment: 'Capture Payment'
     client:
         choose: 'Choose a client'
+        copy_link: 'Copy the client link'
         create: 'Please add one now'
         create_new: 'New Client Details'
         empty: 'You have not created any clients yet.'
         inline:
             currency_note: 'The system default currency will be used for this client.'
+        link_copied: 'Link copied'
+        link_prompt: 'Copy the link to give to the client:'
         mode:
             existing: 'Select existing client'
             new: 'Create new client'
@@ -2700,7 +2703,7 @@ invoice:
     manual_reminder:
         error:
             invalid_csrf: 'Invalid CSRF token'
-            no_contacts: 'Cannot send reminder: invoice has no contacts'
+            no_contacts: 'The reminder cannot be sent: first add a contact with an email address to the client.'
             send_failed: 'Failed to send payment reminder'
         success: 'Payment reminder sent successfully'
     mark_paid: 'Mark Paid'
@@ -2725,7 +2728,7 @@ invoice:
             heading: 'Send the invoice?'
             heading_issue: 'Issue the invoice?'
             heading_validate: 'Issue and send the invoice?'
-            no_recipients: 'No contact selected: the invoice cannot be sent by email.'
+            no_recipients: 'This client has no contact with an email address: the invoice cannot be sent by email.'
             not_sent: 'It is not sent to anyone yet: you can email it afterwards.'
             title: 'Send the invoice'
             title_issue: 'Issue the invoice'
@@ -2844,7 +2847,7 @@ invoice:
         send: 'Save and send to the client'
         update: Update
     send:
-        no_recipients: 'Cannot send invoice: no contacts with email addresses found'
+        no_recipients: 'The invoice cannot be emailed: first add a contact with an email address to the client.'
     send_to: 'Send invoice to:'
     settings:
         bcc_address:

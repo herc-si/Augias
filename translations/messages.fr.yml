@@ -2567,11 +2567,14 @@ invoice:
     capture_payment: 'Enregistrer le paiement'
     client:
         choose: 'Choisir un client'
+        copy_link: 'Copier le lien client'
         create: 'Veuillez en ajouter un maintenant'
         create_new: 'Nouvelles coordonnées du client'
         empty: 'Vous n''avez encore créé aucun client.'
         inline:
             currency_note: 'La devise par défaut du système sera utilisée pour ce client.'
+        link_copied: 'Lien copié'
+        link_prompt: 'Copiez le lien à donner au client :'
         mode:
             existing: 'Sélectionner un client existant'
             new: 'Créer un nouveau client'
@@ -2700,7 +2703,7 @@ invoice:
     manual_reminder:
         error:
             invalid_csrf: 'Jeton CSRF invalide'
-            no_contacts: 'Impossible d''envoyer le rappel : la facture n''a aucun contact'
+            no_contacts: 'Impossible d''envoyer le rappel : ajoutez d''abord au client un contact avec une adresse e-mail.'
             send_failed: 'Échec de l''envoi du rappel de paiement'
         success: 'Rappel de paiement envoyé avec succès'
     mark_paid: 'Marquer comme payée'
@@ -2725,7 +2728,7 @@ invoice:
             heading: 'Envoyer la facture ?'
             heading_issue: 'Émettre la facture ?'
             heading_validate: 'Émettre et envoyer la facture ?'
-            no_recipients: 'Aucun contact sélectionné : la facture ne pourra pas être envoyée par e-mail.'
+            no_recipients: 'Ce client n''a aucun contact avec une adresse e-mail : la facture ne pourra pas être envoyée par e-mail.'
             not_sent: 'Elle n''est envoyée à personne pour l''instant : vous pourrez l''envoyer par e-mail ensuite.'
             title: 'Envoyer la facture'
             title_issue: 'Émettre la facture'
@@ -2844,7 +2847,7 @@ invoice:
         send: 'Enregistrer et envoyer au client'
         update: 'Mettre à jour'
     send:
-        no_recipients: 'Impossible d''envoyer la facture : aucun contact avec une adresse e-mail trouvé'
+        no_recipients: 'Impossible d''envoyer la facture par e-mail : ajoutez d''abord au client un contact avec une adresse e-mail.'
     send_to: 'Envoyer la facture à :'
     settings:
         bcc_address:
