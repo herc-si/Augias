@@ -24,6 +24,7 @@ use Brick\Math\Exception\MathException;
 use Carbon\Carbon;
 use DateMalformedStringException;
 use DateTime;
+use DateTimeImmutable;
 use DateTimeInterface;
 use Deprecated;
 use Doctrine\Common\Collections\Collection;
@@ -475,5 +476,32 @@ class PaymentRepository extends EntityRepository
         }
 
         return $results;
+    }
+
+    /**
+     * The payments of this gateway, every company's, that may have been paid
+     * without Augias knowing: those on hold, and those of the last two days
+     * whose customer left without coming back, once they had an hour to.
+     *
+     * @return list<array{Ulid, Ulid}> the payment's id, then its company's
+     */
+    public function findUnsettledIds(string $factory, DateTimeImmutable $now): array
+    {
+        $rows = $this->createQueryBuilder('p')
+            ->select('p.id AS id', 'c.id AS company')
+            ->join('p.company', 'c')
+            ->join('p.method', 'm')
+            ->where('m.factoryName = :factory')
+            ->andWhere('p.status = :pending OR (p.status = :new AND p.completed IS NULL AND p.created BETWEEN :from AND :to)')
+            ->orderBy('p.created', 'ASC')
+            ->setParameter('factory', $factory)
+            ->setParameter('pending', PaymentStatus::Pending->value)
+            ->setParameter('new', PaymentStatus::New->value)
+            ->setParameter('from', $now->modify('-2 days'), Types::DATETIME_IMMUTABLE)
+            ->setParameter('to', $now->modify('-1 hour'), Types::DATETIME_IMMUTABLE)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(static fn (array $row): array => [$row['id'], $row['company']], $rows);
     }
 }

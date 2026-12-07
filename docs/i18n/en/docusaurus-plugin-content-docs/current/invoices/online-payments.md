@@ -1,34 +1,52 @@
 ---
 title: Taking payments online
-description: Let your clients pay their invoices by card, with Stripe, from the invoice email or page.
+description: Let your clients pay their invoices by card with Stripe, or with PayPal, from the invoice email or page.
 sidebar_position: 6
 ---
 
 # Taking payments online
 
-Connect your Stripe account: your clients pay the invoice by card from its email, and the payment records itself.
+Connect your Stripe account, your PayPal account or both: your clients pay the invoice from its email, and the payment records itself.
 
 :::info
 On the hosted service, online payments come with the Solo plan and above. See [Your subscription](../getting-started/subscription.md).
 :::
 
-## Add a gateway
+## Connect Stripe
 
 1. Open `System` → `Payment Methods`.
-2. In the `Payment Gateways` column, under `Online payment gateways`, pick `Stripe Checkout`, then `Configure`. It is the only online gateway on offer for now.
-3. Give it a `Display name`, seen only by you.
+2. In the `Payment Gateways` column, under `Online payment gateways`, pick `Stripe Checkout`, then `Configure`.
+3. Give it a `Display name`, which your client reads when paying, for example "Card".
 4. Paste your Stripe account's `Secret key` (`sk_live_…`), from the Stripe dashboard, or a restricted key (`rk_live_…`) with write access to Checkout Sessions. The help link in the window says where to find it.
 5. Tick `Enabled`, then `Save Payment Method`.
 
 To try it without real money, paste a test key (`sk_test_…`): the payment page then accepts Stripe's test cards. Replace it with the live key before charging for real.
 
+## Connect PayPal
+
+You need a PayPal Business account.
+
+1. Open the [PayPal developer dashboard](https://developer.paypal.com/dashboard/applications/live) and sign in with that account.
+2. In `Apps & Credentials`, on the `Live` tab, create an application, then copy its `Client ID` and secret key.
+3. In Augias, open `System` → `Payment Methods`, pick `PayPal`, then `Configure`.
+4. Give it a `Display name`, for example "PayPal", then paste the `Client ID` and the `Secret key`.
+5. Leave `Test (sandbox) mode` off, tick `Enabled`, then `Save Payment Method`.
+
+To try it without real money, take the credentials from the `Sandbox` tab and turn on `Test (sandbox) mode`. The two go together: test credentials are refused in live mode, and the other way round.
+
+## Change or delete
+
 The `Active Payment Methods` column lists your payment methods, to change or delete them. On a phone, the two columns become the `Marketplace` and `Active` tabs.
 
 ## What the client sees
 
-As soon as an online payment method is enabled, the invoice email and its online page show `Pay Now`. The client goes to Stripe's payment page, then comes back to the invoice. The payment is recorded and the invoice becomes **Paid**, with nothing to do on your side.
+As soon as an online payment method is enabled, the invoice email and its online page show `Pay Now`. The client goes to Stripe's or PayPal's payment page, then comes back to the invoice. The payment is recorded and the invoice becomes **Paid**, with nothing to do on your side.
 
-The client pays by card, Apple Pay or Google Pay, with 3-D Secure when their bank asks for it. The payment page stays open for an hour: after that, they start again from `Pay Now`.
+With Stripe, the client pays by card, Apple Pay or Google Pay, with 3-D Secure when their bank asks for it. The payment page stays open for an hour: after that, they start again from `Pay Now`.
+
+With PayPal, they sign in to their account and approve the payment. The money is only taken once they are back on Augias: if they close PayPal's page before that, they are not charged. If their card is declined, PayPal lets them choose another.
+
+PayPal sometimes holds a payment, to review it or because you have to accept it in your PayPal account. The payment is then **Pending** and the invoice stays due. Augias asks PayPal every hour: the invoice becomes **Paid** once the money is released.
 
 If they come back without paying, the payment is recorded as cancelled and the invoice stays due.
 

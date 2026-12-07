@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\PaymentBundle\Gateway;
 
+use Augias\PaymentBundle\PayPal\PayPalGatewayFactory;
 use Augias\PaymentBundle\Stripe\StripeGatewayFactory;
 use function preg_replace;
 use function str_replace;
@@ -49,11 +50,13 @@ final class GatewayMetadataProvider
      */
     public function find(string $name): ?GatewayInfo
     {
-        // A saved method is looked up by its Payum factory, and Stripe
-        // Checkout's (augias_stripe) is not named after its gateway.
-        if (StripeGatewayFactory::NAME === $name) {
-            $name = 'stripe_checkout';
-        }
+        // A saved method is looked up by its Payum factory, and these two
+        // (augias_stripe, augias_paypal) are not named after their gateway.
+        $name = match ($name) {
+            StripeGatewayFactory::NAME => 'stripe_checkout',
+            PayPalGatewayFactory::NAME => 'paypal_checkout',
+            default => $name,
+        };
 
         return $this->metadata()[$name] ?? null;
     }
@@ -86,6 +89,18 @@ final class GatewayMetadataProvider
                 comparison: $key('stripe', 'comparison'),
                 setupUrl: 'https://dashboard.stripe.com/apikeys',
                 setupUrlLabel: $key('stripe', 'setup_label'),
+            ),
+            new GatewayInfo(
+                name: 'paypal_checkout',
+                displayName: $key('paypal_checkout', 'display_name'),
+                tagline: $key('paypal_checkout', 'tagline'),
+                icon: 'tabler:brand-paypal',
+                category: GatewayCategory::Online,
+                recommended: true,
+                overview: $key('paypal_checkout', 'overview'),
+                comparison: $key('paypal_checkout', 'comparison'),
+                setupUrl: 'https://developer.paypal.com/dashboard/applications/live',
+                setupUrlLabel: $key('paypal', 'setup_label'),
             ),
             new GatewayInfo(
                 name: 'paypal_express_checkout',

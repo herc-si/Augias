@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\PaymentBundle\Listener;
 
 use Augias\NotificationBundle\Notification\NotificationManager;
+use Augias\PaymentBundle\Enum\PaymentStatus;
 use Augias\PaymentBundle\Event\PaymentCompleteEvent;
 use Augias\PaymentBundle\Event\PaymentEvents;
 use Augias\PaymentBundle\Notification\PaymentReceivedNotification;
@@ -38,6 +39,12 @@ class PaymentReceivedListener implements EventSubscriberInterface
 
     public function onPaymentCapture(PaymentCompleteEvent $event): void
     {
+        // Also dispatched when the customer gave up, was declined, or has a
+        // payment on hold: "a payment has been received" was sent then too.
+        if (PaymentStatus::Captured !== $event->getPayment()->getStatus()) {
+            return;
+        }
+
         $this->notification->sendNotification(new PaymentReceivedNotification(['payment' => $event->getPayment()]));
     }
 }

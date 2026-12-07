@@ -16,6 +16,7 @@ namespace Augias\PaymentBundle\Tests\Gateway;
 use Augias\PaymentBundle\Gateway\GatewayCategory;
 use Augias\PaymentBundle\Gateway\GatewayInfo;
 use Augias\PaymentBundle\Gateway\GatewayMetadataProvider;
+use Augias\PaymentBundle\PayPal\PayPalGatewayFactory;
 use Augias\PaymentBundle\Stripe\StripeGatewayFactory;
 use PHPUnit\Framework\TestCase;
 
@@ -52,6 +53,12 @@ final class GatewayMetadataProviderTest extends TestCase
 
         self::assertSame('stripe_checkout', $info->name);
         self::assertSame('tabler:brand-stripe', $this->provider->icon(StripeGatewayFactory::NAME));
+    }
+
+    public function testPayPalIsFoundByItsFactoryToo(): void
+    {
+        self::assertSame('paypal_checkout', $this->provider->get(PayPalGatewayFactory::NAME)->name);
+        self::assertSame('tabler:brand-paypal', $this->provider->icon(PayPalGatewayFactory::NAME));
     }
 
     public function testSecondaryVariantIsMarkedAdvanced(): void
