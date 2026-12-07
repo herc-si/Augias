@@ -9,7 +9,7 @@ sidebar_position: 2
 L'authentification à deux facteurs ajoute une seconde vérification après le mot de passe. Même si quelqu'un connaît votre mot de passe, il lui faut encore votre téléphone ou votre messagerie pour se connecter.
 
 :::info Sur le service hébergé
-L'application d'authentification y est obligatoire : la mise en route vous la fait configurer, et vous pouvez ensuite la reconfigurer, pas la retirer. Un appareil marqué de confiance ne vous redemande le code que tous les 30 jours. Le code par e-mail n'y est pas demandé à la connexion et ne la remplace pas, car une messagerie piratée donnerait à la fois le lien de réinitialisation du mot de passe et le code.
+L'application d'authentification y est facultative, mais recommandée : votre IBAN figure sur vos factures. La mise en route vous la propose ; si vous choisissez `Plus tard`, elle reste dans la liste `Quelques réglages à effectuer` du tableau de bord. Un appareil marqué de confiance ne vous redemande le code que tous les 30 jours. Le code par e-mail n'y est pas proposé, car une messagerie piratée donnerait à la fois le lien de réinitialisation du mot de passe et le code.
 :::
 
 ## Ouvrir les réglages
@@ -71,7 +71,7 @@ Sinon, sur le service hébergé, écrivez à [contact@herc-si.fr](mailto:contact
 
 Si un téléphone mobile figure sur votre [profil](./user-profile.md), nous pouvons aussi vous envoyer un SMS pour confirmer la demande.
 
-Après vérification, votre double authentification est réinitialisée et vous en êtes prévenu par e-mail. À la connexion suivante, vous configurez de nouveau une application d'authentification.
+Après vérification, votre double authentification est réinitialisée et vous en êtes prévenu par e-mail. Vous vous connectez alors avec votre mot de passe, puis vous configurez de nouveau une application d'authentification depuis votre profil.
 
 :::warning
 Une demande envoyée depuis une autre adresse que celle du compte est refusée, même si vous indiquez que c'est votre nouvelle adresse : c'est ce qui empêche quelqu'un d'autre de se faire passer pour vous.

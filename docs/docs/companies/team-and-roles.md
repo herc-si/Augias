@@ -43,7 +43,7 @@ Un administrateur ne peut ni donner ni retirer le rôle de propriétaire.
 
 Un membre qui a perdu son téléphone et ses codes de secours ne peut plus se connecter. Le propriétaire, ou un administrateur pour les rôles qu'il peut attribuer, choisit `Réinitialiser la double authentification` sur sa ligne, puis confirme avec **son propre mot de passe**.
 
-L'application, les codes de secours et les appareils de confiance du membre sont effacés. Il en est prévenu par e-mail, et configure une nouvelle application à sa prochaine connexion.
+L'application, les codes de secours et les appareils de confiance du membre sont effacés. Il en est prévenu par e-mail. Il se connecte ensuite avec son seul mot de passe, jusqu'à ce qu'il configure une nouvelle application depuis son profil.
 
 :::warning
 Assurez-vous que c'est bien lui qui le demande, de vive voix ou au téléphone : la réinitialisation ouvre son compte à quiconque connaît son mot de passe.

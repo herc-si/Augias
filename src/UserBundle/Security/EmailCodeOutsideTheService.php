@@ -24,9 +24,8 @@ use function method_exists;
 /**
  * Where Augias is offered as a service, a code by email is no second factor:
  * a stolen mailbox holds both the password reset link and the code
- * (AuthenticatorAppPolicy). The authenticator app is required there, and the
- * email code was still offered in the settings — and, turned on, could be
- * picked at sign-in instead of the app. It is neither (Rémi, 26/11/2026).
+ * (EmailCodePolicy). It is neither offered in the settings nor, turned on
+ * before, picked at sign-in instead of the app (Rémi, 26/11/2026).
  *
  * A self-hosted install keeps it.
  *
@@ -38,14 +37,14 @@ final readonly class EmailCodeOutsideTheService implements TwoFactorProviderInte
     public function __construct(
         #[AutowireDecorated]
         private TwoFactorProviderInterface $inner,
-        private AuthenticatorAppPolicy $policy,
+        private EmailCodePolicy $policy,
     ) {
     }
 
     #[Override]
     public function beginAuthentication(AuthenticationContextInterface $context): bool
     {
-        return ! $this->policy->isRequired() && $this->inner->beginAuthentication($context);
+        return $this->policy->isAccepted() && $this->inner->beginAuthentication($context);
     }
 
     /**
@@ -65,7 +64,7 @@ final readonly class EmailCodeOutsideTheService implements TwoFactorProviderInte
     #[Override]
     public function validateAuthenticationCode(object $user, string $authenticationCode): bool
     {
-        return ! $this->policy->isRequired() && $this->inner->validateAuthenticationCode($user, $authenticationCode);
+        return $this->policy->isAccepted() && $this->inner->validateAuthenticationCode($user, $authenticationCode);
     }
 
     #[Override]

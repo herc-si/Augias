@@ -35,8 +35,8 @@ use Zenstruck\Mailer\Test\TestEmail;
 /**
  * A holder who lost their phone and their backup codes asks support; once
  * support has checked who is asking, the reset removes every second factor,
- * tells the holder, and the next sign-in leads to setting up the app again
- * (Rémi, 23/11/2026).
+ * tells the holder, and the password alone signs them in (Rémi, 23/11/2026).
+ * The dashboard's checklist offers the app again.
  */
 #[CoversClass(AccountSecurity::class)]
 #[Group('functional')]
@@ -53,7 +53,7 @@ final class SecondFactorResetTest extends WebTestCase
         return SaasKernel::class;
     }
 
-    public function testTheResetRemovesEverySecondFactorTellsTheHolderAndLeadsToTheSetUp(): void
+    public function testTheResetRemovesEverySecondFactorTellsTheHolderAndLetsThemIn(): void
     {
         $user = $this->account();
         $now = new DateTimeImmutable();
@@ -84,8 +84,8 @@ final class SecondFactorResetTest extends WebTestCase
             ->click('Sign in')
             ->followRedirects()
             ->visit('/dashboard')
-            ->assertOn('/profile/2fa')
-            ->assertSee('Authenticator app required');
+            ->assertOn('/dashboard')
+            ->assertSee('Set up two-factor authentication');
     }
 
     private function account(): User

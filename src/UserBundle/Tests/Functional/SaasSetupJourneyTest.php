@@ -25,9 +25,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Browser\Test\HasBrowser;
 
 /**
- * On the service the second factor is required: in the setup journey it
- * comes after who the company is, and before electronic invoicing (Rémi,
- * 23/11/2026) — never left for later.
+ * On the service too, the second factor ends the setup journey and can be
+ * left for later (Rémi, 07/12/2026): the dashboard's checklist keeps it.
  */
 #[CoversClass(SetupJourney::class)]
 #[Group('functional')]
@@ -43,7 +42,7 @@ final class SaasSetupJourneyTest extends WebTestCase
         return SaasKernel::class;
     }
 
-    public function testTheSecondFactorComesBeforeElectronicInvoicingAndCannotWait(): void
+    public function testTheSecondFactorCanWaitInTheChecklist(): void
     {
         $user = UserFactory::createOne(['companies' => [], 'email' => 'jo@saas-journey.test']);
         $user = $this->em->find(User::class, $user->getId());
@@ -67,24 +66,18 @@ final class SaasSetupJourneyTest extends WebTestCase
             ->click('Continue')
             ->assertOn('/onboarding/documents')
             ->click('Later')
-            ->assertOn('/onboarding/security')
-            ->assertNotSee('Later');
+            ->assertOn('/onboarding/security');
 
-        // The towns of a postcode stay open: the identity step's address asks
-        // for them before the app is set up (30/11/2026).
+        // The identity step's address asks for the towns of a postcode during
+        // the journey (30/11/2026).
         self::assertSame(["Villeneuve-d'Ascq"], $browser->get('/clients/towns/59650')->assertSuccessful()->json()->decoded());
 
-        // Nothing past it, inside the journey or out of it.
-        $browser->visit('/onboarding/einvoicing')->assertOn('/onboarding/security');
-        $browser->visit('/dashboard')->assertOn('/profile/2fa');
-
-        // Set up meanwhile, as the second factor's page does: the journey
-        // ends there, electronic invoicing is set up from its own page.
-        $this->em->getConnection()->executeStatement('UPDATE users SET totp_secret = ? WHERE email = ?', ['JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', 'jo@saas-journey.test']);
-
+        // Left for later, it does not close the application (07/12/2026).
         $browser
             ->visit('/onboarding/security')
-            ->click('Continue')
-            ->assertOn('/dashboard');
+            ->click('Later')
+            ->assertOn('/dashboard')
+            ->assertSee('What you left for later is waiting')
+            ->assertSee('Set up two-factor authentication');
     }
 }

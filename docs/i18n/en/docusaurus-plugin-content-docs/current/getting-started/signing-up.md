@@ -54,11 +54,11 @@ Add your `Logo`, your `IBAN`, your `BIC` and the `Bank name`. They are printed o
 
 ### 4. Protect your account
 
-On the hosted service, every account signs in with an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis…). Click `Set up two-factor authentication`, scan the QR code, then enter the code shown. Keep your backup codes somewhere safe. Details are in [Two-factor authentication](../using-augias/two-factor-authentication.md).
+This step is optional, but recommended: a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis…) is added to your password. Click `Set up two-factor authentication`, scan the QR code, then enter the code shown. Keep your backup codes somewhere safe. To skip this step, click `Later`: it waits for you in the dashboard's list. Details are in [Two-factor authentication](../using-augias/two-factor-authentication.md).
 
 ## Next: a few settings
 
-At the end of the setup you land on the dashboard. The `A few things to set up` box lists what is left, such as `Set up electronic invoicing`, `Add a Tax Rate` or `Create Your First Client`. Each line leads to the page concerned. Once everything is done, or if you no longer want it, `Hide checklist` removes it from the dashboard.
+At the end of the setup you land on the dashboard. The `A few things to set up` box lists what is left, such as `Set up electronic invoicing`, `Set up two-factor authentication`, `Add a Tax Rate` or `Create Your First Client`. Each line leads to the page concerned. Once everything is done, or if you no longer want it, `Hide checklist` removes it from the dashboard.
 
 To invoice:
 

@@ -16,25 +16,27 @@ namespace Augias\UserBundle\Tests\Functional;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\CoreBundle\Test\Traits\DoctrineTestTrait;
+use Augias\DashboardBundle\Checklist\Items\SetUpSecondFactorItem;
 use Augias\Test\SaasKernel;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Enum\CompanyRole;
-use Augias\UserBundle\Listener\RequireAuthenticatorAppListener;
+use Augias\UserBundle\Security\EmailCodePolicy;
 use Augias\UserBundle\Test\Factory\UserFactory;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Bundle\SecurityBundle\Security;
 use Zenstruck\Browser\Test\HasBrowser;
 
 /**
- * On the service, every account sets up an authenticator app before it
- * opens anything (Rémi, 22/11/2026): a code by email does not count.
+ * On the service, the authenticator app is offered, not required (Rémi,
+ * 07/12/2026): the dashboard's checklist keeps it in sight.
  */
-#[CoversClass(RequireAuthenticatorAppListener::class)]
+#[CoversClass(SetUpSecondFactorItem::class)]
 #[Group('functional')]
 #[Group('saas-kernel')]
-final class RequireAuthenticatorAppTest extends WebTestCase
+final class OptionalAuthenticatorAppTest extends WebTestCase
 {
     use HasBrowser;
     use DoctrineTestTrait;
@@ -45,64 +47,50 @@ final class RequireAuthenticatorAppTest extends WebTestCase
         return SaasKernel::class;
     }
 
-    public function testEveryPageLeadsToTheSetUpUntilTheAppIsThere(): void
-    {
-        $browser = $this->browser()->actingAs($this->user(totp: false))->interceptRedirects();
-
-        foreach (['/dashboard', '/clients', '/billing/'] as $page) {
-            $browser->visit($page)->assertRedirectedTo('/profile/2fa');
-        }
-
-        $browser
-            ->visit('/profile/2fa')
-            ->assertSuccessful()
-            ->assertSee('Authenticator app required');
-    }
-
     /**
-     * Signing up used to stop at the second factor: once the app was set up,
-     * nothing led back to entering the company or electronic invoicing
-     * (Rémi, 23/11/2026).
+     * Required from 22/11 to 07/12/2026: every page led to the settings.
      */
-    public function testOnceTheAppIsSetUpThePageOffersToCarryOnWhereThePersonWasGoing(): void
+    public function testAnAccountWithoutTheAppGoesThroughAndFindsItInTheChecklist(): void
     {
-        $user = $this->user(totp: false);
-        $browser = $this->browser()->actingAs($user)->interceptRedirects();
-
-        $browser->visit('/electronic-invoicing/setup')->assertRedirectedTo('/profile/2fa');
-        $browser->visit('/profile/2fa')->assertNotSee('Pick up where you were');
-
-        // Set up meanwhile, as the settings page does; the session — and
-        // where the person was going — stays.
-        $this->em->getConnection()->executeStatement('UPDATE users SET totp_secret = ? WHERE email = ?', ['JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', 'jo@totp.test']);
-
-        $browser
+        $this->browser()
+            ->actingAs($this->user(totp: false))
+            ->visit('/dashboard')
+            ->assertOn('/dashboard')
+            ->assertSuccessful()
+            ->assertSee('Set up two-factor authentication')
+            ->visit('/clients')
+            ->assertSuccessful()
+            ->assertOn('/clients/')
             ->visit('/profile/2fa')
             ->assertSuccessful()
-            ->assertSee('Pick up where you were')
-            ->assertSee('Carry on');
+            ->assertSee('Authenticator app recommended');
     }
 
-    public function testACodeByEmailIsNotEnough(): void
+    public function testTheSettingsNoLongerRecommendTheAppOnceItIsThere(): void
     {
-        $user = $this->user(totp: false);
-        $user->enableEmailAuth(true);
-        $this->em->flush();
+        // Before the browser, whose first page would otherwise read the user as it was created.
+        $user = $this->user(totp: true);
 
         $this->browser()
             ->actingAs($user)
-            ->interceptRedirects()
-            ->visit('/dashboard')
-            ->assertRedirectedTo('/profile/2fa');
+            ->visit('/profile/2fa')
+            ->assertSuccessful()
+            ->assertNotSee('Authenticator app recommended');
     }
 
-    public function testAnAccountWithTheAppGoesThrough(): void
+    /**
+     * On the service, a code by email is no second factor: the item stays.
+     */
+    public function testOnlyTheAppCompletesTheChecklistItem(): void
     {
-        $this->browser()
-            ->actingAs($this->user(totp: true))
-            ->visit('/dashboard')
-            ->assertSuccessful()
-            ->assertNotSee('Authenticator app required');
+        $user = $this->user(totp: false);
+        self::assertFalse($this->isItemComplete($user));
+
+        $user->enableEmailAuth(true);
+        self::assertFalse($this->isItemComplete($user));
+
+        $user->setTotpSecret('JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP');
+        self::assertTrue($this->isItemComplete($user));
     }
 
     public function testAnUnconfirmedAddressIsConfirmedFirst(): void
@@ -112,6 +100,14 @@ final class RequireAuthenticatorAppTest extends WebTestCase
             ->visit('/dashboard')
             ->assertStatus(403)
             ->assertSee('Verify your email address');
+    }
+
+    private function isItemComplete(User $user): bool
+    {
+        $security = $this->createStub(Security::class);
+        $security->method('getUser')->willReturn($user);
+
+        return new SetUpSecondFactorItem($security, self::getContainer()->get(EmailCodePolicy::class))->isComplete();
     }
 
     private function user(bool $totp, bool $verified = true): User
