@@ -13,11 +13,15 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use Augias\CoreBundle\Twig\TemplateEscapingStrategy;
+
 return App::config([
     'twig' => [
         'debug' => param('kernel.debug'),
         'strict_variables' => param('kernel.debug'),
         'file_name_pattern' => '*.twig',
+        'autoescape_service' => TemplateEscapingStrategy::class,
+        'autoescape_service_method' => 'guess',
         'globals' => [
             // Where "contact support" leads on the hosted service's pages.
             // Empty, those links are left out.
