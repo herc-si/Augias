@@ -189,6 +189,18 @@
                             {{ ux_icon('tabler:paperclip', {width: 16, height: 16}) }} {{ 'bill.view.document'|trans }}
                         </a>
                     {% endif %}
+                    {% if bill.acceptsDocument and route_allowed('_bills_document_attach') %}
+                        <form method="post" enctype="multipart/form-data" class="mt-3" action="{{ path('_bills_document_attach', {'id': bill.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('bill_document' ~ bill.id) }}">
+                            <label class="summary-label" for="bill-document">{{ (bill.documentPath ? 'bill.document.replace' : 'bill.document.add')|trans }}</label>
+                            <div class="d-flex gap-2 mt-1">
+                                <input type="file" id="bill-document" name="document" class="form-control form-control-sm" required
+                                       accept="{{ constant('Augias\\CoreBundle\\Storage\\DocumentStorage::ALLOWED_TYPES')|keys|join(',') }}">
+                                <button type="submit" class="btn btn-sm">{{ (bill.documentPath ? 'bill.document.submit_replace' : 'bill.document.submit')|trans }}</button>
+                            </div>
+                            <div class="text-muted small mt-1">{{ (bill.documentPath ? 'bill.form.document.help_replace' : 'bill.form.document.help')|trans }}</div>
+                        </form>
+                    {% endif %}
                     {# Received electronically: what the supplier was answered, from the header's menu. #}
                     {% set receipt = bill.electronicInvoiceReceipt %}
                     {% if receipt %}

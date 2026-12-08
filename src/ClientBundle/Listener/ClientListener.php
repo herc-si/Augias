@@ -84,7 +84,11 @@ final readonly class ClientListener
             return;
         }
 
-        // client is created
+        // A supplier, often created along with a purchase, is not a new client.
+        if (! $entity->isClient()) {
+            return;
+        }
+
         $this->notification->sendNotification(new ClientCreateNotification(['client' => $entity]));
     }
 }

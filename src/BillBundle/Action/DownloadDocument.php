@@ -21,6 +21,7 @@ use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use function pathinfo;
 use function sprintf;
+use function str_replace;
 
 /**
  * Hands back the supplier's document attached to a bill. The path is read
@@ -45,7 +46,8 @@ final readonly class DownloadDocument
         $response = new BinaryFileResponse($resolved);
         $response->setContentDisposition(
             HeaderUtils::DISPOSITION_INLINE,
-            sprintf('facture-%s.%s', $bill->getBillNumber() ?? $bill->getId(), pathinfo($resolved, PATHINFO_EXTENSION)),
+            // A supplier's number may hold a slash, which a file name may not.
+            sprintf('facture-%s.%s', str_replace(['/', '\\'], '-', $bill->getBillNumber() ?? (string) $bill->getId()), pathinfo($resolved, PATHINFO_EXTENSION)),
             sprintf('invoice.%s', pathinfo($resolved, PATHINFO_EXTENSION)),
         );
         $response->headers->set('Content-Type', $bill->getDocumentMimeType() ?? 'application/octet-stream');

@@ -568,7 +568,18 @@ bill:
     delete_success: 'Bill deleted successfully'
     edit:
         success: 'Bill updated successfully'
+    document:
+        add: "Attach the supplier's invoice"
+        attached: 'The file is attached to this purchase.'
+        rejected: 'Choose a PDF or an image of 10 MB at most.'
+        replace: 'Replace the attached file'
+        submit: Attach
+        submit_replace: Replace
     form:
+        document:
+            help: 'PDF or photo, 10 MB at most.'
+            help_replace: 'PDF or photo, 10 MB at most. The current file will be deleted.'
+            label: "Supplier's invoice"
         add_title: 'Add Bill'
         bill_number:
             label: 'Bill #'
@@ -631,7 +642,7 @@ bill:
         no_file: 'Choose a PDF or XML file (10 MB at most).'
         invalid_token: 'The form expired, try again.'
         error:
-            not_facturx: 'This file holds no readable Factur-X invoice: type it in below.'
+            not_facturx: "This file holds no readable Factur-X invoice: enter it by hand below, and attach the file at the bottom of the form."
             currency: 'This invoice is in a currency the application cannot handle.'
     kind:
         credit_note: 'Credit note'

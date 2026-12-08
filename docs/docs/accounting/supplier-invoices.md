@@ -22,12 +22,23 @@ Augias lit dans la facture elle-même le fournisseur, le numéro, les dates d'é
 La facture s'ouvre en brouillon pour que vous la vérifiiez, avec le fichier joint. Enregistrez-la, puis validez-la comme toute facture fournisseur. Le fichier du fournisseur reste accessible depuis la page de la facture, avec `Voir la facture du fournisseur`.
 
 :::info
-Un PDF sans données intégrées, comme un scan ou la photo d'un ticket, ne peut pas être lu ainsi. Augias le signale, et vous saisissez la facture ci-dessous.
+Un PDF sans données intégrées, comme un scan ou la photo d'un ticket, ne peut pas être lu ainsi. Augias le signale : saisissez la facture à la main et joignez-y le fichier.
 :::
 
 ## Saisie à la main
 
 Remplissez le formulaire : le fournisseur (choisissez-le ou tapez un nouveau nom), le numéro et les dates de la facture, le total et, si vous facturez la TVA, son montant et la nature de l'achat, bien ou service.
+
+## Joindre la facture du fournisseur
+
+Gardez le PDF ou la photo de la facture avec l'achat :
+
+- **pendant la saisie** : choisissez le fichier dans `Facture du fournisseur`, en bas du formulaire, puis enregistrez ;
+- **plus tard**, même si l'achat est déjà payé : ouvrez l'achat, choisissez le fichier sous `Joindre la facture du fournisseur`, puis cliquez sur `Joindre`.
+
+Le fichier est un PDF ou une image de 10 Mo au plus, un seul par achat. `Voir la facture du fournisseur` l'ouvre. Pour en changer, choisissez un autre fichier et cliquez sur `Remplacer` : l'ancien est supprimé. Il fait partie de l'export de votre entreprise.
+
+Une facture reçue par la plateforme de facturation électronique a déjà son fichier d'origine, qui ne se remplace pas.
 
 ## Date de réception
 
@@ -77,4 +88,4 @@ Les avoirs reçus avant cette version, restés dans les documents reçus, sont c
 
 ### `Ce fichier ne contient pas de facture Factur-X lisible`
 
-Le PDF ne porte pas de données de facture. Demandez à votre fournisseur s'il peut envoyer du Factur-X, qui deviendra la règle pour les entreprises françaises en septembre 2027, ou saisissez la facture à la main.
+Le PDF ne porte pas de données de facture. Demandez à votre fournisseur s'il peut envoyer du Factur-X, qui deviendra la règle pour les entreprises françaises en septembre 2027, ou saisissez la facture à la main et [joignez-y le fichier](#joindre-la-facture-du-fournisseur).

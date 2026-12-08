@@ -140,6 +140,7 @@ final class RoutePermissionMap
         '_bills_add' => CompanyPermission::BillingWrite,
         '_bills_create_from_receipt' => CompanyPermission::BillingWrite,
         '_bills_delete' => CompanyPermission::BillingWrite,
+        '_bills_document_attach' => CompanyPermission::BillingWrite,
         '_bills_import' => CompanyPermission::BillingWrite,
         '_bills_edit' => CompanyPermission::BillingWrite,
         '_bills_record_payment' => CompanyPermission::BillingWrite,
