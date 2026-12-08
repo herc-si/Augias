@@ -5,7 +5,7 @@ description: Quelles données Augias traite, à quel titre, avec qui, et pendant
 
 # Politique de confidentialité
 
-Dernière mise à jour : 1er décembre 2026
+Dernière mise à jour : 8 décembre 2026
 
 ## 1. Deux rôles qu'il faut distinguer
 
@@ -64,7 +64,7 @@ Sous-traitants ultérieurs, au jour de cette mise à jour :
 | Scaleway SAS (Generative APIs), RCS Paris 433 115 904, 8 rue de la Ville-l'Évêque, 75008 Paris | traitement par intelligence artificielle des questions posées à l'assistant intégré et des factures PDF de fournisseurs importées, et transcription des questions dictées, **uniquement si le propriétaire de l'entreprise a activé l'assistant** | la question, et les données de l'entreprise nécessaires pour y répondre (clients, documents, montants) ; le texte des factures PDF de fournisseurs importées, avec l'identité et les coordonnées qui y figurent ; l'enregistrement de la voix pour une question dictée. Selon Scaleway, ces données ne sont pas utilisées pour entraîner les modèles et les éditeurs des modèles n'y ont pas accès | France (centre de données à Paris) |
 | Stripe Payments Europe, Limited | encaissement des abonnements, par carte ou prélèvement SEPA | nom, adresse électronique et adresse de facturation du Client, moyen de paiement ; HERC SI ne reçoit ni les numéros de carte ni les coordonnées bancaires | Irlande, avec des transferts hors de l'Union décrits sous ce tableau |
 | SUPER G SAS (service SUPER PDP), RCS Paris 853 322 915, 6 rue de la Dhuis, 75020 Paris | plateforme agréée de facturation électronique : transmission et réception des factures électroniques, e-reporting, lorsque vous connectez votre compte | les factures et avoirs transmis ou reçus, avec l'identité et les coordonnées des parties qui y figurent | France (hébergé par SUPER G, à Paris) |
-| Annuaire des entreprises (API de l'État, `recherche-entreprises.api.gouv.fr`) | recherche d'une entreprise pour préremplir une fiche client ou fournisseur | le nom ou le numéro SIREN que vous saisissez dans la recherche ; le SIREN ou le SIRET du fournisseur lu dans une facture que vous importez | France |
+| Annuaire des entreprises (API de l'État, `recherche-entreprises.api.gouv.fr`) | recherche d'une entreprise pour préremplir une fiche client ou fournisseur | le nom ou le numéro SIREN que vous saisissez dans la recherche ; le SIREN ou le SIRET du fournisseur lu dans une facture que vous importez ou recevez par la plateforme de facturation électronique | France |
 | Base Adresse Nationale (service de géocodage de l'IGN, `data.geopf.fr`) | recherche d'une adresse française pour remplir la rue, le code postal et la ville d'une adresse | ce que vous saisissez dans la recherche d'adresse ; la demande part du serveur d'Augias, sans votre adresse IP | France |
 
 **Stripe agit aussi pour son propre compte.** Pour l'encaissement, Stripe traite les données pour HERC SI, comme sous-traitant. Pour ses propres finalités, Stripe est **responsable de traitement distinct** : prévention et détection de la fraude, maîtrise des risques financiers et de sécurité, lutte contre le blanchiment et vérification d'identité, gestion des abonnements, amélioration de ses produits, y compris par l'entraînement de modèles d'intelligence artificielle. Ces traitements relèvent de la [politique de confidentialité de Stripe](https://stripe.com/fr/privacy), et non de la présente politique.

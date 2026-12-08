@@ -42,6 +42,8 @@ On import, Augias completes the supplier's record, without changing what is alre
 - **French supplier**: with the SIREN, SIRET or VAT number written on the invoice, Augias looks the company up in the State's register and takes its SIRET, VAT number and address. When the invoice only gives the SIREN, they are the head office's;
 - **foreign supplier**: the VAT number and the address come from the invoice. There is no SIRET.
 
+An invoice received through the e-invoicing platform completes a French supplier's record too, from the State's register. If the register does not answer, the invoice still arrives, and the record is completed at the next one.
+
 The record of a supplier who is also your client is not changed.
 
 ## An invoice already recorded

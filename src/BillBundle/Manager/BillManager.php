@@ -16,6 +16,7 @@ namespace Augias\BillBundle\Manager;
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Enum\BillKind;
 use Augias\BillBundle\Enum\BillStatus;
+use Augias\BillBundle\Import\SupplierDetails;
 use Augias\BillBundle\Repository\BillRepository;
 use Augias\CoreBundle\Enum\SupplyType;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceReceipt;
@@ -40,12 +41,14 @@ final readonly class BillManager
         private SystemConfig $systemConfig,
         private ?BillRepository $bills = null,
         private ?BillCreditManager $credits = null,
+        private ?SupplierDetails $supplierDetails = null,
     ) {
     }
 
     public function createFromReceipt(ElectronicInvoiceReceipt $receipt): Bill
     {
         $supplier = $this->suppliers->resolve($receipt->getCompany(), $receipt->getSellerName(), $receipt->getSellerIdentifier());
+        $this->supplierDetails?->complete($supplier, $receipt->getSellerIdentifier());
 
         // Already written down without its e-invoice — HERC SI's subscription,
         // recorded paid by card when Stripe took the money: the e-invoice is

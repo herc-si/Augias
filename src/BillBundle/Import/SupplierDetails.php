@@ -20,12 +20,13 @@ use Augias\ClientBundle\Registry\RegistryCompany;
 use function mb_substr;
 use function preg_match;
 use function preg_replace;
+use function str_split;
 use function strtoupper;
 
 /**
- * Fills in the record of the supplier an imported invoice comes from: a French
- * one from the companies register, by the number on the invoice, any other
- * from the invoice itself.
+ * Fills in the record of the supplier an invoice comes from, imported or
+ * received through the platform: a French one from the companies register, by
+ * the number on the invoice, any other from the invoice itself.
  *
  * Only what is missing is written. A supplier who is a client too is left
  * alone: that record is what the company's own invoices are made from.
@@ -39,14 +40,14 @@ final readonly class SupplierDetails
     ) {
     }
 
-    public function complete(Client $supplier, SupplierInvoice $invoice): void
+    public function complete(Client $supplier, ?string $identifier, ?string $vatNumber = null, ?SellerAddress $written = null): void
     {
         if ($supplier->isClient()) {
             return;
         }
 
-        $identifier = self::compact($invoice->sellerIdentifier);
-        $vatNumber = self::compact($invoice->sellerVatNumber);
+        $identifier = self::compact($identifier);
+        $vatNumber = self::compact($vatNumber);
 
         if (1 === preg_match('/^[A-Z]{2}/', $identifier)) {
             $vatNumber = $identifier;
@@ -60,7 +61,7 @@ final readonly class SupplierDetails
             default => null,
         };
 
-        $known = null !== $siren && $this->lacksSomething($supplier) ? $this->find($siren, $siret) : null;
+        $known = null !== $siren && self::isSiren($siren) && $this->lacksSomething($supplier) ? $this->find($siren, $siret) : null;
 
         if (null === $supplier->getSiret()) {
             $supplier->setSiret($siret ?? $known?->siret);
@@ -78,7 +79,7 @@ final readonly class SupplierDetails
             $taxIdentifier->setCompany($supplier->getCompany());
         }
 
-        $address = $this->address($known, $invoice->sellerAddress);
+        $address = $this->address($known, $written);
 
         if ($address instanceof Address && $supplier->getAddresses()->isEmpty()) {
             $supplier->addAddress($address->setCompany($supplier->getCompany()));
@@ -125,6 +126,22 @@ final readonly class SupplierDetails
             ->setCity($written->city)
             ->setState($written->state)
             ->setCountry($written->country);
+    }
+
+    /**
+     * Nine digits can be a number of the seller's own: a SIREN has a check
+     * digit (Luhn), and the address of another company is worse than none.
+     */
+    private static function isSiren(string $digits): bool
+    {
+        $sum = 0;
+
+        foreach (str_split($digits) as $position => $digit) {
+            $value = (int) $digit * (1 === $position % 2 ? 2 : 1);
+            $sum += $value > 9 ? $value - 9 : $value;
+        }
+
+        return 0 === $sum % 10;
     }
 
     private static function compact(?string $value): string
