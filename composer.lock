@@ -10695,16 +10695,16 @@
         },
         {
             "name": "symfony/contracts",
-            "version": "v3.7.3",
+            "version": "v3.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/contracts.git",
-                "reference": "e31324c9a62c0117df80ee08484f02c27ee0f4e2"
+                "reference": "26ca9f1c19b42173d6bcc3c875c6fbe8a82096de"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/contracts/zipball/e31324c9a62c0117df80ee08484f02c27ee0f4e2",
-                "reference": "e31324c9a62c0117df80ee08484f02c27ee0f4e2",
+                "url": "https://api.github.com/repos/symfony/contracts/zipball/26ca9f1c19b42173d6bcc3c875c6fbe8a82096de",
+                "reference": "26ca9f1c19b42173d6bcc3c875c6fbe8a82096de",
                 "shasum": ""
             },
             "require": {
@@ -10730,7 +10730,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "3.7-dev"
+                    "dev-main": "3.8-dev"
                 }
             },
             "autoload": {
@@ -10770,7 +10770,7 @@
                 "standards"
             ],
             "support": {
-                "source": "https://github.com/symfony/contracts/tree/v3.7.3"
+                "source": "https://github.com/symfony/contracts/tree/v3.8.1"
             },
             "funding": [
                 {
@@ -10790,7 +10790,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-04T08:41:16+00:00"
+            "time": "2026-10-20T17:38:25+00:00"
         },
         {
             "name": "symfony/crowdin-translation-provider",
@@ -11740,16 +11740,16 @@
         },
         {
             "name": "symfony/fake-sms-notifier",
-            "version": "v8.1.0",
+            "version": "v8.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/fake-sms-notifier.git",
-                "reference": "bcf61faa7b3079d4fc673b6953d674907de392e9"
+                "reference": "0a3ec23ed273174b1fb06391623aa61d6674c386"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/fake-sms-notifier/zipball/bcf61faa7b3079d4fc673b6953d674907de392e9",
-                "reference": "bcf61faa7b3079d4fc673b6953d674907de392e9",
+                "url": "https://api.github.com/repos/symfony/fake-sms-notifier/zipball/0a3ec23ed273174b1fb06391623aa61d6674c386",
+                "reference": "0a3ec23ed273174b1fb06391623aa61d6674c386",
                 "shasum": ""
             },
             "require": {
@@ -11799,7 +11799,7 @@
                 "symfony"
             ],
             "support": {
-                "source": "https://github.com/symfony/fake-sms-notifier/tree/v8.1.0"
+                "source": "https://github.com/symfony/fake-sms-notifier/tree/v8.2.0"
             },
             "funding": [
                 {
@@ -11819,7 +11819,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-29T05:06:50+00:00"
+            "time": "2026-06-05T06:23:12+00:00"
         },
         {
             "name": "symfony/filesystem",
@@ -12710,16 +12710,16 @@
         },
         {
             "name": "symfony/http-client",
-            "version": "v8.1.12",
+            "version": "v8.1.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/http-client.git",
-                "reference": "f9d980e61181c3d642f630d082e89f9e1266c4ec"
+                "reference": "8ca86a4c1ccc90e077706ce99fd447dcbe7a13b9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-client/zipball/f9d980e61181c3d642f630d082e89f9e1266c4ec",
-                "reference": "f9d980e61181c3d642f630d082e89f9e1266c4ec",
+                "url": "https://api.github.com/repos/symfony/http-client/zipball/8ca86a4c1ccc90e077706ce99fd447dcbe7a13b9",
+                "reference": "8ca86a4c1ccc90e077706ce99fd447dcbe7a13b9",
                 "shasum": ""
             },
             "require": {
@@ -12784,7 +12784,7 @@
                 "http"
             ],
             "support": {
-                "source": "https://github.com/symfony/http-client/tree/v8.1.12"
+                "source": "https://github.com/symfony/http-client/tree/v8.1.13"
             },
             "funding": [
                 {
@@ -12804,7 +12804,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-25T07:24:17+00:00"
+            "time": "2026-11-27T13:27:33+00:00"
         },
         {
             "name": "symfony/http-foundation",
