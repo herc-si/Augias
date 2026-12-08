@@ -25,4 +25,4 @@ Augias is self-hosted only: you run it on your own infrastructure and keep your 
 | Deploy to shared hosting, an existing webserver, or have full control over the stack | [Distribution package](./distribution-package/index.mdx) |
 | Hack on the source or contribute back upstream | [Git (advanced)](./git.md) |
 
-After installing, finish setup with the [first-run wizard](./system-installation.md).
+After installing, finish setup with the [first-run wizard](./system-installation.md). For electronic invoicing, then create your installation's [SUPER PDP application](./super-pdp.md).

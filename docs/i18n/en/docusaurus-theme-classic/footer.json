@@ -23,9 +23,9 @@
     "message": "Companies",
     "description": "The label of footer link with label=Entreprises linking to /companies/overview"
   },
-  "link.item.label.Intégrations": {
-    "message": "Integrations",
-    "description": "The label of footer link with label=Intégrations linking to /integrations/super-pdp"
+  "link.item.label.Facturation électronique": {
+    "message": "Electronic invoicing",
+    "description": "The label of footer link with label=Facturation électronique linking to /getting-started/electronic-invoicing"
   },
   "link.item.label.Discussions GitHub": {
     "message": "GitHub Discussions",

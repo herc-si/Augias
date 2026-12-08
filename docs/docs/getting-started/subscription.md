@@ -1,7 +1,7 @@
 ---
 title: Votre abonnement
 description: Choisir une offre, changer d'offre, gérer le moyen de paiement et résilier sur le service hébergé.
-sidebar_position: 2
+sidebar_position: 3
 ---
 
 # Votre abonnement

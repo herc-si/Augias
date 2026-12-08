@@ -11,8 +11,14 @@ A sale to a private individual does not go through electronic invoicing: it is r
 In the sidebar, open `Accounting`, then `E-reporting`.
 
 :::info
-E-reporting goes through your platform. Until one is connected, the page shows `No platform connected`: click `Choose a platform`. See [SUPER PDP account connection](../integrations/super-pdp.md).
+E-reporting goes through your platform. Until one is connected, the page shows `No platform connected`: click `Choose a platform`. See [Electronic invoicing](../getting-started/electronic-invoicing.md).
 :::
+
+## Switching reporting on
+
+In `Settings`, `Invoices` tab, switch on `Report my sales to private individuals (e-reporting)`, then save. Only sales made from that day are reported.
+
+For a small or micro business, reporting becomes required on 1 September 2027. Until then, it is up to you. If you sell to private individuals with reporting off, Augias shows a reminder three months before that date, then an alert once it is past.
 
 ## What is reported
 
@@ -26,9 +32,9 @@ Augias reports:
 
 For an invoice that went out by electronic invoicing, Augias also tells the platform it was paid (`Invoice paid (B2B)`), and likewise when you pay a purchase invoice received through the platform (`Purchase paid (B2B)`).
 
-Only documents issued after the platform was connected are reported. Augias files what is waiting every hour; click `Synchronise now` not to wait.
+Only documents issued after the platform was connected and reporting switched on are reported. Augias files what is waiting every hour; click `Synchronise now` not to wait.
 
-On the page of an invoice or credit note to a private individual, an `E-reporting` card says where its report stands: `Reported on …`, `Will be reported on the next run, within the hour.`, or the error message if filing failed.
+On the page of an invoice or credit note to a private individual, an `E-reporting` card says where its report stands: `Reported on …`, `Will be reported on the next run, within the hour.`, `Not reported` and why, or the error message if filing failed.
 
 ## Current period
 

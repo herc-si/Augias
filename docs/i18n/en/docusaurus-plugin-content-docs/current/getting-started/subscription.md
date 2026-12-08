@@ -1,7 +1,7 @@
 ---
 title: Your subscription
 description: Choose a plan, change plans, manage the payment method and cancel on the hosted service.
-sidebar_position: 2
+sidebar_position: 3
 ---
 
 # Your subscription

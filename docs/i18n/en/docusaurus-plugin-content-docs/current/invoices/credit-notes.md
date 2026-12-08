@@ -94,7 +94,7 @@ A credit note to a French business client (with a SIREN or a SIRET) is a correct
 
 The credit note page shows the statuses the platform returns. If sending failed, the `Send the electronic credit note` button tries again.
 
-A credit note to a private individual is not sent: it goes into e-reporting. See [SUPER PDP account connection](../integrations/super-pdp.md).
+A credit note to a private individual is not sent: it goes into e-reporting. See [Electronic invoicing](../getting-started/electronic-invoicing.md).
 
 ## Send a credit note
 

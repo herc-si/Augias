@@ -193,8 +193,8 @@ const config: Config = {
               to: '/companies/overview',
             },
             {
-              label: 'Intégrations',
-              to: '/integrations/super-pdp',
+              label: 'Facturation électronique',
+              to: '/getting-started/electronic-invoicing',
             },
             {
               label: 'Installation',
