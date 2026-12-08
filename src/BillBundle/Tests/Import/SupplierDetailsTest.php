@@ -84,11 +84,13 @@ final class SupplierDetailsTest extends TestCase
         self::assertCount(1, $supplier->getAddresses());
     }
 
-    public function testANumberKeptWithoutItsNameIsNamed(): void
+    #[TestWith(['306138900'])]
+    #[TestWith(['FR51306138900'])]
+    public function testANumberKeptWithoutItsNameIsNamed(string $identifier): void
     {
         $supplier = $this->supplier()->addTaxIdentifier(new TaxIdentifier()->setLabel('Tax ID')->setValue('306138900'));
 
-        $this->details(new JsonMockResponse(CompanyRegistryTest::DECATHLON))->complete($supplier, $this->invoice('306138900'));
+        $this->details(new JsonMockResponse(CompanyRegistryTest::DECATHLON))->complete($supplier, $this->invoice($identifier));
 
         self::assertCount(3, $supplier->getTaxIdentifiers());
         self::assertSame('306138900', $supplier->getSiren());

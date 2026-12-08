@@ -63,7 +63,7 @@ final readonly class SupplierDetails
             default => null,
         };
 
-        $this->nameIdentifiers($supplier, [$identifier, $vatNumber]);
+        $this->nameIdentifiers($supplier, [$identifier, $vatNumber, (string) $siren]);
 
         $known = null !== $siren && $this->lacksSomething($supplier) ? $this->find($siren, $siret) : null;
 

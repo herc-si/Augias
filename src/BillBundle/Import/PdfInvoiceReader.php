@@ -163,6 +163,7 @@ final readonly class PdfInvoiceReader
             $tax = null;
         }
 
+        $vatNumber = $this->vatNumber($company, $read, $text);
         $currency = is_string($read['currency'] ?? null) ? mb_strtoupper(trim($read['currency'])) : '';
 
         return new SupplierInvoice(
@@ -173,11 +174,11 @@ final readonly class PdfInvoiceReader
             total: $total,
             tax: $tax,
             sellerName: $name,
-            sellerIdentifier: $this->identifier($company, $read['supplier_identifier'] ?? null, $read['buyer_identifier'] ?? null, $text),
+            sellerIdentifier: $this->identifier($company, $read['supplier_identifier'] ?? null, $read['buyer_identifier'] ?? null, $text) ?? $vatNumber,
             // A total below zero is money back, whatever the document is called.
             typeCode: 'credit_note' === ($read['kind'] ?? null) || str_starts_with(trim((string) $read['total']), '-') ? '381' : '380',
             precedingNumber: $this->written($read['credited_number'] ?? null, $text),
-            sellerVatNumber: $this->vatNumber($company, $read, $text),
+            sellerVatNumber: $vatNumber,
             sellerAddress: $this->address($read, $text),
             readByAssistant: true,
         );
@@ -318,9 +319,13 @@ final readonly class PdfInvoiceReader
         return $text->hasWords(Countries::getName($code, 'fr')) || $text->hasWords(Countries::getName($code, 'en')) ? $code : null;
     }
 
+    /**
+     * The letters and digits of a number, without the scheme some invoices
+     * print before it: "0002:853322915" is a SIREN, "0009:…" a SIRET.
+     */
     private static function compact(mixed $value): string
     {
-        return is_string($value) ? mb_strtoupper((string) preg_replace('/[^0-9A-Za-z]+/', '', $value)) : '';
+        return is_string($value) ? mb_strtoupper((string) preg_replace(['/^\s*\d{4}\s*:/', '/[^0-9A-Za-z]+/'], '', $value)) : '';
     }
 
     /**

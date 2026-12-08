@@ -103,7 +103,7 @@ final class PdfInvoiceReaderTest extends WebTestCase
 
     public function testWhatItDoesNotSayIsLeftOut(): void
     {
-        $this->model(['number' => 'PD-999', 'due_date' => '2027-02-15', 'issue_date' => 'yesterday', 'tax' => '180.00', 'supplier_identifier' => '11122233300011']);
+        $this->model(['number' => 'PD-999', 'due_date' => '2027-02-15', 'issue_date' => 'yesterday', 'tax' => '180.00', 'supplier_identifier' => '11122233300011', 'supplier_vat_number' => 'FR00111222333']);
 
         $read = $this->reader()->read($this->companyWith(true), self::pdf(self::INVOICE));
 
@@ -129,16 +129,30 @@ final class PdfInvoiceReaderTest extends WebTestCase
         $own->setCompany($company)->setLabel('SIRET')->setValue('404 833 048 00022');
         $this->em->persist($own);
         $this->em->flush();
-        $this->model(['supplier_identifier' => '404833048', 'buyer_identifier' => null]);
+        $this->model(['supplier_identifier' => '404833048', 'supplier_vat_number' => 'FR83404833048', 'buyer_identifier' => null]);
 
         self::assertNull($this->reader()->read($company, self::pdf(self::INVOICE))->sellerIdentifier);
     }
 
     public function testTheBuyersNumberTakenForTheSuppliersIsLeftOut(): void
     {
-        $this->model(['supplier_identifier' => '404833048']);
+        $this->model(['supplier_identifier' => '404833048', 'supplier_vat_number' => null]);
 
         self::assertNull($this->reader()->read($this->companyWith(true), self::pdf(self::INVOICE))->sellerIdentifier);
+    }
+
+    public function testANumberPrintedWithItsSchemeIsRead(): void
+    {
+        $this->model(['supplier_identifier' => '0002:732829320']);
+
+        self::assertSame('732829320', $this->reader()->read($this->companyWith(true), self::pdf(self::INVOICE . '<p>0002:732829320</p>'))->sellerIdentifier);
+    }
+
+    public function testTheVatNumberAloneIdentifiesTheSupplier(): void
+    {
+        $this->model(['supplier_identifier' => null]);
+
+        self::assertSame('FR44732829320', $this->reader()->read($this->companyWith(true), self::pdf(self::INVOICE))->sellerIdentifier);
     }
 
     public function testTheBuyersAddressTakenForTheSuppliersIsLeftOut(): void
