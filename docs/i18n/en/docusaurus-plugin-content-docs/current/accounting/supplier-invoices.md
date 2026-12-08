@@ -35,6 +35,23 @@ The PDF's text is sent to the assistant's AI service, and each reading counts as
 
 A scan or a photo holds no text and cannot be read: type the invoice in and attach the file to it.
 
+## The supplier's record
+
+On import, Augias completes the supplier's record, without changing what is already there:
+
+- **French supplier**: with the SIREN, SIRET or VAT number written on the invoice, Augias looks the company up in the State's register and takes its SIRET, VAT number and address. When the invoice only gives the SIREN, they are the head office's;
+- **foreign supplier**: the VAT number and the address come from the invoice. There is no SIRET.
+
+The record of a supplier who is also your client is not changed.
+
+## An invoice already recorded
+
+If you import an invoice that is already recorded, Augias does not create a second purchase: it opens the existing one. An invoice is recognised by its supplier, its number and its date. Augias attaches the file if the purchase had none and completes the supplier's record; the purchase's amounts do not change.
+
+When you type an invoice in, the purchase is saved, and its page warns you that another one has the same number, with a link to it. If it is the same invoice, delete or cancel one of the two.
+
+A cancelled purchase does not count: its invoice can be imported again.
+
 ## Typed in
 
 Fill in the form: the supplier (pick one or type a new name), the invoice number and dates, the total and, if you charge VAT, the VAT amount and whether it is goods or services.
@@ -46,7 +63,7 @@ Keep the PDF or the photo of the invoice with the purchase:
 - **while entering it**: choose the file in `Supplier's invoice`, at the bottom of the form, then save;
 - **later**, even if the purchase is already paid: open the purchase, choose the file under `Attach the supplier's invoice`, then click `Attach`.
 
-The file is a PDF or an image of 10 MB at most, one per purchase. `See the supplier's invoice` opens it. To change it, choose another file and click `Replace`: the previous one is deleted. It is part of your company's export.
+The file is a PDF or an image of 10 MB at most, one per purchase. `See the supplier's invoice` opens it. To change it, open `Replace the attached file`, choose another file and click `Replace`: the previous one is deleted. It is part of your company's export.
 
 An invoice received through the electronic invoicing platform already has its original file, which cannot be replaced.
 

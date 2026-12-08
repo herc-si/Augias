@@ -571,6 +571,7 @@ bill:
     document:
         add: "Attach the supplier's invoice"
         attached: 'The file is attached to this purchase.'
+        present: 'A file is attached.'
         rejected: 'Choose a PDF or an image of 10 MB at most.'
         replace: 'Replace the attached file'
         submit: Attach
@@ -639,6 +640,7 @@ bill:
         help: 'Drop your supplier''s Factur-X PDF (or its XML): supplier, number, dates and amounts are taken from the invoice itself, then you check before confirming.'
         help_pdf: 'An ordinary PDF is read too: its text is sent to the assistant''s AI service, and counts as one question.'
         submit: Import
+        already_recorded: 'This invoice is already recorded: here is the existing purchase, no other was created.'
         success_read: 'Invoice read by the assistant, as a draft. It can be wrong: compare the supplier, the dates and the amounts with the attached file, then save.'
         success: 'Invoice imported from its Factur-X, as a draft: check it, then save. The file is attached.'
         no_file: 'Choose a PDF or XML file (10 MB at most).'
@@ -697,6 +699,8 @@ bill:
             pay: 'Bill cannot be paid'
             reopen: 'Bill cannot be re-opened'
     view:
+        twin: 'This supplier''s number %number% is already recorded in another purchase. If it is the same invoice, delete or cancel one of the two.'
+        twin_open: 'See the other purchase'
         answer:
             '205': 'Accept the invoice'
             '207': 'Dispute the invoice'

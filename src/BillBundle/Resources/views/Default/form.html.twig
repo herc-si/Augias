@@ -108,7 +108,25 @@
                         </div>
                         {% if form.document is defined %}
                             <div class="form-field form-field-wide">
-                                {{ form_row(form.document) }}
+                                {% if bill is defined and bill.documentPath %}
+                                    {# A file field is always shown empty: next to a file already attached, it read as none. #}
+                                    <span class="form-label">{{ 'bill.form.document.label'|trans }}</span>
+                                    <div class="mb-2">
+                                        {{ ux_icon('tabler:circle-check', {width: 18, height: 18, class: 'text-success'}) }}
+                                        {{ 'bill.document.present'|trans }}
+                                        <a href="{{ path('_bills_document', {'id': bill.id}) }}" target="_blank" rel="noopener">{{ 'bill.view.document'|trans }}</a>
+                                    </div>
+                                    <details{{ form.document.vars.errors|length ? ' open' }}>
+                                        <summary class="text-muted small">{{ 'bill.document.replace'|trans }}</summary>
+                                        <div class="mt-2">
+                                            {{ form_errors(form.document) }}
+                                            {{ form_widget(form.document, {attr: {'aria-label': 'bill.document.replace'|trans}}) }}
+                                            {{ form_help(form.document) }}
+                                        </div>
+                                    </details>
+                                {% else %}
+                                    {{ form_row(form.document) }}
+                                {% endif %}
                             </div>
                         {% endif %}
                     </div>

@@ -94,6 +94,15 @@ final class BillDocumentTest extends WebTestCase
 
         $bill = $this->attach($bill, self::PDF);
         $first = (string) $this->documents()->path($bill);
+
+        // Both pages say the file is there; another is asked for only on request.
+        foreach (['/bills/view/', '/bills/edit/'] as $page) {
+            $crawler = $this->client->request('GET', $page . $bill->getId());
+            self::assertResponseIsSuccessful();
+            self::assertCount(1, $crawler->filter('details:not([open]) input[type="file"]'), $page);
+            self::assertCount(1, $crawler->filter('input[type="file"]'), $page);
+        }
+
         self::assertFileExists($first);
 
         $bill = $this->attach($bill, (string) base64_decode(self::PNG, true));

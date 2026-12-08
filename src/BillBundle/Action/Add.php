@@ -16,6 +16,7 @@ namespace Augias\BillBundle\Action;
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Form\Type\BillType;
 use Augias\BillBundle\Import\PdfInvoiceReader;
+use Augias\BillBundle\Manager\SupplierResolver;
 use Augias\BillBundle\Storage\BillDocuments;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Company\CompanySelector;
@@ -31,6 +32,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\RouterInterface;
 use function assert;
 
@@ -41,6 +43,7 @@ final readonly class Add
         private RouterInterface $router,
         private ManagerRegistry $doctrine,
         private BillDocuments $documents,
+        private SupplierResolver $suppliers,
         private PdfInvoiceReader $pdfReader,
         private CompanySelector $companySelector,
         private CompanyRepository $companies,
@@ -69,11 +72,8 @@ final readonly class Add
             $newSupplierName = trim((string) $form->get('newSupplierName')->getData());
 
             if (! $supplier instanceof Client && $newSupplierName !== '') {
-                $supplier = new Client();
-                $supplier->setName($newSupplierName)
-                    ->setIsClient(false)
-                    ->setIsSupplier(true);
-                $entityManager->persist($supplier);
+                // The one of that name if there is one: names are unique.
+                $supplier = $this->suppliers->resolve($this->company(), $newSupplierName, null);
             }
 
             // The form-level SUBMIT listener already rejected the case where
@@ -96,11 +96,16 @@ final readonly class Add
             return new RedirectResponse($this->router->generate('_bills_view', ['id' => $bill->getId()]));
         }
 
-        $company = $this->companies->find($this->companySelector->getCompany());
-
         return [
             'form' => $form->createView(),
-            'readsPdf' => $company instanceof Company && $this->pdfReader->isAvailable($company),
+            'readsPdf' => $this->pdfReader->isAvailable($this->company()),
         ];
+    }
+
+    private function company(): Company
+    {
+        $company = $this->companies->find($this->companySelector->getCompany());
+
+        return $company instanceof Company ? $company : throw new NotFoundHttpException();
     }
 }

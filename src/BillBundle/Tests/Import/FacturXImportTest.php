@@ -34,6 +34,8 @@ use Augias\InvoiceBundle\Enum\CreditNoteStatus;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Test\Factory\UserFactory;
+use Brick\Math\BigInteger;
+use DateTimeImmutable;
 use Mpdf\Mpdf;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -73,7 +75,7 @@ final class FacturXImportTest extends WebTestCase
         self::assertTrue($read->total->isEqualTo('100.00'));
         self::assertSame('EUR', $read->currency);
 
-        $bill = self::getContainer()->get(BillImporter::class)->import($this->companyRef(), $pdf);
+        $bill = self::getContainer()->get(BillImporter::class)->import($this->companyRef(), $pdf)->bill;
 
         self::assertSame(BillStatus::Draft, $bill->getStatus(), 'To be checked, as a bill typed in.');
         self::assertSame('FX-2026-001', $bill->getBillNumber());
@@ -101,7 +103,7 @@ final class FacturXImportTest extends WebTestCase
     public function testACreditNoteIsImportedAndSetAgainstThePurchaseItNames(): void
     {
         $invoice = $this->issuedInvoice('FX-2026-002', 10000);
-        $purchase = self::getContainer()->get(BillImporter::class)->import($this->companyRef(), $this->facturX('FX-2026-002', 10000, $invoice));
+        $purchase = self::getContainer()->get(BillImporter::class)->import($this->companyRef(), $this->facturX('FX-2026-002', 10000, $invoice))->bill;
         self::getContainer()->get('state_machine.bill')->apply($purchase, 'confirm');
 
         $creditNote = new CreditNote();
@@ -117,7 +119,7 @@ final class FacturXImportTest extends WebTestCase
 
         $xml = self::getContainer()->get(FacturXInvoiceBuilder::class)->buildDocument($creditNote)->getContent();
 
-        $imported = self::getContainer()->get(BillImporter::class)->import($this->companyRef(), $xml);
+        $imported = self::getContainer()->get(BillImporter::class)->import($this->companyRef(), $xml)->bill;
 
         self::assertSame(BillKind::CreditNote, $imported->getKind());
         self::assertSame($purchase, $imported->getCreditedBill());
@@ -140,7 +142,7 @@ final class FacturXImportTest extends WebTestCase
         $relative = 'var/bills/' . $this->companyRef()->getId()->toBase58() . '/old.pdf';
         new Filesystem()->dumpFile($projectDir . '/' . $relative, '%PDF-old');
 
-        $bill = self::getContainer()->get(BillImporter::class)->import($this->companyRef(), $this->facturX('FX-2026-004', 1000));
+        $bill = self::getContainer()->get(BillImporter::class)->import($this->companyRef(), $this->facturX('FX-2026-004', 1000))->bill;
         $bill->setDocumentPath($relative);
 
         $documents = self::getContainer()->get(BillDocuments::class);
@@ -205,7 +207,46 @@ final class FacturXImportTest extends WebTestCase
             ->assertSeeElement('a[href="/bills/document/' . $bill->getId() . '"]')
             ->visit('/bills/document/' . $bill->getId())
             ->assertSuccessful()
-            ->assertHeaderContains('Content-Type', 'application/pdf');
+            ->assertHeaderContains('Content-Type', 'application/pdf')
+            ->visit('/bills/add')
+            ->attachFile('invoice', $file)
+            ->click('Import')
+            ->assertOn('/bills/view/' . $bill->getId())
+            ->assertSee('This invoice is already recorded');
+    }
+
+    public function testTheSameInvoiceTwiceIsOnePurchase(): void
+    {
+        $importer = self::getContainer()->get(BillImporter::class);
+        $pdf = $this->facturX('FX-2026-005', 10000);
+        $first = $importer->import($this->companyRef(), $pdf);
+        self::assertFalse($first->alreadyRecorded);
+
+        // Confirmed, its amount corrected by hand, its file lost.
+        $first->bill->setStatus(BillStatus::Pending)->setTotalAmount(BigInteger::of(9000))->setDocumentPath(null);
+        $this->em->flush();
+
+        $second = $importer->import($this->companyRef(), $pdf);
+        self::assertTrue($second->alreadyRecorded);
+        self::assertSame($first->bill, $second->bill);
+        self::assertTrue($second->bill->getTotalAmount()->isEqualTo(9000));
+        self::assertNotNull($path = $second->bill->getDocumentPath());
+
+        self::assertSame($path, $importer->import($this->companyRef(), $pdf)->bill->getDocumentPath(), 'A file that is there stays.');
+        self::assertSame(1, $this->em->getRepository(Bill::class)->count(['billNumber' => 'FX-2026-005']));
+
+        // The same number another year is another invoice.
+        $issued = $first->bill->getIssueDate();
+        $first->bill->setIssueDate(new DateTimeImmutable('2020-01-01'));
+        $this->em->flush();
+        $other = $importer->import($this->companyRef(), $pdf);
+        self::assertFalse($other->alreadyRecorded);
+
+        // So is one whose purchase was cancelled.
+        $first->bill->setIssueDate($issued)->setStatus(BillStatus::Cancelled);
+        $other->bill->setStatus(BillStatus::Cancelled);
+        $this->em->flush();
+        self::assertFalse($importer->import($this->companyRef(), $pdf)->alreadyRecorded);
     }
 
     private function facturX(string $number, int $cents, ?Invoice $invoice = null): string

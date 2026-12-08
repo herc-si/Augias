@@ -35,6 +35,23 @@ Le texte du PDF est envoyé au service d'IA de l'assistant, et chaque lecture co
 
 Un scan ou une photo ne contient pas de texte et ne peut pas être lu : saisissez la facture à la main et joignez-y le fichier.
 
+## La fiche du fournisseur
+
+À l'import, Augias complète la fiche du fournisseur, sans toucher à ce qui y est déjà :
+
+- **fournisseur français** : avec le SIREN, le SIRET ou le numéro de TVA écrit sur la facture, Augias cherche l'entreprise dans l'annuaire de l'État et reprend son SIRET, son numéro de TVA et son adresse. Si la facture ne donne que le SIREN, ce sont ceux du siège ;
+- **fournisseur étranger** : le numéro de TVA et l'adresse viennent de la facture. Il n'a pas de SIRET.
+
+La fiche d'un fournisseur qui est aussi votre client n'est pas modifiée.
+
+## Une facture déjà enregistrée
+
+Si vous importez une facture déjà enregistrée, Augias ne crée pas de second achat : il ouvre celui qui existe. Une facture est reconnue à son fournisseur, son numéro et sa date. Augias joint le fichier si l'achat n'en avait pas et complète la fiche du fournisseur ; les montants de l'achat ne changent pas.
+
+À la saisie à la main, l'achat est enregistré, et sa page vous avertit qu'un autre porte le même numéro, avec un lien pour le voir. Si c'est la même facture, supprimez ou annulez l'un des deux.
+
+Un achat annulé ne compte pas : sa facture peut être importée de nouveau.
+
 ## Saisie à la main
 
 Remplissez le formulaire : le fournisseur (choisissez-le ou tapez un nouveau nom), le numéro et les dates de la facture, le total et, si vous facturez la TVA, son montant et la nature de l'achat, bien ou service.
@@ -46,7 +63,7 @@ Gardez le PDF ou la photo de la facture avec l'achat :
 - **pendant la saisie** : choisissez le fichier dans `Facture du fournisseur`, en bas du formulaire, puis enregistrez ;
 - **plus tard**, même si l'achat est déjà payé : ouvrez l'achat, choisissez le fichier sous `Joindre la facture du fournisseur`, puis cliquez sur `Joindre`.
 
-Le fichier est un PDF ou une image de 10 Mo au plus, un seul par achat. `Voir la facture du fournisseur` l'ouvre. Pour en changer, choisissez un autre fichier et cliquez sur `Remplacer` : l'ancien est supprimé. Il fait partie de l'export de votre entreprise.
+Le fichier est un PDF ou une image de 10 Mo au plus, un seul par achat. `Voir la facture du fournisseur` l'ouvre. Pour en changer, ouvrez `Remplacer le fichier joint`, choisissez un autre fichier et cliquez sur `Remplacer` : l'ancien est supprimé. Il fait partie de l'export de votre entreprise.
 
 Une facture reçue par la plateforme de facturation électronique a déjà son fichier d'origine, qui ne se remplace pas.
 

@@ -15,7 +15,9 @@ namespace Augias\BillBundle\Action;
 
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Entity\BillPayment;
+use Augias\BillBundle\Enum\BillStatus;
 use Augias\BillBundle\Form\Type\BillPaymentType;
+use Augias\BillBundle\Repository\BillRepository;
 use Money\Currency;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -25,11 +27,12 @@ final readonly class View
     public function __construct(
         private FormFactoryInterface $formFactory,
         private CreditUse $creditUse,
+        private BillRepository $bills,
     ) {
     }
 
     /**
-     * @return array{bill: Bill, payment_form: \Symfony\Component\Form\FormView, credit_form: ?\Symfony\Component\Form\FormView}
+     * @return array{bill: Bill, twin: ?Bill, payment_form: \Symfony\Component\Form\FormView, credit_form: ?\Symfony\Component\Form\FormView}
      */
     #[Template('@AugiasBill/Default/view.html.twig')]
     public function __invoke(Bill $bill): array
@@ -41,6 +44,8 @@ final readonly class View
 
         return [
             'bill' => $bill,
+            // Entered twice: said, not refused, a supplier may reuse a number.
+            'twin' => $bill->getStatus() === BillStatus::Cancelled ? null : $this->bills->findTwin($bill),
             'payment_form' => $paymentForm->createView(),
             // A credit note with something left to use: set it against a purchase, or record its refund.
             'credit_form' => $bill->isCreditNote() && ! $bill->getBalance()->isZero() ? $this->creditUse->form($bill)->createView() : null,

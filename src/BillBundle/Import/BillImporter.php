@@ -17,6 +17,7 @@ use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Enum\BillKind;
 use Augias\BillBundle\Enum\BillStatus;
 use Augias\BillBundle\Manager\SupplierResolver;
+use Augias\BillBundle\Repository\BillRepository;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Storage\DocumentStorage;
 use Augias\MoneyBundle\Currency\CurrencyScale;
@@ -39,6 +40,9 @@ use function str_starts_with;
  * documents on the attachments volume — not inside the application's own
  * directory, which a container redeploy replaces.
  *
+ * An invoice recorded already gives that purchase, not a second one: it only
+ * gets the file, if it had none.
+ *
  * @see \Augias\BillBundle\Tests\Import\FacturXImportTest
  */
 final readonly class BillImporter
@@ -47,10 +51,12 @@ final readonly class BillImporter
         private FacturXReader $reader,
         private PdfInvoiceReader $pdfReader,
         private SupplierResolver $suppliers,
+        private SupplierDetails $supplierDetails,
         private EntityManagerInterface $entityManager,
         private SystemConfig $systemConfig,
         private SupportedCurrencies $currencies,
         private DocumentStorage $storage,
+        private BillRepository $bills,
         private CurrencyScale $scale = new CurrencyScale(),
     ) {
     }
@@ -68,7 +74,7 @@ final readonly class BillImporter
      *
      * @throws UnreadableInvoice
      */
-    public function import(Company $company, string $content, ?SupplierInvoice $invoice = null): Bill
+    public function import(Company $company, string $content, ?SupplierInvoice $invoice = null): ImportedBill
     {
         $invoice ??= $this->read($company, $content);
 
@@ -79,6 +85,7 @@ final readonly class BillImporter
         $currency = new Currency($invoice->currency);
 
         $supplier = $this->suppliers->resolve($company, $invoice->sellerName, $invoice->sellerIdentifier);
+        $this->supplierDetails->complete($supplier, $invoice);
 
         $bill = new Bill();
         $bill->setCompany($company)
@@ -90,13 +97,27 @@ final readonly class BillImporter
             ->setCurrencyCode($invoice->currency)
             ->setTotalAmount($this->minor($invoice->total, $currency));
 
-        // A credit note: tied to the purchase it corrects, set against it once
-        // the draft is confirmed (ApplyCreditNoteOnConfirmListener).
         if ($invoice->isCreditNote()) {
             $bill->setKind(BillKind::CreditNote);
+        }
 
+        $recorded = $this->bills->findTwin($bill);
+
+        if ($recorded instanceof Bill) {
+            if (! $recorded->hasDocument()) {
+                $this->keepFile($recorded, $company, $content);
+            }
+
+            $this->entityManager->flush();
+
+            return new ImportedBill($recorded, alreadyRecorded: true);
+        }
+
+        // A credit note: tied to the purchase it corrects, set against it once
+        // the draft is confirmed (ApplyCreditNoteOnConfirmListener).
+        if ($bill->isCreditNote()) {
             $credited = null !== $invoice->precedingNumber
-                ? $this->entityManager->getRepository(Bill::class)->findOneBy(['supplier' => $supplier, 'billNumber' => $invoice->precedingNumber, 'kind' => BillKind::Invoice])
+                ? $this->bills->findOneBy(['supplier' => $supplier, 'billNumber' => $invoice->precedingNumber, 'kind' => BillKind::Invoice])
                 : null;
             $bill->setCreditedBill($credited instanceof Bill ? $credited : null);
         }
@@ -105,16 +126,20 @@ final readonly class BillImporter
             $bill->setTaxAmount($this->minor($invoice->tax, $currency));
         }
 
-        $pdf = str_starts_with($content, '%PDF');
-        $stored = $pdf
-            ? $this->storage->storeContent($content, 'application/pdf', 'pdf', 'invoice.pdf', $company)
-            : $this->storage->storeContent($content, 'application/xml', 'xml', 'invoice.xml', $company);
-        $bill->setDocumentPath($stored->storagePath)->setDocumentMimeType($stored->mimeType);
+        $this->keepFile($bill, $company, $content);
 
         $this->entityManager->persist($bill);
         $this->entityManager->flush();
 
-        return $bill;
+        return new ImportedBill($bill);
+    }
+
+    private function keepFile(Bill $bill, Company $company, string $content): void
+    {
+        $stored = str_starts_with($content, '%PDF')
+            ? $this->storage->storeContent($content, 'application/pdf', 'pdf', 'invoice.pdf', $company)
+            : $this->storage->storeContent($content, 'application/xml', 'xml', 'invoice.xml', $company);
+        $bill->setDocumentPath($stored->storagePath)->setDocumentMimeType($stored->mimeType);
     }
 
     private function minor(BigDecimal $amount, Currency $currency): BigInteger
