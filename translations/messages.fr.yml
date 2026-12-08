@@ -3189,6 +3189,7 @@ onboarding:
             bic: BIC
             iban: IBAN
             logo: Logo
+        logo_saved: 'Votre logo est enregistré, inutile de le choisir à nouveau.'
         title: 'Vos documents'
     einvoicing:
         description: 'Recevez et envoyez vos factures électroniques, obligatoires pour les entreprises.'

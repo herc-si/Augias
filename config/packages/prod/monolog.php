@@ -31,6 +31,15 @@ return App::config([
                 'level' => 'debug',
                 'formatter' => 'monolog.formatter.json',
             ],
+            // The fields refused while setting an account up: no error, so the
+            // main handler would drop them.
+            'onboarding' => [
+                'type' => 'stream',
+                'path' => 'php://stderr',
+                'level' => 'notice',
+                'formatter' => 'monolog.formatter.json',
+                'channels' => ['onboarding'],
+            ],
             // Errors into the journal the operator console reads (error_records):
             // what an error-tracking service would receive, kept on this server.
             'error_journal' => [

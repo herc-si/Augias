@@ -14,6 +14,9 @@
 
     {{ form_start(form) }}
         {{ form_row(form.logo) }}
+        {% if logoSaved %}
+            <p class="text-success small mt-n2 mb-3">{{ ux_icon('tabler:check', {width: 16, height: 16}) }} {{ 'onboarding.documents.logo_saved'|trans }}</p>
+        {% endif %}
         {{ form_row(form.bankName) }}
         {{ form_row(form.iban) }}
         {{ form_row(form.bic) }}
