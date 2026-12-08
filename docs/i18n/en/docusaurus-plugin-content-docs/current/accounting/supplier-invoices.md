@@ -50,13 +50,19 @@ The record of a supplier who is also your client is not changed.
 
 If you import an invoice that is already recorded, Augias does not create a second purchase: it opens the existing one. An invoice is recognised by its supplier, its number and its date. Augias attaches the file if the purchase had none and completes the supplier's record; the purchase's amounts do not change.
 
-When you type an invoice in, the purchase is saved, and its page warns you that another one has the same number, with a link to it. If it is the same invoice, delete or cancel one of the two.
+When you type an invoice in, the purchase is saved, and its page warns you that another one has the same number, with a link to it. If it is the same invoice, delete one of the two if it is a draft, otherwise cancel it.
 
 A cancelled purchase does not count: its invoice can be imported again.
 
 ## Typed in
 
 Fill in the form: the supplier (pick one or type a new name), the invoice number and dates, the total and, if you charge VAT, the VAT amount and whether it is goods or services.
+
+## Deleting or cancelling a purchase
+
+A draft purchase can be deleted: open it, click `Delete` and confirm. Its attached file is deleted with it.
+
+A confirmed purchase is not deleted but cancelled, with `Cancel`, and stays in the list. Back to draft, it still cannot be deleted if it has a payment, a credit note or an entry in your books. An invoice received through the e-invoicing platform is refused to the supplier instead.
 
 ## Attaching the supplier's invoice
 

@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Augias\BillBundle\Action;
 
 use Augias\BillBundle\Entity\Bill;
-use Augias\BillBundle\Repository\BillRepository;
+use Augias\BillBundle\Manager\BillDeletion;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,7 +27,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final readonly class Delete
 {
     public function __construct(
-        private BillRepository $billRepository,
+        private BillDeletion $deletion,
         private TranslatorInterface $translator,
         private CsrfTokenManagerInterface $csrfTokenManager,
         private RouterInterface $router,
@@ -44,7 +44,11 @@ final readonly class Delete
             return new RedirectResponse($this->router->generate('_bills_view', ['id' => $bill->getId()]));
         }
 
-        $this->billRepository->delete($bill);
+        if (! $this->deletion->delete($bill)) {
+            $session->getFlashBag()->add('danger', $this->translator->trans('bill.delete.refused'));
+
+            return new RedirectResponse($this->router->generate('_bills_view', ['id' => $bill->getId()]));
+        }
 
         $session->getFlashBag()->add('success', $this->translator->trans('bill.delete_success'));
 

@@ -15,6 +15,7 @@ namespace Augias\McpBundle\Mcp\Tool;
 
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Enum\BillStatus;
+use Augias\BillBundle\Manager\BillDeletion;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Entity\Category;
 use Augias\CoreBundle\Enum\CategoryUsage;
@@ -55,6 +56,7 @@ final readonly class DocumentEditTools
         private CategoryRepository $categoryRepository,
         private SystemConfig $systemConfig,
         private McpScopeGuard $scopeGuard,
+        private BillDeletion $billDeletion,
     ) {
     }
 
@@ -291,12 +293,20 @@ final readonly class DocumentEditTools
             $document instanceof Invoice => \in_array($document->getStatus(), [InvoiceStatus::New, InvoiceStatus::Draft], true),
             $document instanceof Quote => \in_array($document->getStatus(), [QuoteStatus::New, QuoteStatus::Draft], true),
             $document instanceof CreditNote => $document->getStatus() === CreditNoteStatus::Draft,
-            $document instanceof Bill => $document->getStatus() === BillStatus::Draft,
+            $document instanceof Bill => $this->billDeletion->isPossible($document),
             $document instanceof RecurringInvoice => true,
         };
 
         if (! $draft) {
-            throw new ToolCallException('Only a draft can be deleted: this document has been issued and is kept. Cancel it instead.');
+            throw new ToolCallException($document instanceof Bill
+                ? 'Only a draft purchase with no payment, credit note or ledger entry, and not received electronically, can be deleted. Cancel it instead, or refuse it with respond_to_received_invoice if it was received electronically.'
+                : 'Only a draft can be deleted: this document has been issued and is kept. Cancel it instead.');
+        }
+
+        if ($document instanceof Bill) {
+            $this->billDeletion->delete($document);
+
+            return ['deleted' => true, 'kind' => $kind, 'id' => $id];
         }
 
         try {

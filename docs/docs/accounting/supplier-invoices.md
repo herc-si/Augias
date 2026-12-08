@@ -50,13 +50,19 @@ La fiche d'un fournisseur qui est aussi votre client n'est pas modifiée.
 
 Si vous importez une facture déjà enregistrée, Augias ne crée pas de second achat : il ouvre celui qui existe. Une facture est reconnue à son fournisseur, son numéro et sa date. Augias joint le fichier si l'achat n'en avait pas et complète la fiche du fournisseur ; les montants de l'achat ne changent pas.
 
-À la saisie à la main, l'achat est enregistré, et sa page vous avertit qu'un autre porte le même numéro, avec un lien pour le voir. Si c'est la même facture, supprimez ou annulez l'un des deux.
+À la saisie à la main, l'achat est enregistré, et sa page vous avertit qu'un autre porte le même numéro, avec un lien pour le voir. Si c'est la même facture, supprimez l'un des deux s'il est en brouillon, sinon annulez-le.
 
 Un achat annulé ne compte pas : sa facture peut être importée de nouveau.
 
 ## Saisie à la main
 
 Remplissez le formulaire : le fournisseur (choisissez-le ou tapez un nouveau nom), le numéro et les dates de la facture, le total et, si vous facturez la TVA, son montant et la nature de l'achat, bien ou service.
+
+## Supprimer ou annuler un achat
+
+Un achat en brouillon se supprime : ouvrez-le, cliquez sur `Supprimer` et confirmez. Son fichier joint est supprimé avec lui.
+
+Un achat validé ne se supprime pas, il s'annule avec `Annuler` et reste dans la liste. Remis en brouillon, il ne peut pas non plus être supprimé s'il a un paiement, un avoir ou une écriture dans vos livres. Une facture reçue par la plateforme de facturation électronique se refuse auprès du fournisseur.
 
 ## Joindre la facture du fournisseur
 

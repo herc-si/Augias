@@ -134,12 +134,6 @@ class BillRepository extends EntityRepository
             ->getResult();
     }
 
-    public function delete(Bill $bill): void
-    {
-        $this->getEntityManager()->remove($bill);
-        $this->getEntityManager()->flush();
-    }
-
     /**
      * Bills still owed, oldest due date first.
      *
