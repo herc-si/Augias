@@ -23,7 +23,7 @@
 {# Electronic invoicing is seen from every tab when it needs the company: off although
  # receiving is required, or on with something still missing. #}
 {% set einvoicingSetting = appSettings.invoice.electronic_invoicing_enabled ?? null %}
-{% set einvoicingAttention = einvoicingSetting is not null and ((einvoicingSetting ? not einvoicing_readiness().ready : reform_reached('receive')) or ereporting_reminder() is not null) %}
+{% set einvoicingAttention = einvoicingSetting is not null and ((einvoicingSetting ? not einvoicing_readiness().ready : reform_reached('receive')) or ereporting_reminders() is not empty) %}
 
 <div class="settings-page"{{ attributes }}>
     {# Tabs Navigation #}
@@ -303,18 +303,21 @@
                         </div>
                         <div class="card-body">
                             <p class="mb-4">{{ 'settings.page.einvoicing.intro'|trans }}</p>
-                            {% if form.ereporting_since is defined %}
-                                {# Apart from the switch above, which is about invoices to businesses. #}
-                                {% set reportingSince = ereporting_since() %}
-                                <div class="border rounded p-3 mb-4" id="ereporting-switch">
-                                    {{ form_widget(form.ereporting_since, {label: 'einvoicing.ereporting.switch.label'|trans, label_attr: {class: 'checkbox-switch'}, attr: {'aria-describedby': 'ereporting-switch-help'}}) }}
-                                    <div class="text-muted small mt-1" id="ereporting-switch-help">
-                                        {{ 'einvoicing.ereporting.switch.help'|trans }}
-                                        {{ (reform_reached('report_small') ? 'einvoicing.ereporting.switch.required' : 'einvoicing.ereporting.switch.optional')|trans({'%date%': reform_date('report_small')|format_date('long')}) }}
+                            {# Apart from the switch above, which is about invoices to businesses in France. #}
+                            {% for switch in [
+                                {field: 'ereporting_since', sales: 'private', id: 'ereporting-switch', key: 'einvoicing.ereporting.switch'},
+                                {field: 'ereporting_abroad_since', sales: 'abroad', id: 'ereporting-switch-abroad', key: 'einvoicing.ereporting.switch_abroad'},
+                            ]|filter(switch => form[switch.field] is defined) %}
+                                {% set reportingSince = ereporting_since(switch.sales) %}
+                                <div class="border rounded p-3 mb-4" id="{{ switch.id }}">
+                                    {{ form_widget(form[switch.field], {label: (switch.key ~ '.label')|trans, label_attr: {class: 'checkbox-switch'}, attr: {'aria-describedby': switch.id ~ '-help'}}) }}
+                                    <div class="text-muted small mt-1" id="{{ switch.id }}-help">
+                                        {{ (switch.key ~ '.help')|trans }}
+                                        {{ (switch.key ~ (reform_reached('report_small') ? '.required' : '.optional'))|trans({'%date%': reform_date('report_small')|format_date('long')}) }}
                                         {% if reportingSince %}{{ 'einvoicing.ereporting.switch.since'|trans({'%date%': reportingSince|format_date('long')}) }}{% endif %}
                                     </div>
                                 </div>
-                            {% endif %}
+                            {% endfor %}
                             <div class="row g-4">
                                 <div class="col-lg-6">
                                     <h4 class="subheader text-muted mb-3">{{ 'settings.page.einvoicing.calendar.title'|trans }}</h4>

@@ -240,6 +240,53 @@ final readonly class SuperPdpClient
     }
 
     /**
+     * Files one invoice or credit note to a business abroad for e-reporting.
+     *
+     * @param array<string, mixed> $invoice
+     *
+     * @return array<string, mixed>
+     *
+     * @throws SuperPdpApiException
+     */
+    public function createB2bIntInvoice(string $accessToken, array $invoice): array
+    {
+        return $this->request('POST', '/v1.beta/b2bint_invoices', [
+            'auth_bearer' => $accessToken,
+            'json' => ['data' => [$invoice]],
+        ]);
+    }
+
+    /**
+     * The invoices to businesses abroad filed last, newest first.
+     *
+     * @return array<string, mixed> `data` (list) and `has_more`
+     *
+     * @throws SuperPdpApiException
+     */
+    public function listB2bIntInvoices(string $accessToken): array
+    {
+        return $this->request('GET', '/v1.beta/b2bint_invoices', [
+            'auth_bearer' => $accessToken,
+            'query' => ['order' => 'desc', 'limit' => 1000],
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $payment
+     *
+     * @return array<string, mixed>
+     *
+     * @throws SuperPdpApiException
+     */
+    public function createB2bIntPayment(string $accessToken, array $payment): array
+    {
+        return $this->request('POST', '/v1.beta/b2bint_payments', [
+            'auth_bearer' => $accessToken,
+            'json' => ['data' => [$payment]],
+        ]);
+    }
+
+    /**
      * The e-reporting declarations SUPER PDP built from what it was given and
      * sent to the tax administration, as the seller, oldest first.
      *

@@ -15,6 +15,7 @@ namespace Augias\ElectronicInvoicingBundle\Reform;
 
 use Augias\CoreBundle\Entity\Company;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
+use Augias\ElectronicInvoicingBundle\Enum\ReportedSales;
 use Augias\SettingsBundle\SystemConfig;
 use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
@@ -22,8 +23,8 @@ use function max;
 use function trim;
 
 /**
- * Whether a company reports its sales to private individuals, and from which
- * day. Its own choice until the law requires it: connecting a platform to
+ * Whether a company reports its sales to private individuals, or to
+ * businesses abroad, and from which day. Its own choice until the law requires it: connecting a platform to
  * receive invoices is not asking for one's sales to be declared.
  *
  * The setting holds the day it was switched on rather than a yes: sales made
@@ -31,7 +32,7 @@ use function trim;
  *
  * @see \Augias\ElectronicInvoicingBundle\Tests\Manager\ElectronicReportManagerTest
  */
-final readonly class PrivateSalesReporting
+final readonly class SalesReporting
 {
     public function __construct(
         private SystemConfig $systemConfig,
@@ -40,18 +41,18 @@ final readonly class PrivateSalesReporting
     }
 
     /** The day it was switched on, null while it is off. */
-    public function switchedOnSince(?Company $company = null): ?DateTimeImmutable
+    public function switchedOnSince(ReportedSales $sales, ?Company $company = null): ?DateTimeImmutable
     {
-        return self::day($this->systemConfig->get(SystemConfig::EREPORTING_SINCE_CONFIG_PATH, $company));
+        return self::day($this->systemConfig->get($sales->settingPath(), $company));
     }
 
     /**
      * The first day reported through $setting: the platform cannot have
      * received anything before it was connected.
      */
-    public function startsOn(Company $company, ElectronicInvoiceProviderSetting $setting): ?DateTimeImmutable
+    public function startsOn(ReportedSales $sales, Company $company, ElectronicInvoiceProviderSetting $setting): ?DateTimeImmutable
     {
-        $since = $this->switchedOnSince($company);
+        $since = $this->switchedOnSince($sales, $company);
 
         if (! $since instanceof DateTimeImmutable) {
             return null;
@@ -61,13 +62,13 @@ final readonly class PrivateSalesReporting
     }
 
     /** For the selected company. Switching on again what is on keeps its day. */
-    public function switch(bool $on): void
+    public function switch(ReportedSales $sales, bool $on): void
     {
-        if ($on === $this->switchedOnSince() instanceof DateTimeImmutable) {
+        if ($on === $this->switchedOnSince($sales) instanceof DateTimeImmutable) {
             return;
         }
 
-        $this->systemConfig->set(SystemConfig::EREPORTING_SINCE_CONFIG_PATH, $on ? $this->clock->now()->format('Y-m-d') : null);
+        $this->systemConfig->set($sales->settingPath(), $on ? $this->clock->now()->format('Y-m-d') : null);
     }
 
     private static function day(?string $value): ?DateTimeImmutable

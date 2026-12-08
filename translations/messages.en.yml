@@ -1913,34 +1913,50 @@ einvoicing:
             optional: 'Optional for a small or micro business until %date%, required from that date.'
             required: 'Required since %date% if you sell to private individuals.'
             since: 'On since %date%.'
+        switch_abroad:
+            label: 'Report my sales to businesses abroad (e-reporting)'
+            help: 'Augias passes each invoice and credit note to a business established outside France on to your platform, which reports it to the tax administration. Only sales made from the day you switch this on are reported.'
+            optional: 'Optional for a small or micro business until %date%, required from that date.'
+            required: 'Required since %date% if you sell to businesses abroad.'
+        abroad:
+            missing_siren: 'your company''s SIREN is missing, fill it in in the settings'
+            missing_client_vat_number: 'the client''s EU VAT number is missing, fill it in on the client''s page'
+            vat_not_in_euros: 'VAT has to be reported in euros, and this invoice is in another currency'
         off:
-            title: 'Your sales to private individuals are not reported'
+            title: 'Your sales to private individuals and abroad are not reported'
             text: 'For a small or micro business, the date it becomes required is %date%. You can switch reporting on now.'
             action: 'Switch on'
         reminder:
-            soon:
-                title: 'Reporting your sales to private individuals will be required on %date%'
-            overdue:
-                title: 'Reporting your sales to private individuals has been required since %date%'
-            switch: 'It is not switched on: your sales to private individuals are not passed on to the tax administration.'
+            private:
+                soon:
+                    title: 'Reporting your sales to private individuals will be required on %date%'
+                overdue:
+                    title: 'Reporting your sales to private individuals has been required since %date%'
+                switch: 'It is not switched on: your sales to private individuals are not passed on to the tax administration.'
+            abroad:
+                soon:
+                    title: 'Reporting your sales to businesses abroad will be required on %date%'
+                overdue:
+                    title: 'Reporting your sales to businesses abroad has been required since %date%'
+                switch: 'It is not switched on: your sales to businesses abroad are not passed on to the tax administration.'
             platform: 'It is switched on, but no electronic invoicing platform is in use: nothing is passed on to the tax administration.'
             activate: 'Switch reporting on'
             connect: 'Connect a platform'
         title: E-reporting
-        intro: 'Sales to private individuals do not go through electronic invoicing: Augias reports them to your platform, which aggregates them and sends them to the tax administration on the schedule of your VAT regime.'
+        intro: 'Sales to private individuals and to businesses abroad do not go through electronic invoicing: Augias reports them to your platform, which sends them to the tax administration on the schedule of your VAT regime.'
         period: 'from %start% to %end%'
         declaration:
             period: '%kind% from %start% to %end%'
         not_connected:
             title: 'No platform connected'
-            description: 'E-reporting goes through your electronic invoicing platform. Connect one so your sales to private individuals are reported.'
+            description: 'E-reporting goes through your electronic invoicing platform. Connect one so your sales to private individuals and abroad are reported.'
             action: 'Choose a platform'
         current:
             title: 'Current period'
             subtitle: 'What the platform will send at the next deadline, from what Augias has reported so far.'
             empty: 'Nothing to report for the current period.'
             unreachable: 'The platform could not be reached:'
-            invoices: '%count% invoice(s) reported one by one (sales to businesses outside the electronic invoicing network).'
+            invoices: '%count% invoice(s) or credit note(s) reported one by one (sales to businesses abroad or outside the electronic invoicing network).'
         declarations:
             title: 'Declarations sent'
             subtitle: 'What the platform sent the tax administration, and what it said. Updated every hour.'
@@ -1990,7 +2006,9 @@ einvoicing:
             what: Report
             document: Document
         invoice:
-            off: 'Not reported: the reporting of your sales to private individuals is not switched on.'
+            off:
+                private: 'Not reported: the reporting of your sales to private individuals is not switched on.'
+                abroad: 'Not reported: the reporting of your sales to businesses abroad is not switched on.'
             before: 'Not reported: this document is older than the start of your reporting.'
             title: E-reporting
             done: 'Reported on %date%'
@@ -4634,7 +4652,7 @@ settings:
                 receive: 'Receiving required of every business'
                 issue_large: 'Issuing and e-reporting required of large and mid-sized companies'
                 issue_small: 'Issuing required of SMEs and micro-businesses'
-                report_small: 'Reporting sales to private individuals (e-reporting) required of SMEs and micro-businesses'
+                report_small: 'Reporting sales to private individuals and to businesses abroad (e-reporting) required of SMEs and micro-businesses'
             checklist:
                 title: Requirements
                 done: 'Filled in'

@@ -27,11 +27,12 @@ use Augias\ElectronicInvoicingBundle\Enum\ElectronicInvoicingProblem;
 use Augias\ElectronicInvoicingBundle\Enum\ReceiptResponse;
 use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoicingAlerts;
 use Augias\ElectronicInvoicingBundle\Manager\ElectronicReportManager;
+use Augias\ElectronicInvoicingBundle\Manager\ForeignSaleBuilder;
 use Augias\ElectronicInvoicingBundle\Manager\ReportDataBuilder;
 use Augias\ElectronicInvoicingBundle\Notification\ElectronicInvoicingProblemNotification;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicInvoiceProviderRegistry;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdp\SuperPdpClient;
-use Augias\ElectronicInvoicingBundle\Reform\PrivateSalesReporting;
+use Augias\ElectronicInvoicingBundle\Reform\SalesReporting;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicInvoiceProviderSettingRepository;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicReportRepository;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
@@ -238,7 +239,8 @@ final class ElectronicReportManagerTest extends KernelTestCase
             self::getContainer()->get('doctrine.orm.entity_manager'),
             new ElectronicInvoicingAlerts($notifications, new NullLogger()),
             new MockClock(),
-            self::getContainer()->get(PrivateSalesReporting::class),
+            self::getContainer()->get(SalesReporting::class),
+            self::getContainer()->get(ForeignSaleBuilder::class),
         );
 
         self::assertSame(['reported' => 0, 'failed' => 1], $manager->reportPending($this->company));

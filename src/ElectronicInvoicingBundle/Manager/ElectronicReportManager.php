@@ -20,12 +20,13 @@ use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicReport;
 use Augias\ElectronicInvoicingBundle\Enum\ElectronicInvoicingProblem;
 use Augias\ElectronicInvoicingBundle\Enum\ReceiptResponse;
+use Augias\ElectronicInvoicingBundle\Enum\ReportedSales;
 use Augias\ElectronicInvoicingBundle\Enum\ReportKind;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicBuyerDirectoryInterface;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicInvoiceProviderRegistry;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicReporterInterface;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdpProvider;
-use Augias\ElectronicInvoicingBundle\Reform\PrivateSalesReporting;
+use Augias\ElectronicInvoicingBundle\Reform\SalesReporting;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicInvoiceProviderSettingRepository;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicReportRepository;
 use Augias\InvoiceBundle\Entity\CreditNote;
@@ -58,8 +59,9 @@ use function trim;
  *
  * From the day the platform was set up, never before: e-reporting starts
  * when the company does it, and history is not the platform's to receive.
- * Sales to private individuals only once the company switched their
- * reporting on ({@see PrivateSalesReporting}), and from that day.
+ * Sales to private individuals, and to businesses abroad, only once the
+ * company switched their reporting on ({@see SalesReporting}), each from its
+ * own day.
  * Each invoice and each payment is reported once; one that failed is tried
  * again the next time round. The platform aggregates and passes the data on
  * on its own schedule, so an hour's delay costs nothing.
@@ -82,7 +84,8 @@ final readonly class ElectronicReportManager
         private EntityManagerInterface $entityManager,
         private ElectronicInvoicingAlerts $alerts,
         private ClockInterface $clock,
-        private PrivateSalesReporting $privateSales,
+        private SalesReporting $salesReporting,
+        private ForeignSaleBuilder $foreignSales,
     ) {
     }
 
@@ -101,10 +104,16 @@ final readonly class ElectronicReportManager
         $since = $setting->getCreated() ?? new DateTimeImmutable('today');
         $stats = ['reported' => 0, 'failed' => 0];
 
-        $from = $this->privateSales->startsOn($company, $setting);
+        $from = $this->salesReporting->startsOn(ReportedSales::PrivateIndividuals, $company, $setting);
 
         if ($from instanceof DateTimeImmutable) {
             $this->reportPrivateSales($company, $setting, $reporter, $from, $stats);
+        }
+
+        $from = $this->salesReporting->startsOn(ReportedSales::BusinessesAbroad, $company, $setting);
+
+        if ($from instanceof DateTimeImmutable) {
+            $this->reportSalesAbroad($company, $setting, $reporter, $from, $stats);
         }
 
         foreach ($this->paymentsOnSentInvoices($company, $since, $setting->getProvider()) as [$payment, $invoiceReference]) {
@@ -144,7 +153,7 @@ final readonly class ElectronicReportManager
      */
     private function reportPrivateSales(Company $company, ElectronicInvoiceProviderSetting $setting, ElectronicReporterInterface $reporter, DateTimeImmutable $from, array &$stats): void
     {
-        foreach ($this->invoicesToReport($company, $from) as $invoice) {
+        foreach ($this->invoicesToReport($company, $from, $this->builder->isPrivateIndividual(...)) as $invoice) {
             $transactions = $this->builder->transactions($invoice);
 
             if ([] === $transactions) {
@@ -154,7 +163,7 @@ final readonly class ElectronicReportManager
             $this->file($company, $setting, ReportKind::Transaction, $invoice->getId(), $stats, static fn (): array => $reporter->reportTransactions($setting->getSettings(), $transactions), $invoice);
         }
 
-        foreach ($this->paymentsToReport($company, $from) as $payment) {
+        foreach ($this->paymentsToReport($company, $from, $this->builder->isPrivateIndividual(...)) as $payment) {
             $data = $this->builder->payment($payment);
 
             if (null === $data) {
@@ -164,7 +173,7 @@ final readonly class ElectronicReportManager
             $this->file($company, $setting, ReportKind::Payment, $payment->getId(), $stats, static fn (): array => $reporter->reportPayments($setting->getSettings(), [$data]), $payment->getInvoice());
         }
 
-        foreach ($this->creditNotesToReport($company, $from) as $creditNote) {
+        foreach ($this->creditNotesToReport($company, $from, $this->builder->isPrivateIndividual(...)) as $creditNote) {
             $transactions = $this->builder->transactions($creditNote);
 
             if ([] === $transactions) {
@@ -174,7 +183,7 @@ final readonly class ElectronicReportManager
             $this->file($company, $setting, ReportKind::CreditNote, $creditNote->getId(), $stats, static fn (): array => $reporter->reportTransactions($setting->getSettings(), $transactions));
         }
 
-        foreach ($this->refundsToReport($company, $from) as $allocation) {
+        foreach ($this->refundsToReport($company, $from, $this->builder->isPrivateIndividual(...)) as $allocation) {
             $data = $this->builder->refund($allocation);
 
             if (null === $data) {
@@ -183,6 +192,82 @@ final readonly class ElectronicReportManager
 
             $this->file($company, $setting, ReportKind::Refund, $allocation->getId(), $stats, static fn (): array => $reporter->reportPayments($setting->getSettings(), [$data]));
         }
+    }
+
+    /**
+     * The same for sales to businesses abroad, document by document. One that
+     * lacks something — the client's VAT number — is a failure the company is
+     * told about, and goes out once it is filled in.
+     *
+     * @param array{reported: int, failed: int} $stats
+     */
+    private function reportSalesAbroad(Company $company, ElectronicInvoiceProviderSetting $setting, ElectronicReporterInterface $reporter, DateTimeImmutable $from, array &$stats): void
+    {
+        $abroad = $this->foreignSales->isBusinessAbroad(...);
+
+        foreach ($this->invoicesToReport($company, $from, $abroad) as $invoice) {
+            $this->fileAbroad($company, $setting, $reporter, ReportKind::Transaction, $invoice, $stats);
+        }
+
+        foreach ($this->creditNotesToReport($company, $from, $abroad) as $creditNote) {
+            $this->fileAbroad($company, $setting, $reporter, ReportKind::CreditNote, $creditNote, $stats);
+        }
+
+        foreach ($this->paymentsToReport($company, $from, $abroad) as $payment) {
+            $invoice = $payment->getInvoice();
+            $data = $this->foreignSales->payment($payment);
+
+            // A payment names its invoice: one never reported means nothing.
+            if (null === $data || ! $invoice instanceof Invoice || ! $this->isReported($company, ReportKind::Transaction, $invoice->getId())) {
+                continue;
+            }
+
+            $this->file($company, $setting, ReportKind::Payment, $payment->getId(), $stats, fn (): array => $reporter->reportForeignPayment($setting->getSettings(), $this->foreignSales->number($invoice), $this->foreignSales->date($invoice), $data), $invoice);
+        }
+
+        foreach ($this->refundsToReport($company, $from, $abroad) as $allocation) {
+            $creditNote = $allocation->getCreditNote();
+            $data = $this->foreignSales->refund($allocation);
+
+            if (null === $data || ! $this->isReported($company, ReportKind::CreditNote, $creditNote->getId())) {
+                continue;
+            }
+
+            $this->file($company, $setting, ReportKind::Refund, $allocation->getId(), $stats, fn (): array => $reporter->reportForeignPayment($setting->getSettings(), $this->foreignSales->number($creditNote), $this->foreignSales->date($creditNote), $data));
+        }
+    }
+
+    /**
+     * @param array{reported: int, failed: int} $stats
+     */
+    private function fileAbroad(Company $company, ElectronicInvoiceProviderSetting $setting, ElectronicReporterInterface $reporter, ReportKind $kind, Invoice | CreditNote $document, array &$stats): void
+    {
+        // Sent electronically while the client had a SIREN: the platform has it.
+        foreach ($document->getElectronicInvoiceSubmissions() as $submission) {
+            if ($submission->isSuccess()) {
+                return;
+            }
+        }
+
+        try {
+            $data = $this->foreignSales->invoice($document);
+            $send = static fn (): array => null === $data ? [] : $reporter->reportForeignInvoice($setting->getSettings(), $data);
+        } catch (ForeignSaleException $e) {
+            $data = $e;
+            $send = static fn (): array => throw $e;
+        }
+
+        if (null !== $data) {
+            $this->file($company, $setting, $kind, $document->getId(), $stats, $send, $document instanceof Invoice ? $document : null);
+        }
+    }
+
+    private function isReported(Company $company, ReportKind $kind, ?Ulid $sourceId): bool
+    {
+        // Filed a moment ago, in this same run: not in the database yet.
+        $this->entityManager->flush();
+
+        return $sourceId instanceof Ulid && true === $this->reports->findForSource($company->getId(), $kind, $sourceId)?->isSuccess();
     }
 
     /**
@@ -240,12 +325,14 @@ final readonly class ElectronicReportManager
     }
 
     /**
-     * Issued invoices to private individuals, dated from the day reporting
+     * Issued invoices to the clients concerned, dated from the day reporting
      * started.
+     *
+     * @param callable(?Client): bool $concerns
      *
      * @return iterable<Invoice>
      */
-    private function invoicesToReport(Company $company, DateTimeImmutable $since): iterable
+    private function invoicesToReport(Company $company, DateTimeImmutable $since, callable $concerns): iterable
     {
         /** @var list<Invoice> $invoices */
         $invoices = $this->entityManager->getRepository(Invoice::class)->createQueryBuilder('i')
@@ -259,19 +346,21 @@ final readonly class ElectronicReportManager
             ->getResult();
 
         foreach ($invoices as $invoice) {
-            if ($this->builder->isPrivateIndividual($invoice->getClient())) {
+            if ($concerns($invoice->getClient())) {
                 yield $invoice;
             }
         }
     }
 
     /**
-     * Credit notes issued to private individuals, dated from the day
+     * Credit notes issued to the clients concerned, dated from the day
      * reporting started — a draft has been handed to no one.
+     *
+     * @param callable(?Client): bool $concerns
      *
      * @return iterable<CreditNote>
      */
-    private function creditNotesToReport(Company $company, DateTimeImmutable $since): iterable
+    private function creditNotesToReport(Company $company, DateTimeImmutable $since, callable $concerns): iterable
     {
         /** @var list<CreditNote> $creditNotes */
         $creditNotes = $this->entityManager->getRepository(CreditNote::class)->createQueryBuilder('c')
@@ -285,18 +374,20 @@ final readonly class ElectronicReportManager
             ->getResult();
 
         foreach ($creditNotes as $creditNote) {
-            if ($this->builder->isPrivateIndividual($creditNote->getClient())) {
+            if ($concerns($creditNote->getClient())) {
                 yield $creditNote;
             }
         }
     }
 
     /**
-     * Credit notes paid back to private individuals since reporting started.
+     * Credit notes paid back to the clients concerned since reporting started.
+     *
+     * @param callable(?Client): bool $concerns
      *
      * @return iterable<CreditNoteAllocation>
      */
-    private function refundsToReport(Company $company, DateTimeImmutable $since): iterable
+    private function refundsToReport(Company $company, DateTimeImmutable $since, callable $concerns): iterable
     {
         /** @var list<CreditNoteAllocation> $allocations */
         $allocations = $this->entityManager->getRepository(CreditNoteAllocation::class)->createQueryBuilder('a')
@@ -310,21 +401,23 @@ final readonly class ElectronicReportManager
             ->getResult();
 
         foreach ($allocations as $allocation) {
-            if ($this->builder->isPrivateIndividual($allocation->getCreditNote()->getClient())) {
+            if ($concerns($allocation->getCreditNote()->getClient())) {
                 yield $allocation;
             }
         }
     }
 
     /**
-     * Money received from private individuals since reporting started.
+     * Money received from the clients concerned since reporting started.
+     *
+     * @param callable(?Client): bool $concerns
      *
      * @return iterable<Payment>
      */
-    private function paymentsToReport(Company $company, DateTimeImmutable $since): iterable
+    private function paymentsToReport(Company $company, DateTimeImmutable $since, callable $concerns): iterable
     {
         foreach ($this->paymentsSince($company, $since) as $payment) {
-            if ($this->builder->isPrivateIndividual($payment->getInvoice()?->getClient())) {
+            if ($concerns($payment->getInvoice()?->getClient())) {
                 yield $payment;
             }
         }

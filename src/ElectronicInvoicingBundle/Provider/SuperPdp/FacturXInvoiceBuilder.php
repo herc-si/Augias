@@ -77,6 +77,13 @@ use function trim;
  */
 final readonly class FacturXInvoiceBuilder
 {
+    /** The mentions every French invoice carries, by UNTDID 4451 subject. */
+    public const array LEGAL_NOTES = [
+        'PMT' => 'Indemnité forfaitaire pour frais de recouvrement en cas de retard de paiement : 40 €.',
+        'PMD' => "Taux de pénalités de retard : trois fois le taux d'intérêt légal.",
+        'AAB' => "Pas d'escompte pour paiement anticipé.",
+    ];
+
     /** The tax identifier label that holds a registered e-invoicing address. */
     private const string ELECTRONIC_ADDRESS_LABEL = TaxIdentifierType::ELECTRONIC_ADDRESS;
 
@@ -592,21 +599,9 @@ final readonly class FacturXInvoiceBuilder
      */
     private function addMandatoryFrenchNotes(ZugferdDocumentBuilder $documentBuilder): void
     {
-        $documentBuilder->addDocumentNote(
-            'Indemnité forfaitaire pour frais de recouvrement en cas de retard de paiement : 40 €.',
-            null,
-            'PMT',
-        );
-        $documentBuilder->addDocumentNote(
-            "Taux de pénalités de retard : trois fois le taux d'intérêt légal.",
-            null,
-            'PMD',
-        );
-        $documentBuilder->addDocumentNote(
-            "Pas d'escompte pour paiement anticipé.",
-            null,
-            'AAB',
-        );
+        foreach (self::LEGAL_NOTES as $subject => $note) {
+            $documentBuilder->addDocumentNote($note, null, $subject);
+        }
     }
 
     /**

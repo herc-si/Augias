@@ -13,9 +13,12 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Reform;
 
+use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Company\CompanySelectorInterface;
 use Augias\ElectronicInvoicingBundle\Enum\ReformMilestone;
+use Augias\ElectronicInvoicingBundle\Enum\ReportedSales;
 use Augias\ElectronicInvoicingBundle\Manager\ElectronicReportManager;
+use Augias\ElectronicInvoicingBundle\Manager\ForeignSaleBuilder;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicInvoiceProviderRegistry;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\TaxBundle\Form\Type\TaxIdentifierType;
@@ -25,11 +28,13 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
+use function array_any;
 use function in_array;
 use function trim;
 
 /**
- * Tells a company that its sales to private individuals are not reported:
+ * Tells a company that its sales to private individuals, or to businesses
+ * abroad, are not reported:
  * three months before the law requires it, then for as long as they are not.
  * Only a French company that has made such a sale: to the others the date
  * changes nothing.
@@ -42,42 +47,61 @@ final readonly class EReportingReminders
 
     public function __construct(
         private ReformCalendar $calendar,
-        private PrivateSalesReporting $reporting,
+        private SalesReporting $reporting,
         private ElectronicInvoiceProviderRegistry $providers,
         private TaxIdentifierRepository $taxIdentifiers,
         private CompanySelectorInterface $companySelector,
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
+        private ForeignSaleBuilder $foreignSales,
     ) {
     }
 
-    /** For the selected company, null when there is nothing to say. */
-    public function current(): ?EReportingReminder
+    /**
+     * For the selected company, empty when there is nothing to say.
+     *
+     * @return list<EReportingReminder>
+     */
+    public function current(): array
     {
         $companyId = $this->companySelector->getCompany();
 
         if (! $companyId instanceof Ulid) {
-            return null;
+            return [];
         }
 
         // Asked on every page: the cheapest reasons to stay silent first.
         $requiredOn = $this->calendar->date(ReformMilestone::ReportSmall);
 
         if ($this->clock->now()->format('Y-m-d') < $requiredOn->modify(self::AHEAD)->format('Y-m-d')) {
-            return null;
+            return [];
         }
 
-        $switchedOn = $this->reporting->switchedOnSince() instanceof DateTimeImmutable;
+        $hasPlatform = $this->providers->hasActiveProvider();
+        $reminders = [];
 
-        if ($switchedOn && $this->providers->hasActiveProvider()) {
-            return null;
+        foreach (ReportedSales::cases() as $sales) {
+            $switchedOn = $this->reporting->switchedOnSince($sales) instanceof DateTimeImmutable;
+
+            if ($switchedOn && $hasPlatform) {
+                continue;
+            }
+
+            if (! $this->isFrench($companyId)) {
+                return [];
+            }
+
+            $sold = match ($sales) {
+                ReportedSales::PrivateIndividuals => $this->sellsToPrivateIndividuals($companyId),
+                ReportedSales::BusinessesAbroad => $this->sellsToBusinessesAbroad($companyId),
+            };
+
+            if ($sold) {
+                $reminders[] = new EReportingReminder($sales, $requiredOn, $this->calendar->isReached(ReformMilestone::ReportSmall), $switchedOn);
+            }
         }
 
-        if (! $this->isFrench($companyId) || ! $this->sellsToPrivateIndividuals($companyId)) {
-            return null;
-        }
-
-        return new EReportingReminder($requiredOn, $this->calendar->isReached(ReformMilestone::ReportSmall), $switchedOn);
+        return $reminders;
     }
 
     private function isFrench(Ulid $companyId): bool
@@ -105,5 +129,24 @@ final readonly class EReportingReminders
             ->setMaxResults(1)
             ->getQuery()
             ->getScalarResult();
+    }
+
+    private function sellsToBusinessesAbroad(Ulid $companyId): bool
+    {
+        /** @var list<Client> $clients */
+        $clients = $this->entityManager->getRepository(Client::class)->createQueryBuilder('c')
+            ->innerJoin('c.addresses', 'a')
+            ->andWhere('c.company = :company')
+            ->andWhere('c.isCompany = :business')
+            ->andWhere('a.country NOT IN (:france)')
+            ->andWhere('EXISTS (SELECT i.id FROM ' . Invoice::class . ' i WHERE i.client = c AND i.status IN (:issued))')
+            ->setParameter('company', $companyId, UlidType::NAME)
+            ->setParameter('business', true)
+            ->setParameter('france', ['', ...ForeignSaleBuilder::FRENCH_VAT_TERRITORY])
+            ->setParameter('issued', ElectronicReportManager::ISSUED)
+            ->getQuery()
+            ->getResult();
+
+        return array_any($clients, $this->foreignSales->isBusinessAbroad(...));
     }
 }

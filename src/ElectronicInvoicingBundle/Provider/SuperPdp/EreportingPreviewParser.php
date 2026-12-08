@@ -64,7 +64,8 @@ final class EreportingPreviewParser
         $rows = [];
 
         if ('payment' === $kind) {
-            foreach ($section->Transactions->Payment as $payment) {
+            // On invoices abroad, named one by one, then all the others by day.
+            foreach ($section->xpath('Invoice/Payment | Transactions/Payment') ?: [] as $payment) {
                 $date = $this->date((string) $payment->Date);
 
                 if (null === $date) {
