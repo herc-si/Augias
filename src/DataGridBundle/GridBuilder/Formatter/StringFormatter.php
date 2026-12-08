@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Augias\DataGridBundle\GridBuilder\Formatter;
 
+use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Stringable;
@@ -20,6 +22,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 use Twig\Environment;
 use Twig\Error\LoaderError;
 use Twig\Error\SyntaxError;
+use function htmlspecialchars;
 use function is_bool;
 use function is_numeric;
 use function is_object;
@@ -50,7 +53,7 @@ final readonly class StringFormatter implements FormatterInterface
         }
 
         if (is_string($value)) {
-            return $value;
+            return $this->escape($value);
         }
 
         if (is_object($value)) {
@@ -62,7 +65,7 @@ final readonly class StringFormatter implements FormatterInterface
             }
 
             if ($value instanceof Stringable || method_exists($value, '__toString')) {
-                return $value->__toString();
+                return $this->escape($value->__toString());
             }
 
             return spl_object_hash($value);
@@ -77,5 +80,10 @@ final readonly class StringFormatter implements FormatterInterface
         }
 
         return '';
+    }
+
+    private function escape(string $value): string
+    {
+        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 }

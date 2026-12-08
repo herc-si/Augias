@@ -74,6 +74,21 @@ final class ClientAndSupplierListsTest extends WebTestCase
         self::assertStringNotContainsString('Seulement client', $html);
     }
 
+    public function testANameIsShownAsTextInTheLists(): void
+    {
+        ClientFactory::createOne(['name' => 'Frites & Co <b>x</b>', 'isClient' => true, 'isSupplier' => true, 'archived' => null, 'status' => ClientStatus::Active]);
+
+        foreach (['/clients/', '/suppliers/'] as $list) {
+            $this->client->request('GET', $list);
+
+            self::assertResponseIsSuccessful();
+            $html = (string) $this->client->getResponse()->getContent();
+            self::assertStringContainsString('Frites &amp; Co &lt;b&gt;x&lt;/b&gt;', $html);
+            self::assertStringNotContainsString('Co <b>x</b>', $html);
+            self::assertStringNotContainsString('&amp;amp;', $html);
+        }
+    }
+
     /**
      * The supplier form is handed a new record already marked as a supplier;
      * it used to read that as an edit and title the page "Edit … - ".

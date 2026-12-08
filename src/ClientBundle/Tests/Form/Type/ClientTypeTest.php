@@ -66,6 +66,31 @@ final class ClientTypeTest extends FormTestCase
         $this->assertFormData(ClientType::class, $formData, $object);
     }
 
+    /**
+     * Names are stored as typed, and escaped where they are shown.
+     */
+    public function testNamesAreKeptAsTyped(): void
+    {
+        $this->disabledFeatures = ['custom_fields'];
+
+        $form = $this->factory->create(ClientType::class, new Client());
+        $form->submit([
+            'isCompany' => '1',
+            'name' => 'Frites & Co + "L\'Or" <3',
+            'currencyCode' => 'EUR',
+            'contacts' => [
+                ['firstName' => 'Anne & Luc', 'lastName' => "D'Or", 'email' => 'anne@example.com'],
+            ],
+            'addresses' => [],
+        ]);
+
+        $client = $form->getData();
+
+        self::assertSame('Frites & Co + "L\'Or" <3', $client->getName());
+        self::assertSame('Anne & Luc', $client->getContacts()->first()->getFirstName());
+        self::assertSame("D'Or", $client->getContacts()->first()->getLastName());
+    }
+
     public function testSubmitFillsNameFromThePrimaryContactWhenLeftEmptyForAnIndividual(): void
     {
         $this->disabledFeatures = ['custom_fields'];

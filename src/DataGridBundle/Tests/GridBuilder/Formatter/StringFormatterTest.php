@@ -42,6 +42,20 @@ final class StringFormatterTest extends TestCase
         self::assertSame('20', $this->formatter->format($column, [10, 20]));
     }
 
+    public function testFormatEscapesText(): void
+    {
+        $column = StringColumn::new('column');
+        $object = new class() implements Stringable {
+            public function __toString(): string
+            {
+                return 'Frites & Co';
+            }
+        };
+
+        self::assertSame('&lt;img src=x onerror=alert(1)&gt;', $this->formatter->format($column, '<img src=x onerror=alert(1)>'));
+        self::assertSame('Frites &amp; Co', $this->formatter->format($column, $object));
+    }
+
     public function testFormatReturnsStringForStringableObject(): void
     {
         $column = StringColumn::new('column');

@@ -31,7 +31,7 @@ class TaxType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('name', null, ['label' => 'tax.form.name.label', 'sanitize_html' => true, 'allow_single_quotes' => true]);
+        $builder->add('name', null, ['label' => 'tax.form.name.label']);
         $builder->add('rate', PercentType::class, ['label' => 'tax.form.rate.label', 'scale' => 2, 'type' => 'integer']);
 
         $builder->add(
