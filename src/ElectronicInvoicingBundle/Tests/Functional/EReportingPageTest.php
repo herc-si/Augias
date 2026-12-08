@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Tests\Functional;
 
+use Augias\ClientBundle\Entity\Address;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Entity\Company;
 use Augias\ElectronicInvoicingBundle\Action\EReporting;
@@ -158,6 +159,28 @@ final class EReportingPageTest extends WebTestCase
 
         $crawler = $this->client->request('GET', '/invoices/view/' . $invoice->getId());
         self::assertStringContainsString('is not switched on', $crawler->filter('#ereporting-card')->text());
+    }
+
+    /** Its own switch decides, not the one for private individuals. */
+    public function testAnInvoiceToABusinessAbroadSaysWhereItStands(): void
+    {
+        $this->connectSuperPdp();
+        $invoice = $this->privateSale();
+        $client = $invoice->getClient();
+        self::assertNotNull($client);
+        $client->setIsCompany(true);
+        $address = new Address()->setStreet1('1 Main Street')->setCountry('US');
+        $address->setCompany($this->managed);
+        $client->addAddress($address);
+        $this->entityManager->flush();
+
+        $crawler = $this->client->request('GET', '/invoices/view/' . $invoice->getId());
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('sales to businesses abroad is not switched on', $crawler->filter('#ereporting-card')->text());
+
+        self::getContainer()->get(SystemConfig::class)->set(SystemConfig::EREPORTING_ABROAD_SINCE_CONFIG_PATH, '2020-01-01');
+        $crawler = $this->client->request('GET', '/invoices/view/' . $invoice->getId());
+        self::assertStringContainsString('Will be reported on the next run', $crawler->filter('#ereporting-card')->text());
     }
 
     /**

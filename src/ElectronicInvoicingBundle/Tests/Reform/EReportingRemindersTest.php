@@ -13,14 +13,17 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Tests\Reform;
 
+use Augias\ClientBundle\Entity\Address;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
+use Augias\ElectronicInvoicingBundle\Enum\ReportedSales;
+use Augias\ElectronicInvoicingBundle\Manager\ForeignSaleBuilder;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicInvoiceProviderRegistry;
 use Augias\ElectronicInvoicingBundle\Reform\EReportingReminder;
 use Augias\ElectronicInvoicingBundle\Reform\EReportingReminders;
-use Augias\ElectronicInvoicingBundle\Reform\PrivateSalesReporting;
 use Augias\ElectronicInvoicingBundle\Reform\ReformCalendar;
+use Augias\ElectronicInvoicingBundle\Reform\SalesReporting;
 use Augias\ElectronicInvoicingBundle\Repository\ReformDateRepository;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\InvoiceBundle\Entity\Invoice;
@@ -34,6 +37,7 @@ use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\MockClock;
+use function count;
 
 #[CoversClass(EReportingReminders::class)]
 final class EReportingRemindersTest extends KernelTestCase
@@ -82,6 +86,16 @@ final class EReportingRemindersTest extends KernelTestCase
         self::assertNull($this->reminder('2027-09-01'));
     }
 
+    /** Each kind of sales has its own switch: one does not answer for the other. */
+    public function testSalesAbroadHaveTheirOwnReminder(): void
+    {
+        $this->french();
+        $this->sale(private: false, country: 'BE');
+        self::getContainer()->get(SystemConfig::class)->set(SystemConfig::EREPORTING_SINCE_CONFIG_PATH, '2027-01-01');
+
+        self::assertSame(ReportedSales::BusinessesAbroad, $this->reminder('2027-09-01')?->sales);
+    }
+
     public function testACompanyOutsideFranceIsLeftAlone(): void
     {
         $this->sale(private: true);
@@ -95,15 +109,20 @@ final class EReportingRemindersTest extends KernelTestCase
         $clock = new MockClock($now);
         $entityManager = $container->get('doctrine.orm.entity_manager');
 
-        return new EReportingReminders(
+        $reminders = new EReportingReminders(
             new ReformCalendar($container->get(ReformDateRepository::class), $entityManager, $clock),
-            $container->get(PrivateSalesReporting::class),
+            $container->get(SalesReporting::class),
             $container->get(ElectronicInvoiceProviderRegistry::class),
             $container->get(TaxIdentifierRepository::class),
             $container->get(CompanySelector::class),
             $entityManager,
             $clock,
+            $container->get(ForeignSaleBuilder::class),
         )->current();
+
+        self::assertLessThanOrEqual(1, count($reminders));
+
+        return $reminders[0] ?? null;
     }
 
     private function french(): void
@@ -113,11 +132,14 @@ final class EReportingRemindersTest extends KernelTestCase
         $this->save($siren);
     }
 
-    private function sale(bool $private, InvoiceStatus $status = InvoiceStatus::Pending): void
+    private function sale(bool $private, InvoiceStatus $status = InvoiceStatus::Pending, string $country = 'FR'): void
     {
+        $client = ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR', 'isCompany' => ! $private]);
+        $client->addAddress(new Address()->setStreet1('Rue 1')->setCountry($country)->setCompany($this->company));
+
         $invoice = new Invoice();
         $invoice->setCompany($this->company);
-        $invoice->setClient(ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR', 'isCompany' => ! $private]));
+        $invoice->setClient($client);
         $invoice->setInvoiceId($private ? 'B2C-' . $status->value : 'B2B');
         $invoice->setStatus($status);
         $invoice->setInvoiceDate(new DateTimeImmutable('today'));

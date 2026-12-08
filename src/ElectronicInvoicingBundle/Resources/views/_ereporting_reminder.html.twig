@@ -7,21 +7,20 @@
 # with this source code in the file LICENSE.
 #}
 
-{#- On every page, for whoever can act on it: the company sells to private individuals and its sales are not reported, when the law requires it or soon will. -#}
+{#- On every page, for whoever can act on it: the company sells to private individuals or abroad and these sales are not reported, when the law requires it or soon will. -#}
 {%- if route_allowed('_settings') -%}
-    {%- set reminder = ereporting_reminder() -%}
-    {%- if reminder -%}
-        {%- set key = 'einvoicing.ereporting.reminder.' ~ (reminder.overdue ? 'overdue' : 'soon') -%}
-        <div class="alert alert-{{ reminder.overdue ? 'danger' : 'warning' }} d-flex flex-column flex-md-row align-items-md-center gap-3 no-print" role="alert" id="ereporting-reminder">
+    {%- for reminder in ereporting_reminders() -%}
+        {%- set key = 'einvoicing.ereporting.reminder.' ~ reminder.sales.value ~ '.' ~ (reminder.overdue ? 'overdue' : 'soon') -%}
+        <div class="alert alert-{{ reminder.overdue ? 'danger' : 'warning' }} d-flex flex-column flex-md-row align-items-md-center gap-3 no-print" role="alert" id="ereporting-reminder{{ reminder.sales.value == 'abroad' ? '-abroad' }}">
             <div class="flex-fill">
                 <strong>{{ (key ~ '.title')|trans({'%date%': reminder.requiredOn|format_date('long')}) }}</strong>
-                <div class="small">{{ ('einvoicing.ereporting.reminder.' ~ (reminder.needsPlatform ? 'platform' : 'switch'))|trans }}</div>
+                <div class="small">{{ ('einvoicing.ereporting.reminder.' ~ (reminder.needsPlatform ? 'platform' : reminder.sales.value ~ '.switch'))|trans }}</div>
             </div>
             {% if reminder.needsPlatform %}
                 <a class="btn btn-sm btn-primary flex-shrink-0" href="{{ path('_einvoicing_setup') }}">{{ 'einvoicing.ereporting.reminder.connect'|trans }}</a>
             {% else %}
-                <a class="btn btn-sm btn-primary flex-shrink-0" href="{{ path('_settings', {section: 'invoice'}) }}#ereporting-switch">{{ 'einvoicing.ereporting.reminder.activate'|trans }}</a>
+                <a class="btn btn-sm btn-primary flex-shrink-0" href="{{ path('_settings', {section: 'invoice'}) }}#ereporting-switch{{ reminder.sales.value == 'abroad' ? '-abroad' }}">{{ 'einvoicing.ereporting.reminder.activate'|trans }}</a>
             {% endif %}
         </div>
-    {%- endif -%}
+    {%- endfor -%}
 {%- endif -%}

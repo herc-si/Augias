@@ -35,7 +35,7 @@ Sur impots.gouv.fr :
 - [Mes clients sont à la fois des entreprises et des particuliers](https://www.impots.gouv.fr/professionnel/questions/mes-clients-sont-la-fois-des-entreprises-et-des-particuliers-par-quel)
 
 :::info
-Vos ventes à des entreprises étrangères devront aussi être déclarées, à partir du 1er septembre 2027 pour une PME ou une micro-entreprise. Augias ne fait pas encore cette déclaration.
+Vos ventes à des entreprises étrangères devront aussi être déclarées, à partir du 1er septembre 2027 pour une PME ou une micro-entreprise : voir [Vendre à des entreprises étrangères](#vendre-à-des-entreprises-étrangères). Vos achats à des fournisseurs étrangers aussi, sauf les importations de biens. Augias ne déclare pas encore ces achats.
 :::
 
 ## Connecter SUPER PDP
@@ -105,6 +105,18 @@ Un particulier ne reçoit pas de facture électronique. Vous lui envoyez sa fact
 Seules les ventes faites à partir du jour de l'activation sont déclarées. Trois mois avant la date d'obligation, Augias vous rappelle d'activer la déclaration si vous vendez à des particuliers ; la date passée, le rappel devient une alerte.
 
 Le suivi est décrit dans [Suivre l'e-reporting](../accounting/e-reporting.md).
+
+## Vendre à des entreprises étrangères
+
+Une entreprise établie hors de France ne reçoit pas de facture électronique par la plateforme. Vous lui envoyez sa facture par e-mail, et Augias déclare la vente.
+
+1. Dans `Paramètres`, onglet `Factures`, activez `Déclarer mes ventes aux entreprises étrangères (e-reporting)`.
+2. Sur la fiche du client, choisissez `Entreprise` et indiquez une adresse avec son pays. Dans l'Union européenne, ajoutez son numéro de TVA intracommunautaire.
+3. Émettez la facture et envoyez-la au client. Augias la déclare dans l'heure.
+
+Ce réglage est indépendant de celui des particuliers. Là aussi, seules les ventes faites à partir du jour de l'activation sont déclarées, et Augias vous prévient à l'approche de la date d'obligation.
+
+La Guadeloupe, la Martinique et La Réunion comptent comme la France : un client qui y est établi reçoit une facture électronique.
 
 ## Recevoir les factures de vos fournisseurs
 

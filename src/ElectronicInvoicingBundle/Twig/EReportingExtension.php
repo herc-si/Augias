@@ -15,12 +15,14 @@ namespace Augias\ElectronicInvoicingBundle\Twig;
 
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicReport;
+use Augias\ElectronicInvoicingBundle\Enum\ReportedSales;
 use Augias\ElectronicInvoicingBundle\Enum\ReportKind;
 use Augias\ElectronicInvoicingBundle\Manager\ElectronicReportManager;
+use Augias\ElectronicInvoicingBundle\Manager\ForeignSaleBuilder;
 use Augias\ElectronicInvoicingBundle\Manager\ReportDataBuilder;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicInvoiceProviderRegistry;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicReporterInterface;
-use Augias\ElectronicInvoicingBundle\Reform\PrivateSalesReporting;
+use Augias\ElectronicInvoicingBundle\Reform\SalesReporting;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicInvoiceProviderSettingRepository;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicReportRepository;
 use Augias\InvoiceBundle\Entity\CreditNote;
@@ -31,7 +33,7 @@ use Twig\Attribute\AsTwigFunction;
 use function in_array;
 
 /**
- * Where a document to a private individual stands in e-reporting, for its
+ * Where a document to a private individual, or to a business abroad, stands in e-reporting, for its
  * page: reported, failed, or waiting for the next run.
  *
  * @see \Augias\ElectronicInvoicingBundle\Tests\Twig\EReportingExtensionTest
@@ -43,25 +45,31 @@ final readonly class EReportingExtension
         private ElectronicInvoiceProviderSettingRepository $settings,
         private ElectronicInvoiceProviderRegistry $providers,
         private ElectronicReportRepository $reports,
-        private PrivateSalesReporting $privateSales,
+        private SalesReporting $salesReporting,
+        private ForeignSaleBuilder $foreignSales,
     ) {
     }
 
     /**
-     * Null when the document is not e-reported: a business client, a draft,
+     * Null when the document is not e-reported: a business in France, a draft,
      * or no platform that takes e-reporting. Otherwise the record of its
      * filing, which is null until the hourly run has filed it, and whether
      * that run will: not with reporting off, nor for a document dated before
      * it was switched on.
      *
-     * @return array{report: ?ElectronicReport, waiting: bool, switchedOn: bool}|null
+     * @return array{report: ?ElectronicReport, waiting: bool, switchedOn: bool, sales: ReportedSales}|null
      */
     #[AsTwigFunction(name: 'ereporting_state')]
     public function state(Invoice | CreditNote $document): ?array
     {
         $id = $document->getId();
+        $sales = match (true) {
+            $this->builder->isPrivateIndividual($document->getClient()) => ReportedSales::PrivateIndividuals,
+            $this->foreignSales->isBusinessAbroad($document->getClient()) => ReportedSales::BusinessesAbroad,
+            default => null,
+        };
 
-        if (! $id instanceof Ulid || ! $this->builder->isPrivateIndividual($document->getClient()) || ! $this->isIssued($document)) {
+        if (! $id instanceof Ulid || ! $sales instanceof ReportedSales || ! $this->isIssued($document)) {
             return null;
         }
 
@@ -71,11 +79,12 @@ final readonly class EReportingExtension
             return null;
         }
 
-        $from = $this->privateSales->startsOn($document->getCompany(), $setting);
+        $from = $this->salesReporting->startsOn($sales, $document->getCompany(), $setting);
         $date = $document instanceof CreditNote ? $document->getCreditNoteDate() : $document->getInvoiceDate();
 
         return [
             'waiting' => $from instanceof DateTimeImmutable && $date->format('Y-m-d') >= $from->format('Y-m-d'),
+            'sales' => $sales,
             'switchedOn' => $from instanceof DateTimeImmutable,
             'report' => $this->reports->findForSource($document->getCompany()->getId(), $document instanceof CreditNote ? ReportKind::CreditNote : ReportKind::Transaction, $id),
         ];

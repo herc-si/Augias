@@ -14,23 +14,24 @@ declare(strict_types=1);
 namespace Augias\ElectronicInvoicingBundle\Twig;
 
 use Augias\ElectronicInvoicingBundle\Enum\ReformMilestone;
+use Augias\ElectronicInvoicingBundle\Enum\ReportedSales;
 use Augias\ElectronicInvoicingBundle\Reform\EReportingReminder;
 use Augias\ElectronicInvoicingBundle\Reform\EReportingReminders;
-use Augias\ElectronicInvoicingBundle\Reform\PrivateSalesReporting;
 use Augias\ElectronicInvoicingBundle\Reform\ReformCalendar;
+use Augias\ElectronicInvoicingBundle\Reform\SalesReporting;
 use DateTimeImmutable;
 use Twig\Attribute\AsTwigFunction;
 use function usort;
 
 /**
  * The reform's dates as the deployment holds them, and the company's own
- * standing on reporting its sales to private individuals.
+ * standing on reporting its sales to private individuals and abroad.
  */
 final readonly class ReformExtension
 {
     public function __construct(
         private ReformCalendar $calendar,
-        private PrivateSalesReporting $reporting,
+        private SalesReporting $reporting,
         private EReportingReminders $reminders,
     ) {
     }
@@ -65,13 +66,16 @@ final readonly class ReformExtension
     }
 
     #[AsTwigFunction('ereporting_since')]
-    public function reportingSince(): ?DateTimeImmutable
+    public function reportingSince(string $sales): ?DateTimeImmutable
     {
-        return $this->reporting->switchedOnSince();
+        return $this->reporting->switchedOnSince(ReportedSales::from($sales));
     }
 
-    #[AsTwigFunction('ereporting_reminder')]
-    public function reminder(): ?EReportingReminder
+    /**
+     * @return list<EReportingReminder>
+     */
+    #[AsTwigFunction('ereporting_reminders')]
+    public function reminders(): array
     {
         return $this->reminders->current();
     }

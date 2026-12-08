@@ -18,7 +18,8 @@ use RuntimeException;
 
 /**
  * A provider that files e-reporting data — sales to private individuals and
- * the payments for them, and payments on invoices sent through it — which it
+ * the payments for them, sales to businesses abroad, and payments on invoices
+ * sent through it — which it
  * passes on to the tax administration.
  */
 interface ElectronicReporterInterface
@@ -42,6 +43,32 @@ interface ElectronicReporterInterface
      * @throws RuntimeException
      */
     public function reportPayments(array $config, array $payments): array;
+
+    /**
+     * Files an invoice or a credit note to a business abroad. Filing again
+     * one the provider already holds gives back its id.
+     *
+     * @param array<string, mixed> $config
+     *
+     * @return list<string>
+     *
+     * @throws RuntimeException
+     */
+    public function reportForeignInvoice(array $config, ReportedInvoice $invoice): array;
+
+    /**
+     * Files money received on an invoice to a business abroad, or paid back
+     * on a credit note.
+     *
+     * @param array<string, mixed> $config
+     * @param string               $number the invoice's number, as reported
+     * @param DateTimeImmutable    $date   the invoice's date, as reported
+     *
+     * @return list<string>
+     *
+     * @throws RuntimeException
+     */
+    public function reportForeignPayment(array $config, string $number, DateTimeImmutable $date, ReportedPayment $payment): array;
 
     /**
      * Marks an invoice sent through the provider as paid, for the amount

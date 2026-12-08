@@ -1913,34 +1913,50 @@ einvoicing:
             optional: 'Facultatif pour une PME ou une micro-entreprise jusqu''au %date%, obligatoire à partir de cette date.'
             required: 'Obligatoire depuis le %date% si vous vendez à des particuliers.'
             since: 'Activé depuis le %date%.'
+        switch_abroad:
+            label: 'Déclarer mes ventes aux entreprises étrangères (e-reporting)'
+            help: 'Augias transmet chaque facture et chaque avoir à une entreprise établie hors de France à votre plateforme, qui les déclare à l''administration fiscale. Seules les ventes faites à partir du jour de l''activation sont déclarées.'
+            optional: 'Facultatif pour une PME ou une micro-entreprise jusqu''au %date%, obligatoire à partir de cette date.'
+            required: 'Obligatoire depuis le %date% si vous vendez à des entreprises étrangères.'
+        abroad:
+            missing_siren: 'il manque le SIREN de votre entreprise, à renseigner dans les paramètres'
+            missing_client_vat_number: 'il manque le numéro de TVA intracommunautaire du client, à renseigner sur sa fiche'
+            vat_not_in_euros: 'la TVA doit être déclarée en euros, et cette facture est dans une autre devise'
         off:
-            title: 'Vos ventes aux particuliers ne sont pas déclarées'
+            title: 'Vos ventes aux particuliers et à l''étranger ne sont pas déclarées'
             text: 'Pour une PME ou une micro-entreprise, la date d''obligation est le %date%. Vous pouvez activer la déclaration dès maintenant.'
             action: Activer
         reminder:
-            soon:
-                title: 'La déclaration de vos ventes aux particuliers sera obligatoire le %date%'
-            overdue:
-                title: 'La déclaration de vos ventes aux particuliers est obligatoire depuis le %date%'
-            switch: "Elle n'est pas activée : vos ventes aux particuliers ne sont pas transmises à l'administration fiscale."
+            private:
+                soon:
+                    title: 'La déclaration de vos ventes aux particuliers sera obligatoire le %date%'
+                overdue:
+                    title: 'La déclaration de vos ventes aux particuliers est obligatoire depuis le %date%'
+                switch: "Elle n'est pas activée : vos ventes aux particuliers ne sont pas transmises à l'administration fiscale."
+            abroad:
+                soon:
+                    title: 'La déclaration de vos ventes aux entreprises étrangères sera obligatoire le %date%'
+                overdue:
+                    title: 'La déclaration de vos ventes aux entreprises étrangères est obligatoire depuis le %date%'
+                switch: 'Elle n''est pas activée : vos ventes aux entreprises étrangères ne sont pas transmises à l''administration fiscale.'
             platform: "Elle est activée, mais aucune plateforme de facturation électronique n'est en service : rien n'est transmis à l'administration fiscale."
             activate: 'Activer la déclaration'
             connect: 'Connecter une plateforme'
         title: E-reporting
-        intro: "Les ventes à des particuliers ne passent pas par la facture électronique : Augias les déclare à votre plateforme, qui les regroupe et les transmet à l'administration fiscale selon le calendrier de votre régime de TVA."
+        intro: 'Les ventes à des particuliers et à des entreprises étrangères ne passent pas par la facture électronique : Augias les déclare à votre plateforme, qui les transmet à l''administration fiscale selon le calendrier de votre régime de TVA.'
         period: 'du %start% au %end%'
         declaration:
             period: '%kind% du %start% au %end%'
         not_connected:
             title: 'Aucune plateforme branchée'
-            description: "L'e-reporting passe par votre plateforme de facturation électronique. Branchez-en une pour que vos ventes aux particuliers soient déclarées."
+            description: 'L''e-reporting passe par votre plateforme de facturation électronique. Branchez-en une pour que vos ventes aux particuliers et à l''étranger soient déclarées.'
             action: 'Choisir une plateforme'
         current:
             title: 'Période en cours'
             subtitle: "Ce que la plateforme transmettra à la prochaine échéance, d'après ce qu'Augias lui a déclaré jusqu'ici."
             empty: 'Rien à déclarer pour la période en cours.'
             unreachable: "La plateforme n'a pas pu être interrogée :"
-            invoices: '%count% facture(s) déclarée(s) une à une (ventes à des entreprises hors du réseau de facturation électronique).'
+            invoices: '%count% facture(s) ou avoir(s) déclaré(s) un à un (ventes à des entreprises étrangères ou hors du réseau de facturation électronique).'
         declarations:
             title: 'Déclarations transmises'
             subtitle: "Ce que la plateforme a envoyé à l'administration fiscale, et ce qu'elle en a dit. Mis à jour toutes les heures."
@@ -1990,7 +2006,9 @@ einvoicing:
             what: Déclaration
             document: Document
         invoice:
-            off: "Non déclarée : la déclaration de vos ventes aux particuliers n'est pas activée."
+            off:
+                private: "Non déclarée : la déclaration de vos ventes aux particuliers n'est pas activée."
+                abroad: 'Non déclarée : la déclaration de vos ventes aux entreprises étrangères n''est pas activée.'
             before: "Non déclarée : ce document est antérieur au début de vos déclarations."
             title: E-reporting
             done: 'Déclarée le %date%'
@@ -4634,7 +4652,7 @@ settings:
                 receive: 'Réception obligatoire pour toutes les entreprises'
                 issue_large: 'Émission et e-reporting obligatoires pour les grandes entreprises et les ETI'
                 issue_small: 'Émission obligatoire pour les PME et les micro-entreprises'
-                report_small: 'Déclaration des ventes aux particuliers (e-reporting) obligatoire pour les PME et les micro-entreprises'
+                report_small: 'Déclaration des ventes aux particuliers et aux entreprises étrangères (e-reporting) obligatoire pour les PME et les micro-entreprises'
             checklist:
                 title: Prérequis
                 done: 'Renseigné'

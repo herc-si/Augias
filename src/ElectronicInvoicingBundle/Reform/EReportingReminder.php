@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Reform;
 
+use Augias\ElectronicInvoicingBundle\Enum\ReportedSales;
 use DateTimeImmutable;
 
 /**
@@ -22,6 +23,7 @@ use DateTimeImmutable;
 final readonly class EReportingReminder
 {
     public function __construct(
+        public ReportedSales $sales,
         public DateTimeImmutable $requiredOn,
         /** The date is past: no longer a reminder but an alert. */
         public bool $overdue,

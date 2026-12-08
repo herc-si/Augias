@@ -35,7 +35,7 @@ On impots.gouv.fr (in French):
 - [My clients are both businesses and private individuals](https://www.impots.gouv.fr/professionnel/questions/mes-clients-sont-la-fois-des-entreprises-et-des-particuliers-par-quel)
 
 :::info
-Your sales to businesses abroad will have to be reported too, from 1 September 2027 for a small or micro business. Augias does not make that report yet.
+Your sales to businesses abroad will have to be reported too, from 1 September 2027 for a small or micro business: see [Selling to businesses abroad](#selling-to-businesses-abroad). So will your purchases from suppliers abroad, except imports of goods. Augias does not report these purchases yet.
 :::
 
 ## Connecting SUPER PDP
@@ -105,6 +105,18 @@ A private individual receives no electronic invoice. You send theirs by email or
 Only sales made from the day you switch it on are reported. Three months before it becomes required, Augias reminds you to switch reporting on if you sell to private individuals; past the date, the reminder becomes an alert.
 
 Following it up is described in [Following e-reporting](../accounting/e-reporting.md).
+
+## Selling to businesses abroad
+
+A business established outside France does not receive an electronic invoice through the platform. You send it the invoice by e-mail, and Augias reports the sale.
+
+1. In `Settings`, `Invoices` tab, switch on `Report my sales to businesses abroad (e-reporting)`.
+2. On the client's record, choose `Business` and give an address with its country. Inside the European Union, add its EU VAT number.
+3. Issue the invoice and send it to the client. Augias reports it within the hour.
+
+This switch is separate from the one for private individuals. Here too, only sales made from the day you switch it on are reported, and Augias tells you when the date it becomes required comes near.
+
+Guadeloupe, Martinique and Réunion count as France: a client established there receives an electronic invoice.
 
 ## Receiving your suppliers' invoices
 

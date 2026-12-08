@@ -7,7 +7,7 @@
 # with this source code in the file LICENSE.
 #}
 
-{#- A document to a private individual: not sent, reported. Nothing for anything else. -#}
+{#- A document to a private individual or a business abroad: not sent, reported. Nothing for anything else. -#}
 {%- set state = ereporting_state(document) -%}
 {%- if state is not null -%}
     <div class="doc-sidebar-card" id="ereporting-card">
@@ -24,7 +24,7 @@
                     {{ 'einvoicing.ereporting.invoice.done'|trans({'%date%': state.report.updated|format_datetime('medium', 'short')}) }}
                 </p>
             {% elseif not state.waiting %}
-                <p class="text-muted small mb-2">{{ ('einvoicing.ereporting.invoice.' ~ (state.switchedOn ? 'before' : 'off'))|trans }}</p>
+                <p class="text-muted small mb-2">{{ ('einvoicing.ereporting.invoice.' ~ (state.switchedOn ? 'before' : 'off.' ~ state.sales.value))|trans }}</p>
             {% elseif state.report is null %}
                 <p class="text-muted small mb-2">{{ 'einvoicing.ereporting.invoice.pending'|trans }}</p>
             {% else %}

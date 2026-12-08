@@ -609,6 +609,92 @@ final readonly class SuperPdpProvider implements ElectronicInvoiceProviderInterf
         )));
     }
 
+    public function reportForeignInvoice(array $config, ReportedInvoice $invoice): array
+    {
+        $date = $invoice->date->format('Y-m-d');
+        $present = static fn (mixed $value): bool => null !== $value && [] !== $value;
+
+        $data = array_filter([
+            'direction' => 'out',
+            'number' => $invoice->number,
+            'issue_date' => $date,
+            'type_code' => $invoice->type,
+            'currency_code' => $invoice->currency,
+            'due_date' => $invoice->dueDate?->format('Y-m-d'),
+            // Only the option for VAT on debits has to be stated (rule G1.44).
+            'tax_due_date_type_code' => $invoice->vatOnDebits ? '3' : null,
+            // Mixed goods and services go as services, as on the Factur-X.
+            'business_process' => ['id' => $invoice->goodsOnly ? 'B1' : 'S1', 'type_id' => 'urn.cpro.gouv.fr:1p0:ereporting'],
+            'references' => null === $invoice->creditedNumber ? null : [array_filter(['ref_id' => $invoice->creditedNumber, 'issue_date' => $invoice->creditedDate?->format('Y-m-d')], $present)],
+            'seller' => self::foreignParty('FR', $invoice->sellerSiren, '0002', $invoice->sellerVatNumber),
+            'buyer' => self::foreignParty($invoice->buyerCountry, $invoice->buyerId, $invoice->buyerIdScheme, $invoice->buyerVatNumber),
+            'deliveries' => $invoice->deliveryDate instanceof DateTimeImmutable ? [['date' => $invoice->deliveryDate->format('Y-m-d')]] : null,
+            'allowance_or_charges' => array_map(
+                static fn (array $allowance): array => ['charge_indicator' => false, 'amount' => $allowance['amount'], 'tax_category_code' => $allowance['category'], 'tax_percent' => $allowance['rate']],
+                $invoice->allowances,
+            ),
+            'total' => ['tax_exclusive_amount' => $invoice->taxExclusiveAmount, 'tax_amount' => $invoice->taxTotal, 'currency_code' => 'EUR'],
+            'tax_subtotals' => array_map(
+                static fn (array $subtotal): array => [
+                    'taxable_amount' => $subtotal['taxable'],
+                    'tax_amount' => $subtotal['tax'],
+                    'tax_category' => array_filter([
+                        'code' => $subtotal['category'],
+                        'percent' => $subtotal['rate'],
+                        'exemption_reason' => $subtotal['reason'],
+                        'exemption_reason_code' => $subtotal['reasonCode'],
+                    ], $present),
+                ],
+                $invoice->subtotals,
+            ),
+            'lines' => array_map(
+                static fn (array $line): array => ['product_name' => $line['name'], 'billed_quantity' => $line['quantity'], 'billed_quantity_unit_code' => $line['unit'], 'price' => ['amount' => $line['price']]],
+                $invoice->lines,
+            ),
+        ], $present) + ['notes' => array_map(
+            static fn (string $subject, string $content): array => ['subject' => $subject, 'content' => $content],
+            array_keys(FacturXInvoiceBuilder::LEGAL_NOTES),
+            array_values(FacturXInvoiceBuilder::LEGAL_NOTES),
+        )];
+
+        return $this->report($config, function (string $token) use ($data, $invoice, $date): array {
+            // SUPER PDP stores the same invoice twice if asked to, and the
+            // administration refuses the second: an answer lost on the way
+            // must not make a duplicate of the next attempt.
+            foreach ($this->client->listB2bIntInvoices($token)['data'] ?? [] as $stored) {
+                if (is_array($stored) && 'out' === ($stored['direction'] ?? null) && $invoice->number === ($stored['number'] ?? null) && $date === ($stored['issue_date'] ?? null)) {
+                    return ['data' => [$stored]];
+                }
+            }
+
+            return $this->client->createB2bIntInvoice($token, $data);
+        });
+    }
+
+    public function reportForeignPayment(array $config, string $number, DateTimeImmutable $date, ReportedPayment $payment): array
+    {
+        return $this->report($config, fn (string $token): array => $this->client->createB2bIntPayment($token, [
+            'role_code' => 'SE',
+            'invoice_number' => $number,
+            'issue_date' => $date->format('Y-m-d'),
+            'payment_date' => $payment->date->format('Y-m-d'),
+            'subtotals' => array_map(
+                static fn (string $rate, string $amount): array => ['tax_percent' => $rate, 'amount' => $amount, 'currency_code' => $payment->currency],
+                array_keys($payment->amounts),
+                array_values($payment->amounts),
+            ),
+        ]));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function foreignParty(string $country, string $id, string $scheme, ?string $vatNumber): array
+    {
+        return ['country' => $country, 'company_id' => $id, 'company_id_scheme_id' => $scheme]
+            + (null === $vatNumber ? [] : ['tax_registration_id' => $vatNumber, 'tax_registration_id_qualifying_id' => 'VAT']);
+    }
+
     /**
      * fr:212 with the amount received by VAT rate ("MEN", tax included).
      * Once per payment: a second one on the same invoice adds to the first.

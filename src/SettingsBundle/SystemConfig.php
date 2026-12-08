@@ -34,9 +34,12 @@ class SystemConfig
     /**
      * The day the company switched on the reporting of its sales to private
      * individuals; empty while it is off. Read through
-     * {@see \Augias\ElectronicInvoicingBundle\Reform\PrivateSalesReporting}.
+     * {@see \Augias\ElectronicInvoicingBundle\Reform\SalesReporting}.
      */
     final public const string EREPORTING_SINCE_CONFIG_PATH = 'invoice/ereporting_since';
+
+    /** The same for its sales to businesses abroad, switched on apart. */
+    final public const string EREPORTING_ABROAD_SINCE_CONFIG_PATH = 'invoice/ereporting_abroad_since';
 
     /**
      * Whether the company is outside the scope of VAT — franchise en base for a

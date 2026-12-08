@@ -91,4 +91,15 @@ final class EreportingPreviewParserTest extends TestCase
         self::assertNull(new EreportingPreviewParser()->parse('transaction', 'not xml'));
         self::assertNull(new EreportingPreviewParser()->parse('payment', '<Report><TransactionsReport/></Report>'));
     }
+
+    /** A payment on an invoice abroad sits under that invoice, not with the others. */
+    public function testReadsPaymentsOnInvoicesAbroad(): void
+    {
+        $payment = '<Payment><Date>20261208</Date><SubTotals><TaxPercent>20.00</TaxPercent><Amount>1200.000000</Amount></SubTotals></Payment>';
+        $preview = new EreportingPreviewParser()->parse('payment', '<Report><PaymentsReport><ReportPeriod><StartDate>20261201</StartDate><EndDate>20261231</EndDate></ReportPeriod>'
+            . '<Invoice><InvoiceID>EXP-1</InvoiceID>' . $payment . '</Invoice><Transactions>' . $payment . '</Transactions><Transactions>' . $payment . '</Transactions></PaymentsReport></Report>');
+
+        self::assertCount(3, $preview->rows ?? []);
+        self::assertSame(['20.00' => '1200.00'], $preview->rows[0]->byRate);
+    }
 }
