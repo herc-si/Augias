@@ -23,7 +23,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * Finds the supplier an incoming invoice comes from — by its tax identifier,
  * then by its name — before creating one, so that the same supplier's
  * invoices do not pile up duplicate records. Shared by the invoices received
- * through the platform and those imported from a Factur-X file.
+ * through the platform and those imported from a file.
  *
  * @see \Augias\BillBundle\Tests\Functional\BillFromReceiptTest
  */

@@ -17,6 +17,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use function is_array;
+use function is_int;
+use function is_string;
+use function json_decode;
 use function rtrim;
 
 /**
@@ -63,16 +66,57 @@ final readonly class AssistantClient
      */
     public function complete(array $messages, array $tools, bool $mustAnswer = false): array
     {
+        return $this->request([
+            'messages' => $messages,
+            'tools' => $tools,
+            'tool_choice' => $mustAnswer ? 'none' : 'auto',
+            'temperature' => 0.2,
+        ]);
+    }
+
+    /**
+     * What the model reads in a text, in the shape asked for. The text is
+     * someone else's: whoever calls this checks every value before using it.
+     *
+     * @param array<string, mixed> $schema a JSON schema
+     *
+     * @return array<mixed>
+     *
+     * @throws AssistantUnavailable when the service cannot be reached, fails, or answers with something else
+     */
+    public function extract(string $instructions, string $text, string $name, array $schema): array
+    {
+        $message = $this->request([
+            'messages' => [
+                ['role' => 'system', 'content' => $instructions],
+                ['role' => 'user', 'content' => $text],
+            ],
+            'response_format' => ['type' => 'json_schema', 'json_schema' => ['name' => $name, 'strict' => true, 'schema' => $schema]],
+            'temperature' => 0,
+        ]);
+
+        $values = is_string($message['content'] ?? null) ? json_decode($message['content'], true) : null;
+
+        if (! is_array($values)) {
+            throw new AssistantUnavailable('The assistant service did not answer in the shape asked for.');
+        }
+
+        return $values;
+    }
+
+    /**
+     * @param array<string, mixed> $body
+     *
+     * @return array<string, mixed>
+     *
+     * @throws AssistantUnavailable
+     */
+    private function request(array $body): array
+    {
         try {
             $response = $this->httpClient->request('POST', rtrim($this->baseUrl, '/') . '/chat/completions', [
                 'auth_bearer' => $this->apiKey,
-                'json' => [
-                    'model' => $this->model,
-                    'messages' => $messages,
-                    'tools' => $tools,
-                    'tool_choice' => $mustAnswer ? 'none' : 'auto',
-                    'temperature' => 0.2,
-                ],
+                'json' => ['model' => $this->model, ...$body],
                 'timeout' => 60,
             ]);
 

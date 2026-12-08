@@ -1,6 +1,6 @@
 ---
 title: Enregistrer les factures fournisseurs
-description: Enregistrer les factures et les avoirs de vos fournisseurs, saisis à la main ou lus dans leur fichier Factur-X.
+description: Enregistrer les factures et les avoirs de vos fournisseurs, saisis à la main ou lus dans leur fichier.
 sidebar_position: 6
 ---
 
@@ -8,22 +8,32 @@ sidebar_position: 6
 
 Enregistrez les factures de vos fournisseurs pour connaître ce que vous devez et la TVA que vous pouvez déduire. Dans le menu latéral, cliquez sur `Factures d'achat`, puis sur `Ajouter une facture`.
 
-Les factures que vos fournisseurs envoient par la plateforme de facturation électronique arrivent seules, sans rien à saisir. Pour les autres, deux possibilités.
+Les factures que vos fournisseurs envoient par la plateforme de facturation électronique arrivent seules, sans rien à saisir. Pour les autres, importez le fichier du fournisseur ou saisissez la facture.
 
 ## Depuis un fichier Factur-X
 
 Beaucoup de fournisseurs envoient déjà un PDF `Factur-X` : un PDF d'apparence ordinaire qui contient les données de la facture.
 
-1. En haut de la page `Ajouter une facture`, dans le cadre `Importer une facture Factur-X`, choisissez le PDF du fournisseur (ou le fichier XML de la facture seul).
+1. En haut de la page `Ajouter une facture`, dans le cadre `Importer la facture du fournisseur`, choisissez le PDF du fournisseur (ou le fichier XML de la facture seul).
 2. Cliquez sur `Importer`.
 
 Augias lit dans la facture elle-même le fournisseur, le numéro, les dates d'émission et d'échéance, le total et la TVA ; rien n'est deviné. Le fournisseur est retrouvé par son SIREN ou son numéro de TVA, puis par son nom, ou créé.
 
 La facture s'ouvre en brouillon pour que vous la vérifiiez, avec le fichier joint. Enregistrez-la, puis validez-la comme toute facture fournisseur. Le fichier du fournisseur reste accessible depuis la page de la facture, avec `Voir la facture du fournisseur`.
 
-:::info
-Un PDF sans données intégrées, comme un scan ou la photo d'un ticket, ne peut pas être lu ainsi. Augias le signale : saisissez la facture à la main et joignez-y le fichier.
+## Depuis un PDF ordinaire
+
+Si l'[assistant](../ai/assistant.md) est activé pour votre entreprise, le même cadre lit aussi les PDF qui ne sont pas des Factur-X. Choisissez le fichier et cliquez sur `Importer`.
+
+L'assistant cherche dans le texte du PDF le fournisseur, le numéro, les dates, le total et la TVA. Augias ne garde que ce qui est bien écrit dans la facture : une valeur introuvable reste vide, à vous de la compléter. La facture s'ouvre en brouillon, avec le fichier joint.
+
+:::warning
+L'assistant peut se tromper, par exemple prendre un montant pour un autre. Comparez le brouillon avec le fichier avant d'enregistrer.
 :::
+
+Le texte du PDF est envoyé au service d'IA de l'assistant, et chaque lecture compte pour une question du mois. Un Factur-X, lui, est lu par Augias sans rien envoyer.
+
+Un scan ou une photo ne contient pas de texte et ne peut pas être lu : saisissez la facture à la main et joignez-y le fichier.
 
 ## Saisie à la main
 
@@ -44,7 +54,7 @@ Une facture reçue par la plateforme de facturation électronique a déjà son f
 
 Chaque facture d'achat porte une `Date de réception` : le jour où elle vous est parvenue. La liste des factures d'achat est classée sur cette date, de la plus récente à la plus ancienne. Cliquez sur l'en-tête d'une autre colonne pour la classer autrement.
 
-- Une facture saisie à la main ou importée en Factur-X prend la date du jour. Modifiez-la dans le formulaire si la facture est arrivée plus tôt.
+- Une facture saisie à la main ou importée depuis un fichier prend la date du jour. Modifiez-la dans le formulaire si la facture est arrivée plus tôt.
 - Une facture reçue par la plateforme de facturation électronique prend le jour où Augias l'a reçue.
 
 La date de réception ne change ni la date d'émission ni le moment où la TVA se déduit.
@@ -61,7 +71,7 @@ Un avoir reçu par la plateforme de facturation électronique désigne la factur
 - **l'achat est déjà payé** : l'avoir reste à utiliser, puisque c'est le fournisseur qui vous doit de l'argent ;
 - **l'avoir dépasse ce qui reste dû** : l'achat est soldé, et le reste de l'avoir reste à utiliser.
 
-Un avoir importé depuis son Factur-X, ou saisi à la main avec son `Achat corrigé`, est imputé de la même façon une fois validé.
+Un avoir importé depuis son fichier, ou saisi à la main avec son `Achat corrigé`, est imputé de la même façon une fois validé.
 
 ### Utiliser un avoir
 
@@ -88,4 +98,8 @@ Les avoirs reçus avant cette version, restés dans les documents reçus, sont c
 
 ### `Ce fichier ne contient pas de facture Factur-X lisible`
 
-Le PDF ne porte pas de données de facture. Demandez à votre fournisseur s'il peut envoyer du Factur-X, qui deviendra la règle pour les entreprises françaises en septembre 2027, ou saisissez la facture à la main et [joignez-y le fichier](#joindre-la-facture-du-fournisseur).
+Le PDF ne porte pas de données de facture, et l'assistant, qui lit les PDF ordinaires, n'est pas disponible pour votre entreprise. Demandez à votre fournisseur s'il peut envoyer du Factur-X, qui deviendra la règle pour les entreprises françaises en septembre 2027, ou saisissez la facture à la main et [joignez-y le fichier](#joindre-la-facture-du-fournisseur).
+
+### `Aucun texte n'a pu être lu dans ce PDF`
+
+Le PDF est un scan, une photo, ou un fichier protégé. Demandez au fournisseur le PDF d'origine, celui que produit son logiciel, ou saisissez la facture à la main.

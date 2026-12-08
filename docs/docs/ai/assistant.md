@@ -23,7 +23,7 @@ L'assistant est désactivé au départ. Seul le **propriétaire** de l'entrepris
 Les autres membres voient le message « L'assistant n'est pas activé pour cette entreprise » tant que le propriétaire ne l'a pas fait. Le propriétaire peut le désactiver à tout moment avec le lien `Désactiver l'assistant`, sous le champ de saisie. Cela vaut pour toute l'entreprise et efface la conversation en cours.
 
 :::info
-Vos questions, et les données de l'entreprise nécessaires pour y répondre (clients, documents, montants), sont traitées par le service d'IA de Scaleway, à Paris. Scaleway ne s'en sert pas pour entraîner les modèles, et les éditeurs des modèles n'y ont pas accès. Voir la [politique de confidentialité](/legal/politique-de-confidentialite).
+Vos questions, les données de l'entreprise nécessaires pour y répondre (clients, documents, montants) et le texte des [factures PDF de fournisseurs](../accounting/supplier-invoices.md#depuis-un-pdf-ordinaire) que vous importez sont traités par le service d'IA de Scaleway, à Paris. Scaleway ne s'en sert pas pour entraîner les modèles, et les éditeurs des modèles n'y ont pas accès. Voir la [politique de confidentialité](/legal/politique-de-confidentialite).
 :::
 
 ## Poser une question
@@ -69,7 +69,7 @@ La première fois, le navigateur vous demande l'autorisation d'utiliser le micro
 
 ## Questions par mois
 
-Sur le service hébergé, chaque offre comprend un nombre de questions par mois pour l'entreprise. Le compteur est affiché sous le champ de saisie, par exemple « 12 / 200 questions ce mois-ci ». Une fois le nombre atteint, l'assistant le dit et reprend le premier jour du mois suivant. L'offre Découverte ne comprend pas l'assistant.
+Sur le service hébergé, chaque offre comprend un nombre de questions par mois pour l'entreprise. La lecture d'une facture PDF de fournisseur compte pour une question. Le compteur est affiché sous le champ de saisie, par exemple « 12 / 200 questions ce mois-ci ». Une fois le nombre atteint, l'assistant le dit et reprend le premier jour du mois suivant. L'offre Découverte ne comprend pas l'assistant.
 
 ## En auto-hébergé
 
@@ -79,7 +79,7 @@ L'assistant n'apparaît que si l'administrateur l'a configuré : rien ne part ve
 |---|---|
 | `AUGIAS_ASSISTANT_BASE_URL` | L'adresse d'une API compatible OpenAI, sans `/chat/completions` : Scaleway, Infomaniak, Mistral, ou un modèle local servi par Ollama. |
 | `AUGIAS_ASSISTANT_API_KEY` | La clé de cette API. |
-| `AUGIAS_ASSISTANT_MODEL` | Le nom du modèle. Il doit savoir appeler des outils. |
+| `AUGIAS_ASSISTANT_MODEL` | Le nom du modèle. Il doit savoir appeler des outils et, pour lire les factures PDF, répondre selon un schéma JSON. |
 | `AUGIAS_ASSISTANT_TRANSCRIPTION_URL` | Facultatif : l'adresse complète d'un service de transcription compatible OpenAI (`…/audio/transcriptions`). Sans elle, pas de micro. |
 | `AUGIAS_ASSISTANT_TRANSCRIPTION_MODEL` | Le modèle de transcription, par exemple `whisper-large-v3`. |
 

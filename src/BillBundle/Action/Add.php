@@ -15,8 +15,12 @@ namespace Augias\BillBundle\Action;
 
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Form\Type\BillType;
+use Augias\BillBundle\Import\PdfInvoiceReader;
 use Augias\BillBundle\Storage\BillDocuments;
 use Augias\ClientBundle\Entity\Client;
+use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Entity\Company;
+use Augias\CoreBundle\Repository\CompanyRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Money\Currency;
 use Symfony\Bridge\Twig\Attribute\Template;
@@ -37,11 +41,14 @@ final readonly class Add
         private RouterInterface $router,
         private ManagerRegistry $doctrine,
         private BillDocuments $documents,
+        private PdfInvoiceReader $pdfReader,
+        private CompanySelector $companySelector,
+        private CompanyRepository $companies,
     ) {
     }
 
     /**
-     * @return array{form: FormView}|Response
+     * @return array{form: FormView, readsPdf: bool}|Response
      */
     #[Template('@AugiasBill/Default/form.html.twig')]
     public function __invoke(Request $request): array | Response
@@ -89,8 +96,11 @@ final readonly class Add
             return new RedirectResponse($this->router->generate('_bills_view', ['id' => $bill->getId()]));
         }
 
+        $company = $this->companies->find($this->companySelector->getCompany());
+
         return [
             'form' => $form->createView(),
+            'readsPdf' => $company instanceof Company && $this->pdfReader->isAvailable($company),
         ];
     }
 }

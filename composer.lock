@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1f14ae31aa9e7cfce9352fb1d41a377d",
+    "content-hash": "ee6e88ce28e005beb86fe051770d5d66",
     "packages": [
         {
             "name": "alcohol/iso4217",

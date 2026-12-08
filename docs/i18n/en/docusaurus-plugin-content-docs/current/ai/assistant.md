@@ -23,7 +23,7 @@ The assistant starts off. Only the company's **owner** can turn it on: the first
 Other members see "The assistant is not turned on for this company" until the owner has done so. The owner can turn it off at any time with the `Turn the assistant off` link under the input. This applies to the whole company and clears the current conversation.
 
 :::info
-Your questions, and the company data needed to answer them (clients, documents, amounts), are processed by Scaleway's AI service in Paris. Scaleway does not use them to train the models, and the model makers have no access to them. See the [privacy policy](/legal/politique-de-confidentialite) (in French).
+Your questions, the company data needed to answer them (clients, documents, amounts) and the text of the [supplier PDF invoices](../accounting/supplier-invoices.md#from-an-ordinary-pdf) you import are processed by Scaleway's AI service in Paris. Scaleway does not use them to train the models, and the model makers have no access to them. See the [privacy policy](/legal/politique-de-confidentialite) (in French).
 :::
 
 ## Asking a question
@@ -69,7 +69,7 @@ The first time, your browser asks permission to use the microphone. Speech is tr
 
 ## Questions per month
 
-On the hosted service, each plan includes a number of questions per month for the company. The count is shown under the input, for example "12 / 200 questions this month". Once it is reached, the assistant says so and is back on the first day of the next month. The Découverte plan does not include the assistant.
+On the hosted service, each plan includes a number of questions per month for the company. Reading a supplier's PDF invoice counts as one question. The count is shown under the input, for example "12 / 200 questions this month". Once it is reached, the assistant says so and is back on the first day of the next month. The Découverte plan does not include the assistant.
 
 ## Self-hosted
 
@@ -79,7 +79,7 @@ The assistant only appears once the administrator has configured it: nothing goe
 |---|---|
 | `AUGIAS_ASSISTANT_BASE_URL` | The address of an OpenAI-compatible API, without `/chat/completions`: Scaleway, Infomaniak, Mistral, or a local model served by Ollama. |
 | `AUGIAS_ASSISTANT_API_KEY` | That API's key. |
-| `AUGIAS_ASSISTANT_MODEL` | The model's name. It must be able to call tools. |
+| `AUGIAS_ASSISTANT_MODEL` | The model's name. It must be able to call tools and, to read PDF invoices, to answer in a JSON schema. |
 | `AUGIAS_ASSISTANT_TRANSCRIPTION_URL` | Optional: the full address of an OpenAI-compatible transcription service (`…/audio/transcriptions`). Without it, there is no microphone. |
 | `AUGIAS_ASSISTANT_TRANSCRIPTION_MODEL` | The transcription model, for example `whisper-large-v3`. |
 
