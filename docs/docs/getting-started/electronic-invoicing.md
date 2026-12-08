@@ -34,8 +34,8 @@ Sur impots.gouv.fr :
 - [Franchise en base, micro-entrepreneur : suis-je concerné ?](https://www.impots.gouv.fr/professionnel/questions/franchise-en-base-micro-entrepreneur-ou-auto-entrepreneur-suis-je-concerne)
 - [Mes clients sont à la fois des entreprises et des particuliers](https://www.impots.gouv.fr/professionnel/questions/mes-clients-sont-la-fois-des-entreprises-et-des-particuliers-par-quel)
 
-:::warning
-Vos ventes à des entreprises étrangères doivent aussi être déclarées. Augias ne fait pas encore cette déclaration.
+:::info
+Vos ventes à des entreprises étrangères devront aussi être déclarées, à partir du 1er septembre 2027 pour une PME ou une micro-entreprise. Augias ne fait pas encore cette déclaration.
 :::
 
 ## Connecter SUPER PDP

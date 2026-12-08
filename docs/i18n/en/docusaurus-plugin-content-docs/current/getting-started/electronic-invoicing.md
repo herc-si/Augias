@@ -34,8 +34,8 @@ On impots.gouv.fr (in French):
 - [VAT exemption scheme, micro-entrepreneur: am I concerned?](https://www.impots.gouv.fr/professionnel/questions/franchise-en-base-micro-entrepreneur-ou-auto-entrepreneur-suis-je-concerne)
 - [My clients are both businesses and private individuals](https://www.impots.gouv.fr/professionnel/questions/mes-clients-sont-la-fois-des-entreprises-et-des-particuliers-par-quel)
 
-:::warning
-Your sales to businesses abroad must be reported too. Augias does not make that report yet.
+:::info
+Your sales to businesses abroad will have to be reported too, from 1 September 2027 for a small or micro business. Augias does not make that report yet.
 :::
 
 ## Connecting SUPER PDP
