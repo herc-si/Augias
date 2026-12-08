@@ -85,7 +85,7 @@ final readonly class BillImporter
         $currency = new Currency($invoice->currency);
 
         $supplier = $this->suppliers->resolve($company, $invoice->sellerName, $invoice->sellerIdentifier);
-        $this->supplierDetails->complete($supplier, $invoice);
+        $this->supplierDetails->complete($supplier, $invoice->sellerIdentifier, $invoice->sellerVatNumber, $invoice->sellerAddress);
 
         $bill = new Bill();
         $bill->setCompany($company)

@@ -42,6 +42,8 @@ Un scan ou une photo ne contient pas de texte et ne peut pas être lu : saisisse
 - **fournisseur français** : avec le SIREN, le SIRET ou le numéro de TVA écrit sur la facture, Augias cherche l'entreprise dans l'annuaire de l'État et reprend son SIRET, son numéro de TVA et son adresse. Si la facture ne donne que le SIREN, ce sont ceux du siège ;
 - **fournisseur étranger** : le numéro de TVA et l'adresse viennent de la facture. Il n'a pas de SIRET.
 
+Une facture reçue par la plateforme de facturation électronique complète aussi la fiche d'un fournisseur français, avec l'annuaire de l'État. S'il ne répond pas, la facture arrive quand même, et la fiche se complète à la facture suivante.
+
 La fiche d'un fournisseur qui est aussi votre client n'est pas modifiée.
 
 ## Une facture déjà enregistrée

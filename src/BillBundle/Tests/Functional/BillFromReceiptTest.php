@@ -17,6 +17,8 @@ use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Manager\BillManager;
 use Augias\BillBundle\Repository\BillRepository;
 use Augias\ClientBundle\Entity\Client;
+use Augias\ClientBundle\Registry\CompanyRegistry;
+use Augias\ClientBundle\Tests\Registry\CompanyRegistryTest;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceReceipt;
@@ -26,7 +28,13 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
+use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\JsonMockResponse;
+use Symfony\Component\HttpClient\Response\MockResponse;
 
 /**
  * Filing an electronic invoice that arrived from a supplier nobody has met yet.
@@ -131,6 +139,29 @@ final class BillFromReceiptTest extends KernelTestCase
         self::assertSame($recorded->getId()?->toRfc4122(), $bill->getId()?->toRfc4122());
         self::assertSame($arrived, $bill->getElectronicInvoiceReceipt());
         self::assertCount(1, self::getContainer()->get(BillRepository::class)->findAll());
+    }
+
+    /**
+     * The platform gives a name and a number: the rest comes from the
+     * companies register, when it answers.
+     */
+    #[TestWith([200])]
+    #[TestWith([503])]
+    public function testTheSupplierIsCompletedFromTheRegister(int $status): void
+    {
+        $answer = 200 === $status ? new JsonMockResponse(CompanyRegistryTest::DECATHLON) : new MockResponse('', ['http_code' => $status]);
+        self::getContainer()->set(CompanyRegistry::class, new CompanyRegistry(new MockHttpClient($answer), new ArrayAdapter(), new NullLogger()));
+
+        $receipt = $this->receipt()->setSellerIdentifier('306138900');
+        $this->runAsTheImportCron();
+
+        $supplier = self::getContainer()->get(BillManager::class)->createFromReceipt($receipt)->getSupplier();
+        $this->entityManager->refresh($supplier);
+
+        self::assertSame('306138900', $supplier->getSiren());
+        self::assertSame(200 === $status ? '30613890001294' : null, $supplier->getSiret());
+        self::assertSame(200 === $status ? 'FR51306138900' : null, $supplier->getVatNumber());
+        self::assertCount(200 === $status ? 1 : 0, $supplier->getAddresses());
     }
 
     private function runAsTheImportCron(): void

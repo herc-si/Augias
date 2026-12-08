@@ -15,13 +15,11 @@ namespace Augias\BillBundle\Tests\Import;
 
 use Augias\BillBundle\Import\SellerAddress;
 use Augias\BillBundle\Import\SupplierDetails;
-use Augias\BillBundle\Import\SupplierInvoice;
 use Augias\ClientBundle\Entity\Address;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Registry\CompanyRegistry;
 use Augias\ClientBundle\Tests\Registry\CompanyRegistryTest;
 use Augias\CoreBundle\Entity\Company;
-use Brick\Math\BigDecimal;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -47,7 +45,7 @@ final class SupplierDetailsTest extends TestCase
     {
         $supplier = $this->supplier();
 
-        $this->details(new JsonMockResponse(CompanyRegistryTest::DECATHLON))->complete($supplier, $this->invoice($identifier, $vatNumber));
+        $this->details(new JsonMockResponse(CompanyRegistryTest::DECATHLON))->complete($supplier, $identifier, $vatNumber);
 
         self::assertSame('30613890001294', $supplier->getSiret());
         self::assertSame('306138900', $supplier->getSiren());
@@ -61,7 +59,7 @@ final class SupplierDetailsTest extends TestCase
     {
         $supplier = $this->supplier();
 
-        $this->details()->complete($supplier, $this->invoice('IE1234567AB', null, self::abroad()));
+        $this->details()->complete($supplier, 'IE1234567AB', null, self::abroad());
 
         self::assertSame(0, $this->asked);
         self::assertNull($supplier->getSiret());
@@ -76,7 +74,7 @@ final class SupplierDetailsTest extends TestCase
     {
         $supplier = $this->supplier();
 
-        $this->details(new MockResponse('', ['http_code' => 503]))->complete($supplier, $this->invoice('306138900', null, new SellerAddress('4 bd de Mons', null, '59650', 'Villeneuve', null, 'FR')));
+        $this->details(new MockResponse('', ['http_code' => 503]))->complete($supplier, '306138900', null, new SellerAddress('4 bd de Mons', null, '59650', 'Villeneuve', null, 'FR'));
 
         self::assertNull($supplier->getSiret());
         self::assertSame('306138900', $supplier->getSiren());
@@ -87,14 +85,14 @@ final class SupplierDetailsTest extends TestCase
     {
         $supplier = $this->supplier()->setSiret('30613890000015')->addAddress(new Address()->setCity('Lille'));
 
-        $this->details(new JsonMockResponse(CompanyRegistryTest::DECATHLON))->complete($supplier, $this->invoice('306138900'));
+        $this->details(new JsonMockResponse(CompanyRegistryTest::DECATHLON))->complete($supplier, '306138900');
 
         self::assertSame('30613890000015', $supplier->getSiret());
         self::assertSame('FR51306138900', $supplier->getVatNumber());
         self::assertCount(1, $supplier->getAddresses());
 
         // Nothing is missing any more: the register is not asked again.
-        $this->details()->complete($supplier, $this->invoice('306138900'));
+        $this->details()->complete($supplier, '306138900');
         self::assertSame(1, $this->asked);
     }
 
@@ -102,21 +100,26 @@ final class SupplierDetailsTest extends TestCase
     {
         $supplier = $this->supplier()->setIsClient(true);
 
-        $this->details()->complete($supplier, $this->invoice('306138900', null, self::abroad()));
+        $this->details()->complete($supplier, '306138900', null, self::abroad());
 
         self::assertCount(0, $supplier->getTaxIdentifiers());
         self::assertCount(0, $supplier->getAddresses());
         self::assertSame(0, $this->asked);
     }
 
+    public function testNineDigitsThatAreNoSirenAreNotLookedUp(): void
+    {
+        $supplier = $this->supplier();
+
+        $this->details(new JsonMockResponse(CompanyRegistryTest::DECATHLON))->complete($supplier, '306138901');
+
+        self::assertSame(0, $this->asked);
+        self::assertCount(0, $supplier->getAddresses());
+    }
+
     private function supplier(): Client
     {
         return new Client()->setCompany(new Company())->setName('Supplier')->setIsClient(false)->setIsSupplier(true);
-    }
-
-    private function invoice(?string $identifier, ?string $vatNumber = null, ?SellerAddress $address = null): SupplierInvoice
-    {
-        return new SupplierInvoice('F-1', null, null, 'EUR', BigDecimal::of('12.00'), null, 'Supplier', $identifier, '380', sellerVatNumber: $vatNumber, sellerAddress: $address);
     }
 
     private static function abroad(): SellerAddress
