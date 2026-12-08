@@ -1,27 +1,64 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
+# On a fork, Dependabot only reads this file once it has been enabled by hand:
+# Insights > Dependency graph > Dependabot.
+#
+# Releases wait two weeks before they are proposed (cooldown), and minor and
+# patch updates come as one pull request per ecosystem.
+# https://docs.github.com/code-security/reference/supply-chain-security/dependabot-options-reference
 
 version: 2
 updates:
   - package-ecosystem: "composer"
     directory: "/"
-    open-pull-requests-limit: 30
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
+    groups:
+      composer:
+        update-types: ["minor", "patch"]
 
-  - package-ecosystem: "npm"
+  - package-ecosystem: "bun"
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
+    groups:
+      front-end:
+        update-types: ["minor", "patch"]
+    ignore:
+      # Held at 1.4.0 through "overrides": a newer one changes the interface.
+      - dependency-name: "@tabler/core"
+      # webpack-encore does not support jQuery 4.
+      - dependency-name: "jquery"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "bun"
+    directory: "/docs"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 14
+    groups:
+      docs:
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
+    groups:
+      actions:
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "gomod"
     directory: "/frankenphp"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
+    groups:
+      go:
+        update-types: ["minor", "patch"]
