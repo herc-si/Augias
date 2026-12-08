@@ -17,6 +17,7 @@ use Mpdf\Mpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * @see \Augias\CoreBundle\Tests\Pdf\GeneratorTest
@@ -40,8 +41,15 @@ class Generator
      */
     public function generate(string $html, bool $protect = true): string
     {
+        $tempDir = $this->cacheDir . '/pdf';
+
+        // mPDF creates these itself, but fails when another process creates
+        // them at the same moment, as when two documents are printed right
+        // after a deployment, on an empty cache.
+        new Filesystem()->mkdir($tempDir . '/mpdf/ttfontdata');
+
         $mpdf = new Mpdf([
-            'tempDir' => $this->cacheDir . '/pdf',
+            'tempDir' => $tempDir,
             'margin_left' => 15,
             'margin_right' => 15,
             'margin_top' => 20,
