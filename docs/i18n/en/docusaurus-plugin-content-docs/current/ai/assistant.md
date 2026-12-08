@@ -33,6 +33,7 @@ The assistant reads the open company's data to answer. A few examples:
 - "Who owes me money, and since when?"
 - "What is my turnover this quarter?"
 - "Which e-invoices did I receive this week?"
+- "What do I still owe my suppliers?"
 
 It follows your role in the company: it reads nothing you could not open yourself.
 
@@ -53,9 +54,12 @@ The assistant makes one change at a time. It can:
 - create, change or duplicate a quote or an invoice, turn a quote into an invoice, create a deposit invoice: documents it creates stay drafts;
 - add or change a catalogue item or a category;
 - create or change a client or a contact, add an address or a tax identifier;
-- send a quote, an invoice or a reminder, record a payment.
+- send a quote, an invoice or a reminder, record a payment;
+- enter a purchase as a draft, confirm it, record its payment to the supplier. For example: "Enter a €120 purchase from Papeterie Martin, invoice F-118 of 2 December".
 
-It deletes nothing and does not touch credit notes, purchases, tax rates or the books. A member whose role does not allow changing documents, such as an accountant, cannot have the assistant change anything, even by confirming.
+One confirmation covers the whole request, except for sending, a payment or confirming a purchase: each is confirmed on its own. A purchase whose invoice is [already recorded](../accounting/supplier-invoices.md#an-invoice-already-recorded) is refused.
+
+It deletes nothing, does not answer your suppliers, and does not touch credit notes, tax rates or the books. A member whose role does not allow changing documents, such as an accountant, cannot have the assistant change anything, even by confirming.
 
 :::tip
 Look at the amounts on the card above all: that is where a misunderstanding shows, such as €0.80 instead of €80.

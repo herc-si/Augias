@@ -17,6 +17,7 @@ use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Enum\BillCreditKind;
 use Augias\BillBundle\Enum\BillKind;
 use Augias\BillBundle\Enum\BillPaymentMethod;
+use Augias\BillBundle\Enum\BillStatus;
 use Augias\BillBundle\Manager\BillCreditManager;
 use Augias\BillBundle\Manager\BillManager;
 use Augias\BillBundle\Manager\BillPaymentManager;
@@ -86,7 +87,7 @@ final readonly class PurchaseTools
      *
      * @param int|string  $total_amount           Total including tax, in the minor unit (e.g. cents)
      * @param string|null $supplier_id            Supplier ULID (a client record marked as supplier)
-     * @param string|null $supplier_name          Name of a new supplier, when supplier_id is not given
+     * @param string|null $supplier_name          Name of the supplier, when supplier_id is not given: the one of that name, or a new one
      * @param int|string|null $tax_amount         VAT included in the total, in the minor unit; refused for a company in VAT franchise
      * @param string|null $bill_number            The supplier's invoice number
      * @param string|null $issue_date             ISO-8601 date of the supplier's invoice
@@ -96,10 +97,11 @@ final readonly class PurchaseTools
      * @param bool        $supplier_vat_on_debits The supplier opted for VAT on debits (services only)
      * @param string|null $category_id            Purchase category ULID
      * @param string|null $notes                  Notes
+     * @param bool        $allow_duplicate        Enter it even though this supplier's number is already recorded at that date
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'create_bill', description: 'Enter a purchase (supplier invoice) as a draft: supplier, total incl. tax and VAT in the minor unit, dates (received_date: the day it reached the company, today if left out), supplier invoice number. kind "credit_note" for a supplier credit note (amounts positive), with credited_bill_id for the purchase it corrects. Confirm it with apply_bill_transition.')]
+    #[McpTool(name: 'create_bill', description: 'Enter a purchase (supplier invoice) as a draft: supplier, total incl. tax and VAT in the minor unit, dates (received_date: the day it reached the company, today if left out), supplier invoice number. kind "credit_note" for a supplier credit note (amounts positive), with credited_bill_id for the purchase it corrects. An invoice already recorded is refused, unless allow_duplicate is true. Confirm it with apply_bill_transition.')]
     #[McpScopeRequired(McpScope::Write)]
     public function createBill(
         int | string $total_amount,
@@ -117,9 +119,108 @@ final readonly class PurchaseTools
         ?string $notes = null,
         string $kind = 'invoice',
         ?string $credited_bill_id = null,
+        bool $allow_duplicate = false,
     ): array {
         $this->scopeGuard->require(McpScope::Write);
 
+        $bill = $this->newBill($total_amount, $supplier_id, $supplier_name, $tax_amount, $bill_number, $issue_date, $due_date, $received_date, $currency, $supply_type, $supplier_vat_on_debits, $category_id, $notes, $kind, $credited_bill_id, $allow_duplicate);
+
+        // As on the form, where any client can be picked: a client who also
+        // sells to the company becomes a supplier too.
+        $bill->getSupplier()->setIsSupplier(true);
+
+        $this->entityManager->persist($bill->getSupplier());
+        $this->entityManager->persist($bill);
+        $this->entityManager->flush();
+
+        return $this->normalizer->normalize($bill);
+    }
+
+    /**
+     * Why create_bill would refuse these arguments, if it would: nothing is
+     * saved.
+     *
+     * @param array<string, mixed> $arguments
+     */
+    public function creationProblem(array $arguments): ?string
+    {
+        $text = static fn (string $key): ?string => \is_scalar($arguments[$key] ?? null) ? (string) $arguments[$key] : null;
+
+        try {
+            $this->newBill(
+                $text('total_amount') ?? '',
+                $text('supplier_id'),
+                $text('supplier_name'),
+                $text('tax_amount'),
+                $text('bill_number'),
+                $text('issue_date'),
+                $text('due_date'),
+                $text('received_date'),
+                $text('currency'),
+                $text('supply_type') ?? 'services',
+                true === ($arguments['supplier_vat_on_debits'] ?? false),
+                $text('category_id'),
+                $text('notes'),
+                $text('kind') ?? 'invoice',
+                $text('credited_bill_id'),
+                false,
+            );
+        } catch (ToolCallException $exception) {
+            return $exception->getMessage();
+        }
+
+        return null;
+    }
+
+    /**
+     * Why apply_bill_transition would refuse, if it would.
+     */
+    public function transitionProblem(string $bill_id, string $transition): ?string
+    {
+        try {
+            $this->assertTransition($this->bill($bill_id), $transition);
+        } catch (ToolCallException $exception) {
+            return $exception->getMessage();
+        }
+
+        return null;
+    }
+
+    /**
+     * Why record_bill_payment would refuse, if it would.
+     */
+    public function paymentProblem(string $bill_id, int | string $amount): ?string
+    {
+        try {
+            $this->payable($this->bill($bill_id), $amount);
+        } catch (ToolCallException $exception) {
+            return $exception->getMessage();
+        }
+
+        return null;
+    }
+
+    /**
+     * The purchase the arguments describe, checked and not saved.
+     */
+    private function newBill(
+        int | string $total_amount,
+        ?string $supplier_id,
+        ?string $supplier_name,
+        int | string | null $tax_amount,
+        ?string $bill_number,
+        ?string $issue_date,
+        ?string $due_date,
+        ?string $received_date,
+        ?string $currency,
+        string $supply_type,
+        bool $supplier_vat_on_debits,
+        ?string $category_id,
+        ?string $notes,
+        string $kind,
+        ?string $credited_bill_id,
+        bool $allow_duplicate,
+    ): Bill {
         $supplier = $this->supplier($supplier_id, $supplier_name);
 
         $bill = new Bill();
@@ -168,10 +269,76 @@ final readonly class PurchaseTools
             throw new ToolCallException(sprintf('Validation failed: %s', implode('; ', $messages)));
         }
 
-        $this->entityManager->persist($bill);
-        $this->entityManager->flush();
+        if (! $allow_duplicate) {
+            $this->assertNotRecorded($bill, null !== $issue_date);
+        }
 
-        return $this->normalizer->normalize($bill);
+        return $bill;
+    }
+
+    /**
+     * The same invoice twice would be paid, and its VAT deducted, twice.
+     */
+    private function assertNotRecorded(Bill $bill, bool $dated): void
+    {
+        // A supplier not saved yet has no purchase.
+        if (! $this->entityManager->contains($bill->getSupplier())) {
+            return;
+        }
+
+        $sought = new Bill()
+            ->setSupplier($bill->getSupplier())
+            ->setBillNumber($bill->getBillNumber())
+            ->setKind($bill->getKind())
+            // Today's date, set when none is given, says nothing of the invoice's.
+            ->setIssueDate($dated ? $bill->getIssueDate() : null);
+        $sought->setCompany($bill->getSupplier()->getCompany());
+        $recorded = $this->billRepository->findTwin($sought);
+
+        if ($recorded instanceof Bill) {
+            throw new ToolCallException(sprintf(
+                'This supplier\'s number %s is already recorded: purchase %s, dated %s, status %s. To confirm or pay it, use that id. Otherwise nothing is to be entered.',
+                $recorded->getBillNumber(),
+                $recorded->getId()?->toRfc4122(),
+                $recorded->getIssueDate()?->format('Y-m-d') ?? 'unknown',
+                $recorded->getStatus()->value,
+            ));
+        }
+    }
+
+    private function assertTransition(Bill $bill, string $transition): void
+    {
+        if (! $this->billWorkflow->can($bill, $transition)) {
+            throw new ToolCallException(sprintf('Transition "%s" is not enabled for a purchase in status "%s".', $transition, $bill->getStatus()->value));
+        }
+    }
+
+    /**
+     * The amount of a payment this purchase can take.
+     */
+    private function payable(Bill $bill, int | string $amount): BigInteger
+    {
+        // As on the screen, which has no payment form for the others.
+        if (\in_array($bill->getStatus(), [BillStatus::Draft, BillStatus::Cancelled, BillStatus::Archived], true)) {
+            throw new ToolCallException(sprintf('A purchase in status "%s" takes no payment: a draft is confirmed first, with apply_bill_transition "confirm".', $bill->getStatus()->value));
+        }
+
+        if ($bill->isCreditNote()) {
+            throw new ToolCallException('A credit note is not paid: see use_supplier_credit_note.');
+        }
+
+        $paid = $this->amount($amount, 'amount') ?? throw new ToolCallException('amount is required.');
+        $left = BigInteger::of($bill->getBalance()->getAmount());
+
+        if (! $paid->isPositive()) {
+            throw new ToolCallException('The amount must be above zero.');
+        }
+
+        if ($paid->isGreaterThan($left)) {
+            throw new ToolCallException(sprintf('The amount is more than what is left to pay on this purchase (%s, in the minor unit).', (string) $left));
+        }
+
+        return $paid;
     }
 
     /**
@@ -190,10 +357,7 @@ final readonly class PurchaseTools
 
         $bill = $this->bill($bill_id);
 
-        if (! $this->billWorkflow->can($bill, $transition)) {
-            throw new ToolCallException(sprintf('Transition "%s" is not enabled for a purchase in status "%s".', $transition, $bill->getStatus()->value));
-        }
-
+        $this->assertTransition($bill, $transition);
         $this->billWorkflow->apply($bill, $transition);
         $this->entityManager->flush();
 
@@ -226,16 +390,7 @@ final readonly class PurchaseTools
         $this->scopeGuard->require(McpScope::Write);
 
         $bill = $this->bill($bill_id);
-        $paid = $this->amount($amount, 'amount') ?? throw new ToolCallException('amount is required.');
-        $left = BigInteger::of($bill->getBalance()->getAmount());
-
-        if (! $paid->isPositive()) {
-            throw new ToolCallException('The amount must be above zero.');
-        }
-
-        if ($paid->isGreaterThan($left)) {
-            throw new ToolCallException(sprintf('The amount is more than what is left to pay on this purchase (%s, in the minor unit).', (string) $left));
-        }
+        $paid = $this->payable($bill, $amount);
 
         $this->billPaymentManager->recordPayment(
             $bill,
@@ -301,6 +456,43 @@ final readonly class PurchaseTools
         }
 
         return $this->normalizer->normalize($creditNote);
+    }
+
+    /**
+     * The purchases still owed to suppliers, the oldest due date first, with
+     * the total by currency. Drafts and credit notes are not owed.
+     *
+     * @param int $limit Max rows (1..100); the totals cover them all
+     *
+     * @return array{results: list<array<string, mixed>>, count: int, total_due: list<array{currency: string, balance: string}>}
+     */
+    #[McpTool(name: 'list_unpaid_bills', description: 'List the purchases still to pay (pending and overdue supplier invoices, without drafts and credit notes), oldest due date first, with what is left on each and the total due by currency.')]
+    #[McpScopeRequired(McpScope::Read)]
+    public function listUnpaidBills(int $limit = 50): array
+    {
+        $this->scopeGuard->require(McpScope::Read);
+
+        $bills = $this->billRepository->getUnpaidBills(null);
+        $totals = [];
+
+        foreach ($bills as $bill) {
+            $totals[$bill->getCurrencyCode()] = ($totals[$bill->getCurrencyCode()] ?? BigInteger::zero())->plus($bill->getBalance()->getAmount());
+        }
+
+        return [
+            'results' => array_map(static fn (Bill $bill): array => [
+                'id' => $bill->getId()?->toRfc4122(),
+                'supplier' => $bill->getSupplier()->getName(),
+                'bill_number' => $bill->getBillNumber(),
+                'status' => $bill->getStatus()->value,
+                'issue_date' => $bill->getIssueDate()?->format('Y-m-d'),
+                'due_date' => $bill->getDueDate()?->format('Y-m-d'),
+                'currency' => $bill->getCurrencyCode(),
+                'balance' => $bill->getBalance()->getAmount(),
+            ], \array_slice($bills, 0, max(1, min($limit, 100)))),
+            'count' => \count($bills),
+            'total_due' => array_map(static fn (string $currency, BigInteger $total): array => ['currency' => $currency, 'balance' => (string) $total], array_keys($totals), $totals),
+        ];
     }
 
     /**
@@ -454,26 +646,26 @@ final readonly class PurchaseTools
                 throw new ToolCallException(sprintf('Supplier %s not found.', $supplierId));
             }
 
-            if (! $supplier->isSupplier()) {
-                // As on the form, where any client can be picked: a client who
-                // also sells to the company becomes a supplier too.
-                $supplier->setIsSupplier(true);
-            }
-
             return $supplier;
         }
 
         if ($supplierName === null || trim($supplierName) === '') {
-            throw new ToolCallException('Give a supplier_id, or the supplier_name of a new supplier.');
+            throw new ToolCallException('Give a supplier_id, or a supplier_name.');
         }
 
-        $supplier = new Client();
-        $supplier->setName(trim($supplierName))
+        // Names are unique, archived records included.
+        $existing = $this->clientRepository->findOneByNameIncludingArchived(trim($supplierName));
+
+        if ($existing instanceof Client) {
+            return $existing->isArchived() === true
+                ? throw new ToolCallException(sprintf('The record of "%s" is archived: it has to be restored in Augias first.', $existing->getName()))
+                : $existing;
+        }
+
+        return new Client()
+            ->setName(trim($supplierName))
             ->setIsClient(false)
             ->setIsSupplier(true);
-        $this->entityManager->persist($supplier);
-
-        return $supplier;
     }
 
     private function category(?string $categoryId): ?Category

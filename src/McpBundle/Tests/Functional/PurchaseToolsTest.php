@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace Augias\McpBundle\Tests\Functional;
 
+use Augias\BillBundle\Enum\BillStatus;
 use Augias\BillBundle\Mcp\PurchaseTools;
+use Augias\BillBundle\Repository\BillRepository;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceReceipt;
@@ -70,12 +72,54 @@ final class PurchaseToolsTest extends KernelTestCase
         self::assertSame('pending', $bill['status']);
         self::assertSame('7000', $bill['balance']);
 
+        $this->tool()->createBill(3000, supplier_name: 'Brouillon');
+        $unpaid = $this->tool()->listUnpaidBills();
+        self::assertSame([$bill['id']], array_column($unpaid['results'], 'id'));
+        self::assertSame([['currency' => 'EUR', 'balance' => '7000']], $unpaid['total_due']);
+
         $bill = $this->tool()->recordBillPayment($bill['id'], 7000, '2026-11-20', 'check', 'CHQ 4521');
         self::assertSame('paid', $bill['status']);
         self::assertCount(2, $bill['payments']);
 
         $listed = self::getContainer()->get(ResourceQueryTools::class)->listResource('bill');
-        self::assertSame(1, $listed['total']);
+        self::assertSame(2, $listed['total']);
+    }
+
+    public function testTheSameInvoiceIsRefusedAndItsSupplierFoundByName(): void
+    {
+        $this->activateScopes([McpScope::Write->value]);
+
+        $first = $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont', bill_number: 'F-1', issue_date: '2026-11-02');
+        $second = $this->tool()->createBill(5000, supplier_name: 'Imprimerie Dupont', bill_number: 'F-2', issue_date: '2026-11-02');
+        self::assertSame($first['supplier']['id'], $second['supplier']['id']);
+
+        // With its date, and without one: today's, set for it, proves nothing.
+        foreach (['2026-11-02', null] as $date) {
+            try {
+                $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont', bill_number: 'F-1', issue_date: $date);
+                self::fail('The same invoice was entered twice.');
+            } catch (ToolCallException $exception) {
+                self::assertStringContainsString($first['id'], $exception->getMessage());
+            }
+        }
+
+        $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont', bill_number: 'F-1', issue_date: '2025-11-02');
+        $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont', bill_number: 'F-1', issue_date: '2026-11-02', allow_duplicate: true);
+
+        // Filtered by a linked record: nothing on SQLite, an error on PostgreSQL before.
+        $other = $this->tool()->createBill(100, supplier_name: 'Autre');
+        $query = self::getContainer()->get(ResourceQueryTools::class);
+        self::assertSame(4, $query->listResource('bill', ['supplier_id' => $first['supplier']['id']])['total']);
+        self::assertSame(1, $query->listResource('bill', ['supplier_id' => $other['supplier']['id'], 'status' => 'draft'])['total']);
+    }
+
+    public function testADraftTakesNoPayment(): void
+    {
+        $this->activateScopes([McpScope::Write->value]);
+        $draft = $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont');
+
+        $this->expectExceptionMessage('takes no payment');
+        $this->tool()->recordBillPayment($draft['id'], 12000);
     }
 
     /**
@@ -95,6 +139,12 @@ final class PurchaseToolsTest extends KernelTestCase
         $creditNote = $this->tool()->applyBillTransition($creditNote['id'], 'confirm');
         self::assertSame('pending', $creditNote['status']);
         self::assertSame('3000', $creditNote['balance'], 'Set against the 120 € owed: 30 € left.');
+
+        // The credit note is pending, and owed by the supplier.
+        self::assertSame(0, $this->tool()->listUnpaidBills()['count']);
+        $bills = self::getContainer()->get(BillRepository::class);
+        self::assertSame([], array_filter($bills->getOutstandingByCurrency(), static fn ($due): bool => ! $due->isZero()));
+        self::assertSame(0, $bills->countByStatus(BillStatus::Pending));
 
         $settled = self::getContainer()->get(ResourceQueryTools::class)->getResource('bill', $purchase['id']);
         self::assertSame('credit_settled', $settled['status']);

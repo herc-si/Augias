@@ -16,6 +16,7 @@ namespace Augias\McpBundle\Assistant;
 use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
+use Augias\BillBundle\Mcp\PurchaseTools;
 use Augias\InvoiceBundle\Mcp\InvoiceWriteTools;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
 use Augias\McpBundle\Mcp\Tool\ResourceWriteTools;
@@ -48,6 +49,7 @@ use function array_map;
 use function array_values;
 use function in_array;
 use function is_array;
+use function is_scalar;
 use function is_string;
 use function json_decode;
 use function json_encode;
@@ -75,8 +77,9 @@ final class AssistantToolbox
 
     /**
      * The tools that write and may be proposed (Rémi, 24/11/2026: drafts,
-     * catalogue, clients and contacts, sending and payments). Deleting,
-     * credit notes, purchases, taxes and the books stay out of reach.
+     * catalogue, clients and contacts, sending and payments; 08/12/2026:
+     * entering, confirming and paying a purchase). Deleting, credit notes,
+     * answers to suppliers, taxes and the books stay out of reach.
      */
     public const array WRITE_TOOLS = [
         'create_quote', 'update_quote', 'clone_quote', 'convert_quote_to_invoice', 'create_deposit_invoice', 'apply_quote_transition',
@@ -84,17 +87,27 @@ final class AssistantToolbox
         'create_product', 'update_product', 'create_category', 'update_category',
         'create_resource', 'update_resource', 'add_contact', 'add_client_address', 'update_client_address', 'add_client_tax_identifier',
         'send_quote', 'send_invoice', 'send_invoice_reminder', 'record_payment',
+        'create_bill', 'apply_bill_transition', 'record_bill_payment',
     ];
 
     /**
-     * The writes that go out of Augias — an e-mail to a client, a payment
-     * recorded — and are confirmed each on their own, even within a request
+     * The writes that go out of Augias or into the books — an e-mail to a
+     * client, a payment recorded, a purchase confirmed — and are confirmed each on their own, even within a request
      * the person has already confirmed.
      */
-    public const array CONFIRMED_EACH = ['send_quote', 'send_invoice', 'send_invoice_reminder', 'record_payment'];
+    public const array CONFIRMED_EACH = ['send_quote', 'send_invoice', 'send_invoice_reminder', 'record_payment', 'apply_bill_transition', 'record_bill_payment'];
 
     /** The quote transitions offered here. */
     private const array QUOTE_TRANSITIONS = ['cancel', 'reopen'];
+
+    /** Parameters left out of what the model is shown: refused here anyway. */
+    private const array HIDDEN_PARAMETERS = ['create_bill' => ['kind', 'credited_bill_id', 'allow_duplicate']];
+
+    /** Said otherwise here, where the tool does less. */
+    private const array DESCRIPTIONS = [
+        'create_bill' => 'Enter a purchase (supplier invoice) as a draft: supplier_id or supplier_name, total incl. tax and VAT in the minor unit, the supplier\'s invoice number and dates. Not to confirm or pay one that is recorded: see apply_bill_transition and record_bill_payment.',
+        'apply_bill_transition' => 'Confirm a draft purchase (transition "confirm"), given its id: it is then to be paid.',
+    ];
 
     /** What create_resource and update_resource may touch here. */
     private const array RESOURCES = ['client', 'contact'];
@@ -126,6 +139,7 @@ final class AssistantToolbox
         private readonly ResourceWriteTools $resources,
         private readonly QuoteWriteTools $quotes,
         private readonly InvoiceWriteTools $invoices,
+        private readonly PurchaseTools $purchases,
         private readonly EntityManagerInterface $entityManager,
     ) {
         $this->handler = new ReferenceHandler($tools);
@@ -143,7 +157,8 @@ final class AssistantToolbox
     public const array FAMILIES = [
         'core' => ['search', 'get_resource', 'list_resource', 'get_company_info', 'get_document_links', 'list_workflow_transitions'],
         'quotes' => ['list_quotes_by_status', 'create_quote', 'update_quote', 'apply_quote_transition', 'clone_quote', 'convert_quote_to_invoice', 'create_deposit_invoice', 'send_quote', 'search_products', 'list_tax_rates'],
-        'invoices' => ['list_invoices_by_status', 'list_overdue_invoices', 'list_recurring_invoices', 'create_invoice', 'update_invoice', 'clone_invoice', 'create_deposit_invoice', 'send_invoice', 'send_invoice_reminder', 'record_payment', 'list_payment_methods', 'search_products', 'list_tax_rates'],
+        'invoices' => ['list_invoices_by_status', 'list_overdue_invoices', 'list_recurring_invoices', 'create_invoice', 'update_invoice', 'clone_invoice', 'create_deposit_invoice', 'send_invoice', 'send_invoice_reminder', 'record_payment', 'list_payment_methods', 'search_products', 'list_tax_rates', 'record_bill_payment'],
+        'purchases' => ['create_bill', 'apply_bill_transition', 'record_bill_payment', 'list_unpaid_bills', 'list_received_invoices', 'list_categories'],
         // What a document for a client not yet there needs: the rest of « clients » only when asked.
         'new_client' => ['create_resource', 'add_contact', 'search_company_register'],
         'clients' => ['search_company_register', 'create_resource', 'update_resource', 'add_contact', 'add_client_address', 'update_client_address', 'add_client_tax_identifier', 'list_client_tax_identifiers', 'get_client_summary', 'get_client_statement'],
@@ -155,9 +170,10 @@ final class AssistantToolbox
     private const array FAMILY_WORDS = [
         'quotes' => ['devis', 'quote', 'estimat', 'proposition'],
         'invoices' => ['factur', 'invoice', 'acompte', 'relanc', 'paiement', 'payé', 'payée', 'paye', 'réglé', 'encaiss', 'impayé', 'retard', 'overdue', 'payment', 'paid', 'reminder'],
+        'purchases' => ['achat', 'achet', 'fournisseur', 'reçu', 'dépense', 'supplier', 'purchase', 'expense'],
         'clients' => ['client', 'contact', 'adresse', 'siret', 'siren', 'e-mail', 'email', 'customer', 'address', 'annuaire', 'registre', 'sirene', 'register', 'entreprise', 'société', 'societe', 'commune', 'mairie', 'association'],
         'catalogue' => ['produit', 'catalogue', 'article', 'prestation', 'tarif', 'catégorie', 'product', 'catalog', 'category'],
-        'finance' => ['chiffre', 'compta', 'tva', 'déclar', 'urssaf', 'banque', 'bancaire', 'trésorerie', 'achat', 'fournisseur', 'revenu', 'livre', 'journal', 'reporting', 'reçue', 'turnover', 'revenue', 'bank', 'supplier', 'purchase', 'vat', 'accounting', 'ledger'],
+        'finance' => ['chiffre', 'compta', 'tva', 'déclar', 'urssaf', 'banque', 'bancaire', 'trésorerie', 'revenu', 'livre', 'journal', 'reporting', 'turnover', 'revenue', 'bank', 'vat', 'accounting', 'ledger'],
     ];
 
     /** The tool the model asks for more families with. */
@@ -188,8 +204,10 @@ final class AssistantToolbox
             return array_keys(self::FAMILIES);
         }
 
-        // A document is for a client, who may not exist yet.
-        if (array_intersect($families, ['quotes', 'invoices']) !== [] && ! in_array('clients', $families, true)) {
+        // A document is for a client, who may not exist yet. Not a purchase:
+        // create_bill takes the supplier's name, and the model given the
+        // register picked a company of that name at random (08/12/2026).
+        if (array_intersect($families, ['quotes', 'invoices']) !== [] && array_intersect($families, ['clients', 'purchases']) === []) {
             $families[] = 'new_client';
         }
 
@@ -228,12 +246,18 @@ final class AssistantToolbox
                 continue;
             }
 
+            $parameters = $tool->inputSchema;
+
+            foreach (self::HIDDEN_PARAMETERS[$tool->name] ?? [] as $hidden) {
+                unset($parameters['properties'][$hidden]);
+            }
+
             $definitions[] = [
                 'type' => 'function',
                 'function' => [
                     'name' => $tool->name,
-                    'description' => (string) $tool->description . ($this->isWrite($tool->name) ? ' (Writes: the person confirms it before it runs.)' : ''),
-                    'parameters' => $tool->inputSchema,
+                    'description' => (string) (self::DESCRIPTIONS[$tool->name] ?? $tool->description) . ($this->isWrite($tool->name) ? ' (Writes: the person confirms it before it runs.)' : ''),
+                    'parameters' => $parameters,
                 ],
             ];
         }
@@ -245,7 +269,7 @@ final class AssistantToolbox
                 'type' => 'function',
                 'function' => [
                     'name' => self::MORE_TOOLS,
-                    'description' => 'Adds the tools of other families for this request: quotes, invoices (and payments, reminders), clients (and contacts, addresses, the French companies register; new_client only creates one), catalogue (products, categories), finance (turnover, books, VAT, bank, purchases, received invoices).',
+                    'description' => 'Adds the tools of other families for this request: quotes, invoices (and payments, reminders), purchases (supplier invoices, received ones, their payments), clients (and contacts, addresses, the French companies register; new_client only creates one), catalogue (products, categories), finance (turnover, books, VAT, bank).',
                     'parameters' => [
                         'type' => 'object',
                         'properties' => ['families' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => $missing]]],
@@ -362,12 +386,42 @@ final class AssistantToolbox
     }
 
     /**
+     * A misnamed argument is dropped by the tool without a word: "number"
+     * for "bill_number" entered a purchase without its number, past the
+     * check for one already recorded (08/12/2026).
+     *
+     * @param array<string, mixed> $arguments
+     */
+    private function unknownArguments(string $name, array $arguments): ?string
+    {
+        try {
+            $schema = $this->registry->getTool($name)->tool->inputSchema;
+            $known = array_keys((array) ($schema['properties'] ?? []));
+            // As the tool will be given them.
+            $arguments = $this->normalised($schema, $arguments);
+        } catch (Throwable) {
+            // An unknown tool: the call says so.
+            return null;
+        }
+
+        $unknown = array_diff(array_keys($arguments), $known);
+
+        return $unknown === [] ? null : 'unknown arguments: ' . implode(', ', $unknown) . '. This tool takes: ' . implode(', ', array_diff($known, self::HIDDEN_PARAMETERS[$name] ?? [])) . '.';
+    }
+
+    /**
      * Why a write the model proposed is refused before it is even shown, if it is.
      *
      * @param array<string, mixed> $arguments
      */
     public function refusal(string $name, array $arguments): ?string
     {
+        $unknown = $this->unknownArguments($name, $arguments);
+
+        if ($unknown !== null) {
+            return $unknown;
+        }
+
         if (in_array($name, ['create_resource', 'update_resource'], true) && ! in_array($arguments['resource'] ?? null, self::RESOURCES, true)) {
             return 'here the assistant only creates and changes clients and contacts.';
         }
@@ -393,6 +447,25 @@ final class AssistantToolbox
 
         if (in_array($name, ['send_invoice', 'send_invoice_reminder'], true) && is_string($arguments['invoice_id'] ?? null)) {
             return $this->invoices->sendingProblem($arguments['invoice_id']);
+        }
+
+        if ($name === 'create_bill') {
+            return match (true) {
+                ($arguments['kind'] ?? 'invoice') !== 'invoice' => 'here the assistant only enters purchases, not supplier credit notes.',
+                // For the person to judge, on the screen.
+                ($arguments['allow_duplicate'] ?? false) !== false => 'here the assistant does not enter the same invoice twice: leave allow_duplicate out.',
+                default => $this->purchases->creationProblem($arguments),
+            };
+        }
+
+        if ($name === 'apply_bill_transition') {
+            return ($arguments['transition'] ?? null) === 'confirm'
+                ? $this->purchases->transitionProblem((string) ($arguments['bill_id'] ?? ''), 'confirm')
+                : 'here the assistant only confirms a draft purchase ("confirm").';
+        }
+
+        if ($name === 'record_bill_payment' && is_scalar($arguments['amount'] ?? null)) {
+            return $this->purchases->paymentProblem((string) ($arguments['bill_id'] ?? ''), (string) $arguments['amount']);
         }
 
         if ($name === 'create_quote' || $name === 'create_invoice') {

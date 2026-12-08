@@ -157,6 +157,7 @@ The server exposes a single, consistent toolset across every agent. Tools requir
 | `get_resource`                 | Fetch a single record by ID.                                                                  |
 | `list_invoices_by_status`      | List invoices filtered by status (draft, pending, paid, overdue, etc.).                       |
 | `list_overdue_invoices`        | List overdue invoices, optionally for a specific client.                                      |
+| `list_unpaid_bills`            | List the purchases still owed to suppliers, by due date, with the total due by currency.      |
 | `list_quotes_by_status`        | List quotes filtered by status.                                                               |
 | `list_recurring_invoices`      | List recurring invoices, optionally filtered by status and/or client.                         |
 | `list_payment_methods`         | List configured payment methods for the active company.                                       |
@@ -225,9 +226,9 @@ With `mcp:finance` **and** `mcp:write`, and the role that may write in the books
 | `record_payment`               | Record an offline payment against an invoice, dated the day the money came in (`paid_date`, today by default, never in the future); the invoice is marked paid once settled. |
 | `add_contact`                  | Add a contact (email + optional name) to an existing client.                                  |
 | `send_invoice_reminder`        | Email a manual reminder for an invoice to its contacts.                                       |
-| `create_bill`                  | Enter a purchase (supplier invoice) as a draft: existing or new supplier, total and VAT, dates, the supplier's invoice number. Also a supplier credit note, with the purchase it corrects. |
+| `create_bill`                  | Enter a purchase (supplier invoice) as a draft: existing or new supplier, total and VAT, dates, the supplier's invoice number. Also a supplier credit note, with the purchase it corrects. An invoice already recorded is refused, unless `allow_duplicate` is given. |
 | `apply_bill_transition`        | Apply a transition to a purchase (`confirm`, `cancel`, `reopen`, `archive`, `edit`).          |
-| `record_bill_payment`          | Record a payment to the supplier; the purchase is marked paid once settled.                   |
+| `record_bill_payment`          | Record a payment to the supplier on a confirmed purchase, marked paid once settled.                  |
 | `use_supplier_credit_note`     | Use a supplier credit note: set it against one of the supplier's purchases still to pay, or record its refund. |
 | `create_bill_from_received_invoice` | Turn an invoice received on the platform into a purchase.                                |
 | `respond_to_received_invoice`  | Answer the supplier: invoice accepted, disputed or refused (the last two with a reason code). |

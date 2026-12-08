@@ -135,20 +135,23 @@ class BillRepository extends EntityRepository
     }
 
     /**
-     * Bills still owed, oldest due date first.
+     * Purchases still owed, oldest due date first. A credit note waiting to be
+     * used is pending too, but owed by the supplier.
      *
      * The supplier is joined and selected because the caller renders its name
      * for every row, and a lazy proxy per bill would be one query each.
      *
      * @return list<Bill>
      */
-    public function getUnpaidBills(int $limit = 5): array
+    public function getUnpaidBills(?int $limit = 5): array
     {
         return $this->createQueryBuilder('b')
             ->innerJoin('b.supplier', 's')
             ->addSelect('s')
             ->andWhere('b.status IN (:statuses)')
+            ->andWhere('b.kind = :purchase')
             ->setParameter('statuses', [BillStatus::Overdue->value, BillStatus::Pending->value])
+            ->setParameter('purchase', BillKind::Invoice->value)
             // Nulls last: a bill with no due date is owed but not late, and it
             // has no business sorting ahead of one that is.
             ->orderBy('CASE WHEN b.dueDate IS NULL THEN 1 ELSE 0 END', 'ASC')
@@ -158,12 +161,17 @@ class BillRepository extends EntityRepository
             ->getResult();
     }
 
+    /**
+     * Purchases in that status, credit notes left out.
+     */
     public function countByStatus(BillStatus $status): int
     {
         return (int) $this->createQueryBuilder('b')
             ->select('COUNT(b.id)')
             ->andWhere('b.status = :status')
+            ->andWhere('b.kind = :purchase')
             ->setParameter('status', $status->value)
+            ->setParameter('purchase', BillKind::Invoice->value)
             ->getQuery()
             ->getSingleScalarResult();
     }
@@ -189,7 +197,9 @@ class BillRepository extends EntityRepository
         $billed = $this->createQueryBuilder('b')
             ->select('b.currencyCode AS currencyCode', 'SUM(b.totalAmount) AS total')
             ->andWhere('b.status IN (:statuses)')
+            ->andWhere('b.kind = :purchase')
             ->setParameter('statuses', $statuses)
+            ->setParameter('purchase', BillKind::Invoice->value)
             ->groupBy('b.currencyCode')
             ->getQuery()
             ->getArrayResult();
@@ -200,7 +210,9 @@ class BillRepository extends EntityRepository
             ->from(BillPayment::class, 'p')
             ->innerJoin('p.bill', 'b')
             ->andWhere('b.status IN (:statuses)')
+            ->andWhere('b.kind = :purchase')
             ->setParameter('statuses', $statuses)
+            ->setParameter('purchase', BillKind::Invoice->value)
             ->groupBy('b.currencyCode')
             ->getQuery()
             ->getArrayResult();
