@@ -51,7 +51,7 @@ class ClientType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('name', null, ['label' => 'client.form.name.label', 'help' => 'client.form.name.help', 'required' => false, 'sanitize_html' => true, 'allow_single_quotes' => true]);
+        $builder->add('name', null, ['label' => 'client.form.name.label', 'help' => 'client.form.name.help', 'required' => false]);
         // Said, not guessed: it decides the default terms and whether
         // e-invoicing asks for a SIRET, so a typo in the name must not flip it.
         $builder->add('isCompany', ChoiceType::class, [

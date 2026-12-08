@@ -87,6 +87,7 @@ class GridFieldRenderer
             $url = $this->router->generate($route, $parameters);
         }
 
-        return $this->twig->createTemplate('<a href="{{ url }}" target="_blank">{{ value }}</a>')->render(['url' => $url, 'value' => $value]);
+        // The formatter has escaped the value.
+        return $this->twig->createTemplate('<a href="{{ url }}" target="_blank">{{ value|raw }}</a>')->render(['url' => $url, 'value' => $value]);
     }
 }

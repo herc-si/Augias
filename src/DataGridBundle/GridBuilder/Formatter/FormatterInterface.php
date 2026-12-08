@@ -18,5 +18,8 @@ use Symfony\Component\Translation\TranslatableMessage;
 
 interface FormatterInterface
 {
+    /**
+     * The HTML of a cell, printed as it is: a formatter escapes the value it is given.
+     */
     public function format(Column $column, mixed $value): string | TranslatableMessage;
 }

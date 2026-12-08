@@ -109,7 +109,6 @@ class QuoteType extends AbstractType
                     TextType::class,
                     [
                         'label' => 'client.name',
-                        'allow_single_quotes' => true,
                     ]
                 );
             }
@@ -151,7 +150,6 @@ class QuoteType extends AbstractType
                     TextType::class,
                     [
                         'label' => 'contact.firstName',
-                        'allow_single_quotes' => true,
                     ]
                 );
             }
@@ -164,7 +162,6 @@ class QuoteType extends AbstractType
                     [
                         'label' => 'contact.lastName',
                         'required' => false,
-                        'allow_single_quotes' => true,
                     ]
                 );
             }
