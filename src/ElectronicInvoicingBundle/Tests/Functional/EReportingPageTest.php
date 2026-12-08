@@ -19,12 +19,17 @@ use Augias\ElectronicInvoicingBundle\Action\EReporting;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicDeclaration;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicReport;
+use Augias\ElectronicInvoicingBundle\Enum\ReformMilestone;
 use Augias\ElectronicInvoicingBundle\Enum\ReportKind;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdp\SuperPdpClient;
+use Augias\ElectronicInvoicingBundle\Reform\ReformCalendar;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\Line;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\SettingsBundle\SystemConfig;
+use Augias\TaxBundle\Entity\TaxIdentifier;
+use Augias\TaxBundle\Form\Type\TaxIdentifierType;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Test\Factory\UserFactory;
 use DateTimeImmutable;
@@ -79,6 +84,8 @@ final class EReportingPageTest extends WebTestCase
         $company = $entityManager->find(Company::class, $this->company->getId());
         self::assertInstanceOf(Company::class, $company);
         $this->managed = $company;
+
+        self::getContainer()->get(SystemConfig::class)->set(SystemConfig::EREPORTING_SINCE_CONFIG_PATH, '2020-01-01');
     }
 
     public function testWithoutAPlatformItSaysWhereToConnectOne(): void
@@ -137,6 +144,48 @@ final class EReportingPageTest extends WebTestCase
 
         $crawler = $this->client->request('GET', '/invoices/view/' . $invoice->getId());
         self::assertStringContainsString('Reported on', $crawler->filter('#ereporting-card')->text());
+    }
+
+    public function testWithReportingOffThePageAndTheInvoiceSaySo(): void
+    {
+        self::getContainer()->get(SystemConfig::class)->set(SystemConfig::EREPORTING_SINCE_CONFIG_PATH, null);
+        $this->connectSuperPdp();
+        $invoice = $this->privateSale();
+
+        $crawler = $this->client->request('GET', '/electronic-invoicing/ereporting');
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $crawler->filter('#ereporting-off a[href*="section=invoice"]'));
+
+        $crawler = $this->client->request('GET', '/invoices/view/' . $invoice->getId());
+        self::assertStringContainsString('is not switched on', $crawler->filter('#ereporting-card')->text());
+    }
+
+    /**
+     * On every page once the law requires it, until it is switched on.
+     */
+    public function testPastTheDateEveryPageAlertsWhileReportingIsOff(): void
+    {
+        $config = self::getContainer()->get(SystemConfig::class);
+        $config->set(SystemConfig::EREPORTING_SINCE_CONFIG_PATH, null);
+        self::getContainer()->get(ReformCalendar::class)->move(ReformMilestone::ReportSmall, new DateTimeImmutable('yesterday'), 'test');
+        $this->connectSuperPdp();
+        $this->privateSale();
+
+        $siren = new TaxIdentifier()->setLabel(TaxIdentifierType::SIREN)->setValue('732829320');
+        $siren->setCompany($this->managed);
+        $this->entityManager->persist($siren);
+        $this->entityManager->flush();
+
+        $crawler = $this->client->request('GET', '/clients/');
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $crawler->filter('#ereporting-reminder.alert-danger a[href$="#ereporting-switch"]'));
+
+        $crawler = $this->client->request('GET', '/settings?section=invoice');
+        self::assertCount(1, $crawler->filter('#ereporting-switch input[name="settings[ereporting_since]"]:not([checked])'));
+
+        $config->set(SystemConfig::EREPORTING_SINCE_CONFIG_PATH, '2020-01-01');
+        $crawler = $this->client->request('GET', '/clients/');
+        self::assertCount(0, $crawler->filter('#ereporting-reminder'));
     }
 
     private function connectSuperPdp(): void

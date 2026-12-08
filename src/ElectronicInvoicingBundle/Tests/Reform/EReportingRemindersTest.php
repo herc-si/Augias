@@ -1,0 +1,134 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of Augias project.
+ *
+ * (c) HERC SI <opensource@herc-si.fr>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
+namespace Augias\ElectronicInvoicingBundle\Tests\Reform;
+
+use Augias\ClientBundle\Test\Factory\ClientFactory;
+use Augias\CoreBundle\Company\CompanySelector;
+use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
+use Augias\ElectronicInvoicingBundle\Provider\ElectronicInvoiceProviderRegistry;
+use Augias\ElectronicInvoicingBundle\Reform\EReportingReminder;
+use Augias\ElectronicInvoicingBundle\Reform\EReportingReminders;
+use Augias\ElectronicInvoicingBundle\Reform\PrivateSalesReporting;
+use Augias\ElectronicInvoicingBundle\Reform\ReformCalendar;
+use Augias\ElectronicInvoicingBundle\Repository\ReformDateRepository;
+use Augias\InstallBundle\Test\EnsureApplicationInstalled;
+use Augias\InvoiceBundle\Entity\Invoice;
+use Augias\InvoiceBundle\Entity\Line;
+use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\SettingsBundle\SystemConfig;
+use Augias\TaxBundle\Entity\TaxIdentifier;
+use Augias\TaxBundle\Form\Type\TaxIdentifierType;
+use Augias\TaxBundle\Repository\TaxIdentifierRepository;
+use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Clock\MockClock;
+
+#[CoversClass(EReportingReminders::class)]
+final class EReportingRemindersTest extends KernelTestCase
+{
+    use EnsureApplicationInstalled;
+
+    public function testRemindsThreeMonthsAheadThenAlertsFromTheDate(): void
+    {
+        $this->french();
+        $this->sale(private: true);
+
+        self::assertNull($this->reminder('2027-05-31'));
+
+        $soon = $this->reminder('2027-06-01');
+        self::assertInstanceOf(EReportingReminder::class, $soon);
+        self::assertFalse($soon->overdue);
+
+        $overdue = $this->reminder('2027-09-01');
+        self::assertInstanceOf(EReportingReminder::class, $overdue);
+        self::assertTrue($overdue->overdue);
+        self::assertFalse($overdue->needsPlatform);
+        self::assertSame('2027-09-01', $overdue->requiredOn->format('Y-m-d'));
+    }
+
+    public function testSwitchedOnWithoutAPlatformStillAlerts(): void
+    {
+        $this->french();
+        $this->sale(private: true);
+        self::getContainer()->get(SystemConfig::class)->set(SystemConfig::EREPORTING_SINCE_CONFIG_PATH, '2027-01-01');
+
+        self::assertTrue($this->reminder('2027-09-01')?->needsPlatform);
+
+        $setting = new ElectronicInvoiceProviderSetting();
+        $setting->setCompany($this->company)->setName('SUPER PDP')->setProvider('super_pdp')->setSettings([])->setActive(true);
+        $this->save($setting);
+
+        self::assertNull($this->reminder('2027-09-01'), 'Reported: nothing left to say.');
+    }
+
+    public function testACompanyThatSellsToBusinessesOnlyIsLeftAlone(): void
+    {
+        $this->french();
+        $this->sale(private: false);
+        $this->sale(private: true, status: InvoiceStatus::Draft);
+
+        self::assertNull($this->reminder('2027-09-01'));
+    }
+
+    public function testACompanyOutsideFranceIsLeftAlone(): void
+    {
+        $this->sale(private: true);
+
+        self::assertNull($this->reminder('2027-09-01'));
+    }
+
+    private function reminder(string $now): ?EReportingReminder
+    {
+        $container = self::getContainer();
+        $clock = new MockClock($now);
+        $entityManager = $container->get('doctrine.orm.entity_manager');
+
+        return new EReportingReminders(
+            new ReformCalendar($container->get(ReformDateRepository::class), $entityManager, $clock),
+            $container->get(PrivateSalesReporting::class),
+            $container->get(ElectronicInvoiceProviderRegistry::class),
+            $container->get(TaxIdentifierRepository::class),
+            $container->get(CompanySelector::class),
+            $entityManager,
+            $clock,
+        )->current();
+    }
+
+    private function french(): void
+    {
+        $siren = new TaxIdentifier()->setLabel(TaxIdentifierType::SIREN)->setValue('732829320');
+        $siren->setCompany($this->company);
+        $this->save($siren);
+    }
+
+    private function sale(bool $private, InvoiceStatus $status = InvoiceStatus::Pending): void
+    {
+        $invoice = new Invoice();
+        $invoice->setCompany($this->company);
+        $invoice->setClient(ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR', 'isCompany' => ! $private]));
+        $invoice->setInvoiceId($private ? 'B2C-' . $status->value : 'B2B');
+        $invoice->setStatus($status);
+        $invoice->setInvoiceDate(new DateTimeImmutable('today'));
+        $invoice->addLine(new Line()->setDescription('Pizza')->setPrice(1200)->setQty(1)->updateTotal());
+        $this->save($invoice);
+    }
+
+    private function save(object $entity): void
+    {
+        $entityManager = self::getContainer()->get('doctrine')->getManager();
+        $entityManager->persist($entity);
+        $entityManager->flush();
+    }
+}

@@ -32,6 +32,13 @@ class SystemConfig
     final public const string ELECTRONIC_INVOICING_CONFIG_PATH = 'invoice/electronic_invoicing_enabled';
 
     /**
+     * The day the company switched on the reporting of its sales to private
+     * individuals; empty while it is off. Read through
+     * {@see \Augias\ElectronicInvoicingBundle\Reform\PrivateSalesReporting}.
+     */
+    final public const string EREPORTING_SINCE_CONFIG_PATH = 'invoice/ereporting_since';
+
+    /**
      * Whether the company is outside the scope of VAT — franchise en base for a
      * French micro-entreprise.
      *

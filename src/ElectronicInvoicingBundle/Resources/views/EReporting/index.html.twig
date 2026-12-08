@@ -31,6 +31,18 @@
             {% endif %}
         </twig:Ui:Card>
     {% else %}
+        {% if ereporting_since() is null %}
+            <div class="alert alert-info d-flex flex-column flex-md-row align-items-md-center gap-3" role="status" id="ereporting-off">
+                <div class="flex-fill">
+                    <strong>{{ 'einvoicing.ereporting.off.title'|trans }}</strong>
+                    <div class="small">{{ 'einvoicing.ereporting.off.text'|trans({'%date%': reform_date('report_small')|format_date('long')}) }}</div>
+                </div>
+                {% if route_allowed('_settings') %}
+                    <a class="btn btn-sm btn-primary flex-shrink-0" href="{{ path('_settings', {section: 'invoice'}) }}#ereporting-switch">{{ 'einvoicing.ereporting.off.action'|trans }}</a>
+                {% endif %}
+            </div>
+        {% endif %}
+
         {# 1. What the next declarations will carry. #}
         {% if showsDeclarations %}
             <div class="mb-4"><twig:Ui:Card title="{{ 'einvoicing.ereporting.current.title'|trans }}">

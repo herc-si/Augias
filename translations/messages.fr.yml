@@ -1473,7 +1473,7 @@ dashboard:
     checklist:
         action_required: 'Action requise'
         set_up_einvoicing:
-            description: 'Recevez et envoyez vos factures électroniques, obligatoires depuis septembre 2026'
+            description: 'Recevez et envoyez vos factures électroniques : pouvoir les recevoir est obligatoire'
             name: 'Activez la facturation électronique'
         set_up_second_factor:
             description: 'Un code de votre téléphone en plus du mot de passe, pour que personne d''autre n''ouvre votre compte'
@@ -1843,12 +1843,15 @@ einvoicing:
         invoice: 'Facture'
     setup:
         title: 'Activer la facturation électronique'
-        intro: 'Depuis le 1er septembre 2026, toute entreprise doit pouvoir recevoir des factures électroniques, et vous devrez en émettre au plus tard le 1er septembre 2027. Trois étapes suffisent : nous vous guidons.'
+        intro: 'Depuis le %receive%, toute entreprise doit pouvoir recevoir des factures électroniques, et vous devrez en émettre au plus tard le %issue%. Trois étapes suffisent : nous vous guidons.'
         step_done: 'Fait'
         step_current: 'À faire'
         step_later: 'Ensuite'
         invalid_token: 'La page a expiré. Recommencez.'
         identity:
+            report_private_sales: 'Déclarer vos ventes aux particuliers à l''administration fiscale ?'
+            report_private_sales_yes: 'Oui'
+            report_private_sales_no: 'Non, pas pour le moment'
             title: 'Votre entreprise'
             help: 'Saisissez votre SIREN puis « Rechercher » : nous complétons le reste depuis l''annuaire des entreprises de l''État. Vérifiez avant d''enregistrer.'
             before_checkout: 'Avant le paiement, nous avons besoin de votre SIREN : votre facture d''abonnement est établie au nom de votre entreprise et vous est envoyée en facture électronique.'
@@ -1904,6 +1907,25 @@ einvoicing:
             message: 'Vous recevez vos factures électroniques, et celles que vous envoyez à des entreprises partent par votre plateforme.'
             dashboard: 'Aller au tableau de bord'
     ereporting:
+        switch:
+            label: 'Déclarer mes ventes aux particuliers (e-reporting)'
+            help: "Augias transmet chaque vente à un particulier à votre plateforme, qui la déclare à l'administration fiscale. Seules les ventes faites à partir du jour de l'activation sont déclarées."
+            optional: 'Facultatif pour une PME ou une micro-entreprise jusqu''au %date%, obligatoire à partir de cette date.'
+            required: 'Obligatoire depuis le %date% si vous vendez à des particuliers.'
+            since: 'Activé depuis le %date%.'
+        off:
+            title: 'Vos ventes aux particuliers ne sont pas déclarées'
+            text: 'Pour une PME ou une micro-entreprise, la date d''obligation est le %date%. Vous pouvez activer la déclaration dès maintenant.'
+            action: Activer
+        reminder:
+            soon:
+                title: 'La déclaration de vos ventes aux particuliers sera obligatoire le %date%'
+            overdue:
+                title: 'La déclaration de vos ventes aux particuliers est obligatoire depuis le %date%'
+            switch: "Elle n'est pas activée : vos ventes aux particuliers ne sont pas transmises à l'administration fiscale."
+            platform: "Elle est activée, mais aucune plateforme de facturation électronique n'est en service : rien n'est transmis à l'administration fiscale."
+            activate: 'Activer la déclaration'
+            connect: 'Connecter une plateforme'
         title: E-reporting
         intro: "Les ventes à des particuliers ne passent pas par la facture électronique : Augias les déclare à votre plateforme, qui les regroupe et les transmet à l'administration fiscale selon le calendrier de votre régime de TVA."
         period: 'du %start% au %end%'
@@ -1968,6 +1990,8 @@ einvoicing:
             what: Déclaration
             document: Document
         invoice:
+            off: "Non déclarée : la déclaration de vos ventes aux particuliers n'est pas activée."
+            before: "Non déclarée : ce document est antérieur au début de vos déclarations."
             title: E-reporting
             done: 'Déclarée le %date%'
             failed: "Le dépôt a échoué : %message%. Augias réessaie toutes les heures."
@@ -4602,13 +4626,14 @@ settings:
             status:
                 running: 'Vos factures partent et arrivent par la plateforme.'
                 incomplete: 'Activée, mais il manque encore des éléments : rien ne part tant qu''ils ne sont pas renseignés.'
-                required: 'Obligatoire en réception depuis le 1er septembre 2026 : à activer.'
+                required: 'Obligatoire en réception depuis le %date% : à activer.'
                 off: 'Désactivée pour le moment.'
             calendar:
                 title: 'Calendrier de la réforme'
                 receive: 'Réception obligatoire pour toutes les entreprises'
-                issue_large: 'Émission obligatoire pour les grandes entreprises et les ETI'
+                issue_large: 'Émission et e-reporting obligatoires pour les grandes entreprises et les ETI'
                 issue_small: 'Émission obligatoire pour les PME et les micro-entreprises'
+                report_small: 'Déclaration des ventes aux particuliers (e-reporting) obligatoire pour les PME et les micro-entreprises'
             checklist:
                 title: Prérequis
                 done: 'Renseigné'

@@ -15,6 +15,7 @@ namespace Augias\InvoiceBundle\Config;
 
 use Augias\CoreBundle\Billing\TermsDocument;
 use Augias\CoreBundle\Config\NumberingConfig;
+use Augias\ElectronicInvoicingBundle\Form\Type\EReportingSwitchType;
 use Augias\SaasBundle\Feature\Feature;
 use Augias\SettingsBundle\Config\ProviderInterface;
 use Augias\SettingsBundle\DTO\Config;
@@ -48,6 +49,14 @@ final class ConfigProvider implements ProviderInterface
                 'tax.electronic_invoicing.description',
                 CheckboxType::class,
                 ['label' => 'tax.electronic_invoicing.label'],
+            ),
+            // Off for a new company: the law does not require it of a small one yet.
+            new Config(
+                SystemConfig::EREPORTING_SINCE_CONFIG_PATH,
+                null,
+                'einvoicing.ereporting.switch.help',
+                EReportingSwitchType::class,
+                ['label' => 'einvoicing.ereporting.switch.label'],
             ),
             new Config('invoice/bcc_address', null, 'invoice.settings.bcc_address.description', EmailType::class),
             new Config('invoice/email_subject', null, 'invoice.settings.email_subject.description', TextType::class),
