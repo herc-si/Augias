@@ -47,6 +47,7 @@ final readonly class BillImporter
         private FacturXReader $reader,
         private PdfInvoiceReader $pdfReader,
         private SupplierResolver $suppliers,
+        private SupplierDetails $supplierDetails,
         private EntityManagerInterface $entityManager,
         private SystemConfig $systemConfig,
         private SupportedCurrencies $currencies,
@@ -79,6 +80,7 @@ final readonly class BillImporter
         $currency = new Currency($invoice->currency);
 
         $supplier = $this->suppliers->resolve($company, $invoice->sellerName, $invoice->sellerIdentifier);
+        $this->supplierDetails->complete($supplier, $invoice);
 
         $bill = new Bill();
         $bill->setCompany($company)

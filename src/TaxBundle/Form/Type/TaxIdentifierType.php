@@ -62,6 +62,21 @@ final class TaxIdentifierType extends AbstractType
      */
     public const array OTHER_LABELS = [self::ELECTRONIC_ADDRESS, 'RCS', 'Code APE/NAF', 'Autre'];
 
+    /**
+     * The label of a number read somewhere without one.
+     */
+    public static function labelFor(string $value): string
+    {
+        $value = (string) preg_replace('/[^0-9A-Za-z]+/', '', $value);
+
+        return match (true) {
+            1 === preg_match('/^\d{14}$/', $value) => self::SIRET,
+            1 === preg_match('/^\d{9}$/', $value) => self::SIREN,
+            1 === preg_match('/^[A-Za-z]{2}[0-9A-Za-z]{2,13}$/', $value) => self::VAT_NUMBER,
+            default => 'Autre',
+        };
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('label', ChoiceType::class, [

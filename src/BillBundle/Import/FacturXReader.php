@@ -55,6 +55,7 @@ final class FacturXReader
         $document->getDocumentSeller($sellerName, $sellerIds, $description);
         $document->getDocumentSellerLegalOrganisation($legalId, $legalType, $legalName);
         $document->getDocumentSellerTaxRegistration($taxRegistrations);
+        $document->getDocumentSellerAddress($street1, $street2, $street3, $zip, $city, $country, $states);
         $document->getDocumentSummation($grandTotal, $duePayable, $lineTotal, $chargeTotal, $allowanceTotal, $taxBasisTotal, $taxTotal, $rounding, $prepaid);
 
         $dueDate = null;
@@ -82,6 +83,15 @@ final class FacturXReader
             sellerIdentifier: $this->text($legalId) ?? $this->text($taxRegistrations['VA'] ?? null),
             typeCode: $this->text($typeCode) ?? '380',
             precedingNumber: $this->text($precedingNumber),
+            sellerVatNumber: $this->text($taxRegistrations['VA'] ?? null),
+            sellerAddress: new SellerAddress(
+                street1: $this->text($street1),
+                street2: $this->text($street2),
+                zip: $this->text($zip),
+                city: $this->text($city),
+                state: $this->text($states[0] ?? null),
+                country: $this->text($country),
+            ),
         );
     }
 

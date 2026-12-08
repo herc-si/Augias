@@ -64,6 +64,17 @@ final readonly class InvoiceText
     }
 
     /**
+     * Whole words in this order, whatever the punctuation, the line breaks
+     * and the case between them.
+     */
+    public function hasWords(string $value): bool
+    {
+        $value = self::words($value);
+
+        return '' !== $value && str_contains(' ' . self::words($this->text) . ' ', ' ' . $value . ' ');
+    }
+
+    /**
      * 1234.5 is found in "1 234,50", "1.234,50", "1,234.50" and "1234.50";
      * a round 1200 in "1 200" too.
      */
@@ -93,6 +104,11 @@ final readonly class InvoiceText
         ];
 
         return 1 === preg_match(sprintf('/(?<![\d\p{L}])(?:%s)(?!\d)/iu', implode('|', $patterns)), $this->text);
+    }
+
+    private static function words(string $value): string
+    {
+        return mb_strtolower(trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', $value)));
     }
 
     private static function packed(string $value): string

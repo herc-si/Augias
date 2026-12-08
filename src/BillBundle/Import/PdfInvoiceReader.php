@@ -28,6 +28,7 @@ use DateTimeImmutable;
 use Psr\Log\LoggerInterface;
 use Smalot\PdfParser\Config;
 use Smalot\PdfParser\Parser;
+use Symfony\Component\Intl\Countries;
 use Throwable;
 use function array_keys;
 use function is_string;
@@ -72,6 +73,9 @@ final readonly class PdfInvoiceReader
         You read the text of an invoice received by the company "%s", the buyer. Give what is written in it, copied exactly, and null for anything that is not written. Never compute or guess a value.
         - supplier_name: the company that issued the invoice, never the buyer.
         - supplier_identifier: the supplier's SIRET or SIREN, else its VAT number. Null when only the buyer's is written.
+        - supplier_vat_number: the supplier's VAT number, never the buyer's.
+        - supplier_street, supplier_zip, supplier_city, supplier_state, supplier_country: the supplier's own address, never the buyer's nor a delivery address. supplier_street is the number and the street, without the company's name. supplier_state only where addresses have one, as in the United States. supplier_country as an ISO 3166-1 two-letter code.
+        - buyer_street: the number and the street of the buyer's address.
         - buyer_identifier: the SIRET, SIREN or VAT number printed with the buyer's name and address.
         - kind: "credit_note" for a credit note ("avoir"), else "invoice".
         - number: the invoice's own number. credited_number: for a credit note, the invoice it corrects.
@@ -173,6 +177,8 @@ final readonly class PdfInvoiceReader
             // A total below zero is money back, whatever the document is called.
             typeCode: 'credit_note' === ($read['kind'] ?? null) || str_starts_with(trim((string) $read['total']), '-') ? '381' : '380',
             precedingNumber: $this->written($read['credited_number'] ?? null, $text),
+            sellerVatNumber: $this->vatNumber($company, $read, $text),
+            sellerAddress: $this->address($read, $text),
             readByAssistant: true,
         );
     }
@@ -253,6 +259,65 @@ final readonly class PdfInvoiceReader
         return $value;
     }
 
+    /**
+     * @param array<mixed> $read
+     */
+    private function vatNumber(Company $company, array $read, InvoiceText $text): ?string
+    {
+        $value = $this->identifier($company, $read['supplier_vat_number'] ?? null, $read['buyer_identifier'] ?? null, $text);
+
+        return null !== $value && 1 === preg_match('/^[A-Z]{2}/', $value) ? $value : null;
+    }
+
+    /**
+     * @param array<mixed> $read
+     */
+    private function address(array $read, InvoiceText $text): ?SellerAddress
+    {
+        $street = $this->words($read['supplier_street'] ?? null, $text);
+
+        // The buyer's address, taken for the supplier's: none of it is kept.
+        if (null !== $street && self::compact($street) === self::compact($read['buyer_street'] ?? null)) {
+            return null;
+        }
+
+        $address = new SellerAddress(
+            street1: $street,
+            street2: null,
+            zip: $this->words($read['supplier_zip'] ?? null, $text),
+            city: $this->words($read['supplier_city'] ?? null, $text),
+            state: $this->words($read['supplier_state'] ?? null, $text),
+            country: $this->country($read['supplier_country'] ?? null, $text),
+        );
+
+        return $address->isUsable() ? $address : null;
+    }
+
+    /**
+     * Part of an address: the invoice may break it in lines where the model
+     * puts commas.
+     */
+    private function words(mixed $value, InvoiceText $text): ?string
+    {
+        $value = is_string($value) ? trim((string) preg_replace('/\s+/u', ' ', $value)) : '';
+
+        return mb_strlen($value) <= 125 && $text->hasWords($value) ? $value : null;
+    }
+
+    /**
+     * The code is the model's, the country has to be named in the invoice.
+     */
+    private function country(mixed $value, InvoiceText $text): ?string
+    {
+        $code = is_string($value) ? mb_strtoupper(trim($value)) : '';
+
+        if (! Countries::exists($code)) {
+            return null;
+        }
+
+        return $text->hasWords(Countries::getName($code, 'fr')) || $text->hasWords(Countries::getName($code, 'en')) ? $code : null;
+    }
+
     private static function compact(mixed $value): string
     {
         return is_string($value) ? mb_strtoupper((string) preg_replace('/[^0-9A-Za-z]+/', '', $value)) : '';
@@ -267,6 +332,13 @@ final readonly class PdfInvoiceReader
         $properties = [
             'supplier_name' => $text,
             'supplier_identifier' => $text,
+            'supplier_vat_number' => $text,
+            'supplier_street' => $text,
+            'supplier_zip' => $text,
+            'supplier_city' => $text,
+            'supplier_state' => $text,
+            'supplier_country' => $text,
+            'buyer_street' => $text,
             'buyer_identifier' => $text,
             'kind' => ['type' => 'string', 'enum' => ['invoice', 'credit_note']],
             'number' => $text,

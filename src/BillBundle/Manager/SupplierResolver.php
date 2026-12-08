@@ -17,6 +17,7 @@ use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\CoreBundle\Entity\Company;
 use Augias\TaxBundle\Entity\TaxIdentifier;
+use Augias\TaxBundle\Form\Type\TaxIdentifierType;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -66,7 +67,7 @@ final readonly class SupplierResolver
         if ($identifier !== null) {
             $taxIdentifier = new TaxIdentifier();
             $taxIdentifier->setCompany($company)
-                ->setLabel('Tax ID')
+                ->setLabel(TaxIdentifierType::labelFor($identifier))
                 ->setValue($identifier);
 
             $client->addTaxIdentifier($taxIdentifier);

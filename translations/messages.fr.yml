@@ -571,6 +571,7 @@ bill:
     document:
         add: 'Joindre la facture du fournisseur'
         attached: 'Le fichier est joint à cet achat.'
+        present: 'Un fichier est joint.'
         rejected: 'Choisissez un PDF ou une image de 10 Mo au plus.'
         replace: 'Remplacer le fichier joint'
         submit: Joindre

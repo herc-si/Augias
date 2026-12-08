@@ -190,9 +190,14 @@
                         </a>
                     {% endif %}
                     {% if bill.acceptsDocument and route_allowed('_bills_document_attach') %}
-                        <form method="post" enctype="multipart/form-data" class="mt-3" action="{{ path('_bills_document_attach', {'id': bill.id}) }}">
+                        {# With a file attached, an empty file field read as none: it opens on request. #}
+                        {% if bill.documentPath %}
+                            <details class="mt-2">
+                                <summary class="text-muted small">{{ 'bill.document.replace'|trans }}</summary>
+                        {% endif %}
+                        <form method="post" enctype="multipart/form-data" class="{{ bill.documentPath ? 'mt-2' : 'mt-3' }}" action="{{ path('_bills_document_attach', {'id': bill.id}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('bill_document' ~ bill.id) }}">
-                            <label class="summary-label" for="bill-document">{{ (bill.documentPath ? 'bill.document.replace' : 'bill.document.add')|trans }}</label>
+                            <label class="{{ bill.documentPath ? 'visually-hidden' : 'summary-label' }}" for="bill-document">{{ (bill.documentPath ? 'bill.document.replace' : 'bill.document.add')|trans }}</label>
                             <div class="d-flex gap-2 mt-1">
                                 <input type="file" id="bill-document" name="document" class="form-control form-control-sm" required
                                        accept="{{ constant('Augias\\CoreBundle\\Storage\\DocumentStorage::ALLOWED_TYPES')|keys|join(',') }}">
@@ -200,6 +205,9 @@
                             </div>
                             <div class="text-muted small mt-1">{{ (bill.documentPath ? 'bill.form.document.help_replace' : 'bill.form.document.help')|trans }}</div>
                         </form>
+                        {% if bill.documentPath %}
+                            </details>
+                        {% endif %}
                     {% endif %}
                     {# Received electronically: what the supplier was answered, from the header's menu. #}
                     {% set receipt = bill.electronicInvoiceReceipt %}

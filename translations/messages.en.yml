@@ -571,6 +571,7 @@ bill:
     document:
         add: "Attach the supplier's invoice"
         attached: 'The file is attached to this purchase.'
+        present: 'A file is attached.'
         rejected: 'Choose a PDF or an image of 10 MB at most.'
         replace: 'Replace the attached file'
         submit: Attach
