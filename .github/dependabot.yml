@@ -14,25 +14,19 @@ updates:
     cooldown:
       default-days: 14
     groups:
+      # The Symfony components move together: never half of them in a group
+      # with everything else.
+      symfony:
+        patterns: ["symfony/*"]
+        update-types: ["minor", "patch"]
       composer:
+        patterns: ["*"]
+        exclude-patterns: ["symfony/*"]
         update-types: ["minor", "patch"]
 
-  - package-ecosystem: "bun"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    cooldown:
-      default-days: 14
-    groups:
-      front-end:
-        update-types: ["minor", "patch"]
-    ignore:
-      # Held at 1.4.0 through "overrides": a newer one changes the interface.
-      - dependency-name: "@tabler/core"
-      # webpack-encore does not support jQuery 4.
-      - dependency-name: "jquery"
-        update-types: ["version-update:semver-major"]
-
+  # Not the application's own package.json: it has file:vendor/... dependencies
+  # that only exist after composer install, which Dependabot cannot resolve.
+  # .github/workflows/bun-audit.yml watches its advisories instead.
   - package-ecosystem: "bun"
     directory: "/docs"
     schedule:

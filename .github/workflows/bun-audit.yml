@@ -1,0 +1,49 @@
+name: Bun Audit
+
+# GitHub's alerts do not read bun.lock, and Dependabot cannot resolve the
+# application's package.json (see .github/dependabot.yml).
+on:
+  schedule:
+    # Every Monday at 06:30 UTC
+    - cron: '30 6 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/bun-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Front-end advisories
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      # Known on 2026-12-08, all in build tooling. Drop a line once its
+      # package is updated:
+      # - cross-spawn (eslint, webpack-cli): Windows only
+      # - minimatch (eslint)
+      # - serialize-javascript, uuid (webpack-encore)
+      # - zod (codecov plugin)
+      - name: Audit bun.lock
+        run: >
+          bun audit
+          --ignore=GHSA-ghv9-86vm-4v8m
+          --ignore=GHSA-m6qr-m48x-3xhh
+          --ignore=GHSA-w3gc-668g-rf8f
+          --ignore=GHSA-3924-r96c-gp9w
+          --ignore=GHSA-qj8w-gfj5-8c6v
+          --ignore=GHSA-5c6j-r48x-rmvq
+          --ignore=GHSA-m5mm-p8h7-m29v
+          --ignore=GHSA-w5hq-g745-h8pq
+          --ignore=GHSA-mrhx-c7xc-m3w5
