@@ -17,9 +17,6 @@ use Augias\ClientBundle\Entity\Address;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Registry\CompanyRegistry;
 use Augias\ClientBundle\Registry\RegistryCompany;
-use Augias\TaxBundle\Entity\TaxIdentifier;
-use Augias\TaxBundle\Form\Type\TaxIdentifierType;
-use function in_array;
 use function mb_substr;
 use function preg_match;
 use function preg_replace;
@@ -63,8 +60,6 @@ final readonly class SupplierDetails
             default => null,
         };
 
-        $this->nameIdentifiers($supplier, [$identifier, $vatNumber, (string) $siren]);
-
         $known = null !== $siren && $this->lacksSomething($supplier) ? $this->find($siren, $siret) : null;
 
         if (null === $supplier->getSiret()) {
@@ -104,34 +99,6 @@ final readonly class SupplierDetails
     private function lacksSomething(Client $supplier): bool
     {
         return null === $supplier->getSiret() || null === $supplier->getVatNumber() || $supplier->getAddresses()->isEmpty();
-    }
-
-    /**
-     * Until 08/12/2026 the number was kept under "Tax ID", whatever it was:
-     * it takes its own name.
-     *
-     * @param list<string> $values
-     */
-    private function nameIdentifiers(Client $supplier, array $values): void
-    {
-        foreach ($supplier->getTaxIdentifiers()->toArray() as $taxIdentifier) {
-            if ('Tax ID' === $taxIdentifier->getLabel() && in_array(self::compact($taxIdentifier->getValue()), $values, true)) {
-                $this->rename($supplier, $taxIdentifier);
-            }
-        }
-    }
-
-    private function rename(Client $supplier, TaxIdentifier $taxIdentifier): void
-    {
-        $label = TaxIdentifierType::labelFor((string) $taxIdentifier->getValue());
-
-        foreach ($supplier->getTaxIdentifiers() as $other) {
-            if ($other->getLabel() === $label) {
-                return;
-            }
-        }
-
-        $taxIdentifier->setLabel($label);
     }
 
     private function address(?RegistryCompany $known, ?SellerAddress $written): ?Address

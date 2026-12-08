@@ -20,7 +20,12 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use function array_combine;
+use function in_array;
 
 /**
  * @extends AbstractType<TaxIdentifier>
@@ -79,12 +84,18 @@ final class TaxIdentifierType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('label', ChoiceType::class, [
-            'choices' => array_combine($options['labels'], $options['labels']),
-            'required' => true,
-            'empty_data' => $options['labels'][0],
-            'placeholder' => false,
-        ]);
+        $this->addLabel($builder, $options['labels']);
+
+        // A label the list does not have, given through the API for one, is a
+        // choice of its own: the browser would select the first one instead,
+        // and saving the form would store it.
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($options): void {
+            $label = $event->getData()?->getLabel();
+
+            if (null !== $label && '' !== $label && ! in_array($label, $options['labels'], true)) {
+                $this->addLabel($event->getForm(), [...$options['labels'], $label]);
+            }
+        });
 
         $builder->add('value', TextType::class, [
                 'label' => 'form.field.value',
@@ -104,6 +115,20 @@ final class TaxIdentifierType extends AbstractType
             'labels' => self::PRESET_LABELS,
         ]);
         $resolver->setAllowedTypes('labels', 'string[]');
+    }
+
+    /**
+     * @param FormBuilderInterface<TaxIdentifier|null>|FormInterface<TaxIdentifier|null> $form
+     * @param non-empty-list<string> $labels
+     */
+    private function addLabel(FormBuilderInterface | FormInterface $form, array $labels): void
+    {
+        $form->add('label', ChoiceType::class, [
+            'choices' => array_combine($labels, $labels),
+            'required' => true,
+            'empty_data' => $labels[0],
+            'placeholder' => false,
+        ]);
     }
 
     #[Override]

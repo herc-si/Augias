@@ -21,7 +21,6 @@ use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Registry\CompanyRegistry;
 use Augias\ClientBundle\Tests\Registry\CompanyRegistryTest;
 use Augias\CoreBundle\Entity\Company;
-use Augias\TaxBundle\Entity\TaxIdentifier;
 use Brick\Math\BigDecimal;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -82,19 +81,6 @@ final class SupplierDetailsTest extends TestCase
         self::assertNull($supplier->getSiret());
         self::assertSame('306138900', $supplier->getSiren());
         self::assertCount(1, $supplier->getAddresses());
-    }
-
-    #[TestWith(['306138900'])]
-    #[TestWith(['FR51306138900'])]
-    public function testANumberKeptWithoutItsNameIsNamed(string $identifier): void
-    {
-        $supplier = $this->supplier()->addTaxIdentifier(new TaxIdentifier()->setLabel('Tax ID')->setValue('306138900'));
-
-        $this->details(new JsonMockResponse(CompanyRegistryTest::DECATHLON))->complete($supplier, $this->invoice($identifier));
-
-        self::assertCount(3, $supplier->getTaxIdentifiers());
-        self::assertSame('306138900', $supplier->getSiren());
-        self::assertSame('30613890001294', $supplier->getSiret());
     }
 
     public function testWhatIsThereStays(): void
