@@ -78,6 +78,43 @@ final class PurchaseToolsTest extends KernelTestCase
         self::assertSame(1, $listed['total']);
     }
 
+    public function testTheSameInvoiceIsRefusedAndItsSupplierFoundByName(): void
+    {
+        $this->activateScopes([McpScope::Write->value]);
+
+        $first = $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont', bill_number: 'F-1', issue_date: '2026-11-02');
+        $second = $this->tool()->createBill(5000, supplier_name: 'Imprimerie Dupont', bill_number: 'F-2', issue_date: '2026-11-02');
+        self::assertSame($first['supplier']['id'], $second['supplier']['id']);
+
+        // With its date, and without one: today's, set for it, proves nothing.
+        foreach (['2026-11-02', null] as $date) {
+            try {
+                $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont', bill_number: 'F-1', issue_date: $date);
+                self::fail('The same invoice was entered twice.');
+            } catch (ToolCallException $exception) {
+                self::assertStringContainsString($first['id'], $exception->getMessage());
+            }
+        }
+
+        $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont', bill_number: 'F-1', issue_date: '2025-11-02');
+        $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont', bill_number: 'F-1', issue_date: '2026-11-02', allow_duplicate: true);
+
+        // Filtered by a linked record: nothing on SQLite, an error on PostgreSQL before.
+        $other = $this->tool()->createBill(100, supplier_name: 'Autre');
+        $query = self::getContainer()->get(ResourceQueryTools::class);
+        self::assertSame(4, $query->listResource('bill', ['supplier_id' => $first['supplier']['id']])['total']);
+        self::assertSame(1, $query->listResource('bill', ['supplier_id' => $other['supplier']['id'], 'status' => 'draft'])['total']);
+    }
+
+    public function testADraftTakesNoPayment(): void
+    {
+        $this->activateScopes([McpScope::Write->value]);
+        $draft = $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont');
+
+        $this->expectExceptionMessage('takes no payment');
+        $this->tool()->recordBillPayment($draft['id'], 12000);
+    }
+
     /**
      * A supplier credit note entered by the assistant is set against the
      * purchase it corrects once confirmed; what is left is refunded.

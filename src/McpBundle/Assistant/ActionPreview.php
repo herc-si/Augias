@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\McpBundle\Assistant;
 
+use Augias\BillBundle\Entity\Bill;
 use Augias\CatalogBundle\Entity\Product;
 use Augias\ClientBundle\Entity\Address;
 use Augias\ClientBundle\Entity\Client;
@@ -63,6 +64,8 @@ final readonly class ActionPreview
         'address_id' => Address::class,
         'quote_id' => Quote::class,
         'invoice_id' => Invoice::class,
+        'supplier_id' => Client::class,
+        'bill_id' => Bill::class,
     ];
 
     /** Arguments holding a code, and where its label is translated. */
@@ -72,10 +75,13 @@ final readonly class ActionPreview
         'discount_type' => 'assistant.value.discount_type.',
         'resource' => 'assistant.value.resource.',
         'transition' => 'assistant.value.transition.',
+        'kind' => 'bill.kind.',
+        'supply_type' => 'assistant.value.supply_type.',
+        'method' => 'accounting.settlement_method.',
     ];
 
     /** Arguments in the minor unit. */
-    private const array AMOUNTS = ['price', 'amount', 'sale_price', 'purchase_price', 'total'];
+    private const array AMOUNTS = ['price', 'amount', 'sale_price', 'purchase_price', 'total', 'total_amount', 'tax_amount'];
 
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -205,6 +211,7 @@ final readonly class ActionPreview
         return match (true) {
             $entity instanceof Quote => (string) ($entity->getQuoteId() ?: $this->translator->trans('assistant.draft_quote')) . ' — ' . $entity->getClient()?->getName(),
             $entity instanceof Invoice => (string) ($entity->getInvoiceId() ?: $this->translator->trans('assistant.draft_invoice')) . ' — ' . $entity->getClient()?->getName(),
+            $entity instanceof Bill => ($entity->getBillNumber() ?: $this->translator->trans('assistant.unnumbered_purchase')) . ' — ' . $entity->getSupplier()->getName(),
             $entity instanceof Stringable => (string) $entity,
             default => $this->translator->trans('assistant.unknown'),
         };
@@ -244,11 +251,23 @@ final readonly class ActionPreview
             return $arguments['currency'];
         }
 
-        $clientId = $this->ulid($arguments['client_id'] ?? null);
+        $billId = $this->ulid($arguments['bill_id'] ?? null);
+        $bill = $billId instanceof Ulid ? $this->entityManager->find(Bill::class, $billId) : null;
+
+        if ($bill instanceof Bill) {
+            return $bill->getCurrencyCode();
+        }
+
+        $clientId = $this->ulid($arguments['client_id'] ?? $arguments['supplier_id'] ?? null);
         $client = $clientId instanceof Ulid ? $this->entityManager->find(Client::class, $clientId) : null;
 
         if ($client instanceof Client) {
-            return $client->getCurrencyCode();
+            return $client->getCurrencyCode() ?? (isset($arguments['supplier_id']) ? 'EUR' : null);
+        }
+
+        // As create_bill takes it for a supplier without one.
+        if (isset($arguments['supplier_name'])) {
+            return 'EUR';
         }
 
         foreach ([Invoice::class => 'invoice_id', Quote::class => 'quote_id'] as $class => $key) {

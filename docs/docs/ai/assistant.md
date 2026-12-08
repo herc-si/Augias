@@ -53,9 +53,12 @@ L'assistant ne fait qu'une modification à la fois. Il peut :
 - créer, modifier ou dupliquer un devis ou une facture, transformer un devis en facture, créer une facture d'acompte : les documents créés restent en brouillon ;
 - ajouter ou modifier un article du catalogue, une catégorie ;
 - créer ou modifier un client ou un contact, ajouter une adresse ou un identifiant fiscal ;
-- envoyer un devis, une facture ou une relance, enregistrer un paiement.
+- envoyer un devis, une facture ou une relance, enregistrer un paiement ;
+- saisir un achat en brouillon, le valider, enregistrer son paiement au fournisseur. Par exemple : « Saisis un achat de 120 € chez Papeterie Martin, facture F-118 du 2 décembre ».
 
-Il ne supprime rien et ne touche ni aux avoirs, ni aux achats, ni aux taux de taxe, ni aux livres comptables. Un membre dont le rôle ne permet pas de modifier les documents, comme un comptable, ne peut rien faire faire à l'assistant, même en confirmant.
+Une confirmation vaut pour toute la demande, sauf pour un envoi, un paiement ou la validation d'un achat : chacun se confirme à part. Un achat dont la facture est [déjà enregistrée](../accounting/supplier-invoices.md#une-facture-déjà-enregistrée) est refusé.
+
+Il ne supprime rien, ne répond pas à vos fournisseurs et ne touche ni aux avoirs, ni aux taux de taxe, ni aux livres comptables. Un membre dont le rôle ne permet pas de modifier les documents, comme un comptable, ne peut rien faire faire à l'assistant, même en confirmant.
 
 :::tip
 Regardez surtout les montants sur la carte : c'est là qu'une erreur de compréhension se voit, par exemple 0,80 € au lieu de 80 €.

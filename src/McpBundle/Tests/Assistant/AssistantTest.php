@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Augias\McpBundle\Tests\Assistant;
 
+use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Enum\BillStatus;
 use Augias\CatalogBundle\Entity\Product;
 use Augias\ClientBundle\Registry\CompanyRegistry;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
@@ -74,11 +76,13 @@ final class AssistantTest extends KernelTestCase
         self::assertContains('create_quote', $names);
         self::assertContains('create_product', $names);
         self::assertContains('record_payment', $names);
-        // Out of reach: deleting, credit notes, purchases, the books.
+        self::assertContains('create_bill', $names);
+        // Out of reach: deleting, credit notes, answers to suppliers, the books.
         self::assertNotContains('delete_document', $names);
         self::assertNotContains('delete_product', $names);
         self::assertNotContains('create_credit_note', $names);
-        self::assertNotContains('create_bill', $names);
+        self::assertNotContains('use_supplier_credit_note', $names);
+        self::assertNotContains('respond_to_received_invoice', $names);
         self::assertNotContains('add_ledger_entry', $names);
 
         $quote = array_values(array_filter($definitions, static fn (array $d): bool => $d['function']['name'] === 'create_quote'))[0];
@@ -267,6 +271,52 @@ final class AssistantTest extends KernelTestCase
         self::assertNull($after->proposal);
         self::assertSame('Conseil et Audit sont ajoutés. Voulez-vous que j’envoie la facture ?', $after->text);
         self::assertStringContainsString('Not proposed', (string) json_encode(end($this->sent)['messages'] ?? []));
+    }
+
+    /**
+     * Entered on the first confirmation; confirming it, which puts it in the
+     * books, is asked for in words first.
+     */
+    public function testAPurchaseIsEnteredAndItsConfirmationAskedForApart(): void
+    {
+        $toolbox = $this->toolbox();
+        $assistant = $this->assistant([
+            ['tool_calls' => [['id' => 'call_1', 'type' => 'function', 'function' => ['name' => 'create_bill', 'arguments' => '{"supplier_name":"Papeterie Martin","total_amount":12000,"bill_number":"F-118","issue_date":"2026-12-02"}']]]],
+            ['content' => 'L’achat est en brouillon. Voulez-vous le valider ?'],
+        ]);
+
+        $answer = $assistant->ask('Saisis un achat de 120 € chez Papeterie Martin, facture F-118 du 2 décembre', 'Augias');
+        self::assertNotNull($answer->proposal);
+        self::assertContains('create_bill', array_column(array_column($this->sent[0]['tools'], 'function'), 'name'));
+
+        // Checked, not made.
+        $manager = self::getContainer()->get('doctrine')->getManager();
+        $manager->flush();
+        self::assertSame(0, $manager->getRepository(Bill::class)->count([]));
+        self::assertSame(0, $manager->getRepository(\Augias\ClientBundle\Entity\Client::class)->count(['name' => 'Papeterie Martin']));
+
+        $outcome = $toolbox->run('create_bill', $answer->proposal->arguments);
+        self::assertStringContainsString('120,00 €', $outcome);
+        $bill = $manager->getRepository(Bill::class)->findOneBy(['billNumber' => 'F-118']);
+        self::assertInstanceOf(Bill::class, $bill);
+        $id = (string) $bill->getId()?->toRfc4122();
+
+        self::assertFalse($toolbox->runsOnceApproved('apply_bill_transition'));
+        self::assertFalse($toolbox->runsOnceApproved('record_bill_payment'));
+
+        // Refused before the person is asked.
+        self::assertStringContainsString('already recorded', (string) $toolbox->refusal('create_bill', $answer->proposal->arguments));
+        self::assertNotNull($toolbox->refusal('create_bill', ['allow_duplicate' => true] + $answer->proposal->arguments));
+        self::assertNotNull($toolbox->refusal('create_bill', ['supplier_name' => 'X', 'total_amount' => 100, 'kind' => 'credit_note']));
+        self::assertNotNull($toolbox->refusal('apply_bill_transition', ['bill_id' => $id, 'transition' => 'cancel']));
+        self::assertStringContainsString('takes no payment', (string) $toolbox->refusal('record_bill_payment', ['bill_id' => $id, 'amount' => 12000]));
+
+        self::assertNull($toolbox->refusal('apply_bill_transition', ['bill_id' => $id, 'transition' => 'confirm']));
+        self::assertStringNotContainsString('Error', $toolbox->run('apply_bill_transition', ['bill_id' => $id, 'transition' => 'confirm']));
+        self::assertNull($toolbox->refusal('record_bill_payment', ['bill_id' => $id, 'amount' => 12000]));
+        self::assertNotNull($toolbox->refusal('record_bill_payment', ['bill_id' => $id, 'amount' => 12001]));
+        self::assertStringNotContainsString('Error', $toolbox->run('record_bill_payment', ['bill_id' => $id, 'amount' => 12000]));
+        self::assertSame(BillStatus::Paid, $bill->getStatus());
     }
 
     public function testAQuoteIsCancelledOnceConfirmed(): void

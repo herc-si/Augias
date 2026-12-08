@@ -75,6 +75,20 @@ final class ActionPreviewTest extends KernelTestCase
         self::assertStringContainsString('2 place de la Mairie, 38270 Bellegarde-Poussieu', json_encode($preview, JSON_UNESCAPED_UNICODE) ?: '');
     }
 
+    public function testAPurchaseShowsItsAmountsAndWords(): void
+    {
+        $this->signInMember();
+
+        $details = $this->preview()->describe('create_bill', ['supplier_name' => 'Papeterie', 'total_amount' => 12000, 'tax_amount' => '2000', 'supply_type' => 'goods', 'kind' => 'invoice'])['details'];
+        $shown = array_column($details, 'value', 'label');
+
+        self::assertSame('Papeterie', $shown['Supplier']);
+        self::assertStringContainsString('120', $shown['Total incl. tax']);
+        self::assertStringContainsString('€', $shown['Of which VAT']);
+        self::assertSame('Goods', $shown['Supply']);
+        self::assertNotContains('invoice', $shown);
+    }
+
     public function testAnIdentifierOfNothingShowsAsUnknown(): void
     {
         $this->signInMember();

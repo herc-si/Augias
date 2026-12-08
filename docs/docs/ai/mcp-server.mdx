@@ -224,9 +224,9 @@ Avec `mcp:finance` **et** `mcp:write`, et le rôle qui permet d'écrire dans les
 | `record_payment` | Enregistre un paiement hors ligne sur une facture, à la date où l'argent est arrivé (`paid_date`, aujourd'hui par défaut, jamais dans le futur) ; la facture passe payée une fois soldée. |
 | `add_contact` | Ajoute un contact (e-mail et nom facultatif) à un client existant. |
 | `send_invoice_reminder` | Envoie aux contacts d'une facture une relance manuelle par e-mail. |
-| `create_bill` | Saisit un achat (facture fournisseur) en brouillon : fournisseur existant ou nouveau, montant TTC et TVA, dates, numéro de la facture du fournisseur. Saisit aussi un avoir fournisseur, avec l'achat qu'il corrige. |
+| `create_bill` | Saisit un achat (facture fournisseur) en brouillon : fournisseur existant ou nouveau, montant TTC et TVA, dates, numéro de la facture du fournisseur. Saisit aussi un avoir fournisseur, avec l'achat qu'il corrige. Une facture déjà enregistrée est refusée, sauf avec `allow_duplicate`. |
 | `apply_bill_transition` | Applique une transition à un achat (`confirm`, `cancel`, `reopen`, `archive`, `edit`). |
-| `record_bill_payment` | Enregistre un paiement au fournisseur ; l'achat passe payé une fois soldé. |
+| `record_bill_payment` | Enregistre un paiement au fournisseur sur un achat validé ; l'achat passe payé une fois soldé. |
 | `use_supplier_credit_note` | Utilise un avoir fournisseur : l'impute sur un achat de ce fournisseur encore à payer, ou enregistre son remboursement. |
 | `create_bill_from_received_invoice` | Transforme une facture reçue sur la plateforme en achat. |
 | `respond_to_received_invoice` | Répond au fournisseur : facture acceptée, contestée ou refusée (avec un code motif pour les deux dernières). |

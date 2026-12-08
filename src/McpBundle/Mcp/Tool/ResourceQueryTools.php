@@ -23,6 +23,7 @@ use InvalidArgumentException;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Capability\Attribute\Schema;
 use Mcp\Exception\ToolCallException;
+use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
 
 /**
@@ -182,7 +183,7 @@ final readonly class ResourceQueryTools
 
                 try {
                     $qb->andWhere(sprintf('e.%s = :%s', $actualField, $paramName))
-                        ->setParameter($paramName, Ulid::fromString($value));
+                        ->setParameter($paramName, Ulid::fromString($value), UlidType::NAME);
 
                     continue;
                 } catch (InvalidArgumentException) {
