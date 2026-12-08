@@ -61,8 +61,16 @@ final readonly class BillDocuments implements CompanyFileLocations
         $this->entityManager->flush();
 
         // Only once the bill points at the new file.
-        if (null !== $previous && ! str_starts_with($previous, self::LEGACY_DIRECTORY . '/')) {
-            $this->storage->remove($previous);
+        $this->discard($previous);
+    }
+
+    /**
+     * Removes a file no bill points at any more.
+     */
+    public function discard(?string $path): void
+    {
+        if (null !== $path && ! str_starts_with($path, self::LEGACY_DIRECTORY . '/')) {
+            $this->storage->remove($path);
         }
     }
 

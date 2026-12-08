@@ -131,6 +131,12 @@ final class CoverageToolsTest extends KernelTestCase
 
         $bill = $this->tool(PurchaseTools::class)->createBill(6000, supplier_name: 'Papeterie');
         self::assertSame('F-9', $edit->updateBill($bill['id'], ['bill_number' => 'F-9', 'total_amount' => 7200])['bill_number']);
+        self::assertTrue($edit->deleteDocument('bill', $bill['id'])['deleted']);
+
+        $confirmed = $this->tool(PurchaseTools::class)->createBill(6000, supplier_name: 'Imprimerie');
+        $this->tool(PurchaseTools::class)->applyBillTransition($confirmed['id'], 'confirm');
+        $this->expectExceptionMessage('Only a draft purchase');
+        $edit->deleteDocument('bill', $confirmed['id']);
     }
 
     public function testASupplierWithAnAddress(): void

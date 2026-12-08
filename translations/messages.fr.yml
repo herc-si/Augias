@@ -565,6 +565,11 @@ bill:
         kind:
             offset: 'Imputé sur un achat'
             refund: 'Remboursé par le fournisseur'
+    delete:
+        title: 'Supprimer ce brouillon ?'
+        confirm: "L'achat et son fichier joint seront supprimés définitivement."
+        keep: Garder
+        refused: "Cet achat ne peut pas être supprimé : seul un brouillon sans paiement, avoir ni écriture comptable, et qui n'a pas été reçu par la plateforme, peut l'être."
     delete_success: 'Facture supprimée avec succès'
     edit:
         success: 'Facture mise à jour avec succès'
@@ -699,7 +704,7 @@ bill:
             pay: "La facture ne peut pas être payée"
             reopen: "La facture ne peut pas être réouverte"
     view:
-        twin: "Le numéro %number% de ce fournisseur est déjà enregistré dans un autre achat. Si c'est la même facture, supprimez ou annulez l'un des deux."
+        twin: "Le numéro %number% de ce fournisseur est déjà enregistré dans un autre achat. Si c'est la même facture, annulez l'un des deux, ou supprimez-le s'il est en brouillon."
         twin_open: "Voir l'autre achat"
         answer:
             '205': 'Accepter la facture'
