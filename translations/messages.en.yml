@@ -1473,7 +1473,7 @@ dashboard:
     checklist:
         action_required: 'Action Required'
         set_up_einvoicing:
-            description: 'Receive and send your electronic invoices, required since September 2026'
+            description: 'Receive and send your electronic invoices: being able to receive them is required'
             name: 'Set up electronic invoicing'
         set_up_second_factor:
             description: 'A code from your phone on top of your password, so nobody else opens your account'
@@ -1843,12 +1843,15 @@ einvoicing:
         invoice: 'Invoice'
     setup:
         title: 'Set up electronic invoicing'
-        intro: 'Since 1 September 2026 every company must be able to receive electronic invoices, and you will have to issue them by 1 September 2027 at the latest. Three steps are enough: we guide you through them.'
+        intro: 'Since %receive% every company must be able to receive electronic invoices, and you will have to issue them by %issue% at the latest. Three steps are enough: we guide you through them.'
         step_done: 'Done'
         step_current: 'To do'
         step_later: 'Next'
         invalid_token: 'The page expired. Please try again.'
         identity:
+            report_private_sales: 'Report your sales to private individuals to the tax administration?'
+            report_private_sales_yes: 'Yes'
+            report_private_sales_no: 'No, not for now'
             title: 'Your company'
             help: 'Type your SIREN, then "Look up": we fill in the rest from the State''s company register. Check before saving.'
             before_checkout: 'Before payment we need your SIREN: your subscription invoice is made out to your company and sent to you as an electronic invoice.'
@@ -1904,6 +1907,25 @@ einvoicing:
             message: 'You receive your electronic invoices, and the ones you send to companies go through your platform.'
             dashboard: 'Go to the dashboard'
     ereporting:
+        switch:
+            label: 'Report my sales to private individuals (e-reporting)'
+            help: 'Augias passes each sale to a private individual on to your platform, which reports it to the tax administration. Only sales made from the day you switch this on are reported.'
+            optional: 'Optional for a small or micro business until %date%, required from that date.'
+            required: 'Required since %date% if you sell to private individuals.'
+            since: 'On since %date%.'
+        off:
+            title: 'Your sales to private individuals are not reported'
+            text: 'For a small or micro business, the date it becomes required is %date%. You can switch reporting on now.'
+            action: 'Switch on'
+        reminder:
+            soon:
+                title: 'Reporting your sales to private individuals will be required on %date%'
+            overdue:
+                title: 'Reporting your sales to private individuals has been required since %date%'
+            switch: 'It is not switched on: your sales to private individuals are not passed on to the tax administration.'
+            platform: 'It is switched on, but no electronic invoicing platform is in use: nothing is passed on to the tax administration.'
+            activate: 'Switch reporting on'
+            connect: 'Connect a platform'
         title: E-reporting
         intro: 'Sales to private individuals do not go through electronic invoicing: Augias reports them to your platform, which aggregates them and sends them to the tax administration on the schedule of your VAT regime.'
         period: 'from %start% to %end%'
@@ -1968,6 +1990,8 @@ einvoicing:
             what: Report
             document: Document
         invoice:
+            off: 'Not reported: the reporting of your sales to private individuals is not switched on.'
+            before: 'Not reported: this document is older than the start of your reporting.'
             title: E-reporting
             done: 'Reported on %date%'
             failed: 'Filing failed: %message%. Augias tries again every hour.'
@@ -4602,13 +4626,14 @@ settings:
             status:
                 running: 'Your invoices go out and come in through the platform.'
                 incomplete: 'On, but some details are still missing: nothing goes out until they are filled in.'
-                required: 'Receiving has been required since 1 September 2026: turn it on.'
+                required: 'Receiving has been required since %date%: turn it on.'
                 off: 'Off for now.'
             calendar:
                 title: 'Reform timeline'
                 receive: 'Receiving required of every business'
-                issue_large: 'Issuing required of large and mid-sized companies'
+                issue_large: 'Issuing and e-reporting required of large and mid-sized companies'
                 issue_small: 'Issuing required of SMEs and micro-businesses'
+                report_small: 'Reporting sales to private individuals (e-reporting) required of SMEs and micro-businesses'
             checklist:
                 title: Requirements
                 done: 'Filled in'

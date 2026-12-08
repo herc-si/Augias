@@ -31,6 +31,7 @@ use Augias\ElectronicInvoicingBundle\Manager\ReportDataBuilder;
 use Augias\ElectronicInvoicingBundle\Notification\ElectronicInvoicingProblemNotification;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicInvoiceProviderRegistry;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdp\SuperPdpClient;
+use Augias\ElectronicInvoicingBundle\Reform\PrivateSalesReporting;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicInvoiceProviderSettingRepository;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicReportRepository;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
@@ -80,6 +81,8 @@ final class ElectronicReportManagerTest extends KernelTestCase
         parent::setUp();
 
         self::getContainer()->get(SystemConfig::class)->set(SystemConfig::VAT_EXEMPT_CONFIG_PATH, '1');
+        // On since before the platform was connected, which then sets the start.
+        self::getContainer()->get(SystemConfig::class)->set(SystemConfig::EREPORTING_SINCE_CONFIG_PATH, '2020-01-01');
 
         self::getContainer()->set(SuperPdpClient::class, new SuperPdpClient(new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
             if (str_contains($url, '/oauth2/token')) {
@@ -147,6 +150,50 @@ final class ElectronicReportManagerTest extends KernelTestCase
         self::assertSame(['reported' => 0, 'failed' => 0], $this->manager()->reportPending($this->company));
     }
 
+    /**
+     * Connected to receive invoices, not to declare its sales: nothing is
+     * reported until the company asks for it.
+     */
+    public function testNoPrivateSaleIsReportedWithReportingOff(): void
+    {
+        self::getContainer()->get(SystemConfig::class)->set(SystemConfig::EREPORTING_SINCE_CONFIG_PATH, null);
+        $this->paid($this->invoice(private: true, date: 'today'));
+
+        self::assertSame(['reported' => 0, 'failed' => 0], $this->manager()->reportPending($this->company));
+        self::assertSame(0, $this->transactionsPosted);
+    }
+
+    /**
+     * Switched on months after the platform was connected, what was sold in
+     * between is not declared all at once.
+     */
+    public function testSalesFromBeforeReportingWasSwitchedOnAreNotCaughtUp(): void
+    {
+        $entityManager = self::getContainer()->get('doctrine')->getManager();
+        $setting = $entityManager->getRepository(ElectronicInvoiceProviderSetting::class)->findOneBy([]);
+        self::assertInstanceOf(ElectronicInvoiceProviderSetting::class, $setting);
+        $setting->setCreated(new DateTimeImmutable('-3 months'));
+        $entityManager->flush();
+        self::getContainer()->get(SystemConfig::class)->set(SystemConfig::EREPORTING_SINCE_CONFIG_PATH, new DateTimeImmutable('today')->format('Y-m-d'));
+
+        $this->invoice(private: true, date: 'yesterday');
+        $this->invoice(private: true, date: 'today');
+
+        self::assertSame(['reported' => 1, 'failed' => 0], $this->manager()->reportPending($this->company));
+    }
+
+    /** The payment status of an e-invoice is no e-reporting: the switch leaves it alone. */
+    public function testAnInvoiceSentElectronicallyIsMarkedPaidWithReportingOff(): void
+    {
+        self::getContainer()->get(SystemConfig::class)->set(SystemConfig::EREPORTING_SINCE_CONFIG_PATH, null);
+        $invoice = $this->invoice(private: false, date: 'today');
+        $this->sentElectronically($invoice);
+        $this->paid($invoice);
+
+        self::assertSame(['reported' => 1, 'failed' => 0], $this->manager()->reportPending($this->company));
+        self::assertSame('fr:212', $this->lastStatusCode());
+    }
+
     public function testAFailedReportIsTriedAgain(): void
     {
         $this->invoice(private: true, date: 'today');
@@ -191,6 +238,7 @@ final class ElectronicReportManagerTest extends KernelTestCase
             self::getContainer()->get('doctrine.orm.entity_manager'),
             new ElectronicInvoicingAlerts($notifications, new NullLogger()),
             new MockClock(),
+            self::getContainer()->get(PrivateSalesReporting::class),
         );
 
         self::assertSame(['reported' => 0, 'failed' => 1], $manager->reportPending($this->company));

@@ -83,7 +83,7 @@ Click the dropdown arrow next to `Save as Draft` to see all save options:
 Before issuing, Augias shows a summary: the invoice gets its final number and can no longer be edited, and it leaves through electronic invoicing, by email (with the addresses), or both.
 
 :::info Issuing is sending
-For a business client (**Company** ticked, SIREN or SIRET filled in), issuing an invoice is depositing it on the electronic invoicing platform: that copy is the one that counts. Augias therefore sends it as soon as it is issued, whichever button you use, and never deposits it twice. The email remains a copy for the client. Electronic invoicing must be turned on and a [SUPER PDP](../integrations/super-pdp.md) account connected.
+For a business client (**Company** ticked, SIREN or SIRET filled in), issuing an invoice is depositing it on the electronic invoicing platform: that copy is the one that counts. Augias therefore sends it as soon as it is issued, whichever button you use, and never deposits it twice. The email remains a copy for the client. Electronic invoicing must be turned on and a [SUPER PDP](../getting-started/electronic-invoicing.md) account connected.
 :::
 
 :::tip

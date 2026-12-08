@@ -1,5 +1,5 @@
 <html><body>
-<div class="settings-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="Settings" data-live-url-value="/_components/Settings" data-live-query-mapping-value='{"section":{"name":"section"}}' data-live-props-value='{"section":"invoice","formName":"settings","settings":{"watermark":"1","electronic_invoicing_enabled":null,"bcc_address":"","email_subject":"","id_generation":{"id_prefix":"FACT-","id_suffix":"-{year}","first_number":"1","digits":"4","yearly_reset":null},"default_terms":{"business":"Payment due within 30 days of the invoice date.\nNo discount for early payment.\nLate payment penalties are due without reminder, at three times the legal interest rate in force.\nFixed compensation for recovery costs: \u20ac40 (French Commercial Code, art. L441-10 and D441-5).","individual":"Payment due within 30 days of the invoice date.\nInterest at the legal rate may be claimed on late payment after formal notice."},"reminder":{"enabled":"1","pre_due_enabled":"1","pre_due_days":"3"},"_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
+<div class="settings-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="Settings" data-live-url-value="/_components/Settings" data-live-query-mapping-value='{"section":{"name":"section"}}' data-live-props-value='{"section":"invoice","formName":"settings","settings":{"watermark":"1","electronic_invoicing_enabled":null,"ereporting_since":null,"bcc_address":"","email_subject":"","id_generation":{"id_prefix":"FACT-","id_suffix":"-{year}","first_number":"1","digits":"4","yearly_reset":null},"default_terms":{"business":"Payment due within 30 days of the invoice date.\nNo discount for early payment.\nLate payment penalties are due without reminder, at three times the legal interest rate in force.\nFixed compensation for recovery costs: \u20ac40 (French Commercial Code, art. L441-10 and D441-5).","individual":"Payment due within 30 days of the invoice date.\nInterest at the legal rate may be claimed on late payment after formal notice."},"reminder":{"enabled":"1","pre_due_enabled":"1","pre_due_days":"3"},"_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
         <ul class="nav nav-underline mb-4" role="tablist">
                                 <li class="nav-item">
                 <a href="/settings?section=system" class="nav-link">
@@ -66,7 +66,7 @@
         <div class="card settings-content-card">
         <div class="card-body">
                                         
-                                                                                                                                        <section class="einvoicing-panel einvoicing-panel-warning card mb-4 border-warning" aria-labelledby="einvoicing-title">
+                                                                                                                    <section class="einvoicing-panel einvoicing-panel-warning card mb-4 border-warning" aria-labelledby="einvoicing-title">
                         <div class="card-header einvoicing-panel-header">
                             <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 w-100">
                                 <div class="d-flex align-items-center gap-3 flex-fill">
@@ -75,7 +75,7 @@
                                     </span>
                                     <div>
                                         <h3 class="card-title fs-3 mb-1" id="einvoicing-title">Electronic invoicing</h3>
-                                        <div class="text-muted">Receiving has been required since 1 September 2026: turn it on.</div>
+                                        <div class="text-muted">Receiving has been required since September 1, 2026: turn it on.</div>
                                     </div>
                                 </div>
                                 <div class="einvoicing-panel-switch flex-shrink-0">
@@ -88,7 +88,17 @@
                         </div>
                         <div class="card-body">
                             <p class="mb-4">The French reform requires invoices between businesses to go through an approved platform. Augias connects to it to send your invoices and receive your suppliers'.</p>
-                            <div class="row g-4">
+                                                                                                                            <div class="border rounded p-3 mb-4" id="ereporting-switch">
+                                    <div class="form-check form-switch">
+<input type="checkbox" id="settings_ereporting_since" name="settings[ereporting_since]" aria-describedby="ereporting-switch-help" class="form-check-input" value="1">
+        <label class="checkbox-switch form-check-label" for="settings_ereporting_since">Report my sales to private individuals (e-reporting)</label>
+</div>
+                                    <div class="text-muted small mt-1" id="ereporting-switch-help">
+                                        Augias passes each sale to a private individual on to your platform, which reports it to the tax administration. Only sales made from the day you switch this on are reported.
+                                        Optional for a small or micro business until September 1, 2027, required from that date.
+                                                                            </div>
+                                </div>
+                                                        <div class="row g-4">
                                 <div class="col-lg-6">
                                     <h4 class="subheader text-muted mb-3">Reform timeline</h4>
                                     <ul class="steps steps-vertical steps-orange mb-0">
@@ -98,11 +108,15 @@
                                             </li>
                                                                                     <li class="step-item active">
                                                 <div class="h4 m-0">September 1, 2026</div>
-                                                <div class="text-muted">Issuing required of large and mid-sized companies</div>
+                                                <div class="text-muted">Issuing and e-reporting required of large and mid-sized companies</div>
                                             </li>
                                                                                     <li class="step-item">
                                                 <div class="h4 m-0">September 1, 2027</div>
                                                 <div class="text-muted">Issuing required of SMEs and micro-businesses</div>
+                                            </li>
+                                                                                    <li class="step-item">
+                                                <div class="h4 m-0">September 1, 2027</div>
+                                                <div class="text-muted">Reporting sales to private individuals (e-reporting) required of SMEs and micro-businesses</div>
                                             </li>
                                                                             </ul>
                                 </div>

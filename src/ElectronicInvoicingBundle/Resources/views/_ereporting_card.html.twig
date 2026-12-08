@@ -18,13 +18,15 @@
             <h3 class="doc-sidebar-card-title">{{ 'einvoicing.ereporting.invoice.title'|trans }}</h3>
         </div>
         <div class="doc-sidebar-card-body">
-            {% if state.report is null %}
-                <p class="text-muted small mb-2">{{ 'einvoicing.ereporting.invoice.pending'|trans }}</p>
-            {% elseif state.report.success %}
+            {% if state.report is not null and state.report.success %}
                 <p class="small mb-2">
                     <span class="badge bg-green-lt">{{ 'einvoicing.ereporting.filed.done'|trans }}</span>
                     {{ 'einvoicing.ereporting.invoice.done'|trans({'%date%': state.report.updated|format_datetime('medium', 'short')}) }}
                 </p>
+            {% elseif not state.waiting %}
+                <p class="text-muted small mb-2">{{ ('einvoicing.ereporting.invoice.' ~ (state.switchedOn ? 'before' : 'off'))|trans }}</p>
+            {% elseif state.report is null %}
+                <p class="text-muted small mb-2">{{ 'einvoicing.ereporting.invoice.pending'|trans }}</p>
             {% else %}
                 <p class="text-danger small mb-2">{{ 'einvoicing.ereporting.invoice.failed'|trans({'%message%': state.report.message|trans}) }}</p>
             {% endif %}

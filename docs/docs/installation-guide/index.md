@@ -25,4 +25,4 @@ Ce guide couvre l'auto-hébergement : vous faites tourner Augias sur votre propr
 | Déployer sur un hébergement mutualisé, un serveur web existant, ou garder la main sur toute la pile | [Paquet de distribution](./distribution-package/index.mdx) |
 | Travailler sur le code ou contribuer | [Git (avancé)](./git.md) |
 
-Après l'installation, terminez avec l'[assistant de premier démarrage](./system-installation.md).
+Après l'installation, terminez avec l'[assistant de premier démarrage](./system-installation.md). Pour la facturation électronique, créez ensuite l'[application SUPER PDP](./super-pdp.md) de votre installation.

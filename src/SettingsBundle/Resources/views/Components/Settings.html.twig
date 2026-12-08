@@ -23,7 +23,7 @@
 {# Electronic invoicing is seen from every tab when it needs the company: off although
  # receiving is required, or on with something still missing. #}
 {% set einvoicingSetting = appSettings.invoice.electronic_invoicing_enabled ?? null %}
-{% set einvoicingAttention = einvoicingSetting is not null and (einvoicingSetting ? not einvoicing_readiness().ready : 'now'|date('Y-m-d') >= '2026-09-01') %}
+{% set einvoicingAttention = einvoicingSetting is not null and ((einvoicingSetting ? not einvoicing_readiness().ready : reform_reached('receive')) or ereporting_reminder() is not null) %}
 
 <div class="settings-page"{{ attributes }}>
     {# Tabs Navigation #}
@@ -268,8 +268,7 @@
                      # the reform asks and when, and what the company still lacks to switch it on. #}
                     {% set einvoicingOn = form.electronic_invoicing_enabled.vars.data %}
                     {% set readiness = einvoicing_readiness() %}
-                    {% set today = 'now'|date('Y-m-d') %}
-                    {% set tone = einvoicingOn ? (readiness.ready ? 'success' : 'warning') : (today >= '2026-09-01' ? 'warning' : 'primary') %}
+                    {% set tone = einvoicingOn ? (readiness.ready ? 'success' : 'warning') : (reform_reached('receive') ? 'warning' : 'primary') %}
                     <section class="einvoicing-panel einvoicing-panel-{{ tone }} card mb-4 border-{{ tone }}" aria-labelledby="einvoicing-title">
                         <div class="card-header einvoicing-panel-header">
                             <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 w-100">
@@ -284,8 +283,8 @@
                                                 {{ 'settings.page.einvoicing.status.running'|trans }}
                                             {%- elseif einvoicingOn -%}
                                                 {{ 'settings.page.einvoicing.status.incomplete'|trans }}
-                                            {%- elseif today >= '2026-09-01' -%}
-                                                {{ 'settings.page.einvoicing.status.required'|trans }}
+                                            {%- elseif reform_reached('receive') -%}
+                                                {{ 'settings.page.einvoicing.status.required'|trans({'%date%': reform_date('receive')|format_date('long')}) }}
                                             {%- else -%}
                                                 {{ 'settings.page.einvoicing.status.off'|trans }}
                                             {%- endif -%}
@@ -303,17 +302,25 @@
                         </div>
                         <div class="card-body">
                             <p class="mb-4">{{ 'settings.page.einvoicing.intro'|trans }}</p>
+                            {% if form.ereporting_since is defined %}
+                                {# Apart from the switch above, which is about invoices to businesses. #}
+                                {% set reportingSince = ereporting_since() %}
+                                <div class="border rounded p-3 mb-4" id="ereporting-switch">
+                                    {{ form_widget(form.ereporting_since, {label: 'einvoicing.ereporting.switch.label'|trans, label_attr: {class: 'checkbox-switch'}, attr: {'aria-describedby': 'ereporting-switch-help'}}) }}
+                                    <div class="text-muted small mt-1" id="ereporting-switch-help">
+                                        {{ 'einvoicing.ereporting.switch.help'|trans }}
+                                        {{ (reform_reached('report_small') ? 'einvoicing.ereporting.switch.required' : 'einvoicing.ereporting.switch.optional')|trans({'%date%': reform_date('report_small')|format_date('long')}) }}
+                                        {% if reportingSince %}{{ 'einvoicing.ereporting.switch.since'|trans({'%date%': reportingSince|format_date('long')}) }}{% endif %}
+                                    </div>
+                                </div>
+                            {% endif %}
                             <div class="row g-4">
                                 <div class="col-lg-6">
                                     <h4 class="subheader text-muted mb-3">{{ 'settings.page.einvoicing.calendar.title'|trans }}</h4>
                                     <ul class="steps steps-vertical steps-{{ tone == 'warning' ? 'orange' : (tone == 'success' ? 'green' : 'blue') }} mb-0">
-                                        {% set steps = [
-                                            {date: '2026-09-01', key: 'receive'},
-                                            {date: '2026-09-01', key: 'issue_large'},
-                                            {date: '2027-09-01', key: 'issue_small'},
-                                        ] %}
+                                        {% set steps = reform_calendar() %}
                                         {# Tabler colours every step up to the active one: the last date reached. #}
-                                        {% set reached = steps|filter(step => step.date <= today)|length %}
+                                        {% set reached = steps|filter(step => step.reached)|length %}
                                         {% for step in steps %}
                                             <li class="step-item{{ loop.index == reached ? ' active' }}">
                                                 <div class="h4 m-0">{{ step.date|format_date('long') }}</div>

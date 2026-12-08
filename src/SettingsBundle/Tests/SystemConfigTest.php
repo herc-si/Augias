@@ -80,6 +80,7 @@ final class SystemConfigTest extends KernelTestCase
             'invoice/default_terms/individual' => $terms(TermsDocument::Invoice, false),
             'invoice/electronic_invoicing_enabled' => '0',
             'invoice/email_subject' => null,
+            'invoice/ereporting_since' => null,
             'invoice/id_generation/digits' => '4',
             'invoice/id_generation/first_number' => '1',
             'invoice/id_generation/id_prefix' => 'FACT-',

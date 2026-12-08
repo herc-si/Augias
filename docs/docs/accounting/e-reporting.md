@@ -11,8 +11,14 @@ Une vente à un particulier ne passe pas par la facture électronique : elle est
 Dans le menu latéral, ouvrez `Comptabilité`, puis `E-reporting`.
 
 :::info
-L'e-reporting passe par votre plateforme. Tant qu'aucune n'est branchée, la page affiche `Aucune plateforme branchée` : cliquez sur `Choisir une plateforme`. Voir [Connexion d'un compte SUPER PDP](../integrations/super-pdp.md).
+L'e-reporting passe par votre plateforme. Tant qu'aucune n'est branchée, la page affiche `Aucune plateforme branchée` : cliquez sur `Choisir une plateforme`. Voir [Facturation électronique](../getting-started/electronic-invoicing.md).
 :::
+
+## Activer la déclaration
+
+Dans `Paramètres`, onglet `Factures`, activez `Déclarer mes ventes aux particuliers (e-reporting)`, puis enregistrez. Seules les ventes faites à partir de ce jour sont déclarées.
+
+Pour une PME ou une micro-entreprise, la déclaration devient obligatoire le 1er septembre 2027. D'ici là, vous êtes libre de l'activer ou non. Si vous vendez à des particuliers sans l'avoir activée, Augias affiche un rappel trois mois avant cette date, puis une alerte une fois la date passée.
 
 ## Ce qui est déclaré
 
@@ -26,9 +32,9 @@ Augias déclare :
 
 Pour une facture partie par la facture électronique, Augias signale aussi à la plateforme qu'elle a été payée (`Facture payée (B2B)`). De même, quand vous payez une facture d'achat reçue par la plateforme, il le signale (`Achat payé (B2B)`).
 
-Seuls les documents établis après le branchement de la plateforme sont déclarés. Augias dépose ce qui reste à déclarer toutes les heures. Pour ne pas attendre, cliquez sur `Synchroniser maintenant`.
+Seuls les documents établis après le branchement de la plateforme et l'activation de la déclaration sont déclarés. Augias dépose ce qui reste à déclarer toutes les heures. Pour ne pas attendre, cliquez sur `Synchroniser maintenant`.
 
-Sur la page d'une facture ou d'un avoir adressé à un particulier, un cadre `E-reporting` indique où en est sa déclaration : `Déclarée le …`, `Sera déclarée lors du prochain passage, dans l'heure.`, ou le message d'erreur si le dépôt a échoué.
+Sur la page d'une facture ou d'un avoir adressé à un particulier, un cadre `E-reporting` indique où en est sa déclaration : `Déclarée le …`, `Sera déclarée lors du prochain passage, dans l'heure.`, `Non déclarée` et la raison, ou le message d'erreur si le dépôt a échoué.
 
 ## Période en cours
 

@@ -64,7 +64,7 @@ Pour facturer :
 
 1. [Créez un client](../managing-clients/create-new-client.md).
 2. Établissez un [devis](../quotes/creating-a-quote.md) ou directement une [facture](../invoices/creating-an-invoice.md).
-3. Pour un client professionnel, activez la facturation électronique en connectant un compte [SUPER PDP](../integrations/super-pdp.md).
+3. Pour un client professionnel, activez la facturation électronique en connectant un compte [SUPER PDP](./electronic-invoicing.md).
 
 ## Pendant l'essai
 

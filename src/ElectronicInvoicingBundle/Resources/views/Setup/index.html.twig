@@ -32,7 +32,7 @@
                 {{ 'einvoicing.setup.done.message'|trans }}
             </twig:Ui:Alert>
         {% else %}
-            <p class="text-secondary mb-4">{{ 'einvoicing.setup.intro'|trans }}</p>
+            <p class="text-secondary mb-4">{{ 'einvoicing.setup.intro'|trans({'%receive%': reform_date('receive')|format_date('long'), '%issue%': reform_date('issue_small')|format_date('long')}) }}</p>
         {% endif %}
 
         <ul class="steps steps-green steps-counter mb-4" aria-label="{{ 'einvoicing.setup.title'|trans }}">
@@ -86,6 +86,7 @@
                         <div class="col-sm-4">{{ form_row(form.zip, {attr: {'data-controller': 'postcode-city', 'data-postcode-city-url-value': path('_clients_towns', {postcode: '00000'}), 'data-postcode-city-choose-value': 'postcode_city.choose'|trans, 'data-postcode-city-unknown-value': 'postcode_city.unknown'|trans, autocomplete: 'postal-code', inputmode: 'numeric'}}) }}</div>
                         <div class="col-sm-8">{{ form_row(form.city) }}</div>
                     </div>
+                    {{ include('@AugiasElectronicInvoicing/Setup/_report_private_sales.html.twig', {field: form.reportsPrivateSales}) }}
                     {{ form_row(form.registryName) }}
                 </div>
                 <div class="card-footer">

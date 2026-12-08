@@ -94,7 +94,7 @@ Un avoir adressé à un client professionnel français (avec un SIREN ou un SIRE
 
 La page de l'avoir affiche les statuts renvoyés par la plateforme. Si l'envoi a échoué, le bouton `Envoyer l'avoir électronique` permet de recommencer.
 
-Un avoir adressé à un particulier n'est pas envoyé : il entre dans l'e-reporting. Voir [Connexion d'un compte SUPER PDP](../integrations/super-pdp.md).
+Un avoir adressé à un particulier n'est pas envoyé : il entre dans l'e-reporting. Voir [Facturation électronique](../getting-started/electronic-invoicing.md).
 
 ## Envoyer un avoir
 

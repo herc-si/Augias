@@ -81,7 +81,7 @@ En bas du formulaire :
 Avant d'émettre, Augias affiche un récapitulatif : la facture prendra son numéro définitif et ne pourra plus être modifiée, et elle partira par facturation électronique, par e-mail (avec les adresses), ou les deux.
 
 :::info Émettre, c'est transmettre
-Pour un client professionnel (case **Entreprise** cochée, SIREN ou SIRET renseigné), émettre une facture, c'est la déposer sur la plateforme de facturation électronique : c'est cette copie qui fait foi. Augias la transmet donc dès l'émission, quel que soit le bouton utilisé, et ne la dépose jamais deux fois. L'e-mail reste une copie pour le client. Il faut que la facturation électronique soit activée et un compte [SUPER PDP](../integrations/super-pdp.md) connecté.
+Pour un client professionnel (case **Entreprise** cochée, SIREN ou SIRET renseigné), émettre une facture, c'est la déposer sur la plateforme de facturation électronique : c'est cette copie qui fait foi. Augias la transmet donc dès l'émission, quel que soit le bouton utilisé, et ne la dépose jamais deux fois. L'e-mail reste une copie pour le client. Il faut que la facturation électronique soit activée et un compte [SUPER PDP](../getting-started/electronic-invoicing.md) connecté.
 :::
 
 :::tip

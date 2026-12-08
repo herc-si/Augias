@@ -20,10 +20,12 @@ use Augias\ElectronicInvoicingBundle\Manager\ElectronicReportManager;
 use Augias\ElectronicInvoicingBundle\Manager\ReportDataBuilder;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicInvoiceProviderRegistry;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicReporterInterface;
+use Augias\ElectronicInvoicingBundle\Reform\PrivateSalesReporting;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicInvoiceProviderSettingRepository;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicReportRepository;
 use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\Invoice;
+use DateTimeImmutable;
 use Symfony\Component\Uid\Ulid;
 use Twig\Attribute\AsTwigFunction;
 use function in_array;
@@ -41,15 +43,18 @@ final readonly class EReportingExtension
         private ElectronicInvoiceProviderSettingRepository $settings,
         private ElectronicInvoiceProviderRegistry $providers,
         private ElectronicReportRepository $reports,
+        private PrivateSalesReporting $privateSales,
     ) {
     }
 
     /**
      * Null when the document is not e-reported: a business client, a draft,
      * or no platform that takes e-reporting. Otherwise the record of its
-     * filing, which is null until the hourly run has filed it.
+     * filing, which is null until the hourly run has filed it, and whether
+     * that run will: not with reporting off, nor for a document dated before
+     * it was switched on.
      *
-     * @return array{report: ?ElectronicReport}|null
+     * @return array{report: ?ElectronicReport, waiting: bool, switchedOn: bool}|null
      */
     #[AsTwigFunction(name: 'ereporting_state')]
     public function state(Invoice | CreditNote $document): ?array
@@ -66,7 +71,12 @@ final readonly class EReportingExtension
             return null;
         }
 
+        $from = $this->privateSales->startsOn($document->getCompany(), $setting);
+        $date = $document instanceof CreditNote ? $document->getCreditNoteDate() : $document->getInvoiceDate();
+
         return [
+            'waiting' => $from instanceof DateTimeImmutable && $date->format('Y-m-d') >= $from->format('Y-m-d'),
+            'switchedOn' => $from instanceof DateTimeImmutable,
             'report' => $this->reports->findForSource($document->getCompany()->getId(), $document instanceof CreditNote ? ReportKind::CreditNote : ReportKind::Transaction, $id),
         ];
     }

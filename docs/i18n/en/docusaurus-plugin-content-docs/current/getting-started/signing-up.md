@@ -64,7 +64,7 @@ To invoice:
 
 1. [Create a client](../managing-clients/create-new-client.md).
 2. Draw up a [quote](../quotes/creating-a-quote.md) or go straight to an [invoice](../invoices/creating-an-invoice.md).
-3. For a business client, turn on electronic invoicing by connecting a [SUPER PDP](../integrations/super-pdp.md) account.
+3. For a business client, turn on electronic invoicing by connecting a [SUPER PDP](./electronic-invoicing.md) account.
 
 ## During the trial
 

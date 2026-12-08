@@ -25,6 +25,7 @@ use Augias\ElectronicInvoicingBundle\Provider\ElectronicBuyerDirectoryInterface;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicInvoiceProviderRegistry;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicReporterInterface;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdpProvider;
+use Augias\ElectronicInvoicingBundle\Reform\PrivateSalesReporting;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicInvoiceProviderSettingRepository;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicReportRepository;
 use Augias\InvoiceBundle\Entity\CreditNote;
@@ -57,6 +58,8 @@ use function trim;
  *
  * From the day the platform was set up, never before: e-reporting starts
  * when the company does it, and history is not the platform's to receive.
+ * Sales to private individuals only once the company switched their
+ * reporting on ({@see PrivateSalesReporting}), and from that day.
  * Each invoice and each payment is reported once; one that failed is tried
  * again the next time round. The platform aggregates and passes the data on
  * on its own schedule, so an hour's delay costs nothing.
@@ -79,6 +82,7 @@ final readonly class ElectronicReportManager
         private EntityManagerInterface $entityManager,
         private ElectronicInvoicingAlerts $alerts,
         private ClockInterface $clock,
+        private PrivateSalesReporting $privateSales,
     ) {
     }
 
@@ -97,44 +101,10 @@ final readonly class ElectronicReportManager
         $since = $setting->getCreated() ?? new DateTimeImmutable('today');
         $stats = ['reported' => 0, 'failed' => 0];
 
-        foreach ($this->invoicesToReport($company, $since) as $invoice) {
-            $transactions = $this->builder->transactions($invoice);
+        $from = $this->privateSales->startsOn($company, $setting);
 
-            if ([] === $transactions) {
-                continue;
-            }
-
-            $this->file($company, $setting, ReportKind::Transaction, $invoice->getId(), $stats, static fn (): array => $reporter->reportTransactions($setting->getSettings(), $transactions), $invoice);
-        }
-
-        foreach ($this->paymentsToReport($company, $since) as $payment) {
-            $data = $this->builder->payment($payment);
-
-            if (null === $data) {
-                continue;
-            }
-
-            $this->file($company, $setting, ReportKind::Payment, $payment->getId(), $stats, static fn (): array => $reporter->reportPayments($setting->getSettings(), [$data]), $payment->getInvoice());
-        }
-
-        foreach ($this->creditNotesToReport($company, $since) as $creditNote) {
-            $transactions = $this->builder->transactions($creditNote);
-
-            if ([] === $transactions) {
-                continue;
-            }
-
-            $this->file($company, $setting, ReportKind::CreditNote, $creditNote->getId(), $stats, static fn (): array => $reporter->reportTransactions($setting->getSettings(), $transactions));
-        }
-
-        foreach ($this->refundsToReport($company, $since) as $allocation) {
-            $data = $this->builder->refund($allocation);
-
-            if (null === $data) {
-                continue;
-            }
-
-            $this->file($company, $setting, ReportKind::Refund, $allocation->getId(), $stats, static fn (): array => $reporter->reportPayments($setting->getSettings(), [$data]));
+        if ($from instanceof DateTimeImmutable) {
+            $this->reportPrivateSales($company, $setting, $reporter, $from, $stats);
         }
 
         foreach ($this->paymentsOnSentInvoices($company, $since, $setting->getProvider()) as [$payment, $invoiceReference]) {
@@ -164,6 +134,55 @@ final readonly class ElectronicReportManager
         $this->entityManager->flush();
 
         return $stats;
+    }
+
+    /**
+     * What e-reporting declares, for a company that switched it on: what it
+     * sold to private individuals from $from, was paid, credited and paid back.
+     *
+     * @param array{reported: int, failed: int} $stats
+     */
+    private function reportPrivateSales(Company $company, ElectronicInvoiceProviderSetting $setting, ElectronicReporterInterface $reporter, DateTimeImmutable $from, array &$stats): void
+    {
+        foreach ($this->invoicesToReport($company, $from) as $invoice) {
+            $transactions = $this->builder->transactions($invoice);
+
+            if ([] === $transactions) {
+                continue;
+            }
+
+            $this->file($company, $setting, ReportKind::Transaction, $invoice->getId(), $stats, static fn (): array => $reporter->reportTransactions($setting->getSettings(), $transactions), $invoice);
+        }
+
+        foreach ($this->paymentsToReport($company, $from) as $payment) {
+            $data = $this->builder->payment($payment);
+
+            if (null === $data) {
+                continue;
+            }
+
+            $this->file($company, $setting, ReportKind::Payment, $payment->getId(), $stats, static fn (): array => $reporter->reportPayments($setting->getSettings(), [$data]), $payment->getInvoice());
+        }
+
+        foreach ($this->creditNotesToReport($company, $from) as $creditNote) {
+            $transactions = $this->builder->transactions($creditNote);
+
+            if ([] === $transactions) {
+                continue;
+            }
+
+            $this->file($company, $setting, ReportKind::CreditNote, $creditNote->getId(), $stats, static fn (): array => $reporter->reportTransactions($setting->getSettings(), $transactions));
+        }
+
+        foreach ($this->refundsToReport($company, $from) as $allocation) {
+            $data = $this->builder->refund($allocation);
+
+            if (null === $data) {
+                continue;
+            }
+
+            $this->file($company, $setting, ReportKind::Refund, $allocation->getId(), $stats, static fn (): array => $reporter->reportPayments($setting->getSettings(), [$data]));
+        }
     }
 
     /**

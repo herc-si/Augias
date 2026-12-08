@@ -27,9 +27,10 @@
 
 - [Create new Client](https://augias.herc-si.fr/docs/managing-clients/create-new-client): Adding a new client to your company.
 
-## Integrations
+## Electronic invoicing
 
-- [SUPER PDP](https://augias.herc-si.fr/docs/integrations/super-pdp): Connecting a company to the SUPER PDP approved e-invoicing platform.
+- [Electronic invoicing](https://augias.herc-si.fr/docs/en/getting-started/electronic-invoicing/): Sending, receiving and reporting through the SUPER PDP approved platform, statuses and errors.
+- [SUPER PDP application](https://augias.herc-si.fr/docs/en/installation-guide/super-pdp/): For self-hosters, registering the installation with SUPER PDP.
 
 ## External Resources
 

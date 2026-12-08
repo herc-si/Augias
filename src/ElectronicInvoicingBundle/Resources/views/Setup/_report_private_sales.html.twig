@@ -1,0 +1,13 @@
+{#
+# This file is part of Augias package.
+#
+# (c) HERC SI <opensource@herc-si.fr>
+#
+# This source file is subject to the MIT license that is bundled
+# with this source code in the file LICENSE.
+#}
+
+{#- The setup's question on e-reporting, with the date it becomes compulsory. Shared by the setup page and the first-steps journey. -#}
+{{ form_row(field, {
+    help: (reform_reached('report_small') ? 'einvoicing.ereporting.switch.required' : 'einvoicing.ereporting.switch.optional')|trans({'%date%': reform_date('report_small')|format_date('long')})
+}) }}
