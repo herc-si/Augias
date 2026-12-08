@@ -22,12 +22,23 @@ Augias reads the supplier, the invoice number, the issue and due dates, the tota
 The bill opens as a draft for you to check, with the file attached. Save it, then confirm it as you would any bill. The supplier's file stays available from the bill's page, under `See the supplier's invoice`.
 
 :::info
-A PDF without embedded data, such as a scan or a photo of a receipt, cannot be read this way. Augias says so, and you type the invoice in below.
+A PDF without embedded data, such as a scan or a photo of a receipt, cannot be read this way. Augias says so: type the invoice in and attach the file to it.
 :::
 
 ## Typed in
 
 Fill in the form: the supplier (pick one or type a new name), the invoice number and dates, the total and, if you charge VAT, the VAT amount and whether it is goods or services.
+
+## Attaching the supplier's invoice
+
+Keep the PDF or the photo of the invoice with the purchase:
+
+- **while entering it**: choose the file in `Supplier's invoice`, at the bottom of the form, then save;
+- **later**, even if the purchase is already paid: open the purchase, choose the file under `Attach the supplier's invoice`, then click `Attach`.
+
+The file is a PDF or an image of 10 MB at most, one per purchase. `See the supplier's invoice` opens it. To change it, choose another file and click `Replace`: the previous one is deleted. It is part of your company's export.
+
+An invoice received through the electronic invoicing platform already has its original file, which cannot be replaced.
 
 ## Received date
 
@@ -77,4 +88,4 @@ Credit notes received before this release, left among the documents received, ar
 
 ### `This file holds no readable Factur-X invoice`
 
-The PDF carries no invoice data. Ask your supplier whether they can send Factur-X, which becomes the rule for French businesses in September 2027, or type the invoice in.
+The PDF carries no invoice data. Ask your supplier whether they can send Factur-X, which becomes the rule for French businesses in September 2027, or type the invoice in and [attach the file](#attaching-the-suppliers-invoice) to it.

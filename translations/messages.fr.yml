@@ -568,7 +568,18 @@ bill:
     delete_success: 'Facture supprimée avec succès'
     edit:
         success: 'Facture mise à jour avec succès'
+    document:
+        add: 'Joindre la facture du fournisseur'
+        attached: 'Le fichier est joint à cet achat.'
+        rejected: 'Choisissez un PDF ou une image de 10 Mo au plus.'
+        replace: 'Remplacer le fichier joint'
+        submit: Joindre
+        submit_replace: Remplacer
     form:
+        document:
+            help: 'PDF ou photo, 10 Mo au plus.'
+            help_replace: 'PDF ou photo, 10 Mo au plus. Le fichier actuel sera supprimé.'
+            label: 'Facture du fournisseur'
         add_title: 'Ajouter une facture'
         bill_number:
             label: 'N° de facture'
@@ -631,7 +642,7 @@ bill:
         no_file: 'Choisissez un fichier PDF ou XML (10 Mo au plus).'
         invalid_token: 'Le formulaire a expiré, recommencez.'
         error:
-            not_facturx: "Ce fichier ne contient pas de facture Factur-X lisible : saisissez-la à la main ci-dessous."
+            not_facturx: "Ce fichier ne contient pas de facture Factur-X lisible : saisissez-la à la main ci-dessous, et joignez le fichier en bas du formulaire."
             currency: "Cette facture est dans une devise que l'application ne sait pas traiter."
     kind:
         credit_note: Avoir

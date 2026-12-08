@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 
 use Augias\BillBundle\Action\Add;
+use Augias\BillBundle\Action\AttachDocument;
 use Augias\BillBundle\Action\CreateFromReceipt;
 use Augias\BillBundle\Action\CreditUse;
 use Augias\BillBundle\Action\Delete;
@@ -69,6 +70,11 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_bills_import', '/import')
         ->controller(Import::class)
+        ->methods(['POST']);
+
+    $routingConfigurator
+        ->add('_bills_document_attach', '/document/{id}')
+        ->controller(AttachDocument::class)
         ->methods(['POST']);
 
     $routingConfigurator

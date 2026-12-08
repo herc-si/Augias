@@ -15,12 +15,14 @@ namespace Augias\BillBundle\Action;
 
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Form\Type\BillType;
+use Augias\BillBundle\Storage\BillDocuments;
 use Augias\ClientBundle\Entity\Client;
 use Doctrine\Persistence\ManagerRegistry;
 use Money\Currency;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,6 +36,7 @@ final readonly class Edit
         private FormFactoryInterface $formFactory,
         private RouterInterface $router,
         private ManagerRegistry $doctrine,
+        private BillDocuments $documents,
     ) {
     }
 
@@ -68,6 +71,12 @@ final readonly class Edit
             $bill->setSupplier($supplier);
 
             $entityManager->flush();
+
+            $document = $form->has('document') ? $form->get('document')->getData() : null;
+
+            if ($document instanceof UploadedFile) {
+                $this->documents->attach($bill, $document);
+            }
 
             $session = $request->getSession();
             assert($session instanceof Session);

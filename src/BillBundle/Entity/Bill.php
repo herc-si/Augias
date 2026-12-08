@@ -587,6 +587,15 @@ class Bill implements Journalled
         return $this;
     }
 
+    /**
+     * Received through the platform with its file, a bill has its document:
+     * the supplier's original is not to be replaced.
+     */
+    public function acceptsDocument(): bool
+    {
+        return $this->electronicInvoiceReceipt?->hasDocument() !== true;
+    }
+
     public function hasDocument(): bool
     {
         return $this->documentPath !== null || $this->electronicInvoiceReceipt?->hasDocument() === true;

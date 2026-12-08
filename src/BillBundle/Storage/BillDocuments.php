@@ -16,14 +16,16 @@ namespace Augias\BillBundle\Storage;
 use Augias\BillBundle\Entity\Bill;
 use Augias\CoreBundle\Storage\CompanyFileLocations;
 use Augias\CoreBundle\Storage\DocumentStorage;
+use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Uid\Ulid;
 use function realpath;
 use function str_starts_with;
 
 /**
- * Finds the supplier's file attached to a bill.
+ * Keeps and finds the supplier's file attached to a bill.
  *
  * An imported file is kept with the other supporting documents, on the
  * attachments volume ({@see DocumentStorage}). Until 30/11/2026 it was written
@@ -39,9 +41,29 @@ final readonly class BillDocuments implements CompanyFileLocations
 
     public function __construct(
         private DocumentStorage $storage,
+        private EntityManagerInterface $entityManager,
         #[Autowire('%kernel.project_dir%')]
         private string $projectDir,
     ) {
+    }
+
+    /**
+     * Attaches an uploaded file to a saved bill, in place of the one it had.
+     *
+     * @throws RuntimeException when the type is not one a supporting document may have
+     */
+    public function attach(Bill $bill, UploadedFile $file): void
+    {
+        $previous = $bill->getDocumentPath();
+        $stored = $this->storage->store($file, $bill->getCompany());
+
+        $bill->setDocumentPath($stored->storagePath)->setDocumentMimeType($stored->mimeType);
+        $this->entityManager->flush();
+
+        // Only once the bill points at the new file.
+        if (null !== $previous && ! str_starts_with($previous, self::LEGACY_DIRECTORY . '/')) {
+            $this->storage->remove($previous);
+        }
     }
 
     /**

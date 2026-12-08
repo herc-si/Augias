@@ -17,6 +17,12 @@
 	}
 
 	frankenphp {
+		# PHP stops at 2 MB by default: too small for a photo of a receipt. Each form
+		# keeps its own limit, 10 MB at most per file.
+		php_ini {
+			upload_max_filesize 10M
+			post_max_size 40M
+		}
 		{$FRANKENPHP_CONFIG}
 	}
 }

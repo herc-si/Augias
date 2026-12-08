@@ -20,6 +20,7 @@ use Augias\CoreBundle\Entity\Category;
 use Augias\CoreBundle\Enum\CategoryUsage;
 use Augias\CoreBundle\Form\Type\SupplyTypeType;
 use Augias\CoreBundle\Repository\CategoryRepository;
+use Augias\CoreBundle\Storage\DocumentStorage;
 use Augias\MoneyBundle\Form\Type\CurrencyType;
 use Augias\SettingsBundle\SystemConfig;
 use Doctrine\ORM\EntityRepository;
@@ -29,6 +30,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\MoneyType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -37,8 +39,11 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\NotNull;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use function array_keys;
+use function implode;
 use function sprintf;
 
 /**
@@ -139,6 +144,25 @@ final class BillType extends AbstractType
                 'choices' => $this->categoryRepository->sortedForUsage(CategoryUsage::Purchase),
             ])
             ->add('notes', TextareaType::class, ['label' => 'bill.form.notes.label', 'required' => false]);
+
+        // Unmapped: written to the documents' storage by the action, once the
+        // bill itself is saved.
+        if (! $bill instanceof Bill || $bill->acceptsDocument()) {
+            $builder->add('document', FileType::class, [
+                'label' => 'bill.form.document.label',
+                'help' => $bill instanceof Bill && null !== $bill->getDocumentPath() ? 'bill.form.document.help_replace' : 'bill.form.document.help',
+                'required' => false,
+                'mapped' => false,
+                'attr' => ['accept' => implode(',', array_keys(DocumentStorage::ALLOWED_TYPES))],
+                'constraints' => [
+                    new File(
+                        maxSize: DocumentStorage::MAX_SIZE,
+                        mimeTypes: array_keys(DocumentStorage::ALLOWED_TYPES),
+                        mimeTypesMessage: 'accounting.entry.attachment_unsupported_type',
+                    ),
+                ],
+            ]);
+        }
 
         // Only for a company that is in the scope of VAT. One in franchise en
         // base deducts nothing, and would be asked for a figure it can do
