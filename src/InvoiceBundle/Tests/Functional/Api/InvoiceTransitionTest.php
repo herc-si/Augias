@@ -19,6 +19,7 @@ use Augias\ClientBundle\Test\Factory\ContactFactory;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\InvoiceBundle\Entity\Invoice;
+use Augias\InvoiceBundle\Entity\Line;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
 use PHPUnit\Framework\Attributes\Group;
@@ -39,6 +40,7 @@ final class InvoiceTransitionTest extends ApiTestCase
         $invoice = InvoiceFactory::createOne([
             'status' => InvoiceStatus::Draft,
             'users' => $contacts,
+            'lines' => [new Line()->setDescription('Test Item')->setQty(1)->setPrice(10000)],
         ]);
 
         $result = $this->requestPost(
@@ -56,6 +58,7 @@ final class InvoiceTransitionTest extends ApiTestCase
         $invoice = InvoiceFactory::createOne([
             'status' => InvoiceStatus::Draft,
             'users' => $contacts,
+            'lines' => [new Line()->setDescription('Test Item')->setQty(1)->setPrice(10000)],
         ]);
 
         $result = $this->requestPost(

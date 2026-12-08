@@ -19,6 +19,7 @@ use Augias\ClientBundle\Test\Factory\ContactFactory;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\InvoiceBundle\Entity\Invoice;
+use Augias\QuoteBundle\Entity\Line;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\QuoteBundle\Enum\QuoteStatus;
 use Augias\QuoteBundle\Test\Factory\QuoteFactory;
@@ -38,7 +39,11 @@ final class QuoteTransitionTest extends ApiTestCase
     {
         $client = ClientFactory::createOne();
         $contact = ContactFactory::createOne(['client' => $client]);
-        $quote = QuoteFactory::createOne(['status' => QuoteStatus::Draft, 'client' => $client]);
+        $quote = QuoteFactory::createOne([
+            'status' => QuoteStatus::Draft,
+            'client' => $client,
+            'lines' => [new Line()->setDescription('Test Item')->setQty(1)->setPrice(10000)],
+        ]);
         $quote->addUser($contact);
         self::getContainer()->get('doctrine')->getManager()->flush();
 
@@ -85,6 +90,7 @@ final class QuoteTransitionTest extends ApiTestCase
         $quote = QuoteFactory::createOne([
             'status' => QuoteStatus::Draft,
             'users' => $contacts,
+            'lines' => [new Line()->setDescription('Test Item')->setQty(1)->setPrice(10000)],
         ]);
 
         $result = $this->requestPost(
@@ -117,6 +123,7 @@ final class QuoteTransitionTest extends ApiTestCase
         $quote = QuoteFactory::createOne([
             'status' => QuoteStatus::Draft,
             'users' => $contacts,
+            'lines' => [new Line()->setDescription('Test Item')->setQty(1)->setPrice(10000)],
         ]);
 
         $result = $this->requestPostExpecting(
@@ -136,6 +143,7 @@ final class QuoteTransitionTest extends ApiTestCase
         $quote = QuoteFactory::createOne([
             'status' => QuoteStatus::Draft,
             'users' => $contacts,
+            'lines' => [new Line()->setDescription('Test Item')->setQty(1)->setPrice(10000)],
         ]);
 
         $quoteId = $quote->getId();

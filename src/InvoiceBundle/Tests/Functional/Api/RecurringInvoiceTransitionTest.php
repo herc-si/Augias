@@ -20,6 +20,7 @@ use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\RecurringInvoice;
+use Augias\InvoiceBundle\Entity\RecurringInvoiceLine;
 use Augias\InvoiceBundle\Enum\RecurringInvoiceStatus;
 use Augias\InvoiceBundle\Test\Factory\RecurringInvoiceFactory;
 use PHPUnit\Framework\Attributes\Group;
@@ -40,6 +41,7 @@ final class RecurringInvoiceTransitionTest extends ApiTestCase
         $recurringInvoice = RecurringInvoiceFactory::createOne([
             'status' => RecurringInvoiceStatus::Draft,
             'users' => $contacts,
+            'lines' => [new RecurringInvoiceLine()->setDescription('Test Item')->setQty(1)->setPrice(10000)],
         ]);
 
         $result = $this->requestPost(
@@ -57,6 +59,7 @@ final class RecurringInvoiceTransitionTest extends ApiTestCase
         $recurringInvoice = RecurringInvoiceFactory::createOne([
             'status' => RecurringInvoiceStatus::Draft,
             'users' => $contacts,
+            'lines' => [new RecurringInvoiceLine()->setDescription('Test Item')->setQty(1)->setPrice(10000)],
         ]);
 
         $result = $this->requestPost(
@@ -93,6 +96,7 @@ final class RecurringInvoiceTransitionTest extends ApiTestCase
         $recurringInvoice = RecurringInvoiceFactory::createOne([
             'status' => RecurringInvoiceStatus::Active,
             'users' => $contacts,
+            'lines' => [new RecurringInvoiceLine()->setDescription('Test Item')->setQty(1)->setPrice(10000)],
         ]);
 
         $result = $this->requestPostExpecting(

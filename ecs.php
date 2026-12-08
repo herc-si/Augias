@@ -30,6 +30,7 @@ use PhpCsFixer\Fixer\StringNotation\SingleQuoteFixer;
 use PhpCsFixer\Fixer\Whitespace\MethodChainingIndentationFixer;
 use PhpCsFixer\Fixer\Whitespace\TypesSpacesFixer;
 use Symplify\CodingStandard\Fixer\Commenting\RemoveDeadVarThisFixer;
+use Symplify\CodingStandard\Fixer\Commenting\RemoveParamDescriptionDuplicateNameFixer;
 use Symplify\CodingStandard\Fixer\Commenting\TypeToVarTagFixer;
 use Symplify\CodingStandard\Fixer\Spacing\MethodChainingNewlineFixer;
 use Symplify\EasyCodingStandard\Config\ECSConfig;
@@ -108,4 +109,8 @@ return ECSConfig::configure()
         MethodChainingNewlineFixer::class,
         PhpdocLineSpanFixer::class,
         RemoveDeadVarThisFixer::class,
+        // The descriptions of an MCP tool's parameters are sent to the model.
+        RemoveParamDescriptionDuplicateNameFixer::class => [
+            __DIR__ . '/src/*/Mcp/*',
+        ],
     ]);

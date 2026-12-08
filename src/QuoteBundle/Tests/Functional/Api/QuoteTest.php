@@ -41,11 +41,12 @@ final class QuoteTest extends ApiTestCase
     {
         $client = ClientFactory::createOne();
         $contacts = ContactFactory::createMany(1, ['client' => $client]);
-        QuoteFactory::createMany(3, [
+        QuoteFactory::createMany(3, static fn (): array => [
             'client' => $client,
             'users' => $contacts,
             'discount' => new Discount()
                 ->setType(Discount::TYPE_PERCENTAGE)->setValue(0),
+            'lines' => [new Line()->setDescription('Test Item')->setQty(1)->setPrice(10000)],
         ]);
 
         $data = $this->requestGetCollection('/api/quotes');
@@ -61,11 +62,12 @@ final class QuoteTest extends ApiTestCase
     {
         $client = ClientFactory::createOne();
         $contacts = ContactFactory::createMany(1, ['client' => $client]);
-        QuoteFactory::createMany(2, [
+        QuoteFactory::createMany(2, static fn (): array => [
             'client' => $client,
             'users' => $contacts,
             'discount' => new Discount()
                 ->setType(Discount::TYPE_PERCENTAGE)->setValue(0),
+            'lines' => [new Line()->setDescription('Test Item')->setQty(1)->setPrice(10000)],
         ]);
 
         $data = $this->requestGetCollection($this->getIriFromResource($client) . '/quotes');

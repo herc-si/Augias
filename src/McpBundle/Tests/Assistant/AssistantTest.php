@@ -360,7 +360,7 @@ final class AssistantTest extends KernelTestCase
      */
     public function testAnUpdateGivenLooselyIsPutTheWayTheToolTakesIt(): void
     {
-        $client = ClientFactory::createOne(['company' => $this->company, 'name' => 'Philippe Tract', 'isCompany' => false]);
+        $client = ClientFactory::createOne(['company' => $this->company, 'name' => 'Philippe Tract', 'isCompany' => false, 'currencyCode' => 'SRD']);
         $toolbox = $this->toolbox();
         $quote = json_decode(substr($toolbox->run('create_quote', ['client_id' => $client->getId()->toRfc4122(), 'lines' => [['description' => 'Audit', 'price' => 8000, 'qty' => 1]]]), \strlen(AssistantToolbox::AMOUNTS_NOTE) + 1), true);
 
