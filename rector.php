@@ -29,7 +29,7 @@ use Rector\Symfony\Configs\Rector\Closure\ServiceSettersToSettersAutodiscoveryRe
 use Rector\Symfony\Set\SymfonySetList;
 use Rector\Symfony\Symfony34\Rector\Closure\ContainerGetNameToTypeInTestsRector;
 use Rector\Transform\Rector\Attribute\AttributeKeyToClassConstFetchRector;
-use Rector\TypeDeclaration\Rector\StmtsAwareInterface\DeclareStrictTypesRector;
+use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector;
 use Rector\ValueObject\PhpVersion;
 use SolidWorx\Platform\Tools\Rector\Set\SolidWorxSetList;
 use Zenstruck\Foundry\Utils\Rector\FoundrySetList;
@@ -54,7 +54,6 @@ return RectorConfig::configure()
         SetList::RECTOR_PRESET,
         // SetList::TYPE_DECLARATION,
         SetList::TYPE_DECLARATION_DOCBLOCKS,
-        SetList::INSTANCEOF,
         SetList::CARBON,
         SetList::PRIVATIZATION,
         // SetList::ASSERT,
@@ -108,7 +107,7 @@ return RectorConfig::configure()
         // This makes the exception names too long and is not a meaningful changerector
         CatchExceptionNameMatchingTypeRector::class,
 
-        DeclareStrictTypesRector::class => [
+        SafeDeclareStrictTypesRector::class => [
             // This file is auto-generated, which removes the strict types declare every time
             'config/reference.php',
         ],

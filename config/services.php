@@ -121,6 +121,11 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     $services = $containerConfigurator->services();
 
     $services->alias(StimulusHelper::class, 'stimulus.helper');
+
+    // The default signs cursors with the application secret and refuses an empty
+    // one. Twig and the serializer both build it, so the installer, which runs
+    // before there is a secret, would not start. No list here uses cursors.
+    $services->alias('pagerfanta.cursor_encoder', 'pagerfanta.cursor_encoder.base64_json');
     $services->set(AppRequirements::class)
         ->autowire(true);
 

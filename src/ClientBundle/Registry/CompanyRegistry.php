@@ -123,7 +123,7 @@ final readonly class CompanyRegistry
 
                 return $this->askWithPlace($query) ?: $this->ask(['q' => $query]);
             });
-        } catch (RegistryUnavailable) {
+        } catch (RegistryUnavailable) { // @phpstan-ignore catch.neverThrown (thrown by the callback, through the cache)
             return [];
         }
     }
