@@ -67,6 +67,18 @@
         }
     }
 
+    > .settings-save-bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        background: var(--swp-surface);
+        box-shadow: 0 -4px 12px rgb(0 0 0 / 5%);
+
+        @include media-breakpoint-down(sm) {
+            padding-inline: var(--swp-space-4);
+        }
+    }
+
     // Section blocks inside the card use lighter dividers so the page reads as
     // a single quiet surface, not five stacked cards.
 
@@ -220,6 +232,39 @@
         &:active {
             cursor: grabbing;
         }
+    }
+}
+
+.settings-unsaved {
+    display: flex;
+    align-items: center;
+    gap: var(--swp-space-2);
+    font-size: var(--swp-text-sm);
+    font-weight: 500;
+    line-height: 1.3;
+
+    &[hidden] {
+        display: none;
+    }
+
+    .status-dot {
+        flex-shrink: 0;
+    }
+}
+
+.settings-save-bar .btn-save {
+    flex-shrink: 0;
+
+    @include media-breakpoint-down(sm) {
+        padding-inline: var(--swp-space-4);
+    }
+}
+
+// The assistant's round button floats over the bottom right corner there.
+@include media-breakpoint-down(lg) {
+
+    body:has(.assistant-fab) .settings-save-bar {
+        padding-right: calc(3rem + var(--swp-space-6));
     }
 }
 

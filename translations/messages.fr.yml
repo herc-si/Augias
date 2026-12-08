@@ -4544,6 +4544,7 @@ settings:
     numbering:
         description: 'Configurez la génération des numéros de %type%.'
     page:
+        unsaved: 'Modifications non enregistrées'
         default_terms:
             credit_note_help: "Comment le montant de l'avoir revient au client. Un seul texte, que le client soit une entreprise ou un particulier : pas de pénalités ni de délai de paiement sur un avoir. Laissez vide pour ne rien reprendre."
             credit_note_label: 'Texte des avoirs'
