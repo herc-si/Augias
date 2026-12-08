@@ -17,7 +17,7 @@ use Brick\Math\BigDecimal;
 use DateTimeImmutable;
 
 /**
- * What a supplier's structured invoice says about itself, in major units.
+ * What a supplier's invoice says about itself, in major units.
  */
 final readonly class SupplierInvoice
 {
@@ -35,6 +35,8 @@ final readonly class SupplierInvoice
         public string $typeCode,
         /** For a credit note, the invoice it corrects (BT-25). */
         public ?string $precedingNumber = null,
+        /** Read in the text of an ordinary PDF, not in its structured data. */
+        public bool $readByAssistant = false,
     ) {
     }
 

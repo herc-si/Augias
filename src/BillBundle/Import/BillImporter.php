@@ -30,8 +30,8 @@ use Money\Currency;
 use function str_starts_with;
 
 /**
- * Turns a supplier's Factur-X file into a bill to check — a purchase, or a
- * credit note tied to the purchase it corrects.
+ * Turns a supplier's file, a Factur-X or an ordinary PDF, into a bill to
+ * check — a purchase, or a credit note tied to the purchase it corrects.
  *
  * The bill is a draft — the figures are the supplier's, but whether it is a
  * payable of this company is for the user to confirm, as with any bill typed
@@ -45,6 +45,7 @@ final readonly class BillImporter
 {
     public function __construct(
         private FacturXReader $reader,
+        private PdfInvoiceReader $pdfReader,
         private SupplierResolver $suppliers,
         private EntityManagerInterface $entityManager,
         private SystemConfig $systemConfig,
@@ -57,13 +58,19 @@ final readonly class BillImporter
     /**
      * @throws UnreadableInvoice
      */
-    public function import(Company $company, string $content): Bill
+    public function read(Company $company, string $content): SupplierInvoice
     {
-        $invoice = $this->reader->read($content);
+        return $this->reader->read($content) ?? $this->pdfReader->read($company, $content);
+    }
 
-        if (! $invoice instanceof SupplierInvoice) {
-            throw new UnreadableInvoice('not_facturx');
-        }
+    /**
+     * @param SupplierInvoice|null $invoice what {@see read()} gave for this content, when it was already called
+     *
+     * @throws UnreadableInvoice
+     */
+    public function import(Company $company, string $content, ?SupplierInvoice $invoice = null): Bill
+    {
+        $invoice ??= $this->read($company, $content);
 
         if (! $this->currencies->contains($invoice->currency)) {
             throw new UnreadableInvoice('currency');

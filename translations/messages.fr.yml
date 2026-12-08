@@ -510,7 +510,7 @@ assistant:
     notice:
         not_in_plan: 'Votre offre ne comprend pas l''assistant. Il est inclus à partir de l''offre Solo.'
         off_member: 'L''assistant n''est pas activé pour cette entreprise. Seul son propriétaire peut l''activer.'
-        off_owner: 'L''assistant est désactivé. En l''activant, vous acceptez que vos questions, et les données de l''entreprise nécessaires pour y répondre (clients, documents, montants), soient envoyées au service d''IA de Scaleway, à Paris. Scaleway ne s''en sert pas pour entraîner les modèles, et les éditeurs des modèles n''y ont pas accès. Chaque modification vous est montrée avant d''être faite. Vous pourrez le désactiver à tout moment.'
+        off_owner: 'L''assistant est désactivé. En l''activant, vous acceptez que vos questions, les données de l''entreprise nécessaires pour y répondre (clients, documents, montants) et le texte des factures PDF de fournisseurs que vous importez soient envoyés au service d''IA de Scaleway, à Paris. Scaleway ne s''en sert pas pour entraîner les modèles, et les éditeurs des modèles n''y ont pas accès. Chaque modification vous est montrée avant d''être faite. Vous pourrez le désactiver à tout moment.'
         quota_reached: 'Les %limit% questions de ce mois-ci sont utilisées. L''assistant reprend le %date%.'
     open: 'Ouvrir l''assistant'
     owner_only: 'Seul le propriétaire de l''entreprise peut activer ou désactiver l''assistant.'
@@ -635,14 +635,21 @@ bill:
         supplier: "Fournisseur"
         total: "Total"
     import:
-        title: 'Importer une facture Factur-X'
+        title: 'Importer la facture du fournisseur'
         help: "Déposez le PDF Factur-X (ou le XML) de votre fournisseur : fournisseur, numéro, dates et montants sont repris de la facture elle-même, puis vous vérifiez avant de confirmer."
+        help_pdf: "Un PDF ordinaire est lu aussi : son texte est envoyé au service d'IA de l'assistant, et compte pour une question."
         submit: Importer
+        success_read: "Facture lue par l'assistant, en brouillon. Il peut se tromper : comparez le fournisseur, les dates et les montants avec le fichier joint, puis enregistrez."
         success: "Facture importée depuis son Factur-X, en brouillon : vérifiez-la puis enregistrez. Le fichier est joint."
         no_file: 'Choisissez un fichier PDF ou XML (10 Mo au plus).'
         invalid_token: 'Le formulaire a expiré, recommencez.'
         error:
             not_facturx: "Ce fichier ne contient pas de facture Factur-X lisible : saisissez-la à la main ci-dessous, et joignez le fichier en bas du formulaire."
+            assistant_off: "Ce PDF n'est pas un Factur-X. Augias peut le lire avec l'assistant, que seul le propriétaire de l'entreprise peut activer. Sinon, saisissez la facture à la main et joignez le fichier en bas du formulaire."
+            quota_reached: "Ce PDF n'est pas un Factur-X, et les questions de ce mois-ci à l'assistant sont utilisées : saisissez la facture à la main et joignez le fichier en bas du formulaire."
+            scan: "Aucun texte n'a pu être lu dans ce PDF : c'est sans doute un scan ou une photo. Saisissez la facture à la main et joignez le fichier en bas du formulaire."
+            incomplete: "Le fournisseur ou le total n'ont pas été trouvés dans ce PDF : saisissez la facture à la main et joignez le fichier en bas du formulaire."
+            unavailable: "La lecture du PDF ne répond pas pour le moment. Réessayez plus tard, ou saisissez la facture à la main."
             currency: "Cette facture est dans une devise que l'application ne sait pas traiter."
     kind:
         credit_note: Avoir

@@ -29,8 +29,8 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use function file_get_contents;
 
 /**
- * Creates a bill from a supplier's Factur-X file and opens it for checking.
- * A file without an embedded invoice sends the user back to type it in.
+ * Creates a bill from a supplier's file and opens it for checking. A file that
+ * cannot be read sends the user back to type it in.
  */
 final readonly class Import
 {
@@ -70,14 +70,16 @@ final readonly class Import
         }
 
         try {
-            $bill = $this->importer->import($company, (string) file_get_contents($file->getPathname()));
+            $content = (string) file_get_contents($file->getPathname());
+            $invoice = $this->importer->read($company, $content);
+            $bill = $this->importer->import($company, $content, $invoice);
         } catch (UnreadableInvoice $unreadable) {
             $session->getFlashBag()->add('warning', 'bill.import.error.' . $unreadable->reason);
 
             return $back;
         }
 
-        $session->getFlashBag()->add('success', 'bill.import.success');
+        $session->getFlashBag()->add($invoice->readByAssistant ? 'warning' : 'success', $invoice->readByAssistant ? 'bill.import.success_read' : 'bill.import.success');
 
         return new RedirectResponse($this->router->generate('_bills_edit', ['id' => $bill->getId()]));
     }

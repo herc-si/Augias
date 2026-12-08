@@ -20,6 +20,9 @@
                     <div class="flex-fill">
                         <strong>{{ 'bill.import.title'|trans }}</strong>
                         <div class="small">{{ 'bill.import.help'|trans }}</div>
+                        {% if readsPdf|default(false) %}
+                            <div class="small">{{ 'bill.import.help_pdf'|trans }}</div>
+                        {% endif %}
                     </div>
                     <input type="file" name="invoice" accept=".pdf,.xml" class="form-control form-control-sm w-auto" required>
                     <button class="btn btn-sm btn-primary">{{ 'bill.import.submit'|trans }}</button>

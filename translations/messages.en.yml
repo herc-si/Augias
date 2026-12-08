@@ -510,7 +510,7 @@ assistant:
     notice:
         not_in_plan: 'Your plan does not include the assistant. It comes with the Solo plan and above.'
         off_member: 'The assistant is not turned on for this company. Only its owner can turn it on.'
-        off_owner: 'The assistant is off. By turning it on, you agree that your questions, and the company data needed to answer them (clients, documents, amounts), are sent to Scaleway''s AI service in Paris. Scaleway does not use them to train the models, and the model makers have no access to them. Every change is shown to you before it is made. You can turn it off at any time.'
+        off_owner: 'The assistant is off. By turning it on, you agree that your questions, the company data needed to answer them (clients, documents, amounts) and the text of the supplier PDF invoices you import are sent to Scaleway''s AI service in Paris. Scaleway does not use them to train the models, and the model makers have no access to them. Every change is shown to you before it is made. You can turn it off at any time.'
         quota_reached: 'This month''s %limit% questions are used. The assistant is back on %date%.'
     open: 'Open the assistant'
     owner_only: 'Only the company''s owner can turn the assistant on or off.'
@@ -635,14 +635,21 @@ bill:
         supplier: "Supplier"
         total: "Total"
     import:
-        title: 'Import a Factur-X invoice'
+        title: 'Import the supplier''s invoice'
         help: 'Drop your supplier''s Factur-X PDF (or its XML): supplier, number, dates and amounts are taken from the invoice itself, then you check before confirming.'
+        help_pdf: 'An ordinary PDF is read too: its text is sent to the assistant''s AI service, and counts as one question.'
         submit: Import
+        success_read: 'Invoice read by the assistant, as a draft. It can be wrong: compare the supplier, the dates and the amounts with the attached file, then save.'
         success: 'Invoice imported from its Factur-X, as a draft: check it, then save. The file is attached.'
         no_file: 'Choose a PDF or XML file (10 MB at most).'
         invalid_token: 'The form expired, try again.'
         error:
             not_facturx: "This file holds no readable Factur-X invoice: enter it by hand below, and attach the file at the bottom of the form."
+            assistant_off: "This PDF is not a Factur-X. Augias can read it with the assistant, which only the company's owner can turn on. Otherwise, enter the invoice by hand and attach the file at the bottom of the form."
+            quota_reached: "This PDF is not a Factur-X, and this month's questions to the assistant are used up: enter the invoice by hand and attach the file at the bottom of the form."
+            scan: 'No text could be read in this PDF: it is probably a scan or a photo. Enter the invoice by hand and attach the file at the bottom of the form.'
+            incomplete: 'The supplier or the total could not be found in this PDF: enter the invoice by hand and attach the file at the bottom of the form.'
+            unavailable: 'PDF reading is not answering at the moment. Try again later, or enter the invoice by hand.'
             currency: 'This invoice is in a currency the application cannot handle.'
     kind:
         credit_note: 'Credit note'

@@ -1,6 +1,6 @@
 ---
 title: Recording supplier invoices
-description: Record the invoices and credit notes your suppliers send you, typed in or read from their Factur-X file.
+description: Record the invoices and credit notes your suppliers send you, typed in or read from their file.
 sidebar_position: 6
 ---
 
@@ -8,22 +8,32 @@ sidebar_position: 6
 
 Record the invoices your suppliers send you so that what you owe, and the VAT you can deduct, are known. In the sidebar, open `Services`, click `Purchase Invoices`, then `Add Bill`.
 
-Invoices your suppliers send through the electronic invoicing platform arrive on their own and need no typing. For the others, there are two ways in.
+Invoices your suppliers send through the electronic invoicing platform arrive on their own and need no typing. For the others, import the supplier's file or type the invoice in.
 
 ## From a Factur-X file
 
 Many suppliers already send a `Factur-X` PDF: an ordinary-looking PDF with the invoice's data embedded in it.
 
-1. At the top of the `Add Bill` page, in the `Import a Factur-X invoice` box, choose the supplier's PDF (or the invoice's XML file on its own).
+1. At the top of the `Add Bill` page, in the `Import the supplier's invoice` box, choose the supplier's PDF (or the invoice's XML file on its own).
 2. Click `Import`.
 
 Augias reads the supplier, the invoice number, the issue and due dates, the total and the VAT from the invoice itself, and nothing is guessed. The supplier is matched to an existing one by its SIREN or VAT number, then by its name, or created.
 
 The bill opens as a draft for you to check, with the file attached. Save it, then confirm it as you would any bill. The supplier's file stays available from the bill's page, under `See the supplier's invoice`.
 
-:::info
-A PDF without embedded data, such as a scan or a photo of a receipt, cannot be read this way. Augias says so: type the invoice in and attach the file to it.
+## From an ordinary PDF
+
+If the [assistant](../ai/assistant.md) is turned on for your company, the same box also reads PDFs that are not Factur-X. Choose the file and click `Import`.
+
+The assistant looks in the PDF's text for the supplier, the number, the dates, the total and the VAT. Augias keeps only what is really written in the invoice: a value that cannot be found stays empty for you to fill in. The bill opens as a draft, with the file attached.
+
+:::warning
+The assistant can be wrong, for example by taking one amount for another. Compare the draft with the file before saving.
 :::
+
+The PDF's text is sent to the assistant's AI service, and each reading counts as one of the month's questions. A Factur-X is read by Augias itself, and nothing is sent.
+
+A scan or a photo holds no text and cannot be read: type the invoice in and attach the file to it.
 
 ## Typed in
 
@@ -44,7 +54,7 @@ An invoice received through the electronic invoicing platform already has its or
 
 Every bill carries a `Received on` date: the day it reached you. The purchase list is sorted on it, newest first. Click another column's header to sort it differently.
 
-- A bill typed in or imported from Factur-X takes today's date. Change it on the form if the invoice arrived earlier.
+- A bill typed in or imported from a file takes today's date. Change it on the form if the invoice arrived earlier.
 - A bill received through the electronic invoicing platform takes the day Augias received it.
 
 The received date changes neither the issue date nor when the VAT is deducted.
@@ -61,7 +71,7 @@ A credit note received through the electronic invoicing platform names the invoi
 - **the purchase is paid already**: the credit note stays to use, since the supplier owes you the money;
 - **the credit note is more than is still owed**: the purchase is settled, and the rest of the credit note stays to use.
 
-A credit note imported from its Factur-X, or typed in with its `Purchase corrected`, is set against it the same way once confirmed.
+A credit note imported from its file, or typed in with its `Purchase corrected`, is set against it the same way once confirmed.
 
 ### Using a credit note
 
@@ -88,4 +98,8 @@ Credit notes received before this release, left among the documents received, ar
 
 ### `This file holds no readable Factur-X invoice`
 
-The PDF carries no invoice data. Ask your supplier whether they can send Factur-X, which becomes the rule for French businesses in September 2027, or type the invoice in and [attach the file](#attaching-the-suppliers-invoice) to it.
+The PDF carries no invoice data, and the assistant, which reads ordinary PDFs, is not available for your company. Ask your supplier whether they can send Factur-X, which becomes the rule for French businesses in September 2027, or type the invoice in and [attach the file](#attaching-the-suppliers-invoice) to it.
+
+### `No text could be read in this PDF`
+
+The PDF is a scan, a photo, or a protected file. Ask the supplier for the original PDF, the one their software produces, or type the invoice in.
