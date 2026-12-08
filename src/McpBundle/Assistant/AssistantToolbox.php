@@ -100,6 +100,15 @@ final class AssistantToolbox
     /** The quote transitions offered here. */
     private const array QUOTE_TRANSITIONS = ['cancel', 'reopen'];
 
+    /** Parameters left out of what the model is shown: refused here anyway. */
+    private const array HIDDEN_PARAMETERS = ['create_bill' => ['kind', 'credited_bill_id', 'allow_duplicate']];
+
+    /** Said otherwise here, where the tool does less. */
+    private const array DESCRIPTIONS = [
+        'create_bill' => 'Enter a purchase (supplier invoice) as a draft: supplier_id or supplier_name, total incl. tax and VAT in the minor unit, the supplier\'s invoice number and dates. Not to confirm or pay one that is recorded: see apply_bill_transition and record_bill_payment.',
+        'apply_bill_transition' => 'Confirm a draft purchase (transition "confirm"), given its id: it is then to be paid.',
+    ];
+
     /** What create_resource and update_resource may touch here. */
     private const array RESOURCES = ['client', 'contact'];
 
@@ -149,7 +158,7 @@ final class AssistantToolbox
         'core' => ['search', 'get_resource', 'list_resource', 'get_company_info', 'get_document_links', 'list_workflow_transitions'],
         'quotes' => ['list_quotes_by_status', 'create_quote', 'update_quote', 'apply_quote_transition', 'clone_quote', 'convert_quote_to_invoice', 'create_deposit_invoice', 'send_quote', 'search_products', 'list_tax_rates'],
         'invoices' => ['list_invoices_by_status', 'list_overdue_invoices', 'list_recurring_invoices', 'create_invoice', 'update_invoice', 'clone_invoice', 'create_deposit_invoice', 'send_invoice', 'send_invoice_reminder', 'record_payment', 'list_payment_methods', 'search_products', 'list_tax_rates', 'record_bill_payment'],
-        'purchases' => ['create_bill', 'apply_bill_transition', 'record_bill_payment', 'list_received_invoices', 'list_categories'],
+        'purchases' => ['create_bill', 'apply_bill_transition', 'record_bill_payment', 'list_unpaid_bills', 'list_received_invoices', 'list_categories'],
         // What a document for a client not yet there needs: the rest of « clients » only when asked.
         'new_client' => ['create_resource', 'add_contact', 'search_company_register'],
         'clients' => ['search_company_register', 'create_resource', 'update_resource', 'add_contact', 'add_client_address', 'update_client_address', 'add_client_tax_identifier', 'list_client_tax_identifiers', 'get_client_summary', 'get_client_statement'],
@@ -195,8 +204,10 @@ final class AssistantToolbox
             return array_keys(self::FAMILIES);
         }
 
-        // A document is for a client, who may not exist yet.
-        if (array_intersect($families, ['quotes', 'invoices']) !== [] && ! in_array('clients', $families, true)) {
+        // A document is for a client, who may not exist yet. Not a purchase:
+        // create_bill takes the supplier's name, and the model given the
+        // register picked a company of that name at random (08/12/2026).
+        if (array_intersect($families, ['quotes', 'invoices']) !== [] && array_intersect($families, ['clients', 'purchases']) === []) {
             $families[] = 'new_client';
         }
 
@@ -235,12 +246,18 @@ final class AssistantToolbox
                 continue;
             }
 
+            $parameters = $tool->inputSchema;
+
+            foreach (self::HIDDEN_PARAMETERS[$tool->name] ?? [] as $hidden) {
+                unset($parameters['properties'][$hidden]);
+            }
+
             $definitions[] = [
                 'type' => 'function',
                 'function' => [
                     'name' => $tool->name,
-                    'description' => (string) $tool->description . ($this->isWrite($tool->name) ? ' (Writes: the person confirms it before it runs.)' : ''),
-                    'parameters' => $tool->inputSchema,
+                    'description' => (string) (self::DESCRIPTIONS[$tool->name] ?? $tool->description) . ($this->isWrite($tool->name) ? ' (Writes: the person confirms it before it runs.)' : ''),
+                    'parameters' => $parameters,
                 ],
             ];
         }

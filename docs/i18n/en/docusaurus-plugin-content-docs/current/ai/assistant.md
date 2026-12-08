@@ -33,6 +33,7 @@ The assistant reads the open company's data to answer. A few examples:
 - "Who owes me money, and since when?"
 - "What is my turnover this quarter?"
 - "Which e-invoices did I receive this week?"
+- "What do I still owe my suppliers?"
 
 It follows your role in the company: it reads nothing you could not open yourself.
 

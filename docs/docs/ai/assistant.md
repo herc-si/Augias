@@ -33,6 +33,7 @@ L'assistant lit les données de l'entreprise ouverte pour répondre. Quelques ex
 - « Qui me doit de l'argent, et depuis quand ? »
 - « Quel est mon chiffre d'affaires du trimestre ? »
 - « Quelles factures électroniques ai-je reçues cette semaine ? »
+- « Que me reste-t-il à payer à mes fournisseurs ? »
 
 Il respecte votre rôle dans l'entreprise : il ne lit rien que vous ne pourriez pas ouvrir vous-même.
 

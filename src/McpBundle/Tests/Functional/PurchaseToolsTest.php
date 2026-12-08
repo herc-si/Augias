@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace Augias\McpBundle\Tests\Functional;
 
+use Augias\BillBundle\Enum\BillStatus;
 use Augias\BillBundle\Mcp\PurchaseTools;
+use Augias\BillBundle\Repository\BillRepository;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceReceipt;
@@ -70,12 +72,17 @@ final class PurchaseToolsTest extends KernelTestCase
         self::assertSame('pending', $bill['status']);
         self::assertSame('7000', $bill['balance']);
 
+        $this->tool()->createBill(3000, supplier_name: 'Brouillon');
+        $unpaid = $this->tool()->listUnpaidBills();
+        self::assertSame([$bill['id']], array_column($unpaid['results'], 'id'));
+        self::assertSame([['currency' => 'EUR', 'balance' => '7000']], $unpaid['total_due']);
+
         $bill = $this->tool()->recordBillPayment($bill['id'], 7000, '2026-11-20', 'check', 'CHQ 4521');
         self::assertSame('paid', $bill['status']);
         self::assertCount(2, $bill['payments']);
 
         $listed = self::getContainer()->get(ResourceQueryTools::class)->listResource('bill');
-        self::assertSame(1, $listed['total']);
+        self::assertSame(2, $listed['total']);
     }
 
     public function testTheSameInvoiceIsRefusedAndItsSupplierFoundByName(): void
@@ -132,6 +139,12 @@ final class PurchaseToolsTest extends KernelTestCase
         $creditNote = $this->tool()->applyBillTransition($creditNote['id'], 'confirm');
         self::assertSame('pending', $creditNote['status']);
         self::assertSame('3000', $creditNote['balance'], 'Set against the 120 € owed: 30 € left.');
+
+        // The credit note is pending, and owed by the supplier.
+        self::assertSame(0, $this->tool()->listUnpaidBills()['count']);
+        $bills = self::getContainer()->get(BillRepository::class);
+        self::assertSame([], array_filter($bills->getOutstandingByCurrency(), static fn ($due): bool => ! $due->isZero()));
+        self::assertSame(0, $bills->countByStatus(BillStatus::Pending));
 
         $settled = self::getContainer()->get(ResourceQueryTools::class)->getResource('bill', $purchase['id']);
         self::assertSame('credit_settled', $settled['status']);

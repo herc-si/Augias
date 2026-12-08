@@ -289,6 +289,8 @@ final class AssistantTest extends KernelTestCase
         self::assertNotNull($answer->proposal);
         self::assertContains('create_bill', array_column(array_column($this->sent[0]['tools'], 'function'), 'name'));
 
+        self::assertNotContains('search_company_register', array_column(array_column($this->sent[0]['tools'], 'function'), 'name'));
+
         // Checked, not made.
         $manager = self::getContainer()->get('doctrine')->getManager();
         $manager->flush();

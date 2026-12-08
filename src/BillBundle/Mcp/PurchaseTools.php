@@ -101,7 +101,7 @@ final readonly class PurchaseTools
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'create_bill', description: 'Enter a purchase (supplier invoice) as a draft: supplier, total incl. tax and VAT in the minor unit, dates (received_date: the day it reached the company, today if left out), supplier invoice number. kind "credit_note" for a supplier credit note (amounts positive), with credited_bill_id for the purchase it corrects. An invoice already recorded is refused. Confirm it with apply_bill_transition.')]
+    #[McpTool(name: 'create_bill', description: 'Enter a purchase (supplier invoice) as a draft: supplier, total incl. tax and VAT in the minor unit, dates (received_date: the day it reached the company, today if left out), supplier invoice number. kind "credit_note" for a supplier credit note (amounts positive), with credited_bill_id for the purchase it corrects. An invoice already recorded is refused, unless allow_duplicate is true. Confirm it with apply_bill_transition.')]
     #[McpScopeRequired(McpScope::Write)]
     public function createBill(
         int | string $total_amount,
@@ -297,10 +297,11 @@ final readonly class PurchaseTools
 
         if ($recorded instanceof Bill) {
             throw new ToolCallException(sprintf(
-                'This supplier\'s number %s is already recorded: purchase %s, dated %s. If it is another invoice with the same number, call again with its issue_date, or with allow_duplicate true.',
+                'This supplier\'s number %s is already recorded: purchase %s, dated %s, status %s. To confirm or pay it, use that id. Otherwise nothing is to be entered.',
                 $recorded->getBillNumber(),
                 $recorded->getId()?->toRfc4122(),
                 $recorded->getIssueDate()?->format('Y-m-d') ?? 'unknown',
+                $recorded->getStatus()->value,
             ));
         }
     }
@@ -455,6 +456,43 @@ final readonly class PurchaseTools
         }
 
         return $this->normalizer->normalize($creditNote);
+    }
+
+    /**
+     * The purchases still owed to suppliers, the oldest due date first, with
+     * the total by currency. Drafts and credit notes are not owed.
+     *
+     * @param int $limit Max rows (1..100); the totals cover them all
+     *
+     * @return array{results: list<array<string, mixed>>, count: int, total_due: list<array{currency: string, balance: string}>}
+     */
+    #[McpTool(name: 'list_unpaid_bills', description: 'List the purchases still to pay (pending and overdue supplier invoices, without drafts and credit notes), oldest due date first, with what is left on each and the total due by currency.')]
+    #[McpScopeRequired(McpScope::Read)]
+    public function listUnpaidBills(int $limit = 50): array
+    {
+        $this->scopeGuard->require(McpScope::Read);
+
+        $bills = $this->billRepository->getUnpaidBills(null);
+        $totals = [];
+
+        foreach ($bills as $bill) {
+            $totals[$bill->getCurrencyCode()] = ($totals[$bill->getCurrencyCode()] ?? BigInteger::zero())->plus($bill->getBalance()->getAmount());
+        }
+
+        return [
+            'results' => array_map(static fn (Bill $bill): array => [
+                'id' => $bill->getId()?->toRfc4122(),
+                'supplier' => $bill->getSupplier()->getName(),
+                'bill_number' => $bill->getBillNumber(),
+                'status' => $bill->getStatus()->value,
+                'issue_date' => $bill->getIssueDate()?->format('Y-m-d'),
+                'due_date' => $bill->getDueDate()?->format('Y-m-d'),
+                'currency' => $bill->getCurrencyCode(),
+                'balance' => $bill->getBalance()->getAmount(),
+            ], \array_slice($bills, 0, max(1, min($limit, 100)))),
+            'count' => \count($bills),
+            'total_due' => array_map(static fn (string $currency, BigInteger $total): array => ['currency' => $currency, 'balance' => (string) $total], array_keys($totals), $totals),
+        ];
     }
 
     /**
