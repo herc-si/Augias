@@ -640,6 +640,7 @@ bill:
         help: "Déposez le PDF Factur-X (ou le XML) de votre fournisseur : fournisseur, numéro, dates et montants sont repris de la facture elle-même, puis vous vérifiez avant de confirmer."
         help_pdf: "Un PDF ordinaire est lu aussi : son texte est envoyé au service d'IA de l'assistant, et compte pour une question."
         submit: Importer
+        already_recorded: "Cette facture est déjà enregistrée : voici l'achat existant, aucun autre n'a été créé."
         success_read: "Facture lue par l'assistant, en brouillon. Il peut se tromper : comparez le fournisseur, les dates et les montants avec le fichier joint, puis enregistrez."
         success: "Facture importée depuis son Factur-X, en brouillon : vérifiez-la puis enregistrez. Le fichier est joint."
         no_file: 'Choisissez un fichier PDF ou XML (10 Mo au plus).'
@@ -698,6 +699,8 @@ bill:
             pay: "La facture ne peut pas être payée"
             reopen: "La facture ne peut pas être réouverte"
     view:
+        twin: "Le numéro %number% de ce fournisseur est déjà enregistré dans un autre achat. Si c'est la même facture, supprimez ou annulez l'un des deux."
+        twin_open: "Voir l'autre achat"
         answer:
             '205': 'Accepter la facture'
             '207': 'Contester la facture'

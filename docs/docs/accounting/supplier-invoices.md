@@ -44,6 +44,14 @@ Un scan ou une photo ne contient pas de texte et ne peut pas être lu : saisisse
 
 La fiche d'un fournisseur qui est aussi votre client n'est pas modifiée.
 
+## Une facture déjà enregistrée
+
+Si vous importez une facture déjà enregistrée, Augias ne crée pas de second achat : il ouvre celui qui existe. Une facture est reconnue à son fournisseur, son numéro et sa date. Augias joint le fichier si l'achat n'en avait pas et complète la fiche du fournisseur ; les montants de l'achat ne changent pas.
+
+À la saisie à la main, l'achat est enregistré, et sa page vous avertit qu'un autre porte le même numéro, avec un lien pour le voir. Si c'est la même facture, supprimez ou annulez l'un des deux.
+
+Un achat annulé ne compte pas : sa facture peut être importée de nouveau.
+
 ## Saisie à la main
 
 Remplissez le formulaire : le fournisseur (choisissez-le ou tapez un nouveau nom), le numéro et les dates de la facture, le total et, si vous facturez la TVA, son montant et la nature de l'achat, bien ou service.

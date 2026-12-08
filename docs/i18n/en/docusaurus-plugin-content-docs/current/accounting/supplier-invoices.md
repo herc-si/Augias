@@ -44,6 +44,14 @@ On import, Augias completes the supplier's record, without changing what is alre
 
 The record of a supplier who is also your client is not changed.
 
+## An invoice already recorded
+
+If you import an invoice that is already recorded, Augias does not create a second purchase: it opens the existing one. An invoice is recognised by its supplier, its number and its date. Augias attaches the file if the purchase had none and completes the supplier's record; the purchase's amounts do not change.
+
+When you type an invoice in, the purchase is saved, and its page warns you that another one has the same number, with a link to it. If it is the same invoice, delete or cancel one of the two.
+
+A cancelled purchase does not count: its invoice can be imported again.
+
 ## Typed in
 
 Fill in the form: the supplier (pick one or type a new name), the invoice number and dates, the total and, if you charge VAT, the VAT amount and whether it is goods or services.

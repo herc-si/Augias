@@ -15,6 +15,7 @@ namespace Augias\BillBundle\Action;
 
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Form\Type\BillType;
+use Augias\BillBundle\Manager\SupplierResolver;
 use Augias\BillBundle\Storage\BillDocuments;
 use Augias\ClientBundle\Entity\Client;
 use Doctrine\Persistence\ManagerRegistry;
@@ -37,6 +38,7 @@ final readonly class Edit
         private RouterInterface $router,
         private ManagerRegistry $doctrine,
         private BillDocuments $documents,
+        private SupplierResolver $suppliers,
     ) {
     }
 
@@ -59,11 +61,8 @@ final readonly class Edit
             $newSupplierName = trim((string) $form->get('newSupplierName')->getData());
 
             if (! $supplier instanceof Client && $newSupplierName !== '') {
-                $supplier = new Client();
-                $supplier->setName($newSupplierName)
-                    ->setIsClient(false)
-                    ->setIsSupplier(true);
-                $entityManager->persist($supplier);
+                // The one of that name if there is one: names are unique.
+                $supplier = $this->suppliers->resolve($bill->getCompany(), $newSupplierName, null);
             }
 
             // The form-level SUBMIT listener already rejected the case where

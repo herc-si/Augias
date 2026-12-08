@@ -23,6 +23,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
 use Symfony\Bridge\Doctrine\Types\UlidType;
+use function trim;
 use function usort;
 
 /**
@@ -62,6 +63,49 @@ class BillRepository extends EntityRepository
         usort($purchases, static fn (Bill $a, Bill $b): int => ($b === $credited) <=> ($a === $credited));
 
         return $purchases;
+    }
+
+    /**
+     * The same supplier's document, recorded already: same number, same date.
+     * A supplier may number from 1 again each year; a missing date rules
+     * nothing out. The supplier may have been typed in twice, so the name
+     * counts too. A cancelled one does not count.
+     */
+    public function findTwin(Bill $bill): ?Bill
+    {
+        $number = trim((string) $bill->getBillNumber());
+
+        if ('' === $number) {
+            return null;
+        }
+
+        $query = $this->createQueryBuilder('b')
+            ->join('b.supplier', 's')
+            ->andWhere('b.company = :company')
+            ->andWhere('s.id = :supplier OR LOWER(s.name) = LOWER(:name)')
+            ->andWhere('LOWER(b.billNumber) = LOWER(:number)')
+            ->andWhere('b.kind = :kind')
+            ->andWhere('b.status != :cancelled')
+            ->setParameter('company', $bill->getCompany()->getId(), UlidType::NAME)
+            ->setParameter('supplier', $bill->getSupplier()->getId(), UlidType::NAME)
+            ->setParameter('name', (string) $bill->getSupplier()->getName())
+            ->setParameter('number', $number)
+            ->setParameter('kind', $bill->getKind()->value)
+            ->setParameter('cancelled', BillStatus::Cancelled->value)
+            ->orderBy('b.created', 'ASC')
+            ->setMaxResults(1);
+
+        if (null !== $bill->getIssueDate()) {
+            $query->andWhere('b.issueDate = :issued OR b.issueDate IS NULL')
+                ->setParameter('issued', $bill->getIssueDate(), Types::DATE_IMMUTABLE);
+        }
+
+        if (null !== $bill->getId()) {
+            $query->andWhere('b.id != :self')
+                ->setParameter('self', $bill->getId(), UlidType::NAME);
+        }
+
+        return $query->getQuery()->getOneOrNullResult();
     }
 
     /**

@@ -88,6 +88,12 @@
 {% endblock %}
 
 {% block content %}
+    {% if twin %}
+        <twig:Ui:Alert type="warning" icon="tabler:copy" class="mb-3">
+            {{ 'bill.view.twin'|trans({'%number%': bill.billNumber}) }}
+            <a href="{{ path('_bills_view', {'id': twin.id}) }}" class="alert-link">{{ 'bill.view.twin_open'|trans }}</a>
+        </twig:Ui:Alert>
+    {% endif %}
     <div class="row row-cards">
         <div class="col-lg-8">
             <div class="doc-sidebar-card">
