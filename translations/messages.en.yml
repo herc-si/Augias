@@ -4544,6 +4544,7 @@ settings:
     numbering:
         description: 'Configure how %type% numbers are generated.'
     page:
+        unsaved: 'Unsaved changes'
         default_terms:
             credit_note_help: 'How the amount of the credit note comes back to the client. One text, whether the client is a business or a private individual: no penalties or payment term on a credit note. Leave empty to put nothing.'
             credit_note_label: 'Credit note text'
