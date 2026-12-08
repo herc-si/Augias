@@ -270,7 +270,7 @@ final class AssistantTest extends KernelTestCase
         self::assertSame(1, $this->products('Audit'));
         self::assertNull($after->proposal);
         self::assertSame('Conseil et Audit sont ajoutés. Voulez-vous que j’envoie la facture ?', $after->text);
-        self::assertStringContainsString('Not proposed', (string) json_encode(end($this->sent)['messages'] ?? []));
+        self::assertStringContainsString('Not done: nothing was sent', (string) json_encode(end($this->sent)['messages'] ?? []));
     }
 
     /**
@@ -309,6 +309,7 @@ final class AssistantTest extends KernelTestCase
         // Refused before the person is asked.
         self::assertStringContainsString('already recorded', (string) $toolbox->refusal('create_bill', $answer->proposal->arguments));
         self::assertNotNull($toolbox->refusal('create_bill', ['allow_duplicate' => true] + $answer->proposal->arguments));
+        self::assertStringContainsString('unknown arguments: number', (string) $toolbox->refusal('create_bill', ['supplier_name' => 'Papeterie Martin', 'total_amount' => 12000, 'number' => 'F-118']));
         self::assertNotNull($toolbox->refusal('create_bill', ['supplier_name' => 'X', 'total_amount' => 100, 'kind' => 'credit_note']));
         self::assertNotNull($toolbox->refusal('apply_bill_transition', ['bill_id' => $id, 'transition' => 'cancel']));
         self::assertStringContainsString('takes no payment', (string) $toolbox->refusal('record_bill_payment', ['bill_id' => $id, 'amount' => 12000]));

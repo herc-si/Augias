@@ -386,12 +386,42 @@ final class AssistantToolbox
     }
 
     /**
+     * A misnamed argument is dropped by the tool without a word: "number"
+     * for "bill_number" entered a purchase without its number, past the
+     * check for one already recorded (08/12/2026).
+     *
+     * @param array<string, mixed> $arguments
+     */
+    private function unknownArguments(string $name, array $arguments): ?string
+    {
+        try {
+            $schema = $this->registry->getTool($name)->tool->inputSchema;
+            $known = array_keys((array) ($schema['properties'] ?? []));
+            // As the tool will be given them.
+            $arguments = $this->normalised($schema, $arguments);
+        } catch (Throwable) {
+            // An unknown tool: the call says so.
+            return null;
+        }
+
+        $unknown = array_diff(array_keys($arguments), $known);
+
+        return $unknown === [] ? null : 'unknown arguments: ' . implode(', ', $unknown) . '. This tool takes: ' . implode(', ', array_diff($known, self::HIDDEN_PARAMETERS[$name] ?? [])) . '.';
+    }
+
+    /**
      * Why a write the model proposed is refused before it is even shown, if it is.
      *
      * @param array<string, mixed> $arguments
      */
     public function refusal(string $name, array $arguments): ?string
     {
+        $unknown = $this->unknownArguments($name, $arguments);
+
+        if ($unknown !== null) {
+            return $unknown;
+        }
+
         if (in_array($name, ['create_resource', 'update_resource'], true) && ! in_array($arguments['resource'] ?? null, self::RESOURCES, true)) {
             return 'here the assistant only creates and changes clients and contacts.';
         }

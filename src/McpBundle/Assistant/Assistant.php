@@ -104,6 +104,12 @@ final readonly class Assistant
     {
         $messages = $proposal->messages;
 
+        // « J'ai payé cette facture » on a draft: once it was confirmed, the
+        // model said the payment was recorded too (08/12/2026).
+        if ($proposal->tool === 'apply_bill_transition' && ! str_starts_with($outcome, 'Error:')) {
+            $outcome .= "\nOnly the purchase was confirmed. No payment is recorded: do not say one is. If the person said they paid it, ask whether to record the payment.";
+        }
+
         foreach ($proposal->results as $result) {
             $messages[] = ['role' => 'tool', 'tool_call_id' => $result['id'], 'name' => $result['name'], 'content' => $result['content'] ?? $outcome];
         }
@@ -186,7 +192,7 @@ final readonly class Assistant
                         // Asked in words first, never shown straight after
                         // the changes of a request (Rémi, 26/11/2026: the
                         // quote just made came with a card to send it).
-                        $results[] = ['id' => $id, 'name' => $name, 'content' => 'Not proposed: sending, payments and confirming a purchase are never proposed in the request that made the changes. Sum up what was made and ask the person, in one question, whether they want it done.'];
+                        $results[] = ['id' => $id, 'name' => $name, 'content' => 'Not done: nothing was sent, recorded or confirmed by this call, do not say it was. Sending, payments and confirming a purchase are never proposed in the request that made the changes. Sum up what was made and ask the person, in one question, whether they want it done.'];
                     } elseif ($approved && $proposal === null && $madeOnApproval < self::MAX_APPROVED_CHANGES && $this->toolbox->runsOnceApproved($name)) {
                         ++$madeOnApproval;
                         $used[] = $name;
