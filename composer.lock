@@ -14708,16 +14708,16 @@
         },
         {
             "name": "symfony/object-mapper",
-            "version": "v8.1.12",
+            "version": "v8.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/object-mapper.git",
-                "reference": "14e3879b782df7fde7e38998c484b37ccdeb6678"
+                "reference": "d439ffaf375fe4759e27c339dc989f06c985a5c7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/object-mapper/zipball/14e3879b782df7fde7e38998c484b37ccdeb6678",
-                "reference": "14e3879b782df7fde7e38998c484b37ccdeb6678",
+                "url": "https://api.github.com/repos/symfony/object-mapper/zipball/d439ffaf375fe4759e27c339dc989f06c985a5c7",
+                "reference": "d439ffaf375fe4759e27c339dc989f06c985a5c7",
                 "shasum": ""
             },
             "require": {
@@ -14725,10 +14725,16 @@
                 "psr/container": "^2.0"
             },
             "conflict": {
+                "symfony/dependency-injection": "<8.1",
                 "symfony/property-access": "<7.2"
             },
             "require-dev": {
+                "symfony/cache": "^8.2",
+                "symfony/config": "^7.4|^8.0",
+                "symfony/dependency-injection": "^8.2",
+                "symfony/http-kernel": "^7.4|^8.0",
                 "symfony/property-access": "^7.4|^8.0",
+                "symfony/property-info": "^7.4|^8.0",
                 "symfony/var-exporter": "^7.4|^8.0"
             },
             "type": "library",
@@ -14757,7 +14763,7 @@
             "description": "Provides a way to map an object to another object",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/object-mapper/tree/v8.1.12"
+                "source": "https://github.com/symfony/object-mapper/tree/v8.2.0"
             },
             "funding": [
                 {
@@ -14777,7 +14783,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T14:59:55+00:00"
+            "time": "2026-11-23T15:03:02+00:00"
         },
         {
             "name": "symfony/octopush-notifier",
