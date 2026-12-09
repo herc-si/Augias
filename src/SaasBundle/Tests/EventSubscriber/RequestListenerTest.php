@@ -260,68 +260,6 @@ final class RequestListenerTest extends KernelTestCase
         self::assertStringContainsString('Trial Expired Page', (string) $response->getContent());
     }
 
-    public function testOnRequestWithExpiredTrialPassesCouponCodeToTemplate(): void
-    {
-        $now = CarbonImmutable::parse('2024-01-15');
-        $endDate = CarbonImmutable::parse('2024-01-10');
-        $subscription = $this->createSubscription(SubscriptionStatus::TRIAL, $endDate);
-
-        $capturedContext = null;
-        $listener = $this->createListener(
-            new User(),
-            $now,
-            $subscription,
-            'WELCOME20',
-            static function (array $context) use (&$capturedContext): void {
-                $capturedContext = $context;
-            },
-        );
-
-        $request = new Request();
-        $request->attributes->set('_route', '_dashboard');
-
-        $event = new RequestEvent(
-            M::mock(HttpKernelInterface::class),
-            $request,
-            HttpKernelInterface::MAIN_REQUEST
-        );
-
-        $listener->onRequest($event);
-
-        self::assertIsArray($capturedContext);
-        self::assertSame('WELCOME20', $capturedContext['coupon_code']);
-    }
-
-    public function testOnRequestWithExpiredTrialPassesCouponPercentToTemplate(): void
-    {
-        $now = CarbonImmutable::parse('2024-01-15');
-        $endDate = CarbonImmutable::parse('2024-01-10');
-        $subscription = $this->createSubscription(SubscriptionStatus::TRIAL, $endDate);
-
-        $capturedContext = null;
-        $listener = $this->createListener(
-            new User(),
-            $now,
-            $subscription,
-            'WELCOME30',
-            static function (array $context) use (&$capturedContext): void {
-                $capturedContext = $context;
-            },
-        );
-
-        $request = new Request();
-        $request->attributes->set('_route', '_dashboard');
-
-        $listener->onRequest(new RequestEvent(
-            M::mock(HttpKernelInterface::class),
-            $request,
-            HttpKernelInterface::MAIN_REQUEST
-        ));
-
-        self::assertIsArray($capturedContext);
-        self::assertSame(30, $capturedContext['coupon_percent']);
-    }
-
     /**
      * The expired page lists what paying keeps: an entry plan without online
      * payments or recurring invoices must not promise them (05/10/2026).
@@ -455,35 +393,7 @@ final class RequestListenerTest extends KernelTestCase
         self::assertStringContainsString('extend it by 14 days', (string) $captured['message']);
         self::assertStringContainsString('14 more days', (string) $captured['title']);
         self::assertStringContainsString('Extend', (string) $captured['cta_label']);
-        self::assertArrayHasKey('code', $captured);
-        self::assertNull($captured['code']);
         self::assertStringContainsString('<div class="alert">Banner</div>', (string) $response->getContent());
-    }
-
-    public function testOnResponseInjectsCouponBannerInFinalDays(): void
-    {
-        // now = 2024-01-01, endDate 2 days out + coupon code -> coupon variant
-        $now = CarbonImmutable::parse('2024-01-01');
-        $subscription = $this->createSubscription(SubscriptionStatus::TRIAL, CarbonImmutable::parse('2024-01-03'));
-
-        $captured = null;
-        $listener = $this->createListener(
-            new User(),
-            $now,
-            $subscription,
-            couponCode: 'SAVE30',
-            onBannerRender: static function (array $context) use (&$captured): void {
-                $captured = $context;
-            },
-        );
-
-        $listener->onResponse($this->responseEvent(new Response('<div class="page-wrapper">x</div>')));
-
-        self::assertIsArray($captured);
-        self::assertSame('SAVE30', $captured['code']);
-        self::assertStringContainsString('30% off', (string) $captured['message']);
-        self::assertStringContainsString('30% off', (string) $captured['title']);
-        self::assertStringContainsString('save', (string) $captured['cta_label']);
     }
 
     public function testOnResponseInjectsNothingWhenOutsideWindow(): void
@@ -533,10 +443,8 @@ final class RequestListenerTest extends KernelTestCase
         ?User $user = null,
         ?DateTimeImmutable $now = null,
         ?Subscription $subscription = null,
-        string $couponCode = '',
         ?callable $onTrialExpiredRender = null,
         ?callable $onBannerRender = null,
-        int $couponPercent = 30,
         array $planFeatures = [],
         bool $covered = false,
     ): RequestListener {
@@ -607,10 +515,7 @@ final class RequestListenerTest extends KernelTestCase
         $trialBannerResolver = new TrialBannerResolver(
             $clock,
             new LocalisedDate(),
-            couponCode: $couponCode,
-            couponPercent: $couponPercent,
             bannerDays: 7,
-            couponDays: 2,
         );
 
         return new RequestListener(
@@ -632,8 +537,6 @@ final class RequestListenerTest extends KernelTestCase
                 $covered ? [new CompanyCoverage($this->company, new Company(), new DateTimeImmutable('2026-10-01'))] : [],
                 $subscription instanceof Subscription ? [$subscription->getPlan()->getPlanId() => 5] : [],
             ),
-            $couponCode,
-            $couponPercent,
         );
     }
 

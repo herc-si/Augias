@@ -21,7 +21,6 @@ use Override;
 use Psr\Clock\ClockInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[AsTaggedItem(priority: 50)]
@@ -32,10 +31,6 @@ final class TrialAboutToEndStep extends AbstractOnboardingEmailStep
         private readonly ClockInterface $clock,
         private readonly ClientRepository $clientRepository,
         private readonly InvoiceRepository $invoiceRepository,
-        #[Autowire(env: 'AUGIAS_SAAS_ONBOARDING_COUPON_CODE')]
-        private readonly string $couponCode = '',
-        #[Autowire(env: 'int:AUGIAS_SAAS_ONBOARDING_COUPON_PERCENT')]
-        private readonly int $couponPercent = 30,
     ) {
         parent::__construct($translator);
     }
@@ -73,8 +68,6 @@ final class TrialAboutToEndStep extends AbstractOnboardingEmailStep
 
         return parent::templateContext($context) + [
             'days_remaining' => $daysRemaining,
-            'coupon_code' => $this->couponCode,
-            'coupon_percent' => $this->couponPercent,
             'usage_clients' => $this->clientRepository->getTotalClients(),
             'usage_invoices' => $this->invoiceRepository->getTotalInvoices(),
             'usage_collected' => $this->invoiceRepository->getCountByStatus(InvoiceStatus::Paid),

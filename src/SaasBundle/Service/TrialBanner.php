@@ -22,7 +22,7 @@ final readonly class TrialBanner
 {
     /**
      * @param array<string, string|int> $params translation parameters shared
-     *        across the title, message, and CTA (e.g. %days%, %percent%, %code%, %date%)
+     *        across the title, message, and CTA (e.g. %days%, %date%)
      */
     public function __construct(
         public string $type,
@@ -31,7 +31,6 @@ final readonly class TrialBanner
         public string $messageKey,
         public array $params,
         public string $ctaLabelKey,
-        public ?string $code = null,
         public string $ctaRoute = 'saas_subscription_checkout',
     ) {
     }

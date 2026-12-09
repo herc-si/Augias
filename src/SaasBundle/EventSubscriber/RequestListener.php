@@ -30,7 +30,6 @@ use SolidWorx\Platform\SaasBundle\Feature\PlanFeatureManager;
 use SolidWorx\Platform\SaasBundle\Repository\PlanRepositoryInterface;
 use SolidWorx\Platform\SaasBundle\Subscription\SubscriptionProviderInterface;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -121,10 +120,6 @@ final readonly class RequestListener implements EventSubscriberInterface
         private TranslatorInterface $translator,
         private PlanFeatureManager $planFeatures,
         private CoveredSubscriptionProvider $coverage,
-        #[Autowire(env: 'AUGIAS_SAAS_ONBOARDING_COUPON_CODE')]
-        private string $onboardingCouponCode = '',
-        #[Autowire(env: 'int:AUGIAS_SAAS_ONBOARDING_COUPON_PERCENT')]
-        private int $couponPercent = 30,
     ) {
     }
 
@@ -199,8 +194,6 @@ final readonly class RequestListener implements EventSubscriberInterface
                         new Response(
                             $this->twig->render('@AugiasSaas/subscription/trial_expired.html.twig', [
                                 'subscription' => $subscription,
-                                'coupon_code' => $this->onboardingCouponCode,
-                                'coupon_percent' => $this->couponPercent,
                                 // The page lists what the plan tried keeps on
                                 // paying for: an entry plan has neither.
                                 'has_online_payments' => $this->planFeatures->hasFeature($subscription->getPlan(), Feature::OnlinePayments->value),
@@ -245,7 +238,6 @@ final readonly class RequestListener implements EventSubscriberInterface
             'message' => $this->translator->trans($banner->messageKey, $banner->params),
             'cta_label' => $this->translator->trans($banner->ctaLabelKey, $banner->params),
             'cta_url' => $this->urlGenerator->generate($banner->ctaRoute),
-            'code' => $banner->code,
         ]);
 
         $content = preg_replace_callback(

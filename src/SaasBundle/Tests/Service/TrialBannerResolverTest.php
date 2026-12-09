@@ -42,14 +42,13 @@ final class TrialBannerResolverTest extends TestCase
 
     public function testExtendVariantWithinBannerWindow(): void
     {
-        // 5 days remaining: <= 7 (banner) and > 2 (no coupon)
+        // 5 days remaining: <= 7 (banner)
         $banner = $this->resolve(SubscriptionStatus::TRIAL, '2024-01-06');
 
         self::assertInstanceOf(TrialBanner::class, $banner);
         self::assertSame('info', $banner->type);
         self::assertSame('saas.trial_banner.extend.title', $banner->titleKey);
         self::assertSame(['%days%' => 14], $banner->params);
-        self::assertNull($banner->code);
     }
 
     public function testExtensionDaysAreDerivedFromThePlanTrialDuration(): void
@@ -71,27 +70,12 @@ final class TrialBannerResolverTest extends TestCase
         self::assertNull($banner);
     }
 
-    public function testCouponVariantInFinalDaysWhenCodeConfigured(): void
+    public function testExtendVariantInFinalDays(): void
     {
-        // 2 days remaining: <= 2 (coupon)
-        $banner = $this->resolve(SubscriptionStatus::TRIAL, '2024-01-03', couponCode: 'SAVE30');
-
-        self::assertInstanceOf(TrialBanner::class, $banner);
-        self::assertSame('saas.trial_banner.coupon.title', $banner->titleKey);
-        self::assertSame(
-            ['%days%' => 14, '%percent%' => 30, '%code%' => 'SAVE30'],
-            $banner->params,
-        );
-        self::assertSame('SAVE30', $banner->code);
-    }
-
-    public function testExtendVariantInFinalDaysWhenNoCouponConfigured(): void
-    {
-        $banner = $this->resolve(SubscriptionStatus::TRIAL, '2024-01-03', couponCode: '');
+        $banner = $this->resolve(SubscriptionStatus::TRIAL, '2024-01-03');
 
         self::assertInstanceOf(TrialBanner::class, $banner);
         self::assertSame('saas.trial_banner.extend.title', $banner->titleKey);
-        self::assertNull($banner->code);
     }
 
     public function testNoBannerWhenTrialExternallyBilled(): void
@@ -123,7 +107,6 @@ final class TrialBannerResolverTest extends TestCase
         self::assertSame('danger', $banner->type);
         self::assertSame('saas.trial_banner.cancelled.title', $banner->titleKey);
         self::assertSame(['%date%' => 'January 6, 2024'], $banner->params);
-        self::assertNull($banner->code);
     }
 
     public function testARefusedRenewalAsksForAnotherCardOnStripesPortal(): void
@@ -146,7 +129,6 @@ final class TrialBannerResolverTest extends TestCase
     private function resolve(
         SubscriptionStatus $status,
         string $endDate,
-        string $couponCode = 'SAVE30',
         ?string $subscriptionId = null,
         string $trialDuration = 'P14D',
     ): ?TrialBanner {
@@ -156,10 +138,7 @@ final class TrialBannerResolverTest extends TestCase
         $resolver = new TrialBannerResolver(
             $clock,
             new LocalisedDate(),
-            couponCode: $couponCode,
-            couponPercent: 30,
             bannerDays: 7,
-            couponDays: 2,
         );
 
         $plan = new Plan();

@@ -343,7 +343,6 @@ onboarding:
             4: 'Subscribe whenever you like during those 90 days: everything comes back as it was.'
         if_not_heading: 'Without a subscription, when the trial ends'
         lede: 'When your trial ends, Augias is paused until you subscribe. Nothing is lost straight away: your clients, invoices and payments stay there.'
-        ps: 'use the code <b>%coupon_code%</b> at checkout: %percent%% off your first three months. It expires with your trial.'
         subject: 'Your Augias trial ends tomorrow|Your Augias trial ends in %days% days'
         trial_ends: 'Trial ends on <b style="color: #475569;">%date%</b>'
         usage:
@@ -372,15 +371,13 @@ onboarding:
         ps: 'Augias takes nothing on what you collect: only your payment provider''s fees apply.'
         subject: 'Get paid online'
     upgrade_offer:
-        coupon_desc: '%percent%% off your first three months. Enter this code at checkout.'
-        coupon_heading: 'Your discount code'
         cta: 'Subscribe'
         eyebrow: 'Before your trial ends'
         feature:
             1: 'Electronic invoicing included, sending and receiving'
-            2: 'Quotes, invoices, credit notes and recurring invoices'
-            3: 'Automatic reminders for late invoices'
-            4: 'Online payment by your clients, on your own account'
+            2: 'Quotes, invoices and credit notes'
+            3: 'Run from your AI assistant (Claude, Cursor…)'
+            4: 'Access to support'
         fine_print: 'Cancel anytime. Your data is waiting for you.'
         heading: 'Keep going with Augias after your trial.'
         lede: 'Your trial is nearly over. Subscribe now and keep invoicing without a break.'
