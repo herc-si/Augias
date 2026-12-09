@@ -343,7 +343,6 @@ onboarding:
             4: 'Abonnez-vous quand vous voulez pendant ces 90 jours : tout revient tel quel.'
         if_not_heading: 'Sans abonnement, à la fin de l''essai'
         lede: 'À la fin de votre essai, Augias se met en pause jusqu''à votre abonnement. Rien n''est perdu tout de suite : vos clients, vos factures et vos paiements restent là.'
-        ps: 'utilisez le code <b>%coupon_code%</b> au paiement : %percent%% de réduction sur vos trois premiers mois. Il expire avec votre essai.'
         subject: 'Votre essai Augias se termine demain|Votre essai Augias se termine dans %days% jours'
         trial_ends: 'Fin de l''essai le <b style="color: #475569;">%date%</b>'
         usage:
@@ -372,15 +371,13 @@ onboarding:
         ps: 'Augias ne prend rien sur vos encaissements : seuls les frais de votre prestataire de paiement s''appliquent.'
         subject: 'Faites-vous payer en ligne'
     upgrade_offer:
-        coupon_desc: '%percent%% de réduction sur vos trois premiers mois. Saisissez ce code au paiement.'
-        coupon_heading: 'Votre code de réduction'
         cta: 'M''abonner'
         eyebrow: 'Avant la fin de votre essai'
         feature:
             1: 'Facture électronique incluse, à l''envoi comme à la réception'
-            2: 'Devis, factures, avoirs et factures récurrentes'
-            3: 'Relances automatiques des factures en retard'
-            4: 'Paiement en ligne par vos clients, sur votre propre compte'
+            2: 'Devis, factures et avoirs'
+            3: 'Pilotable depuis votre assistant IA (Claude, Cursor…)'
+            4: 'Accès au support'
         fine_print: 'Résiliable à tout moment. Vos données vous attendent.'
         heading: 'Continuez avec Augias après votre essai.'
         lede: 'Votre essai touche à sa fin. En vous abonnant maintenant, vous continuez à facturer sans interruption.'

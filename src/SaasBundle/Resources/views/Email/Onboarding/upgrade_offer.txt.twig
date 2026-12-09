@@ -10,11 +10,6 @@
 * {{ 'onboarding.upgrade_offer.feature.3'|trans({}, 'email') }}
 * {{ 'onboarding.upgrade_offer.feature.4'|trans({}, 'email') }}
 
-{% if coupon_code %}
-{{ 'onboarding.upgrade_offer.coupon_heading'|trans({}, 'email') }}: {{ coupon_code }}
-{{ 'onboarding.upgrade_offer.coupon_desc'|trans({'%percent%': coupon_percent}, 'email') }}
-
-{% endif %}
 {{ 'onboarding.upgrade_offer.cta'|trans({}, 'email') }}: {{ url('saas_subscription_checkout') }}
 
 {{ 'onboarding.upgrade_offer.fine_print'|trans({}, 'email') }}

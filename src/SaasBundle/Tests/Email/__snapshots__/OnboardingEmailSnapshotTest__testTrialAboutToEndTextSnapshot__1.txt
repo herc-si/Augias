@@ -20,7 +20,5 @@ Subscribe: http://localhost/billing/subscription/activate
 
 Cancel anytime, from your settings.
 
-P.S. use the code SOLID30 at checkout: 30% off your first three months. It expires with your trial.
-
 See you soon,
 — The Augias team

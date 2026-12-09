@@ -4367,10 +4367,6 @@ saas:
             cta: 'Renew Subscription'
             message: 'Your subscription has been cancelled. Your access will be revoked on %date%.'
             title: 'Subscription Cancelled'
-        coupon:
-            cta: 'Extend & save %percent%%'
-            message: 'Add your card now to keep going %days% more days free, then take %percent%% off your first 3 months with code %code%.'
-            title: '%days% more days + %percent%% off'
         extend:
             cta: 'Extend my trial'
             message: "Add your payment details before your trial ends and we'll extend it by %days% days. No charge today, cancel anytime."
@@ -4385,16 +4381,12 @@ saas:
         title: 'Your data will be deleted on %date%.'
     trial_expired:
         activate: 'Activate Subscription'
-        activate_save: 'Activate & Save %percent%%'
         feature_clients: 'Client and contact management'
         feature_invoices: 'Unlimited invoices and quotes'
         feature_payments: 'Professional payment processing'
         feature_recurring: 'Recurring invoices and subscriptions'
         feature_reports: 'Financial reports and insights'
         features_heading: 'Continue enjoying these features:'
-        promo_code: 'Promo code'
-        promo_heading: "Don't go just yet — here's %percent%% off"
-        promo_message: 'Activate your subscription now and use code <strong>%code%</strong> at checkout to get <strong>%percent%% off your first 3 months</strong>. Keep your invoices flowing without missing a beat.'
         subtitle: 'Your %days%-day trial ended on %date%. Activate your subscription at %price%/month to continue using Augias.'
         title: 'Your trial has ended'
 save: Save

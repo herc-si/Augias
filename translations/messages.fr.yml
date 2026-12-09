@@ -4367,10 +4367,6 @@ saas:
             cta: 'Renouveler l''abonnement'
             message: 'Votre abonnement a été annulé. Votre accès sera révoqué le %date%.'
             title: 'Abonnement annulé'
-        coupon:
-            cta: 'Prolonger et économiser %percent%%'
-            message: 'Ajoutez votre carte maintenant pour continuer gratuitement %days% jours de plus, puis bénéficiez de %percent%% de réduction sur vos 3 premiers mois avec le code %code%.'
-            title: '%days% jours de plus + %percent%% de réduction'
         extend:
             cta: 'Prolonger mon essai'
             message: "Ajoutez vos informations de paiement avant la fin de votre essai et nous le prolongerons de %days% jours. Aucun frais aujourd'hui, annulable à tout moment."
@@ -4385,16 +4381,12 @@ saas:
         title: 'Vos données seront supprimées le %date%.'
     trial_expired:
         activate: 'Activer l''abonnement'
-        activate_save: 'Activer et économiser %percent%%'
         feature_clients: 'Gestion des clients et des contacts'
         feature_invoices: 'Factures et devis illimités'
         feature_payments: 'Traitement professionnel des paiements'
         feature_recurring: 'Factures récurrentes et abonnements'
         feature_reports: 'Rapports financiers et analyses'
         features_heading: 'Continuez à profiter de ces fonctionnalités :'
-        promo_code: 'Code promo'
-        promo_heading: "Ne partez pas tout de suite — voici %percent%% de réduction"
-        promo_message: 'Activez votre abonnement maintenant et utilisez le code <strong>%code%</strong> lors du paiement pour obtenir <strong>%percent%% de réduction sur vos 3 premiers mois</strong>. Continuez à facturer sans interruption.'
         subtitle: 'Votre essai de %days% jours s''est terminé le %date%. Activez votre abonnement à %price%/mois pour continuer à utiliser Augias.'
         title: 'Votre essai est terminé'
 save: Enregistrer

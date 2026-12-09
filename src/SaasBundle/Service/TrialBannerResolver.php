@@ -35,14 +35,8 @@ final readonly class TrialBannerResolver
     public function __construct(
         private ClockInterface $clock,
         private LocalisedDate $dates,
-        #[Autowire(env: 'AUGIAS_SAAS_ONBOARDING_COUPON_CODE')]
-        private string $couponCode = '',
-        #[Autowire(env: 'int:AUGIAS_SAAS_ONBOARDING_COUPON_PERCENT')]
-        private int $couponPercent = 30,
         #[Autowire(env: 'int:AUGIAS_SAAS_TRIAL_BANNER_DAYS')]
         private int $bannerDays = 7,
-        #[Autowire(env: 'int:AUGIAS_SAAS_TRIAL_COUPON_DAYS')]
-        private int $couponDays = 2,
     ) {
     }
 
@@ -111,22 +105,6 @@ final readonly class TrialBannerResolver
 
         if ($extensionDays === null) {
             return null;
-        }
-
-        if ($this->couponCode !== '' && $daysRemaining <= $this->couponDays) {
-            return new TrialBanner(
-                'info',
-                'tabler:gift',
-                'saas.trial_banner.coupon.title',
-                'saas.trial_banner.coupon.message',
-                [
-                    '%days%' => $extensionDays,
-                    '%percent%' => $this->couponPercent,
-                    '%code%' => $this->couponCode,
-                ],
-                'saas.trial_banner.coupon.cta',
-                $this->couponCode,
-            );
         }
 
         return new TrialBanner(

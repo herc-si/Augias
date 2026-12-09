@@ -68,8 +68,3 @@
     <p class="onb-fine-print" style="margin-top: 20px;">{{ 'onboarding.trial_about_to_end.fine_print'|trans({}, 'email') }}</p>
 {% endblock %}
 
-{% block ps %}
-{% if coupon_code %}
-    {{ 'onboarding.trial_about_to_end.ps'|trans({'%coupon_code%': coupon_code|e, '%percent%': coupon_percent}, 'email')|raw }}
-{% endif %}
-{% endblock %}

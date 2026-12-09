@@ -62,40 +62,12 @@
                 </ul>
             </div>
 
-            {# Limited-time promo to entice activation #}
-            {% if coupon_code|default('') is not empty %}
-                <div class="card subscription-coupon mb-4 text-start">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="subscription-promo-icon text-primary">
-                                {{ ux_icon('tabler:gift', {width: 32, height: 32}) }}
-                            </div>
-                            <div class="flex-grow-1">
-                                <div class="fw-bold fs-3 mb-1">
-                                    {{ 'saas.trial_expired.promo_heading'|trans({'%percent%': coupon_percent}) }}
-                                </div>
-                                <div class="text-subtle">
-                                    {{ 'saas.trial_expired.promo_message'|trans({'%code%': coupon_code|e, '%percent%': coupon_percent})|raw }}
-                                </div>
-                            </div>
-                            <div class="subscription-promo-code text-center">
-                                <div class="text-uppercase text-subtle small mb-1">{{ 'saas.trial_expired.promo_code'|trans }}</div>
-                                <span class="badge fs-2 px-3 py-2 font-monospace">{{ coupon_code }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            {% endif %}
 
             {# Primary CTA #}
             <div class="subscription-actions">
                 <a href="{{ path('saas_subscription_plans') }}" class="btn btn-primary btn-lg">
                     {{ ux_icon('tabler:credit-card', {width: 20, height: 20}) }}
-                    {% if coupon_code|default('') is not empty %}
-                        {{ 'saas.trial_expired.activate_save'|trans({'%percent%': coupon_percent}) }}
-                    {% else %}
-                        {{ 'saas.trial_expired.activate'|trans }}
-                    {% endif %}
+                    {{ 'saas.trial_expired.activate'|trans }}
                 </a>
                 {% if saas_support_url %}
                     <a href="{{ saas_support_url }}" class="btn btn-ghost" target="_blank" rel="external noreferrer noopener">

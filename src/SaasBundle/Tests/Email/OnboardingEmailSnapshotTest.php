@@ -175,9 +175,9 @@ final class OnboardingEmailSnapshotTest extends KernelTestCase
         $idProperty->setValue($user, new Ulid());
 
         $plan = new Plan();
-        $plan->setName('Augias Pro');
-        $plan->setPrice(1200);
-        $plan->setPlanId('pro-monthly');
+        $plan->setName('Découverte');
+        $plan->setPrice(300);
+        $plan->setPlanId('decouverte-monthly');
 
         $subscription = new Subscription();
         $subscription->setStartDate(new DateTimeImmutable(self::TRIAL_START));
@@ -195,7 +195,7 @@ final class OnboardingEmailSnapshotTest extends KernelTestCase
 
     private function upgradeOfferStep(): UpgradeOfferStep
     {
-        return new UpgradeOfferStep($this->translator, 'SOLID30');
+        return new UpgradeOfferStep($this->translator);
     }
 
     private function trialAboutToEndStep(): TrialAboutToEndStep
@@ -205,7 +205,6 @@ final class OnboardingEmailSnapshotTest extends KernelTestCase
             new MockClock(self::FROZEN_NOW),
             self::getContainer()->get(ClientRepository::class),
             self::getContainer()->get(InvoiceRepository::class),
-            'SOLID30',
         );
     }
 }

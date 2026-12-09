@@ -442,23 +442,6 @@
     text-align: start;
 }
 
-// A coupon / promo card (trial-expired page). Tokenised green-tint panel,
-// replacing the off-system Tabler `azure` utilities.
-
-.subscription-coupon {
-    background: var(--swp-primary-lighter);
-    border: 1px solid var(--swp-primary-light);
-    border-radius: var(--swp-radius-lg);
-
-    // The coupon code itself, in solid Trust Green so it reads as the one thing
-    // to copy. Without this a bare `.badge` falls back to the theme's amber.
-
-    .badge {
-        background: var(--swp-primary);
-        color: var(--swp-text-inverse);
-    }
-}
-
 // ============================================================================
 // RESPONSIVE DESIGN
 // ============================================================================

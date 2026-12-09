@@ -13,25 +13,11 @@ declare(strict_types=1);
 
 namespace Augias\SaasBundle\Onboarding\Step;
 
-use Augias\SaasBundle\Onboarding\OnboardingContext;
-use Override;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[AsTaggedItem(priority: 40)]
 final class UpgradeOfferStep extends AbstractOnboardingEmailStep
 {
-    public function __construct(
-        TranslatorInterface $translator,
-        #[Autowire(env: 'AUGIAS_SAAS_ONBOARDING_COUPON_CODE')]
-        private readonly string $couponCode = '',
-        #[Autowire(env: 'int:AUGIAS_SAAS_ONBOARDING_COUPON_PERCENT')]
-        private readonly int $couponPercent = 30,
-    ) {
-        parent::__construct($translator);
-    }
-
     public static function key(): string
     {
         return 'upgrade_offer';
@@ -42,12 +28,4 @@ final class UpgradeOfferStep extends AbstractOnboardingEmailStep
         return 40;
     }
 
-    #[Override]
-    protected function templateContext(OnboardingContext $context): array
-    {
-        return parent::templateContext($context) + [
-            'coupon_code' => $this->couponCode,
-            'coupon_percent' => $this->couponPercent,
-        ];
-    }
 }
