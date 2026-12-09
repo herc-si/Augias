@@ -1612,6 +1612,10 @@ dashboard:
         rejected_count: '{1} 1 rejetée|]1,Inf] %count% rejetées'
         unknown_seller: 'Émetteur non nommé'
         view_all: Réception
+    einvoicing_not_connected:
+        cta: 'Connecter la facturation électronique'
+        text: 'Votre compte SUPER PDP n''est pas connecté : vos factures ne partent pas en facture électronique et celles de vos fournisseurs n''arrivent pas dans Augias. Les recevoir est obligatoire depuis le 1er septembre 2026.'
+        title: 'La facturation électronique n''est pas active'
     error:
         body: "Nous n'avons pas pu charger ces données, donc les chiffres affichés ici sont incomplets. Vos factures et paiements sont en sécurité. Réessayez dans un instant ; si le problème persiste, vos journaux serveur contiendront les détails."
         retry: 'Réessayer'
@@ -3313,8 +3317,8 @@ onboarding:
         logo_saved: 'Votre logo est enregistré, inutile de le choisir à nouveau.'
         title: 'Vos documents'
     einvoicing:
-        description: 'Recevez et envoyez vos factures électroniques, obligatoires pour les entreprises.'
-        title: 'Facturation électronique'
+        description: 'Elle n''est pas active tant que votre compte SUPER PDP n''est pas connecté : sans lui, vos factures ne partent pas en facture électronique et celles de vos fournisseurs n''arrivent pas. Les recevoir est obligatoire depuis le 1er septembre 2026.'
+        title: 'Connectez la facturation électronique'
     first_invoice:
         client_heading: 'Le client'
         description: 'Pour finir : qui allez-vous facturer, et pour quoi ?'
@@ -3383,6 +3387,7 @@ onboarding:
         title: 'Tout est prêt !'
     flash:
         invoice_created: '🎉 Votre première facture est prête ! Vous pouvez la modifier, l''envoyer à votre client ou télécharger un PDF.'
+        einvoicing_not_connected: 'Votre compte est prêt, mais la facturation électronique n''est pas encore active : connectez votre compte SUPER PDP depuis le bandeau du tableau de bord.'
         journey_done_later: 'Votre compte est prêt. Ce que vous avez laissé pour plus tard vous attend dans « Quelques réglages à effectuer ».'
         onboarding_complete: 'Bienvenue sur Augias ! Tout est configuré et prêt à l''emploi.'
     invoice:

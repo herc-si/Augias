@@ -20,6 +20,7 @@ use Augias\CoreBundle\Form\Type\ImageUploadType;
 use Augias\ElectronicInvoicingBundle\Form\Type\CompanyIdentityType;
 use Augias\ElectronicInvoicingBundle\Onboarding\CompanyIdentity;
 use Augias\ElectronicInvoicingBundle\Onboarding\ElectronicInvoicingOnboarding;
+use Augias\ElectronicInvoicingBundle\Onboarding\PlatformConnectionGate;
 use Augias\SettingsBundle\SystemConfig;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Onboarding\Journey\JourneyStep;
@@ -58,6 +59,7 @@ final class OnboardingStep extends AbstractController
         private readonly ElectronicInvoicingOnboarding $einvoicing,
         private readonly SystemConfig $systemConfig,
         private readonly RefusedFields $refusedFields,
+        private readonly PlatformConnectionGate $connectionGate,
     ) {
     }
 
@@ -84,6 +86,7 @@ final class OnboardingStep extends AbstractController
 
         $view = match ($step) {
             SetupStep::Identity => $this->identity($request, $user),
+            SetupStep::ElectronicInvoicing => $this->electronicInvoicing($request, $user),
             SetupStep::Documents => $this->documents($request, $user),
             SetupStep::Security => $this->security($request, $user),
         };
@@ -135,6 +138,25 @@ final class OnboardingStep extends AbstractController
         }
 
         return ['form' => $form->createView(), 'lookedUp' => $lookedUp];
+    }
+
+    /**
+     * Connected on the platform's own pages, which come back here
+     * (Setup\Connect::RETURN_TO_ONBOARDING). Posted to only to go on once
+     * connected; "later" is the shared skip.
+     *
+     * @return array<string, mixed>|Response
+     */
+    private function electronicInvoicing(Request $request, User $user): array | Response
+    {
+        if ($request->isMethod('POST') && $this->stepOf($user, SetupStep::ElectronicInvoicing)->done) {
+            return $this->carryOn($user);
+        }
+
+        return [
+            'progress' => $this->einvoicing->progress(),
+            'waitsForCardUntil' => $this->connectionGate->waitsForCardUntil(),
+        ];
     }
 
     /**
@@ -237,27 +259,13 @@ final class OnboardingStep extends AbstractController
 
         if (! $next instanceof JourneyStep) {
             $this->journey->finish($user);
-            $this->addFlash('success', $this->finishedMessage($user));
+            [$type, $message] = $this->journey->finishedMessage($user);
+            $this->addFlash($type, $message);
 
             return $this->redirectToRoute('_dashboard');
         }
 
         return $this->redirectToRoute('_onboarding_step', ['step' => $next->step->value]);
-    }
-
-    /**
-     * "All set" only when it is: steps left for later are said to wait in
-     * the dashboard's checklist.
-     */
-    private function finishedMessage(User $user): string
-    {
-        foreach ($this->journey->steps($user) as $journeyStep) {
-            if ($journeyStep->skipped && ! $journeyStep->done) {
-                return 'onboarding.flash.journey_done_later';
-            }
-        }
-
-        return 'onboarding.flash.onboarding_complete';
     }
 
     private function stepOf(User $user, SetupStep $step): JourneyStep

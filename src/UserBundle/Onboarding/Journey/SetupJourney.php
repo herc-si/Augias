@@ -74,6 +74,7 @@ final readonly class SetupJourney
             $done = match ($step) {
                 SetupStep::Company => $hasCompany,
                 SetupStep::Identity => $progress->identityDone ?? false,
+                SetupStep::ElectronicInvoicing => $progress->connected ?? false,
                 SetupStep::Documents => $hasCompany && $this->bankDetails->get() !== null,
                 SetupStep::Security => $user->isTotpAuthenticationEnabled(),
             };
@@ -143,6 +144,28 @@ final readonly class SetupJourney
 
         $this->settings->saveSetting($user, UserSettingType::OnboardingSkipped, json_encode($skipped, JSON_THROW_ON_ERROR));
         $this->entityManager->flush();
+    }
+
+    /**
+     * What to say at the end of the journey, as a flash type and message:
+     * "all set" only when it is, and the platform named when it is what is
+     * missing, since nothing else on the way out says invoices do not flow.
+     *
+     * @return array{string, string}
+     */
+    public function finishedMessage(User $user): array
+    {
+        $later = false;
+
+        foreach ($this->steps($user) as $journeyStep) {
+            if ($journeyStep->step === SetupStep::ElectronicInvoicing && ! $journeyStep->done) {
+                return ['warning', 'onboarding.flash.einvoicing_not_connected'];
+            }
+
+            $later = $later || ($journeyStep->skipped && ! $journeyStep->done);
+        }
+
+        return $later ? ['success', 'onboarding.flash.journey_done_later'] : ['success', 'onboarding.flash.onboarding_complete'];
     }
 
     public function start(User $user): void

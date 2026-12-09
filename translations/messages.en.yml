@@ -1612,6 +1612,10 @@ dashboard:
         rejected_count: '{1} 1 rejected|]1,Inf] %count% rejected'
         unknown_seller: 'Seller not named'
         view_all: Inbox
+    einvoicing_not_connected:
+        cta: 'Connect electronic invoicing'
+        text: 'Your SUPER PDP account is not connected: your invoices do not go out as e-invoices and your suppliers'' do not reach Augias. Receiving them has been required since 1 September 2026.'
+        title: 'Electronic invoicing is not active'
     error:
         body: "We couldn't load this data, so the numbers here aren't complete. Your invoices and payments are safe. Try again in a moment; if it keeps failing, your server logs will have the details."
         retry: 'Try again'
@@ -3313,8 +3317,8 @@ onboarding:
         logo_saved: 'Your logo is saved. No need to choose it again.'
         title: 'Your documents'
     einvoicing:
-        description: 'Receive and send your electronic invoices, required of businesses.'
-        title: 'Electronic invoicing'
+        description: 'It is not active until your SUPER PDP account is connected: without it, your invoices do not go out as e-invoices and your suppliers'' do not come in. Receiving them has been required since 1 September 2026.'
+        title: 'Connect electronic invoicing'
     first_invoice:
         client_heading: 'The client'
         description: 'Last: who are you invoicing, and for what?'
@@ -3383,6 +3387,7 @@ onboarding:
         title: "You're all set!"
     flash:
         invoice_created: '🎉 Your first invoice is ready! You can edit it, send it to your client, or download a PDF.'
+        einvoicing_not_connected: 'Your account is ready, but electronic invoicing is not active yet: connect your SUPER PDP account from the banner on the dashboard.'
         journey_done_later: 'Your account is ready. What you left for later is waiting in the setup checklist.'
         onboarding_complete: "Welcome to Augias! You're all set up and ready to go."
     invoice:
