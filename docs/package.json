@@ -33,7 +33,7 @@
 		"@docusaurus/types": "^3.10.1",
 		"@types/react": "^19.0.0",
 		"markdownlint-cli2": "^0.24.0",
-		"typescript": "~6.0.2",
+		"typescript": "~7.0.2",
 		"wrangler": "^4.87.0"
 	},
 	"browserslist": {
