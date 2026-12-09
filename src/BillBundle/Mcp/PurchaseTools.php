@@ -318,9 +318,16 @@ final readonly class PurchaseTools
      */
     private function payable(Bill $bill, int | string $amount): BigInteger
     {
+        // A draft is confirmed on the way (« je l'ai payé », 09/12/2026):
+        // asked to confirm it, then to pay it, the assistant went round in
+        // circles. One the workflow would not confirm is refused here.
+        if (BillStatus::Draft === $bill->getStatus() && ! $this->billWorkflow->can($bill, 'confirm')) {
+            throw new ToolCallException('This draft purchase cannot be confirmed as it stands, so it takes no payment: complete it on the screen first.');
+        }
+
         // As on the screen, which has no payment form for the others.
-        if (\in_array($bill->getStatus(), [BillStatus::Draft, BillStatus::Cancelled, BillStatus::Archived], true)) {
-            throw new ToolCallException(sprintf('A purchase in status "%s" takes no payment: a draft is confirmed first, with apply_bill_transition "confirm".', $bill->getStatus()->value));
+        if (\in_array($bill->getStatus(), [BillStatus::Cancelled, BillStatus::Archived], true)) {
+            throw new ToolCallException(sprintf('A purchase in status "%s" takes no payment.', $bill->getStatus()->value));
         }
 
         if ($bill->isCreditNote()) {
@@ -377,7 +384,7 @@ final readonly class PurchaseTools
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'record_bill_payment', description: 'Record a payment made to a supplier against a purchase (amount in the minor unit); the purchase is marked paid once settled.')]
+    #[McpTool(name: 'record_bill_payment', description: 'Record a payment made to a supplier against a purchase (amount in the minor unit); the purchase is marked paid once settled. A draft purchase is confirmed first, in the same call.')]
     #[McpScopeRequired(McpScope::Write)]
     public function recordBillPayment(
         string $bill_id,
@@ -391,6 +398,11 @@ final readonly class PurchaseTools
 
         $bill = $this->bill($bill_id);
         $paid = $this->payable($bill, $amount);
+
+        if (BillStatus::Draft === $bill->getStatus()) {
+            $this->billWorkflow->apply($bill, 'confirm');
+            $this->entityManager->flush();
+        }
 
         $this->billPaymentManager->recordPayment(
             $bill,
