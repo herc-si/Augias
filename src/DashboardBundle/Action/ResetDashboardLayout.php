@@ -31,7 +31,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  *
  * @see \Augias\DashboardBundle\Tests\Action\ResetDashboardLayoutTest
  */
-#[IsGranted('IS_AUTHENTICATED_FULLY')]
+#[IsGranted('IS_AUTHENTICATED')]
 final readonly class ResetDashboardLayout
 {
     public const string CSRF_TOKEN_ID = 'dashboard_layout_reset';

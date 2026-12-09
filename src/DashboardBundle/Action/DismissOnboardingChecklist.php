@@ -27,7 +27,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * @see \Augias\DashboardBundle\Tests\Action\DismissOnboardingChecklistTest
  */
-#[IsGranted('IS_AUTHENTICATED_FULLY')]
+#[IsGranted('IS_AUTHENTICATED')]
 final readonly class DismissOnboardingChecklist
 {
     public function __construct(

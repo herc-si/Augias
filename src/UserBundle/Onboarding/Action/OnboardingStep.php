@@ -51,7 +51,7 @@ use function trim;
  *
  * @see \Augias\UserBundle\Tests\Functional\SetupJourneyTest
  */
-#[IsGranted('IS_AUTHENTICATED_FULLY')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class OnboardingStep extends AbstractController
 {
     public function __construct(
