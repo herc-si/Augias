@@ -2083,6 +2083,14 @@ einvoicing:
             since: Since
             what: Report
             document: Document
+        purchase:
+            before: 'Not reported: this purchase predates the start of your reporting.'
+            done: 'Reported on %date%'
+            failed: 'Filing failed: %message%. Augias retries every hour.'
+            off:
+                purchases_abroad: 'Not reported: reporting of your purchases from businesses abroad is not switched on.'
+            pending: 'Will be reported on the next run, within the hour.'
+            view: 'View tracking'
         invoice:
             off:
                 private: 'Not reported: the reporting of your sales to private individuals is not switched on.'

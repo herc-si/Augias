@@ -28,6 +28,7 @@ use Augias\ElectronicInvoicingBundle\Manager\ForeignPurchaseBuilder;
 use Augias\ElectronicInvoicingBundle\Manager\ForeignSaleException;
 use Augias\ElectronicInvoicingBundle\Provider\ReportedPurchase;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdp\SuperPdpClient;
+use Augias\ElectronicInvoicingBundle\Twig\EReportingExtension;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\SettingsBundle\SystemConfig;
 use Augias\TaxBundle\Entity\TaxIdentifier;
@@ -150,6 +151,36 @@ final class ForeignPurchaseBuilderTest extends KernelTestCase
         self::assertSame(['country' => 'FR', 'company_id' => '732829320', 'company_id_scheme_id' => '0002', 'tax_registration_id' => 'FR44732829320', 'tax_registration_id_qualifying_id' => 'VAT'], $this->stored[0]['buyer']);
         self::assertArrayNotHasKey('lines', $this->stored[0]);
         self::assertSame(ReportKind::Purchase, self::getContainer()->get('doctrine')->getRepository(ElectronicReport::class)->findOneBy([])?->getKind());
+    }
+
+    /**
+     * The purchase's page says where its declaration stands, as an
+     * invoice's does; nothing for an import.
+     */
+    public function testThePurchasePageSaysWhereItsDeclarationStands(): void
+    {
+        $this->connect();
+        $extension = self::getContainer()->get(EReportingExtension::class);
+        $bill = $this->bill($this->supplier('US'), SupplyType::Services);
+        $import = $this->bill($this->supplier('US'), SupplyType::Goods, 50000, null, 'SUP-IMPORT');
+
+        self::assertNull($extension->state($import));
+        $state = $extension->state($bill);
+        self::assertIsArray($state);
+        self::assertFalse($state['switchedOn']);
+        self::assertSame('einvoicing.ereporting.purchase.', $state['texts']);
+
+        $this->config(SystemConfig::EREPORTING_PURCHASES_ABROAD_SINCE_CONFIG_PATH, '2020-01-01');
+        $state = $extension->state($bill);
+        self::assertIsArray($state);
+        self::assertTrue($state['waiting']);
+        self::assertNull($state['report']);
+
+        $this->report();
+        $state = $extension->state($bill);
+        self::assertIsArray($state);
+        self::assertInstanceOf(ElectronicReport::class, $state['report']);
+        self::assertTrue($state['report']->isSuccess());
     }
 
     public function testAMissingSupplierVatNumberIsToldThenThePurchaseGoesOut(): void

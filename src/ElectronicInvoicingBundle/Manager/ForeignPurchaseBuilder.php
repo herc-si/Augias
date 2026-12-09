@@ -66,26 +66,32 @@ final readonly class ForeignPurchaseBuilder
     }
 
     /**
+     * Goods from outside the Union, which come in through customs and are
+     * not declared — or a supplier with no country to tell.
+     */
+    public function isImport(Bill $bill): bool
+    {
+        $country = $this->foreignSales->country($bill->getSupplier());
+
+        return null === $country
+            || (SupplyType::Goods === $bill->getSupplyType() && ! in_array($country, ForeignSaleBuilder::EUROPEAN_UNION, true) && ForeignSaleBuilder::MONACO !== $country);
+    }
+
+    /**
      * Null for what is not declared: an import.
      *
      * @throws ForeignSaleException
      */
     public function purchase(Bill $bill): ?ReportedPurchase
     {
-        $supplier = $bill->getSupplier();
-        $country = $this->foreignSales->country($supplier);
-
-        if (null === $country) {
+        if ($this->isImport($bill)) {
             return null;
         }
 
+        $supplier = $bill->getSupplier();
+        $country = (string) $this->foreignSales->country($supplier);
         $inUnion = in_array($country, ForeignSaleBuilder::EUROPEAN_UNION, true);
         $goods = SupplyType::Goods === $bill->getSupplyType();
-
-        // Goods from outside the Union come in through customs.
-        if ($goods && ! $inUnion && ForeignSaleBuilder::MONACO !== $country) {
-            return null;
-        }
 
         $own = $this->taxIdentifiers->findCompanyIdentifiers($bill->getCompany()->getId());
         $siren = substr($this->foreignSales->identifier($own, TaxIdentifierType::SIREN) ?? $this->foreignSales->identifier($own, TaxIdentifierType::SIRET) ?? '', 0, 9);

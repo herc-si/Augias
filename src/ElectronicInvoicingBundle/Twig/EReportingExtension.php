@@ -13,11 +13,13 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Twig;
 
+use Augias\BillBundle\Entity\Bill;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicReport;
 use Augias\ElectronicInvoicingBundle\Enum\ReportedSales;
 use Augias\ElectronicInvoicingBundle\Enum\ReportKind;
 use Augias\ElectronicInvoicingBundle\Manager\ElectronicReportManager;
+use Augias\ElectronicInvoicingBundle\Manager\ForeignPurchaseBuilder;
 use Augias\ElectronicInvoicingBundle\Manager\ForeignSaleBuilder;
 use Augias\ElectronicInvoicingBundle\Manager\ReportDataBuilder;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicInvoiceProviderRegistry;
@@ -28,6 +30,7 @@ use Augias\ElectronicInvoicingBundle\Repository\ElectronicReportRepository;
 use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\Invoice;
 use DateTimeImmutable;
+use DateTimeInterface;
 use Symfony\Component\Uid\Ulid;
 use Twig\Attribute\AsTwigFunction;
 use function in_array;
@@ -47,6 +50,7 @@ final readonly class EReportingExtension
         private ElectronicReportRepository $reports,
         private SalesReporting $salesReporting,
         private ForeignSaleBuilder $foreignSales,
+        private ForeignPurchaseBuilder $foreignPurchases,
     ) {
     }
 
@@ -57,11 +61,15 @@ final readonly class EReportingExtension
      * that run will: not with reporting off, nor for a document dated before
      * it was switched on.
      *
-     * @return array{report: ?ElectronicReport, waiting: bool, switchedOn: bool, sales: ReportedSales}|null
+     * @return array{report: ?ElectronicReport, waiting: bool, switchedOn: bool, sales: ReportedSales, texts: string}|null
      */
     #[AsTwigFunction(name: 'ereporting_state')]
-    public function state(Invoice | CreditNote $document): ?array
+    public function state(Invoice | CreditNote | Bill $document): ?array
     {
+        if ($document instanceof Bill) {
+            return $this->purchaseState($document);
+        }
+
         $id = $document->getId();
         $sales = match (true) {
             $this->builder->isPrivateIndividual($document->getClient()) => ReportedSales::PrivateIndividuals,
@@ -87,6 +95,41 @@ final readonly class EReportingExtension
             'sales' => $sales,
             'switchedOn' => $from instanceof DateTimeImmutable,
             'report' => $this->reports->findForSource($document->getCompany()->getId(), $document instanceof CreditNote ? ReportKind::CreditNote : ReportKind::Transaction, $id),
+            'texts' => 'einvoicing.ereporting.invoice.',
+        ];
+    }
+
+    /**
+     * A purchase from a business abroad, declared by the company as buyer:
+     * not an import, nor one the platform brought in (it knows of it).
+     * Dated as the hourly run reads it: on the invoice, or else on its
+     * receipt.
+     *
+     * @return array{report: ?ElectronicReport, waiting: bool, switchedOn: bool, sales: ReportedSales, texts: string}|null
+     */
+    private function purchaseState(Bill $bill): ?array
+    {
+        $id = $bill->getId();
+
+        if (! $id instanceof Ulid || ! $this->foreignPurchases->concerns($bill) || $this->foreignPurchases->isImport($bill)) {
+            return null;
+        }
+
+        $setting = $this->settings->findActiveForCompany($bill->getCompany()->getId());
+
+        if (! $setting instanceof ElectronicInvoiceProviderSetting || ! $this->providers->get($setting->getProvider()) instanceof ElectronicReporterInterface) {
+            return null;
+        }
+
+        $from = $this->salesReporting->startsOn(ReportedSales::PurchasesAbroad, $bill->getCompany(), $setting);
+        $date = $bill->getIssueDate() ?? $bill->getReceivedDate();
+
+        return [
+            'waiting' => $from instanceof DateTimeImmutable && $date instanceof DateTimeInterface && $date->format('Y-m-d') >= $from->format('Y-m-d'),
+            'sales' => ReportedSales::PurchasesAbroad,
+            'switchedOn' => $from instanceof DateTimeImmutable,
+            'report' => $this->reports->findForSource($bill->getCompany()->getId(), ReportKind::Purchase, $id),
+            'texts' => 'einvoicing.ereporting.purchase.',
         ];
     }
 
