@@ -52,6 +52,7 @@ function plans(): Plan[] {
         translate({id: 'pricing.plan.solo.h2', message: 'Paiement en ligne par vos clients'}),
         translate({id: 'pricing.plan.solo.h3', message: 'Factures récurrentes'}),
         translate({id: 'pricing.plan.solo.h4', message: 'Assistant intégré : 200 questions par mois'}),
+        translate({id: 'pricing.plan.solo.h5', message: 'Lecture automatique des factures PDF de vos fournisseurs'}),
       ],
     },
     {
@@ -99,6 +100,8 @@ function rows(): {label: string; values: Value[]}[] {
     {label: translate({id: 'pricing.row.onlinePayments', message: 'Paiement en ligne'}), values: [false, true, true, true]},
     {label: translate({id: 'pricing.row.recurring', message: 'Factures récurrentes'}), values: [false, true, true, true]},
     {label: translate({id: 'pricing.row.assistant', message: 'Assistant IA (questions par mois)'}), values: [false, '200', '500', translate({id: 'pricing.value.assistantAgence', message: '1 500'})]},
+    // Read by the assistant, one question each: Factur-X is read on every plan.
+    {label: translate({id: 'pricing.row.pdfReading', message: 'Lecture automatique des factures PDF de vos fournisseurs'}), values: [false, true, true, true]},
     {label: translate({id: 'pricing.row.reminders', message: 'Relances automatiques'}), values: [false, false, true, true]},
     {label: translate({id: 'pricing.row.branding', message: 'Votre marque sur les documents'}), values: [false, false, true, true]},
     {label: translate({id: 'pricing.row.templates', message: 'Modèles de documents'}), values: [false, false, true, true]},

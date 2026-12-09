@@ -16,6 +16,7 @@ namespace Augias\SaasBundle\Tests\Functional;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\CoreBundle\Test\Traits\DoctrineTestTrait;
+use Augias\SaasBundle\Feature\Feature;
 use Augias\SaasBundle\Plan\PlanPeriods;
 use Augias\Test\SaasKernel;
 use Augias\UserBundle\Entity\User;
@@ -24,11 +25,14 @@ use Augias\UserBundle\Test\Factory\UserFactory;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
+use SolidWorx\Platform\PlatformBundle\Feature\FeatureType;
 use SolidWorx\Platform\SaasBundle\Entity\Plan;
+use SolidWorx\Platform\SaasBundle\Entity\PlanFeature;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
 use SolidWorx\Platform\SaasBundle\Enum\SubscriptionStatus;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Browser\Test\HasBrowser;
+use function str_contains;
 
 /**
  * One offer, two periods: Solo at 9 € a month or 100 € a year. The customer
@@ -81,6 +85,29 @@ final class AnnualPlansTest extends WebTestCase
         self::assertSame($this->soloYearly->getPlanId(), $this->choiceFor($browser, 'Solo'));
         // An offer with no yearly price keeps showing its monthly one.
         self::assertSame($this->business->getPlanId(), $this->choiceFor($browser, 'Business'));
+    }
+
+    /**
+     * PDFs are read by the assistant: a plan reads them when it has questions
+     * for it, as Solo does and Découverte does not (Rémi, 09/12/2026).
+     */
+    public function testAPlanReadsPdfsWhenItHasQuestionsForTheAssistant(): void
+    {
+        $owner = $this->ownerOnPending();
+        $this->em->persist(new PlanFeature()->setPlan($this->soloMonthly)->setFeatureKey(Feature::AssistantQuestionsPerMonth->value)->setType(FeatureType::INTEGER)->setValue(200));
+        $this->em->persist(new PlanFeature()->setPlan($this->business)->setFeatureKey(Feature::AssistantQuestionsPerMonth->value)->setType(FeatureType::INTEGER)->setValue(0));
+        $this->em->flush();
+
+        $browser = $this->browser()
+            ->actingAs($owner)
+            ->visit('/billing/subscription/plans')
+            ->assertSuccessful();
+
+        $card = static fn (string $offer) => $browser->crawler()->filter('.plan-card')->reduce(static fn ($node): bool => $offer === trim($node->filter('h2')->text()));
+
+        self::assertCount(1, $card('Solo')->filter('li strong')->reduce(static fn ($node): bool => str_contains($node->text(), 'PDF invoices')));
+        self::assertCount(0, $card('Business')->filter('li strong')->reduce(static fn ($node): bool => str_contains($node->text(), 'PDF invoices')));
+        self::assertCount(1, $card('Business')->filter('li .text-subtle')->reduce(static fn ($node): bool => str_contains($node->text(), 'PDF invoices')));
     }
 
     public function testAChangeBetweenPeriodsIsWeighedAsOne(): void
