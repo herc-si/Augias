@@ -383,7 +383,8 @@ class LedgerEntry
      * sales journal on the day the invoice went out. Collecting it again when
      * the money arrived would declare it twice.
      *
-     * Empty for a purchase or an expense, whose tax is not collected.
+     * Empty for a purchase or an expense, whose tax is not collected — but
+     * for the VAT accounted for by the buyer on a purchase from abroad.
      *
      * @return list<array{rate: string, category: string, base: string, tax: string, due?: string}>
      */
@@ -395,7 +396,13 @@ class LedgerEntry
                 $this->signedShares(),
                 static fn (array $share): bool => ($share['due'] ?? null) !== TaxShare::DUE_ON_ISSUE,
             )),
-            LedgerBook::Purchase, LedgerBook::Bills, LedgerBook::Expense => [],
+            // The VAT the company accounts for itself on a purchase from
+            // abroad: due on the bill's date, as well as deducted.
+            LedgerBook::Bills => array_values(array_filter(
+                $this->signedShares(),
+                static fn (array $share): bool => ($share['due'] ?? null) === TaxShare::DUE_REVERSE_CHARGE,
+            )),
+            LedgerBook::Purchase, LedgerBook::Expense => [],
         };
     }
 

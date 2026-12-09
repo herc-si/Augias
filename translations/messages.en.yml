@@ -164,6 +164,8 @@ accounting:
             vat_collected: 'VAT collected'
             vat_deduction_reversed: 'VAT deducted before, to pay back'
             vat_deductible: 'VAT paid to suppliers'
+            vat_intra_eu_acquisition: 'VAT due on goods bought in the EU (reverse charge)'
+            vat_reverse_charge: 'VAT due on purchases from businesses abroad (reverse charge)'
         line_label: Line
         mark_submitted: Record as filed
         menu: Declarations
@@ -641,6 +643,10 @@ bill:
             placeholder: 'Choose an existing supplier'
         total_amount:
             label: 'Total Amount'
+        reverse_charge_rate:
+            help: 'Only for a purchase from a business established abroad that charges no VAT: you account for it yourself (reverse charge), due and deductible on the same return.'
+            label: 'Reverse-charge VAT rate'
+            placeholder: '20% (standard rate)'
         supplier_vat_on_debits:
             help: 'Tick if the bill says "Option pour le paiement de la taxe d''après les débits": the VAT on services is then deductible on the bill''s date, not on payment.'
             label: 'The supplier opted for VAT on debits'

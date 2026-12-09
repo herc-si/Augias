@@ -30,6 +30,13 @@ final readonly class TaxShare
     /** The value of a stored share's `due` key when its tax fell due on issue. */
     public const string DUE_ON_ISSUE = 'issue';
 
+    /**
+     * The value of a stored share's `due` key for VAT the company accounts
+     * for itself on a purchase from abroad: due by it, and deducted by it on
+     * the same return.
+     */
+    public const string DUE_REVERSE_CHARGE = 'reverse_charge';
+
     public function __construct(
         /** As snapshotted on the document: a percentage, "20.0000". */
         public string $rate,

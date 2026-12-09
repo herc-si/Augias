@@ -119,6 +119,22 @@ Quand un trimestre reprend plus de TVA qu'il n'en déduit, la déclaration de TV
 Les avoirs reçus avant cette version, restés dans les documents reçus, sont classés par votre hébergeur. Ils ne désignent pas de facture : imputez-les vous-même depuis leur page.
 :::
 
+## Acheter à une entreprise étrangère sans TVA
+
+Quand une entreprise établie à l'étranger vous facture sans TVA (un logiciel acheté en Irlande, une prestation d'un consultant américain, du matériel venu d'Allemagne), c'est à vous de déclarer cette TVA : c'est l'autoliquidation. Elle est due et déductible sur la même déclaration, donc vous ne payez rien de plus, mais elle doit y figurer.
+
+Augias le fait seul dès qu'un achat remplit ces conditions :
+
+- le fournisseur est une entreprise sans SIREN, avec une adresse hors de France ;
+- la facture ne porte pas de TVA : laissez `Dont TVA` vide ;
+- c'est un service, ou un bien acheté dans l'Union européenne. Les biens venus d'ailleurs sont des importations, dont la TVA passe par la douane.
+
+Choisissez le taux dans `Taux de la TVA autoliquidée` ; sans choix, Augias prend 20 %. La déclaration de TVA porte alors la TVA due en `TVA due sur achats à des entreprises étrangères (autoliquidée)` ou en `TVA due sur acquisitions intracommunautaires (autoliquidée)` pour des biens, et la même somme en `TVA déductible`. Ces achats ne comptent pas dans votre chiffre d'affaires. Si l'achat est annulé, les deux sont repris.
+
+:::note
+En franchise de TVA, vous devez aussi déclarer la TVA sur les services achetés à l'étranger, sans pouvoir la déduire. Augias ne le fait pas encore : déclarez-la vous-même.
+:::
+
 ## Dépannage
 
 ### `Ce fichier ne contient pas de facture Factur-X lisible`

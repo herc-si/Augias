@@ -297,8 +297,6 @@ class LedgerEntryRepository extends EntityRepository
 
             if ($entryDeducted instanceof BigInteger) {
                 $deducted = $deducted->plus($entryDeducted);
-
-                continue;
             }
 
             // What fell due on this entry's date: from the sales journal, the

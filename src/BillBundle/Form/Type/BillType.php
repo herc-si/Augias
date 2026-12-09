@@ -15,6 +15,7 @@ namespace Augias\BillBundle\Form\Type;
 
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Enum\BillKind;
+use Augias\BillBundle\Tax\ReverseCharge;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Entity\Category;
 use Augias\CoreBundle\Enum\CategoryUsage;
@@ -28,6 +29,7 @@ use Money\Currency;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
@@ -188,6 +190,20 @@ final class BillType extends AbstractType
                 'label' => 'bill.form.supplier_vat_on_debits.label',
                 'help' => 'bill.form.supplier_vat_on_debits.help',
                 'required' => false,
+            ]);
+            // Only read for a purchase from a business abroad that charged
+            // no VAT: the company then accounts for it itself, at this rate.
+            $builder->add('reverseChargeRate', ChoiceType::class, [
+                'label' => 'bill.form.reverse_charge_rate.label',
+                'help' => 'bill.form.reverse_charge_rate.help',
+                'required' => false,
+                'placeholder' => 'bill.form.reverse_charge_rate.placeholder',
+                'choices' => array_combine(
+                    array_map(static fn (string $rate): string => str_replace('.', ',', $rate) . ' %', ReverseCharge::RATES),
+                    ReverseCharge::RATES,
+                ),
+                'choice_translation_domain' => false,
+                'attr' => ['class' => 'form-select'],
             ]);
         }
 
