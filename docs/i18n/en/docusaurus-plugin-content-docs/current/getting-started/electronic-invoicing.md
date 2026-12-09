@@ -42,10 +42,9 @@ Your sales to businesses abroad will have to be reported too, from 1 September 2
 
 Augias goes through [SUPER PDP](https://www.superpdp.tech), a French approved platform. The `Set up electronic invoicing` step of the dashboard opens an assistant that does everything in order:
 
-1. Enter your SIREN: the name, SIRET, VAT number and address come from the company register.
-2. Answer `Report your sales to private individuals to the tax administration?`, then click `Save`.
-3. On SUPER PDP, sign in or create the company's account, then give Augias access.
-4. Wait for the company to be verified. Augias emails you when it is done; no invoice goes out before.
+1. Enter your SIREN: the name, SIRET, VAT number and address come from the company register. Click `Save`.
+2. On SUPER PDP, sign in or create the company's account, then give Augias access.
+3. Wait for the company to be verified. Augias emails you when it is done; no invoice goes out before.
 
 On the hosted service, connecting requires a saved payment method. If you host Augias yourself, see [Electronic invoicing (SUPER PDP)](../installation-guide/super-pdp.md) in the installation guide first.
 
@@ -59,6 +58,7 @@ Connecting SUPER PDP is enough to receive. Sending and reporting are set apart, 
 | Send your invoices to businesses | Yes | On | No effect |
 | Report your sales to private individuals | Yes | No effect | On |
 
+- The three reports (sales to private individuals, sales to and purchases from businesses abroad) are switched on when the account is opened. You can switch them off until the date they become compulsory for your company: 1 September 2027 for a small or micro business, 1 September 2026 for a mid-sized or large company, as the company register gives it. After that date they stay on.
 - The assistant switches sending on. If you connect SUPER PDP from the `Electronic Invoicing` menu, sending stays as it was.
 - With sending off, the invoice is issued as usual and can go by email, but nothing is deposited. No error message appears.
 - An invoice issued before sending was switched on does not go by itself: open it, then `More Actions`, `Send Electronic Invoice`.
@@ -98,7 +98,7 @@ A deposited invoice cannot be edited or cancelled: it is corrected by a [credit 
 
 A private individual receives no electronic invoice. You send theirs by email or on paper, and Augias reports the sale: this is e-reporting.
 
-1. In `Settings`, `Invoices` tab, switch on `Report my sales to private individuals (e-reporting)`.
+1. In `Settings`, `Invoices` tab, check that `Report my sales to private individuals (e-reporting)` is on. It is from the start for an account opened since December 2026.
 2. On the client's record, choose `Private individual`. No SIREN is asked for.
 3. Issue the invoice and send it to the client. Augias reports it within the hour.
 
@@ -110,7 +110,7 @@ Following it up is described in [Following e-reporting](../accounting/e-reportin
 
 A business established outside France does not receive an electronic invoice through the platform. You send it the invoice by e-mail, and Augias reports the sale.
 
-1. In `Settings`, `Invoices` tab, switch on `Report my sales to businesses abroad (e-reporting)`.
+1. In `Settings`, `Invoices` tab, check that `Report my sales to businesses abroad (e-reporting)` is on.
 2. On the client's record, choose `Business` and give an address with its country. Inside the European Union, add its EU VAT number.
 3. Issue the invoice and send it to the client. Augias reports it within the hour.
 
@@ -122,7 +122,7 @@ Guadeloupe, Martinique and Réunion count as France: a client established there 
 
 A supplier established outside France does not send you an electronic invoice through the platform. You, the buyer, report the purchase.
 
-1. In `Settings`, `Invoices` tab, switch on `Report my purchases from businesses abroad (e-reporting)`.
+1. In `Settings`, `Invoices` tab, check that `Report my purchases from businesses abroad (e-reporting)` is on.
 2. On the supplier's record, give an address with its country. Inside the European Union, add their EU VAT number.
 3. Enter the purchase with the number and date of the supplier's invoice, then validate it. Augias reports it within the hour.
 

@@ -1911,9 +1911,6 @@ einvoicing:
         step_later: 'Ensuite'
         invalid_token: 'La page a expiré. Recommencez.'
         identity:
-            report_private_sales: 'Déclarer vos ventes aux particuliers à l''administration fiscale ?'
-            report_private_sales_yes: 'Oui'
-            report_private_sales_no: 'Non, pas pour le moment'
             title: 'Votre entreprise'
             help: 'Saisissez votre SIREN puis « Rechercher » : nous complétons le reste depuis l''annuaire des entreprises de l''État. Vérifiez avant d''enregistrer.'
             before_checkout: 'Avant le paiement, nous avons besoin de votre SIREN : votre facture d''abonnement est établie au nom de votre entreprise et vous est envoyée en facture électronique.'
@@ -1971,20 +1968,17 @@ einvoicing:
     ereporting:
         switch:
             label: 'Déclarer mes ventes aux particuliers (e-reporting)'
+            locked: 'Obligatoire pour votre entreprise depuis le %date% : elle ne peut plus être désactivée.'
+            save_to_activate: 'Elle n''est pas encore activée : cliquez sur « Enregistrer » pour l''activer.'
+            until: 'Vous pouvez la désactiver jusqu''au %date%, date à laquelle elle devient obligatoire pour votre entreprise.'
             help: "Augias transmet chaque vente à un particulier à votre plateforme, qui la déclare à l'administration fiscale. Seules les ventes faites à partir du jour de l'activation sont déclarées."
-            optional: 'Facultatif pour une PME ou une micro-entreprise jusqu''au %date%, obligatoire à partir de cette date.'
-            required: 'Obligatoire depuis le %date% si vous vendez à des particuliers.'
             since: 'Activé depuis le %date%.'
         switch_abroad:
             label: 'Déclarer mes ventes aux entreprises étrangères (e-reporting)'
             help: 'Augias transmet chaque facture et chaque avoir à une entreprise établie hors de France à votre plateforme, qui les déclare à l''administration fiscale. Seules les ventes faites à partir du jour de l''activation sont déclarées.'
-            optional: 'Facultatif pour une PME ou une micro-entreprise jusqu''au %date%, obligatoire à partir de cette date.'
-            required: 'Obligatoire depuis le %date% si vous vendez à des entreprises étrangères.'
         switch_purchases_abroad:
             label: 'Déclarer mes achats auprès d''entreprises étrangères (e-reporting)'
             help: 'Augias transmet à votre plateforme chaque achat et chaque avoir d''un fournisseur établi hors de France, qu''elle déclare à l''administration fiscale : services, et biens achetés dans l''Union européenne (les importations ne sont pas déclarées). Seuls les achats datés à partir du jour de l''activation sont déclarés.'
-            optional: 'Facultatif pour une PME ou une micro-entreprise jusqu''au %date%, obligatoire à partir de cette date.'
-            required: 'Obligatoire depuis le %date% si vous achetez à des entreprises étrangères.'
         purchases_abroad:
             missing_number: "il manque le numéro ou la date de la facture du fournisseur, à renseigner sur l'achat"
             missing_supplier_vat_number: 'il manque le numéro de TVA intracommunautaire du fournisseur, à renseigner sur sa fiche'
@@ -3328,6 +3322,12 @@ onboarding:
         logo_saved: 'Votre logo est enregistré, inutile de le choisir à nouveau.'
         title: 'Vos documents'
     einvoicing:
+        ereporting:
+            required: 'Elle est obligatoire pour votre entreprise depuis le %date%.'
+            text: 'Ces opérations ne passent pas par la facture électronique : Augias les transmet à votre plateforme, qui les déclare à l''administration fiscale.'
+            title: 'Déclaration des ventes aux particuliers et des échanges avec l''étranger (e-reporting) : activée'
+            until: 'Vous pouvez la désactiver jusqu''au %date%, date à laquelle elle devient obligatoire pour votre entreprise.'
+            where: 'Le réglage se trouve dans Paramètres › Factures.'
         description: 'Elle n''est pas active tant que votre compte SUPER PDP n''est pas connecté : sans lui, vos factures ne partent pas en facture électronique et celles de vos fournisseurs n''arrivent pas. Les recevoir est obligatoire depuis le 1er septembre 2026.'
         title: 'Connectez la facturation électronique'
     first_invoice:

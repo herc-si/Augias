@@ -127,17 +127,8 @@ final class CompanyIdentityType extends AbstractType
                     CityOfPostcode::constraint($builder, $this->towns),
                 ],
             ])
-            ->add('reportsPrivateSales', ChoiceType::class, [
-                'label' => 'einvoicing.setup.identity.report_private_sales',
-                'expanded' => true,
-                'required' => false,
-                'placeholder' => false,
-                'choices' => [
-                    'einvoicing.setup.identity.report_private_sales_yes' => true,
-                    'einvoicing.setup.identity.report_private_sales_no' => false,
-                ],
-            ])
             ->add('registryName', HiddenType::class, ['required' => false])
+            ->add('registryCategory', HiddenType::class, ['required' => false])
             ->add('save', SubmitType::class, [
                 'label' => 'einvoicing.setup.identity.save',
                 'attr' => ['class' => 'btn btn-primary'],

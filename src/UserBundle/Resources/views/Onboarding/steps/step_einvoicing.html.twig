@@ -12,6 +12,28 @@
     <h2 class="h2 text-center mb-2">{{ 'onboarding.einvoicing.title'|trans }}</h2>
     <p class="text-muted text-center lead mb-4">{{ 'onboarding.einvoicing.description'|trans }}</p>
 
+    {# Not asked (Rémi, 09/12/2026): switched on for a new company, and said where to turn it off. #}
+    {% set reportingRequiredOn = ereporting_required_on() %}
+    <div class="step-benefits" id="onboarding-ereporting">
+        <div class="d-flex align-items-start gap-2">
+            {{ ux_icon('tabler:info-circle', {width: 20, height: 20, class: 'text-primary mt-1 flex-shrink-0'}) }}
+            <div>
+                <strong class="d-block mb-1">{{ 'onboarding.einvoicing.ereporting.title'|trans }}</strong>
+                <p class="mb-0">
+                    {{ 'onboarding.einvoicing.ereporting.text'|trans }}
+                    {% if reportingRequiredOn and date(reportingRequiredOn) > date() %}
+                        {{ 'onboarding.einvoicing.ereporting.until'|trans({'%date%': reportingRequiredOn|format_date('long')}) }}
+                    {% elseif reportingRequiredOn %}
+                        {{ 'onboarding.einvoicing.ereporting.required'|trans({'%date%': reportingRequiredOn|format_date('long')}) }}
+                    {% endif %}
+                    {% if route_allowed('_settings') %}
+                        <a href="{{ path('_settings', {section: 'invoice'}) }}#ereporting-switch">{{ 'onboarding.einvoicing.ereporting.where'|trans }}</a>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
     {% if step.done %}
         <p class="text-center mb-4">{{ 'einvoicing.setup.platform.connected'|trans({'%name%': progress.platform.name}) }}</p>
         <form method="post" action="{{ path('_onboarding_step', {step: 'einvoicing'}) }}" class="d-grid gap-2">

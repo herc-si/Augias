@@ -38,6 +38,7 @@ final class CompanyRegistryTest extends TestCase
             'nom_complet' => 'DECATHLON (DECATHLON)',
             'nom_raison_sociale' => 'DECATHLON',
             'etat_administratif' => 'A',
+            'categorie_entreprise' => 'GE',
             'siege' => [
                 'siret' => '30613890001294',
                 'numero_voie' => '4',
@@ -68,6 +69,7 @@ final class CompanyRegistryTest extends TestCase
         self::assertSame('59650', $company->zip);
         self::assertSame("VILLENEUVE-D'ASCQ", $company->city);
         self::assertTrue($company->active);
+        self::assertSame('GE', $company->category);
         self::assertStringContainsString('q=decathlon', $requests[0]);
     }
 

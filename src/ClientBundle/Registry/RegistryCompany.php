@@ -25,6 +25,8 @@ final readonly class RegistryCompany
      * @param string|null $establishmentCity the town of the establishment the
      *                                       search found, when not the head office's
      * @param bool        $headOffice        false for an establishment asked for by its SIRET
+     * @param string|null $category          PME, ETI or GE: the size the State gives the company,
+     *                                       which sets when e-reporting becomes compulsory for it
      */
     public function __construct(
         public ?string $name,
@@ -37,6 +39,7 @@ final readonly class RegistryCompany
         public bool $active,
         public ?string $establishmentCity = null,
         public bool $headOffice = true,
+        public ?string $category = null,
     ) {
     }
 

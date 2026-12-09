@@ -42,10 +42,9 @@ Vos ventes à des entreprises étrangères devront aussi être déclarées, à p
 
 Augias passe par [SUPER PDP](https://www.superpdp.tech), une plateforme agréée française. L'étape `Activez la facturation électronique` du tableau de bord ouvre un assistant qui fait tout dans l'ordre :
 
-1. Saisissez votre SIREN : la raison sociale, le SIRET, le numéro de TVA et l'adresse viennent de l'annuaire des entreprises.
-2. Répondez à `Déclarer vos ventes aux particuliers à l'administration fiscale ?`, puis cliquez sur `Enregistrer`.
-3. Sur SUPER PDP, connectez-vous ou créez le compte de l'entreprise, puis donnez l'accès à Augias.
-4. Attendez la vérification de l'entreprise. Augias vous prévient par e-mail quand elle est terminée ; aucune facture ne part avant.
+1. Saisissez votre SIREN : la raison sociale, le SIRET, le numéro de TVA et l'adresse viennent de l'annuaire des entreprises. Cliquez sur `Enregistrer`.
+2. Sur SUPER PDP, connectez-vous ou créez le compte de l'entreprise, puis donnez l'accès à Augias.
+3. Attendez la vérification de l'entreprise. Augias vous prévient par e-mail quand elle est terminée ; aucune facture ne part avant.
 
 Sur le service hébergé, la connexion demande un moyen de paiement enregistré. Si vous hébergez Augias vous-même, voir d'abord [Facturation électronique (SUPER PDP)](../installation-guide/super-pdp.md) dans le guide d'installation.
 
@@ -59,6 +58,7 @@ Connecter SUPER PDP suffit pour recevoir. Envoyer et déclarer se règlent à pa
 | Envoyer vos factures aux professionnels | Oui | Activé | Sans effet |
 | Déclarer vos ventes aux particuliers | Oui | Sans effet | Activé |
 
+- Les trois déclarations (ventes aux particuliers, ventes et achats avec des entreprises étrangères) sont activées dès l'ouverture du compte. Vous pouvez les désactiver jusqu'à la date où elles deviennent obligatoires pour votre entreprise : le 1er septembre 2027 pour une PME ou une micro-entreprise, le 1er septembre 2026 pour une entreprise de taille intermédiaire ou une grande entreprise, selon l'annuaire des entreprises. Cette date passée, elles restent activées.
 - L'assistant active l'envoi. Si vous connectez SUPER PDP depuis le menu `Facturation électronique`, l'envoi reste comme il était.
 - Envoi désactivé, la facture est émise normalement et peut partir par e-mail, mais rien n'est déposé. Aucun message d'erreur ne s'affiche.
 - Une facture émise avant l'activation ne part pas toute seule : ouvrez-la, puis `Plus d'actions`, `Envoyer la facture électronique`.
@@ -98,7 +98,7 @@ Une facture déposée ne se modifie pas et ne s'annule pas : elle se corrige par
 
 Un particulier ne reçoit pas de facture électronique. Vous lui envoyez sa facture par e-mail ou sur papier, et Augias déclare la vente : c'est l'e-reporting.
 
-1. Dans `Paramètres`, onglet `Factures`, activez `Déclarer mes ventes aux particuliers (e-reporting)`.
+1. Dans `Paramètres`, onglet `Factures`, vérifiez que `Déclarer mes ventes aux particuliers (e-reporting)` est activé. C'est le cas d'office pour un compte ouvert depuis décembre 2026.
 2. Sur la fiche du client, choisissez `Particulier`. Aucun SIREN n'est demandé.
 3. Émettez la facture et envoyez-la au client. Augias la déclare dans l'heure.
 
@@ -110,7 +110,7 @@ Le suivi est décrit dans [Suivre l'e-reporting](../accounting/e-reporting.md).
 
 Une entreprise établie hors de France ne reçoit pas de facture électronique par la plateforme. Vous lui envoyez sa facture par e-mail, et Augias déclare la vente.
 
-1. Dans `Paramètres`, onglet `Factures`, activez `Déclarer mes ventes aux entreprises étrangères (e-reporting)`.
+1. Dans `Paramètres`, onglet `Factures`, vérifiez que `Déclarer mes ventes aux entreprises étrangères (e-reporting)` est activé.
 2. Sur la fiche du client, choisissez `Entreprise` et indiquez une adresse avec son pays. Dans l'Union européenne, ajoutez son numéro de TVA intracommunautaire.
 3. Émettez la facture et envoyez-la au client. Augias la déclare dans l'heure.
 
@@ -122,7 +122,7 @@ La Guadeloupe, la Martinique et La Réunion comptent comme la France : un client
 
 Un fournisseur établi hors de France ne vous envoie pas de facture électronique par la plateforme. C'est vous, l'acheteur, qui déclarez l'achat.
 
-1. Dans `Paramètres`, onglet `Factures`, activez `Déclarer mes achats auprès d'entreprises étrangères (e-reporting)`.
+1. Dans `Paramètres`, onglet `Factures`, vérifiez que `Déclarer mes achats auprès d'entreprises étrangères (e-reporting)` est activé.
 2. Sur la fiche du fournisseur, indiquez une adresse avec son pays. Dans l'Union européenne, ajoutez son numéro de TVA intracommunautaire.
 3. Saisissez l'achat avec le numéro et la date de la facture du fournisseur, puis validez-le. Augias le déclare dans l'heure.
 

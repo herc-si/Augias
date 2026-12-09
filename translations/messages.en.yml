@@ -1911,9 +1911,6 @@ einvoicing:
         step_later: 'Next'
         invalid_token: 'The page expired. Please try again.'
         identity:
-            report_private_sales: 'Report your sales to private individuals to the tax administration?'
-            report_private_sales_yes: 'Yes'
-            report_private_sales_no: 'No, not for now'
             title: 'Your company'
             help: 'Type your SIREN, then "Look up": we fill in the rest from the State''s company register. Check before saving.'
             before_checkout: 'Before payment we need your SIREN: your subscription invoice is made out to your company and sent to you as an electronic invoice.'
@@ -1971,20 +1968,17 @@ einvoicing:
     ereporting:
         switch:
             label: 'Report my sales to private individuals (e-reporting)'
+            locked: 'Compulsory for your company since %date%: it can no longer be turned off.'
+            save_to_activate: 'It is not on yet: click “Save” to switch it on.'
+            until: 'You can turn it off until %date%, when it becomes compulsory for your company.'
             help: 'Augias passes each sale to a private individual on to your platform, which reports it to the tax administration. Only sales made from the day you switch this on are reported.'
-            optional: 'Optional for a small or micro business until %date%, required from that date.'
-            required: 'Required since %date% if you sell to private individuals.'
             since: 'On since %date%.'
         switch_abroad:
             label: 'Report my sales to businesses abroad (e-reporting)'
             help: 'Augias passes each invoice and credit note to a business established outside France on to your platform, which reports it to the tax administration. Only sales made from the day you switch this on are reported.'
-            optional: 'Optional for a small or micro business until %date%, required from that date.'
-            required: 'Required since %date% if you sell to businesses abroad.'
         switch_purchases_abroad:
             label: 'Report my purchases from businesses abroad (e-reporting)'
             help: 'Augias passes each purchase and credit note from a supplier established outside France on to your platform, which reports it to the tax administration: services, and goods bought inside the European Union (imports are not reported). Only purchases dated from the day you switch this on are reported.'
-            optional: 'Optional for a small or micro business until %date%, required from that date.'
-            required: 'Required since %date% if you buy from businesses abroad.'
         purchases_abroad:
             missing_number: 'the supplier''s invoice number or date is missing, fill it in on the purchase'
             missing_supplier_vat_number: 'the supplier''s EU VAT number is missing, fill it in on the supplier''s page'
@@ -3328,6 +3322,12 @@ onboarding:
         logo_saved: 'Your logo is saved. No need to choose it again.'
         title: 'Your documents'
     einvoicing:
+        ereporting:
+            required: 'It has been compulsory for your company since %date%.'
+            text: 'These do not go through electronic invoicing: Augias sends them to your platform, which reports them to the tax administration.'
+            title: 'Reporting of sales to private individuals and of trade abroad (e-reporting): on'
+            until: 'You can turn it off until %date%, when it becomes compulsory for your company.'
+            where: 'The setting is in Settings › Invoices.'
         description: 'It is not active until your SUPER PDP account is connected: without it, your invoices do not go out as e-invoices and your suppliers'' do not come in. Receiving them has been required since 1 September 2026.'
         title: 'Connect electronic invoicing'
     first_invoice:

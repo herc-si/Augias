@@ -29,6 +29,8 @@ final class SwitchedOnSinceTransformer implements DataTransformerInterface
 
     public function __construct(
         private readonly ClockInterface $clock,
+        /** Compulsory now: on whatever is posted, kept from the day it was switched on. */
+        private readonly bool $locked = false,
     ) {
     }
 
@@ -36,12 +38,12 @@ final class SwitchedOnSinceTransformer implements DataTransformerInterface
     {
         $this->since = is_string($value) && '' !== $value ? $value : null;
 
-        return null !== $this->since;
+        return $this->locked || null !== $this->since;
     }
 
     public function reverseTransform(mixed $value): ?string
     {
-        if (! (bool) $value) {
+        if (! $this->locked && ! (bool) $value) {
             return null;
         }
 

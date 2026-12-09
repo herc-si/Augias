@@ -15,6 +15,7 @@ namespace Augias\ElectronicInvoicingBundle\Twig;
 
 use Augias\ElectronicInvoicingBundle\Enum\ReformMilestone;
 use Augias\ElectronicInvoicingBundle\Enum\ReportedSales;
+use Augias\ElectronicInvoicingBundle\Reform\EReportingObligation;
 use Augias\ElectronicInvoicingBundle\Reform\EReportingReminder;
 use Augias\ElectronicInvoicingBundle\Reform\EReportingReminders;
 use Augias\ElectronicInvoicingBundle\Reform\ReformCalendar;
@@ -33,6 +34,7 @@ final readonly class ReformExtension
         private ReformCalendar $calendar,
         private SalesReporting $reporting,
         private EReportingReminders $reminders,
+        private EReportingObligation $obligation,
     ) {
     }
 
@@ -63,6 +65,13 @@ final readonly class ReformExtension
         usort($steps, static fn (array $a, array $b): int => $a['date'] <=> $b['date']);
 
         return $steps;
+    }
+
+    /** When e-reporting becomes compulsory for the selected company, null when it owes none. */
+    #[AsTwigFunction('ereporting_required_on')]
+    public function requiredOn(): ?DateTimeImmutable
+    {
+        return $this->obligation->requiredOn();
     }
 
     #[AsTwigFunction('ereporting_since')]

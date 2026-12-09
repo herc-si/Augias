@@ -21,6 +21,7 @@ use Augias\CoreBundle\Test\Traits\DoctrineTestTrait;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\InvoiceBundle\Entity\Invoice;
+use Augias\SettingsBundle\Entity\Setting;
 use Augias\SettingsBundle\SystemConfig;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Onboarding\Journey\SetupJourney;
@@ -32,6 +33,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Zenstruck\Browser\KernelBrowser;
 use Zenstruck\Browser\Test\HasBrowser;
+use function date;
 use function str_replace;
 
 /**
@@ -131,6 +133,34 @@ final class SetupJourneyTest extends WebTestCase
             ->click('Continue')
             ->assertOn('/onboarding/security');
         self::assertStringStartsWith('png|', (string) $config->get('system/company/logo', $company));
+    }
+
+    /**
+     * E-reporting is not asked at sign-up: it is on for a new company, and the
+     * electronic invoicing step says so and where to turn it off (Rémi, 09/12/2026).
+     */
+    public function testEReportingIsOnWithoutBeingAskedAndTheStepSaysWhereToTurnItOff(): void
+    {
+        $browser = $this->browser()->actingAs($this->createUser('eve@journey.test'));
+        $this->startWithCompany($browser)
+            ->assertNotSeeElement('[name="company_identity[reportsPrivateSales]"]');
+
+        $this->saveIdentity($browser)
+            ->assertOn('/onboarding/einvoicing')
+            ->assertSeeElement('#onboarding-ereporting a[href$="#ereporting-switch"]');
+
+        $this->em->clear();
+        $user = $this->em->getRepository(User::class)->findOneBy(['email' => 'eve@journey.test']);
+        self::assertInstanceOf(User::class, $user);
+        $company = $user->getCompanies()->first();
+        self::assertInstanceOf(Company::class, $company);
+
+        $settings = $this->em->getRepository(Setting::class);
+        foreach ([SystemConfig::EREPORTING_SINCE_CONFIG_PATH, SystemConfig::EREPORTING_ABROAD_SINCE_CONFIG_PATH, SystemConfig::EREPORTING_PURCHASES_ABROAD_SINCE_CONFIG_PATH] as $path) {
+            $setting = $settings->findOneBy(['company' => $company->getId(), 'key' => $path]);
+            self::assertInstanceOf(Setting::class, $setting, $path);
+            self::assertSame(date('Y-m-d'), $setting->getValue(), $path);
+        }
     }
 
     /**

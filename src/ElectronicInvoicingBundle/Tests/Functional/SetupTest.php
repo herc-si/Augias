@@ -15,6 +15,7 @@ namespace Augias\ElectronicInvoicingBundle\Tests\Functional;
 
 use Augias\ClientBundle\Registry\CompanyRegistry;
 use Augias\ClientBundle\Tests\Registry\CompanyRegistryTest;
+use Augias\CoreBundle\Entity\Company;
 use Augias\ElectronicInvoicingBundle\Action\Setup\Index;
 use Augias\ElectronicInvoicingBundle\Onboarding\ElectronicInvoicingOnboarding;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
@@ -113,21 +114,23 @@ final class SetupTest extends WebTestCase
         self::assertSame('42000', $crawler->filter('#company_identity_zip')->attr('value'));
     }
 
-    public function testAskingForItInTheSetupSwitchesReportingOnFromToday(): void
+    /**
+     * The register's size of the company is kept: a large one reports a year
+     * before a small one. The e-reporting question is no longer asked here
+     * (Rémi, 09/12/2026).
+     */
+    public function testLookingUpThenSavingKeepsTheSizeTheRegisterGives(): void
     {
         $crawler = $this->client->request('GET', self::URL);
+        $crawler = $this->client->submit($crawler->selectButton('Look up')->form(['company_identity[siren]' => '306138900']));
 
-        $this->client->submit($crawler->selectButton('Save')->form([
-            'company_identity[siren]' => '306138900',
-            'company_identity[siret]' => '30613890001294',
-            'company_identity[vatExempt]' => '1',
-            'company_identity[zip]' => '59650',
-            'company_identity[city]' => "Villeneuve-d'Ascq",
-            'company_identity[reportsPrivateSales]' => '1',
-        ]));
+        self::assertCount(0, $crawler->filter('[name="company_identity[reportsPrivateSales]"]'));
+
+        $this->client->submit($crawler->selectButton('Save')->form(['company_identity[vatExempt]' => '1']));
 
         self::assertResponseRedirects(self::URL);
-        self::assertSame(date('Y-m-d'), self::getContainer()->get(SystemConfig::class)->get(SystemConfig::EREPORTING_SINCE_CONFIG_PATH));
+        $company = self::getContainer()->get('doctrine.orm.entity_manager')->find(Company::class, $this->company->getId());
+        self::assertSame('GE', $company?->getSizeCategory());
     }
 
     public function testSavingWritesTheCompanyWhereTheSettingsKeepItAndSwitchesElectronicInvoicingOn(): void
@@ -152,7 +155,7 @@ final class SetupTest extends WebTestCase
         self::assertInstanceOf(SystemConfig::class, $config);
         self::assertTrue($config->isVatExempt());
         self::assertSame('1', $config->get(SystemConfig::ELECTRONIC_INVOICING_CONFIG_PATH));
-        self::assertNull($config->get(SystemConfig::EREPORTING_SINCE_CONFIG_PATH), 'Not asked for, not reported.');
+        self::assertSame(date('Y-m-d'), $config->get(SystemConfig::EREPORTING_SINCE_CONFIG_PATH), 'On from the sign-up, left as it was.');
         $address = json_decode((string) $config->get(ElectronicInvoicingOnboarding::ADDRESS_CONFIG_PATH), true);
         self::assertIsArray($address);
         self::assertSame('59650', $address['zip']);

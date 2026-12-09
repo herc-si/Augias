@@ -312,11 +312,19 @@
                                 {field: 'ereporting_purchases_abroad_since', sales: 'purchases_abroad', id: 'ereporting-switch-purchases-abroad', key: 'einvoicing.ereporting.switch_purchases_abroad'},
                             ]|filter(switch => form[switch.field] is defined) %}
                                 {% set reportingSince = ereporting_since(switch.sales) %}
+                                {% set reportingRequiredOn = reportingRequiredOn ?? ereporting_required_on() %}
                                 <div class="border rounded p-3 mb-4" id="{{ switch.id }}">
                                     {{ form_widget(form[switch.field], {label: (switch.key ~ '.label')|trans, label_attr: {class: 'checkbox-switch'}, attr: {'aria-describedby': switch.id ~ '-help'}}) }}
                                     <div class="text-muted small mt-1" id="{{ switch.id }}-help">
                                         {{ (switch.key ~ '.help')|trans }}
-                                        {{ (switch.key ~ (reform_reached('report_small') ? '.required' : '.optional'))|trans({'%date%': reform_date('report_small')|format_date('long')}) }}
+                                        {# The company's own date: a mid-sized or large one reports a year before a small one. #}
+                                        {% if reportingRequiredOn %}
+                                            {{ (date(reportingRequiredOn) > date() ? 'einvoicing.ereporting.switch.until' : 'einvoicing.ereporting.switch.locked')|trans({'%date%': reportingRequiredOn|format_date('long')}) }}
+                                            {# Ticked and greyed out, but not on until saved: said, not left to guess. #}
+                                            {% if date(reportingRequiredOn) <= date() and not reportingSince %}
+                                                <strong class="d-block text-danger mt-1">{{ 'einvoicing.ereporting.switch.save_to_activate'|trans }}</strong>
+                                            {% endif %}
+                                        {% endif %}
                                         {% if reportingSince %}{{ 'einvoicing.ereporting.switch.since'|trans({'%date%': reportingSince|format_date('long')}) }}{% endif %}
                                     </div>
                                 </div>

@@ -28,10 +28,10 @@ final class CompanyIdentity
         public ?string $zip = null,
         public ?string $city = null,
         public bool $vatExempt = false,
-        /** Whether its sales to private individuals are to be reported. */
-        public bool $reportsPrivateSales = false,
         /** The name the State's register gives, when it was asked. */
         public ?string $registryName = null,
+        /** PME, ETI or GE, as the register gives it, when it was asked. */
+        public ?string $registryCategory = null,
     ) {
     }
 }

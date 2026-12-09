@@ -77,6 +77,11 @@ final class EReportingPageTest extends WebTestCase
         self::assertInstanceOf(User::class, $user);
         $this->client->loginUser($user);
 
+        // Off unless the test switches it on: a new company has them on since 09/12/2026.
+        foreach ([SystemConfig::EREPORTING_SINCE_CONFIG_PATH, SystemConfig::EREPORTING_ABROAD_SINCE_CONFIG_PATH, SystemConfig::EREPORTING_PURCHASES_ABROAD_SINCE_CONFIG_PATH] as $path) {
+            self::getContainer()->get(SystemConfig::class)->set($path, null);
+        }
+
         $entityManager = self::getContainer()->get('doctrine')->getManager();
         self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
         $this->entityManager = $entityManager;
@@ -204,7 +209,9 @@ final class EReportingPageTest extends WebTestCase
         self::assertCount(1, $crawler->filter('#ereporting-reminder.alert-danger a[href$="#ereporting-switch"]'));
 
         $crawler = $this->client->request('GET', '/settings?section=invoice');
-        self::assertCount(1, $crawler->filter('#ereporting-switch input[name="settings[ereporting_since]"]:not([checked])'));
+        // Compulsory: ticked and greyed out, and said to be saved to take effect.
+        self::assertCount(1, $crawler->filter('#ereporting-switch input[name="settings[ereporting_since]"][checked][disabled]'));
+        self::assertStringContainsString('Save', $crawler->filter('#ereporting-switch-help')->text());
 
         $config->set(SystemConfig::EREPORTING_SINCE_CONFIG_PATH, '2020-01-01');
         $crawler = $this->client->request('GET', '/clients/');

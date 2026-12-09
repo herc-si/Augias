@@ -20,6 +20,7 @@ use Augias\SaasBundle\Feature\Feature;
 use Augias\SettingsBundle\Config\ProviderInterface;
 use Augias\SettingsBundle\DTO\Config;
 use Augias\SettingsBundle\SystemConfig;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
@@ -31,6 +32,7 @@ final class ConfigProvider implements ProviderInterface
 {
     public function __construct(
         private readonly TranslatorInterface $translator,
+        private readonly ClockInterface $clock,
     ) {
     }
 
@@ -39,6 +41,8 @@ final class ConfigProvider implements ProviderInterface
      */
     public function provide(array $data): array
     {
+        $today = $this->clock->now()->format('Y-m-d');
+
         return [
             new Config('invoice/watermark', '1', 'invoice.settings.watermark.description', CheckboxType::class),
             // Invoice settings rather than company ones: it is about what an
@@ -50,24 +54,26 @@ final class ConfigProvider implements ProviderInterface
                 CheckboxType::class,
                 ['label' => 'tax.electronic_invoicing.label'],
             ),
-            // Off for a new company: the law does not require it of a small one yet.
+            // On for a new company, from the day it signs up: it is not asked
+            // (Rémi, 09/12/2026), and can turn it off in the settings until the
+            // date the law requires it.
             new Config(
                 SystemConfig::EREPORTING_SINCE_CONFIG_PATH,
-                null,
+                $today,
                 'einvoicing.ereporting.switch.help',
                 EReportingSwitchType::class,
                 ['label' => 'einvoicing.ereporting.switch.label'],
             ),
             new Config(
                 SystemConfig::EREPORTING_ABROAD_SINCE_CONFIG_PATH,
-                null,
+                $today,
                 'einvoicing.ereporting.switch_abroad.help',
                 EReportingSwitchType::class,
                 ['label' => 'einvoicing.ereporting.switch_abroad.label'],
             ),
             new Config(
                 SystemConfig::EREPORTING_PURCHASES_ABROAD_SINCE_CONFIG_PATH,
-                null,
+                $today,
                 'einvoicing.ereporting.switch_purchases_abroad.help',
                 EReportingSwitchType::class,
                 ['label' => 'einvoicing.ereporting.switch_purchases_abroad.label'],

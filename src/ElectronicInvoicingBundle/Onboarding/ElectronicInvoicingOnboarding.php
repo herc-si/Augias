@@ -17,17 +17,15 @@ use const JSON_THROW_ON_ERROR;
 use Augias\ClientBundle\Registry\CompanyRegistry;
 use Augias\ClientBundle\Registry\RegistryCompany;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Entity\Company;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
-use Augias\ElectronicInvoicingBundle\Enum\ReportedSales;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdp\SuperPdpConnector;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdpProvider;
-use Augias\ElectronicInvoicingBundle\Reform\SalesReporting;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicInvoiceProviderSettingRepository;
 use Augias\SettingsBundle\SystemConfig;
 use Augias\TaxBundle\Entity\TaxIdentifier;
 use Augias\TaxBundle\Form\Type\TaxIdentifierType;
 use Augias\TaxBundle\Repository\TaxIdentifierRepository;
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use JsonException;
 use Symfony\Component\Uid\Ulid;
@@ -66,7 +64,6 @@ final readonly class ElectronicInvoicingOnboarding implements OnboardingProgress
         private ElectronicInvoiceProviderSettingRepository $settings,
         private SuperPdpConnector $superPdp,
         private EntityManagerInterface $entityManager,
-        private SalesReporting $salesReporting,
     ) {
     }
 
@@ -87,7 +84,6 @@ final readonly class ElectronicInvoicingOnboarding implements OnboardingProgress
             zip: $address['zip'] ?? null,
             city: $address['city'] ?? null,
             vatExempt: $this->systemConfig->isVatExempt(),
-            reportsPrivateSales: $this->salesReporting->switchedOnSince(ReportedSales::PrivateIndividuals) instanceof DateTimeImmutable,
         );
     }
 
@@ -120,8 +116,8 @@ final readonly class ElectronicInvoicingOnboarding implements OnboardingProgress
             zip: $found->zip ?? $typed->zip,
             city: $found->city ?? $typed->city,
             vatExempt: $typed->vatExempt,
-            reportsPrivateSales: $typed->reportsPrivateSales,
             registryName: $found->name,
+            registryCategory: $found->category,
         );
     }
 
@@ -169,7 +165,14 @@ final readonly class ElectronicInvoicingOnboarding implements OnboardingProgress
         $this->systemConfig->set(self::ADDRESS_CONFIG_PATH, json_encode($address, JSON_THROW_ON_ERROR));
         $this->systemConfig->set(SystemConfig::VAT_EXEMPT_CONFIG_PATH, $identity->vatExempt ? '1' : '0');
         $this->systemConfig->set(SystemConfig::ELECTRONIC_INVOICING_CONFIG_PATH, '1');
-        $this->salesReporting->switch(ReportedSales::PrivateIndividuals, $identity->reportsPrivateSales);
+
+        // Kept on the company: when its e-reporting becomes compulsory depends on it.
+        $company = $this->companySelector->getCompany();
+
+        if ($identity->registryCategory !== null && $company instanceof Ulid) {
+            $this->entityManager->find(Company::class, $company)?->setSizeCategory($identity->registryCategory);
+            $this->entityManager->flush();
+        }
 
         if ($identity->registryName !== null && trim((string) $this->systemConfig->get(self::COMPANY_NAME_CONFIG_PATH)) === '') {
             $this->systemConfig->set(self::COMPANY_NAME_CONFIG_PATH, $identity->registryName);
