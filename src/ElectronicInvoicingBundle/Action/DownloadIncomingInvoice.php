@@ -35,7 +35,7 @@ use function sprintf;
  * company-scoped lookup in the app — a receipt belonging to another company
  * simply isn't found, the same 404 as a non-existent id.
  */
-#[IsGranted('IS_AUTHENTICATED_FULLY')]
+#[IsGranted('IS_AUTHENTICATED')]
 final readonly class DownloadIncomingInvoice
 {
     public function __construct(

@@ -28,7 +28,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  *
  * @see \Augias\DashboardBundle\Tests\Action\SaveDashboardLayoutTest
  */
-#[IsGranted('IS_AUTHENTICATED_FULLY')]
+#[IsGranted('IS_AUTHENTICATED')]
 final readonly class SaveDashboardLayout
 {
     public const string CSRF_TOKEN_ID = 'dashboard_layout';
