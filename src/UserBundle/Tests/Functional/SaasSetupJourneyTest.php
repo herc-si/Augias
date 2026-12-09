@@ -64,6 +64,8 @@ final class SaasSetupJourneyTest extends WebTestCase
             ->fillField('company_identity[zip]', '59650')
             ->fillField('company_identity[city]', "Villeneuve-d'Ascq")
             ->click('Continue')
+            ->assertOn('/onboarding/einvoicing')
+            ->click('Later')
             ->assertOn('/onboarding/documents')
             ->click('Later')
             ->assertOn('/onboarding/security');
@@ -77,7 +79,8 @@ final class SaasSetupJourneyTest extends WebTestCase
             ->visit('/onboarding/security')
             ->click('Later')
             ->assertOn('/dashboard')
-            ->assertSee('What you left for later is waiting')
+            // Electronic invoicing not connected is what the way out says.
+            ->assertSee('electronic invoicing is not active yet')
             ->assertSee('Set up two-factor authentication');
     }
 }
