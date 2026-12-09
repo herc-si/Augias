@@ -106,7 +106,7 @@ final class AssistantToolbox
     /** Said otherwise here, where the tool does less. */
     private const array DESCRIPTIONS = [
         'create_bill' => 'Enter a purchase (supplier invoice) as a draft: supplier_id or supplier_name, total incl. tax and VAT in the minor unit, the supplier\'s invoice number and dates. Not to confirm or pay one that is recorded: see apply_bill_transition and record_bill_payment.',
-        'apply_bill_transition' => 'Confirm a draft purchase (transition "confirm"), given its id: it is then to be paid.',
+        'apply_bill_transition' => 'Confirm a draft purchase (transition "confirm"), given its id, without paying it. Paid already: record_bill_payment instead, which confirms it too.',
     ];
 
     /** What create_resource and update_resource may touch here. */

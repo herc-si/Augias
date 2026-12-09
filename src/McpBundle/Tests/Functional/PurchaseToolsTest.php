@@ -113,13 +113,29 @@ final class PurchaseToolsTest extends KernelTestCase
         self::assertSame(1, $query->listResource('bill', ['supplier_id' => $other['supplier']['id'], 'status' => 'draft'])['total']);
     }
 
-    public function testADraftTakesNoPayment(): void
+    /**
+     * « Je l'ai payé » on a draft: confirmed and paid in one call, rather
+     * than the assistant asked to confirm it first (09/12/2026).
+     */
+    public function testPayingADraftConfirmsIt(): void
     {
         $this->activateScopes([McpScope::Write->value]);
         $draft = $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont');
 
+        $paid = $this->tool()->recordBillPayment($draft['id'], 12000);
+
+        self::assertSame(BillStatus::Paid->value, $paid['status']);
+    }
+
+    public function testACancelledPurchaseTakesNoPayment(): void
+    {
+        $this->activateScopes([McpScope::Write->value]);
+        $bill = $this->tool()->createBill(12000, supplier_name: 'Imprimerie Dupont');
+        $this->tool()->applyBillTransition($bill['id'], 'confirm');
+        $this->tool()->applyBillTransition($bill['id'], 'cancel');
+
         $this->expectExceptionMessage('takes no payment');
-        $this->tool()->recordBillPayment($draft['id'], 12000);
+        $this->tool()->recordBillPayment($bill['id'], 12000);
     }
 
     /**

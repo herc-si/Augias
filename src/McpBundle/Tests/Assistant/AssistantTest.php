@@ -22,6 +22,7 @@ use Augias\ClientBundle\Tests\Registry\CompanyRegistryTest;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
+use Augias\McpBundle\Assistant\ActionPreview;
 use Augias\McpBundle\Assistant\Assistant;
 use Augias\McpBundle\Assistant\AssistantClient;
 use Augias\McpBundle\Assistant\AssistantToolbox;
@@ -312,7 +313,9 @@ final class AssistantTest extends KernelTestCase
         self::assertStringContainsString('unknown arguments: number', (string) $toolbox->refusal('create_bill', ['supplier_name' => 'Papeterie Martin', 'total_amount' => 12000, 'number' => 'F-118']));
         self::assertNotNull($toolbox->refusal('create_bill', ['supplier_name' => 'X', 'total_amount' => 100, 'kind' => 'credit_note']));
         self::assertNotNull($toolbox->refusal('apply_bill_transition', ['bill_id' => $id, 'transition' => 'cancel']));
-        self::assertStringContainsString('takes no payment', (string) $toolbox->refusal('record_bill_payment', ['bill_id' => $id, 'amount' => 12000]));
+        // A draft is paid as well: the card says it is confirmed on the way.
+        self::assertNull($toolbox->refusal('record_bill_payment', ['bill_id' => $id, 'amount' => 12000]));
+        self::assertSame('Confirm the purchase and record the payment to the supplier', self::getContainer()->get(ActionPreview::class)->describe('record_bill_payment', ['bill_id' => $id, 'amount' => 12000])['title']);
 
         self::assertNull($toolbox->refusal('apply_bill_transition', ['bill_id' => $id, 'transition' => 'confirm']));
         self::assertStringNotContainsString('Error', $toolbox->run('apply_bill_transition', ['bill_id' => $id, 'transition' => 'confirm']));

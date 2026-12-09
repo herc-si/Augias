@@ -421,6 +421,7 @@ assistant:
         create_quote: 'Créer un devis'
         create_resource: 'Créer une fiche'
         record_bill_payment: 'Enregistrer un paiement au fournisseur'
+        record_draft_bill_payment: 'Valider l''achat et enregistrer le paiement au fournisseur'
         record_payment: 'Enregistrer un paiement'
         send_invoice: 'Envoyer la facture'
         send_invoice_reminder: 'Envoyer une relance'

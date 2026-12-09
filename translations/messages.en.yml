@@ -421,6 +421,7 @@ assistant:
         create_quote: 'Create a quote'
         create_resource: 'Create a record'
         record_bill_payment: 'Record a payment to the supplier'
+        record_draft_bill_payment: 'Confirm the purchase and record the payment to the supplier'
         record_payment: 'Record a payment'
         send_invoice: 'Send the invoice'
         send_invoice_reminder: 'Send a reminder'

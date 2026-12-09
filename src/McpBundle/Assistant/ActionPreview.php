@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\McpBundle\Assistant;
 
 use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Enum\BillStatus;
 use Augias\CatalogBundle\Entity\Product;
 use Augias\ClientBundle\Entity\Address;
 use Augias\ClientBundle\Entity\Client;
@@ -114,7 +115,28 @@ final readonly class ActionPreview
             $details[] = ['label' => $this->label((string) $key), 'value' => $text];
         }
 
-        return ['title' => $this->translator->trans('assistant.action.' . $tool), 'details' => $details];
+        return ['title' => $this->translator->trans('assistant.action.' . $this->action($tool, $arguments)), 'details' => $details];
+    }
+
+    /**
+     * The title's key: paying a draft purchase confirms it as well, which
+     * the person is told before agreeing to it.
+     *
+     * @param array<string, mixed> $arguments
+     */
+    private function action(string $tool, array $arguments): string
+    {
+        $id = $tool === 'record_bill_payment' ? $this->ulid($arguments['bill_id'] ?? null) : null;
+
+        if ($id instanceof Ulid) {
+            $bill = $this->entityManager->find(Bill::class, $id);
+
+            if ($bill instanceof Bill && BillStatus::Draft === $bill->getStatus()) {
+                return 'record_draft_bill_payment';
+            }
+        }
+
+        return $tool;
     }
 
     /**
