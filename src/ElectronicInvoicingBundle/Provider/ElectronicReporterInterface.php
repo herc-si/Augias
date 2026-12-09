@@ -71,6 +71,18 @@ interface ElectronicReporterInterface
     public function reportForeignPayment(array $config, string $number, DateTimeImmutable $date, ReportedPayment $payment): array;
 
     /**
+     * Files a purchase from a business abroad, the company being the buyer.
+     * No payment follows: the money paid on a purchase is not reported.
+     *
+     * @param array<string, mixed> $config
+     *
+     * @return list<string>
+     *
+     * @throws RuntimeException
+     */
+    public function reportForeignPurchase(array $config, ReportedPurchase $purchase): array;
+
+    /**
      * Marks an invoice sent through the provider as paid, for the amount
      * received — the status the tax administration reads the VAT due on
      * payment from.

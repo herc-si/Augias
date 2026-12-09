@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Reform;
 
+use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Enum\BillStatus;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Company\CompanySelectorInterface;
 use Augias\ElectronicInvoicingBundle\Enum\ReformMilestone;
@@ -94,6 +96,7 @@ final readonly class EReportingReminders
             $sold = match ($sales) {
                 ReportedSales::PrivateIndividuals => $this->sellsToPrivateIndividuals($companyId),
                 ReportedSales::BusinessesAbroad => $this->sellsToBusinessesAbroad($companyId),
+                ReportedSales::PurchasesAbroad => $this->buysFromBusinessesAbroad($companyId),
             };
 
             if ($sold) {
@@ -148,5 +151,25 @@ final readonly class EReportingReminders
             ->getResult();
 
         return array_any($clients, $this->foreignSales->isBusinessAbroad(...));
+    }
+
+    /** A supplier abroad on a purchase entered by hand: the platform declares the others. */
+    private function buysFromBusinessesAbroad(Ulid $companyId): bool
+    {
+        /** @var list<Client> $suppliers */
+        $suppliers = $this->entityManager->getRepository(Client::class)->createQueryBuilder('c')
+            ->innerJoin('c.addresses', 'a')
+            ->andWhere('c.company = :company')
+            ->andWhere('c.isCompany = :business')
+            ->andWhere('a.country NOT IN (:france)')
+            ->andWhere('EXISTS (SELECT b.id FROM ' . Bill::class . ' b WHERE b.supplier = c AND b.status NOT IN (:unsettled) AND b.electronicInvoiceReceipt IS NULL)')
+            ->setParameter('company', $companyId, UlidType::NAME)
+            ->setParameter('business', true)
+            ->setParameter('france', ['', ...ForeignSaleBuilder::FRENCH_VAT_TERRITORY])
+            ->setParameter('unsettled', [BillStatus::Draft, BillStatus::Cancelled])
+            ->getQuery()
+            ->getResult();
+
+        return array_any($suppliers, $this->foreignSales->isBusinessAbroad(...));
     }
 }

@@ -44,4 +44,10 @@ enum ReportKind: string
 
     /** A credit note to a private individual, paid back. */
     case Refund = 'refund';
+
+    /**
+     * A purchase, or a supplier's credit note, from a business established
+     * abroad: the buyer declares it, no electronic invoice reaching it.
+     */
+    case Purchase = 'purchase';
 }

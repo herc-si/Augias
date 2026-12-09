@@ -309,6 +309,7 @@
                             {% for switch in [
                                 {field: 'ereporting_since', sales: 'private', id: 'ereporting-switch', key: 'einvoicing.ereporting.switch'},
                                 {field: 'ereporting_abroad_since', sales: 'abroad', id: 'ereporting-switch-abroad', key: 'einvoicing.ereporting.switch_abroad'},
+                                {field: 'ereporting_purchases_abroad_since', sales: 'purchases_abroad', id: 'ereporting-switch-purchases-abroad', key: 'einvoicing.ereporting.switch_purchases_abroad'},
                             ]|filter(switch => form[switch.field] is defined) %}
                                 {% set reportingSince = ereporting_since(switch.sales) %}
                                 <div class="border rounded p-3 mb-4" id="{{ switch.id }}">

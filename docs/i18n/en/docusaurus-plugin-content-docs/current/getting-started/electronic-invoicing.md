@@ -35,7 +35,7 @@ On impots.gouv.fr (in French):
 - [My clients are both businesses and private individuals](https://www.impots.gouv.fr/professionnel/questions/mes-clients-sont-la-fois-des-entreprises-et-des-particuliers-par-quel)
 
 :::info
-Your sales to businesses abroad will have to be reported too, from 1 September 2027 for a small or micro business: see [Selling to businesses abroad](#selling-to-businesses-abroad). So will your purchases from suppliers abroad, except imports of goods. Augias does not report these purchases yet.
+Your sales to businesses abroad will have to be reported too, from 1 September 2027 for a small or micro business: see [Selling to businesses abroad](#selling-to-businesses-abroad). So will your purchases from suppliers abroad, except imports of goods: see [Buying from businesses abroad](#buying-from-businesses-abroad).
 :::
 
 ## Connecting SUPER PDP
@@ -117,6 +117,16 @@ A business established outside France does not receive an electronic invoice thr
 This switch is separate from the one for private individuals. Here too, only sales made from the day you switch it on are reported, and Augias tells you when the date it becomes required comes near.
 
 Guadeloupe, Martinique and Réunion count as France: a client established there receives an electronic invoice.
+
+## Buying from businesses abroad
+
+A supplier established outside France does not send you an electronic invoice through the platform. You, the buyer, report the purchase.
+
+1. In `Settings`, `Invoices` tab, switch on `Report my purchases from businesses abroad (e-reporting)`.
+2. On the supplier's record, give an address with its country. Inside the European Union, add their EU VAT number.
+3. Enter the purchase with the number and date of the supplier's invoice, then validate it. Augias reports it within the hour.
+
+Services and goods bought inside the European Union are reported. Imports, drafts and payments are not. See [Following e-reporting](../accounting/e-reporting.md).
 
 ## Receiving your suppliers' invoices
 

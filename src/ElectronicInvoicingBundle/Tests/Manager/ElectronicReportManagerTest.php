@@ -27,6 +27,7 @@ use Augias\ElectronicInvoicingBundle\Enum\ElectronicInvoicingProblem;
 use Augias\ElectronicInvoicingBundle\Enum\ReceiptResponse;
 use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoicingAlerts;
 use Augias\ElectronicInvoicingBundle\Manager\ElectronicReportManager;
+use Augias\ElectronicInvoicingBundle\Manager\ForeignPurchaseBuilder;
 use Augias\ElectronicInvoicingBundle\Manager\ForeignSaleBuilder;
 use Augias\ElectronicInvoicingBundle\Manager\ReportDataBuilder;
 use Augias\ElectronicInvoicingBundle\Notification\ElectronicInvoicingProblemNotification;
@@ -241,6 +242,7 @@ final class ElectronicReportManagerTest extends KernelTestCase
             new MockClock(),
             self::getContainer()->get(SalesReporting::class),
             self::getContainer()->get(ForeignSaleBuilder::class),
+            self::getContainer()->get(ForeignPurchaseBuilder::class),
         );
 
         self::assertSame(['reported' => 0, 'failed' => 1], $manager->reportPending($this->company));
