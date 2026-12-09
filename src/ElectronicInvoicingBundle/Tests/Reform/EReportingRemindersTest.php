@@ -47,6 +47,16 @@ final class EReportingRemindersTest extends KernelTestCase
 {
     use EnsureApplicationInstalled;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Off unless the test switches it on: a new company has them on since 09/12/2026.
+        foreach ([SystemConfig::EREPORTING_SINCE_CONFIG_PATH, SystemConfig::EREPORTING_ABROAD_SINCE_CONFIG_PATH, SystemConfig::EREPORTING_PURCHASES_ABROAD_SINCE_CONFIG_PATH] as $path) {
+            self::getContainer()->get(SystemConfig::class)->set($path, null);
+        }
+    }
+
     public function testRemindsThreeMonthsAheadThenAlertsFromTheDate(): void
     {
         $this->french();

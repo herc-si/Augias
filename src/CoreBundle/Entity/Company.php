@@ -123,6 +123,14 @@ class Company implements Stringable, SubscribableInterface
     private ?DateTimeImmutable $closureRemindedAt = null;
 
     /**
+     * PME, ETI or GE, as the State's register of companies gives it: a mid-sized
+     * or large company reports its sales a year before a small one. Null until
+     * the register has been asked, read as a small company.
+     */
+    #[ORM\Column(name: 'size_category', type: Types::STRING, length: 8, nullable: true)]
+    private ?string $sizeCategory = null;
+
+    /**
      * When the closure in force was scheduled. The company has been read-only
      * since, so an archive made after this moment holds everything; one left
      * over from a closure that was called off does not.
@@ -441,6 +449,18 @@ class Company implements Stringable, SubscribableInterface
     public function markClosureReminded(DateTimeImmutable $at): self
     {
         $this->closureRemindedAt = $at;
+
+        return $this;
+    }
+
+    public function getSizeCategory(): ?string
+    {
+        return $this->sizeCategory;
+    }
+
+    public function setSizeCategory(?string $sizeCategory): self
+    {
+        $this->sizeCategory = $sizeCategory;
 
         return $this;
     }

@@ -27,6 +27,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Mockery as M;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Translator;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -189,7 +190,7 @@ final class DefaultDataTest extends TestCase
             $registry,
             [
                 new SystemConfigProvider(),
-                new InvoiceConfigProvider($this->translator()),
+                new InvoiceConfigProvider($this->translator(), new MockClock('2026-12-09 10:00')),
                 new QuoteConfigProvider($this->translator()),
                 new MailerConfigProvider(),
             ],

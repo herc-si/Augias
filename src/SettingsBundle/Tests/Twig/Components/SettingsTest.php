@@ -15,6 +15,7 @@ namespace Augias\SettingsBundle\Tests\Twig\Components;
 
 use Augias\CoreBundle\Test\LiveComponentTest;
 use Augias\SettingsBundle\Entity\Setting;
+use Augias\SettingsBundle\SystemConfig;
 use Augias\SettingsBundle\Twig\Components\Settings;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -29,6 +30,12 @@ final class SettingsTest extends LiveComponentTest
     protected function setUp(): void
     {
         parent::setUp();
+
+        // A new company has e-reporting on from the day it was created: a fixed
+        // day, or the snapshots change every day.
+        foreach ([SystemConfig::EREPORTING_SINCE_CONFIG_PATH, SystemConfig::EREPORTING_ABROAD_SINCE_CONFIG_PATH, SystemConfig::EREPORTING_PURCHASES_ABROAD_SINCE_CONFIG_PATH] as $path) {
+            self::getContainer()->get(SystemConfig::class)->set($path, '2026-12-09');
+        }
 
         $this->settingsComponent = $this->createLiveComponent(
             name: Settings::class,

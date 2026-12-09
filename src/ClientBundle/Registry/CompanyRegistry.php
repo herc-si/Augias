@@ -295,6 +295,7 @@ final readonly class CompanyRegistry
             city: $city,
             active: ($result['etat_administratif'] ?? 'A') === 'A',
             establishmentCity: $placed && $foundIn !== $city ? $foundIn : null,
+            category: self::text($result['categorie_entreprise'] ?? null),
         );
     }
 
@@ -328,6 +329,7 @@ final readonly class CompanyRegistry
                 city: self::text($establishment['libelle_commune'] ?? null),
                 active: ($establishment['etat_administratif'] ?? 'A') === 'A',
                 headOffice: false,
+                category: self::text($result['categorie_entreprise'] ?? null),
             );
         }
 

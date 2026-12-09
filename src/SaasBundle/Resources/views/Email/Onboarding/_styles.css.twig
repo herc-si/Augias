@@ -134,6 +134,33 @@ body { background: #f4f6fa; }
     padding: 14px 20px;
 }
 
+/* Columns of a grid of tiles (inky <columns class="onb-stack">). Foundation's
+   stylesheet is not loaded: without these widths a column, and the table inky
+   puts in it, shrank to its text, and the tiles came out of uneven widths and
+   centred like table headers (Rémi's phone, 09/12/2026). */
+table.row {
+    width: 100%;
+}
+
+th.onb-stack {
+    vertical-align: top;
+    text-align: left;
+    font-weight: normal;
+}
+
+th.large-6.onb-stack { width: 50%; }
+th.large-4.onb-stack { width: 33.333%; }
+th.large-3.onb-stack { width: 25%; }
+
+th.onb-stack table {
+    width: 100%;
+}
+
+th.onb-stack table th {
+    text-align: left;
+    font-weight: normal;
+}
+
 /* Feature tiles */
 .onb-feature {
     background: #f8fafc;
