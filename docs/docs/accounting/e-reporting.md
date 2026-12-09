@@ -1,12 +1,12 @@
 ---
 title: Suivre l'e-reporting
-description: Voir ce qu'Augias déclare de vos ventes aux particuliers et à l'étranger, et ce que votre plateforme en a transmis à l'administration fiscale.
+description: Voir ce qu'Augias déclare de vos ventes aux particuliers et à l'étranger, de vos achats à l'étranger, et ce que votre plateforme en a transmis à l'administration fiscale.
 sidebar_position: 7
 ---
 
 # Suivre l'e-reporting
 
-Une vente à un particulier ou à une entreprise étrangère ne passe pas par la facture électronique : elle est déclarée. Augias transmet chaque vente, avoir, encaissement et remboursement à votre plateforme de facturation électronique. La plateforme les envoie à l'administration fiscale selon le calendrier de votre régime de TVA.
+Une vente à un particulier ou à une entreprise étrangère ne passe pas par la facture électronique : elle est déclarée. Un achat à une entreprise étrangère non plus : c'est vous, l'acheteur, qui le déclarez. Augias transmet chaque vente, achat, avoir, encaissement et remboursement à votre plateforme de facturation électronique. La plateforme les envoie à l'administration fiscale selon le calendrier de votre régime de TVA.
 
 Dans le menu latéral, ouvrez `Comptabilité`, puis `E-reporting`.
 
@@ -19,9 +19,10 @@ L'e-reporting passe par votre plateforme. Tant qu'aucune n'est branchée, la pag
 Dans `Paramètres`, onglet `Factures`, activez ce qui vous concerne, puis enregistrez :
 
 - `Déclarer mes ventes aux particuliers (e-reporting)` ;
-- `Déclarer mes ventes aux entreprises étrangères (e-reporting)`.
+- `Déclarer mes ventes aux entreprises étrangères (e-reporting)` ;
+- `Déclarer mes achats auprès d'entreprises étrangères (e-reporting)`.
 
-Les deux réglages sont indépendants. Seules les ventes faites à partir de ce jour sont déclarées.
+Les trois réglages sont indépendants. Seuls les documents datés à partir de ce jour sont déclarés.
 
 Pour une PME ou une micro-entreprise, la déclaration devient obligatoire le 1er septembre 2027. D'ici là, vous êtes libre de l'activer ou non. Si vous faites de telles ventes sans l'avoir activée, Augias affiche un rappel trois mois avant cette date, puis une alerte une fois la date passée.
 
@@ -42,6 +43,19 @@ Augias déclare :
 Est concerné un client de type `Entreprise`, sans SIREN ni SIRET, dont l'adresse est hors de France. La Guadeloupe, la Martinique et La Réunion comptent comme la France.
 
 Augias déclare une à une chaque facture et chaque avoir. Un encaissement n'est déclaré que pour des services facturés avec de la TVA française : dans les autres cas, il n'y a rien à déclarer.
+
+### Achats auprès d'entreprises étrangères
+
+Est concerné un achat dont le fournisseur est de type `Entreprise`, sans SIREN ni SIRET, avec une adresse hors de France. Augias déclare chaque achat validé et chaque avoir du fournisseur, avec les montants saisis sur l'achat :
+
+- un service, quel que soit le pays du fournisseur ;
+- un bien acheté dans l'Union européenne.
+
+Un bien acheté hors de l'Union européenne est une importation : il n'est pas déclaré. Un brouillon ne l'est pas non plus, ni un achat reçu par la plateforme, qui le connaît déjà. Les paiements des achats ne sont jamais déclarés.
+
+Les lignes de la facture ne sont pas demandées : seuls le total HT et la TVA sont transmis. Sans TVA sur la facture du fournisseur (c'est vous qui l'autoliquidez), l'achat est déclaré comme tel. Si le fournisseur a facturé de la TVA française, Augias en déduit le taux à partir du montant HT et de la TVA saisis.
+
+Les achats déclarés apparaissent dans `Ce qu'Augias a déclaré`, sous `Achat à l'étranger`.
 
 ### Paiements des factures électroniques
 
@@ -69,7 +83,7 @@ Le cadre `Déclarations transmises` liste ce que la plateforme a envoyé à l'ad
 La plateforme envoie une déclaration à la fin de chaque période. Avant la première échéance, le cadre reste vide.
 
 :::warning
-Une déclaration `Rejetée` ou `Illisible` n'a pas été prise en compte par l'administration. Augias vous prévient une fois par une alerte. Voyez avec votre plateforme ce qui a été refusé.
+Une déclaration `Rejetée` ou `Illisible` n'a pas été prise en compte par l'administration. Augias vous prévient une fois par une alerte. Si vous ne voyez pas ce qu'il faut corriger, [demandez de l'aide](../using-augias/asking-for-help.md).
 :::
 
 ## Ce qu'Augias a déclaré
@@ -84,9 +98,21 @@ Un dépôt en échec est retenté toutes les heures, ou tout de suite avec `Sync
 
 Il est obligatoire pour déclarer une vente à une entreprise de l'Union européenne. Ajoutez-le sur la fiche du client : la facture part au passage suivant.
 
+### il manque le numéro de TVA intracommunautaire du fournisseur
+
+Il est obligatoire pour déclarer un achat à une entreprise de l'Union européenne. Ajoutez-le sur la fiche du fournisseur : l'achat part au passage suivant.
+
+### il manque le numéro ou la date de la facture du fournisseur
+
+Renseignez le numéro de la facture du fournisseur et sa date sur l'achat.
+
+### la TVA saisie ne correspond à aucun taux français
+
+Le montant de TVA saisi sur l'achat ne donne aucun taux français à partir du montant HT. Vérifiez les montants de l'achat : en cas d'autoliquidation, la TVA de l'achat est vide.
+
 ### la TVA doit être déclarée en euros
 
-La facture est dans une autre devise et porte de la TVA française, qu'Augias ne sait pas convertir. [Demandez de l'aide](../using-augias/asking-for-help.md). Une facture en devise sans TVA est déclarée normalement.
+La facture ou l'achat est dans une autre devise et porte de la TVA française, qu'Augias ne sait pas convertir. [Demandez de l'aide](../using-augias/asking-for-help.md). Un document en devise sans TVA est déclaré normalement.
 
 ## Voir aussi
 

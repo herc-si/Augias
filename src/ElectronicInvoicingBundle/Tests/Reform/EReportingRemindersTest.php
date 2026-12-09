@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Tests\Reform;
 
+use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Enum\BillStatus;
 use Augias\ClientBundle\Entity\Address;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Company\CompanySelector;
@@ -33,6 +35,7 @@ use Augias\SettingsBundle\SystemConfig;
 use Augias\TaxBundle\Entity\TaxIdentifier;
 use Augias\TaxBundle\Form\Type\TaxIdentifierType;
 use Augias\TaxBundle\Repository\TaxIdentifierRepository;
+use Brick\Math\BigInteger;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -94,6 +97,25 @@ final class EReportingRemindersTest extends KernelTestCase
         self::getContainer()->get(SystemConfig::class)->set(SystemConfig::EREPORTING_SINCE_CONFIG_PATH, '2027-01-01');
 
         self::assertSame(ReportedSales::BusinessesAbroad, $this->reminder('2027-09-01')?->sales);
+    }
+
+    /** A purchase entered by hand from a supplier abroad; a draft is not one yet. */
+    public function testPurchasesAbroadHaveTheirOwnReminder(): void
+    {
+        $this->french();
+        $supplier = ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR', 'isCompany' => true]);
+        $supplier->addAddress(new Address()->setStreet1('Main Street 1')->setCountry('DE')->setCompany($this->company));
+        $bill = new Bill();
+        $bill->setCompany($this->company);
+        $bill->setSupplier($supplier)->setBillNumber('DE-1')->setStatus(BillStatus::Draft)->setTotalAmount(BigInteger::of(1000))->setCurrencyCode('EUR');
+        $this->save($bill);
+
+        self::assertNull($this->reminder('2027-09-01'));
+
+        $bill->setStatus(BillStatus::Pending);
+        $this->save($bill);
+
+        self::assertSame(ReportedSales::PurchasesAbroad, $this->reminder('2027-09-01')?->sales);
     }
 
     public function testACompanyOutsideFranceIsLeftAlone(): void

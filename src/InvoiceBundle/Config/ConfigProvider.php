@@ -65,6 +65,13 @@ final class ConfigProvider implements ProviderInterface
                 EReportingSwitchType::class,
                 ['label' => 'einvoicing.ereporting.switch_abroad.label'],
             ),
+            new Config(
+                SystemConfig::EREPORTING_PURCHASES_ABROAD_SINCE_CONFIG_PATH,
+                null,
+                'einvoicing.ereporting.switch_purchases_abroad.help',
+                EReportingSwitchType::class,
+                ['label' => 'einvoicing.ereporting.switch_purchases_abroad.label'],
+            ),
             new Config('invoice/bcc_address', null, 'invoice.settings.bcc_address.description', EmailType::class),
             new Config('invoice/email_subject', null, 'invoice.settings.email_subject.description', TextType::class),
             new Config('invoice/id_generation/id_prefix', 'FACT-', 'invoice.settings.id_generation.id_prefix.description', TextType::class),

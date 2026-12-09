@@ -81,6 +81,7 @@ final class SystemConfigTest extends KernelTestCase
             'invoice/electronic_invoicing_enabled' => '0',
             'invoice/email_subject' => null,
             'invoice/ereporting_abroad_since' => null,
+            'invoice/ereporting_purchases_abroad_since' => null,
             'invoice/ereporting_since' => null,
             'invoice/id_generation/digits' => '4',
             'invoice/id_generation/first_number' => '1',

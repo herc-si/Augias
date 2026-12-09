@@ -26,12 +26,19 @@ enum ReportedSales: string
 
     case BusinessesAbroad = 'abroad';
 
+    /**
+     * Not a sale: what the company bought from businesses abroad, which it
+     * declares as the buyer. Switched on apart from the sales abroad.
+     */
+    case PurchasesAbroad = 'purchases_abroad';
+
     /** The setting that holds the day it was switched on. */
     public function settingPath(): string
     {
         return match ($this) {
             self::PrivateIndividuals => SystemConfig::EREPORTING_SINCE_CONFIG_PATH,
             self::BusinessesAbroad => SystemConfig::EREPORTING_ABROAD_SINCE_CONFIG_PATH,
+            self::PurchasesAbroad => SystemConfig::EREPORTING_PURCHASES_ABROAD_SINCE_CONFIG_PATH,
         };
     }
 }

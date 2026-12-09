@@ -26,7 +26,7 @@ use Doctrine\ORM\EntityManagerInterface;
 /**
  * The document behind each e-reporting record, to link it: the invoice for
  * a sale or a payment on it, the credit note for a credit or a refund of it,
- * the purchase for a payment sent.
+ * the purchase for a payment sent or for the purchase itself.
  */
 final readonly class ReportedDocuments
 {
@@ -55,8 +55,10 @@ final readonly class ReportedDocuments
 
     public function billFor(ElectronicReport $report): ?Bill
     {
-        return ReportKind::PaymentSent === $report->getKind()
-            ? $this->entityManager->find(BillPayment::class, $report->getSourceId())?->getBill()
-            : null;
+        return match ($report->getKind()) {
+            ReportKind::PaymentSent => $this->entityManager->find(BillPayment::class, $report->getSourceId())?->getBill(),
+            ReportKind::Purchase => $this->entityManager->find(Bill::class, $report->getSourceId()),
+            default => null,
+        };
     }
 }

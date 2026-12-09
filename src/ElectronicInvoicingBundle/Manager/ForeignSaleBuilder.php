@@ -63,12 +63,12 @@ final readonly class ForeignSaleBuilder
     /** Where French VAT applies. */
     public const array FRENCH_VAT_TERRITORY = ['FR', 'GP', 'MQ', 'RE'];
 
-    private const array EUROPEAN_UNION = [
+    public const array EUROPEAN_UNION = [
         'AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'GR', 'HR', 'HU',
         'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK',
     ];
 
-    private const string MONACO = 'MC';
+    public const string MONACO = 'MC';
 
     private const string SCHEME_EUROPEAN_UNION = '0223';
 
@@ -128,7 +128,7 @@ final readonly class ForeignSaleBuilder
             throw new ForeignSaleException('einvoicing.ereporting.abroad.vat_not_in_euros');
         }
 
-        [$buyerId, $scheme, $buyerVatNumber] = $this->buyer($client, $country);
+        [$buyerId, $scheme, $buyerVatNumber] = $this->party($client, $country, 'einvoicing.ereporting.abroad.missing_client_vat_number');
         $credited = $document instanceof CreditNote ? $document->getCreditedInvoice() : null;
         $due = $document instanceof Invoice ? $document->getDue() : null;
 
@@ -194,7 +194,7 @@ final readonly class ForeignSaleBuilder
     }
 
     /** The client's country when it is abroad; null in France, or when no address says. */
-    private function country(Client $client): ?string
+    public function country(Client $client): ?string
     {
         $abroad = null;
 
@@ -213,11 +213,15 @@ final readonly class ForeignSaleBuilder
 
     /**
      * Rule G2.19: a VAT number inside the Union, the country and the first
-     * sixteen characters of the name outside it.
+     * sixteen characters of the name outside it. A client, or a supplier.
+     *
+     * @param string $missingVatNumber why it cannot be reported, said when a business of the Union has no VAT number
      *
      * @return array{0: string, 1: string, 2: ?string} id, scheme, VAT number
+     *
+     * @throws ForeignSaleException
      */
-    private function buyer(Client $client, string $country): array
+    public function party(Client $client, string $country, string $missingVatNumber): array
     {
         $vatNumber = $this->identifier($client->getTaxIdentifiers(), TaxIdentifierType::VAT_NUMBER);
 
@@ -226,7 +230,7 @@ final readonly class ForeignSaleBuilder
         }
 
         if (in_array($country, self::EUROPEAN_UNION, true)) {
-            throw new ForeignSaleException('einvoicing.ereporting.abroad.missing_client_vat_number');
+            throw new ForeignSaleException($missingVatNumber);
         }
 
         return [$country . mb_strtoupper(trim(mb_substr(trim((string) $client->getName()), 0, 16))), self::SCHEME_OUTSIDE_UNION, null];
@@ -390,7 +394,7 @@ final readonly class ForeignSaleBuilder
     /**
      * @param iterable<TaxIdentifier> $identifiers
      */
-    private function identifier(iterable $identifiers, string $label): ?string
+    public function identifier(iterable $identifiers, string $label): ?string
     {
         foreach ($identifiers as $identifier) {
             $value = strtoupper((string) preg_replace('/[\s.\-]+/', '', (string) $identifier->getValue()));

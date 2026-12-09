@@ -35,7 +35,7 @@ Sur impots.gouv.fr :
 - [Mes clients sont à la fois des entreprises et des particuliers](https://www.impots.gouv.fr/professionnel/questions/mes-clients-sont-la-fois-des-entreprises-et-des-particuliers-par-quel)
 
 :::info
-Vos ventes à des entreprises étrangères devront aussi être déclarées, à partir du 1er septembre 2027 pour une PME ou une micro-entreprise : voir [Vendre à des entreprises étrangères](#vendre-à-des-entreprises-étrangères). Vos achats à des fournisseurs étrangers aussi, sauf les importations de biens. Augias ne déclare pas encore ces achats.
+Vos ventes à des entreprises étrangères devront aussi être déclarées, à partir du 1er septembre 2027 pour une PME ou une micro-entreprise : voir [Vendre à des entreprises étrangères](#vendre-à-des-entreprises-étrangères). Vos achats à des fournisseurs étrangers aussi, sauf les importations de biens : voir [Acheter à des entreprises étrangères](#acheter-à-des-entreprises-étrangères).
 :::
 
 ## Connecter SUPER PDP
@@ -117,6 +117,16 @@ Une entreprise établie hors de France ne reçoit pas de facture électronique p
 Ce réglage est indépendant de celui des particuliers. Là aussi, seules les ventes faites à partir du jour de l'activation sont déclarées, et Augias vous prévient à l'approche de la date d'obligation.
 
 La Guadeloupe, la Martinique et La Réunion comptent comme la France : un client qui y est établi reçoit une facture électronique.
+
+## Acheter à des entreprises étrangères
+
+Un fournisseur établi hors de France ne vous envoie pas de facture électronique par la plateforme. C'est vous, l'acheteur, qui déclarez l'achat.
+
+1. Dans `Paramètres`, onglet `Factures`, activez `Déclarer mes achats auprès d'entreprises étrangères (e-reporting)`.
+2. Sur la fiche du fournisseur, indiquez une adresse avec son pays. Dans l'Union européenne, ajoutez son numéro de TVA intracommunautaire.
+3. Saisissez l'achat avec le numéro et la date de la facture du fournisseur, puis validez-le. Augias le déclare dans l'heure.
+
+Sont déclarés les services et les biens achetés dans l'Union européenne. Les importations, les brouillons et les paiements ne le sont pas. Voir [Suivre l'e-reporting](../accounting/e-reporting.md).
 
 ## Recevoir les factures de vos fournisseurs
 

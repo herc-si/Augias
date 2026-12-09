@@ -672,6 +672,48 @@ final readonly class SuperPdpProvider implements ElectronicInvoiceProviderInterf
         });
     }
 
+    public function reportForeignPurchase(array $config, ReportedPurchase $purchase): array
+    {
+        $date = $purchase->date->format('Y-m-d');
+        $present = static fn (mixed $value): bool => null !== $value && [] !== $value;
+
+        $data = array_filter([
+            // The company is the buyer: the invoice came in.
+            'direction' => 'in',
+            'number' => $purchase->number,
+            'issue_date' => $date,
+            'type_code' => $purchase->type,
+            'currency_code' => $purchase->currency,
+            'due_date' => $purchase->dueDate?->format('Y-m-d'),
+            'tax_due_date_type_code' => $purchase->vatOnDebits ? '3' : null,
+            'business_process' => ['id' => $purchase->goodsOnly ? 'B1' : 'S1', 'type_id' => 'urn.cpro.gouv.fr:1p0:ereporting'],
+            'references' => null === $purchase->creditedNumber ? null : [array_filter(['ref_id' => $purchase->creditedNumber, 'issue_date' => $purchase->creditedDate?->format('Y-m-d')], $present)],
+            'seller' => self::foreignParty($purchase->sellerCountry, $purchase->sellerId, $purchase->sellerIdScheme, $purchase->sellerVatNumber),
+            'buyer' => self::foreignParty('FR', $purchase->buyerSiren, '0002', $purchase->buyerVatNumber),
+            'total' => ['tax_exclusive_amount' => $purchase->taxExclusiveAmount, 'tax_amount' => $purchase->taxTotal, 'currency_code' => 'EUR'],
+            'tax_subtotals' => array_map(
+                static fn (array $subtotal): array => [
+                    'taxable_amount' => $subtotal['taxable'],
+                    'tax_amount' => $subtotal['tax'],
+                    'tax_category' => ['code' => $subtotal['category'], 'percent' => $subtotal['rate']],
+                ],
+                $purchase->subtotals,
+            ),
+        ], $present) + ['notes' => []];
+
+        return $this->report($config, function (string $token) use ($data, $purchase, $date): array {
+            // Stored twice if sent twice, as a sale is: an answer lost on the
+            // way must not make a duplicate of the next attempt.
+            foreach ($this->client->listB2bIntInvoices($token)['data'] ?? [] as $stored) {
+                if (is_array($stored) && 'in' === ($stored['direction'] ?? null) && $purchase->number === ($stored['number'] ?? null) && $date === ($stored['issue_date'] ?? null) && $purchase->sellerId === ($stored['seller']['company_id'] ?? null)) {
+                    return ['data' => [$stored]];
+                }
+            }
+
+            return $this->client->createB2bIntInvoice($token, $data);
+        });
+    }
+
     public function reportForeignPayment(array $config, string $number, DateTimeImmutable $date, ReportedPayment $payment): array
     {
         return $this->report($config, fn (string $token): array => $this->client->createB2bIntPayment($token, [

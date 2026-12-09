@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Manager;
 
+use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Entity\BillPayment;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Entity\Company;
@@ -86,6 +87,7 @@ final readonly class ElectronicReportManager
         private ClockInterface $clock,
         private SalesReporting $salesReporting,
         private ForeignSaleBuilder $foreignSales,
+        private ForeignPurchaseBuilder $foreignPurchases,
     ) {
     }
 
@@ -114,6 +116,12 @@ final readonly class ElectronicReportManager
 
         if ($from instanceof DateTimeImmutable) {
             $this->reportSalesAbroad($company, $setting, $reporter, $from, $stats);
+        }
+
+        $from = $this->salesReporting->startsOn(ReportedSales::PurchasesAbroad, $company, $setting);
+
+        if ($from instanceof DateTimeImmutable) {
+            $this->reportPurchasesAbroad($company, $setting, $reporter, $from, $stats);
         }
 
         foreach ($this->paymentsOnSentInvoices($company, $since, $setting->getProvider()) as [$payment, $invoiceReference]) {
@@ -234,6 +242,44 @@ final readonly class ElectronicReportManager
             }
 
             $this->file($company, $setting, ReportKind::Refund, $allocation->getId(), $stats, fn (): array => $reporter->reportForeignPayment($setting->getSettings(), $this->foreignSales->number($creditNote), $this->foreignSales->date($creditNote), $data));
+        }
+    }
+
+    /**
+     * What the company bought from businesses abroad from $from, as the
+     * buyer: purchases and suppliers' credit notes. One that cannot be
+     * declared yet — no supplier VAT number, no rate its VAT comes to — is
+     * told about, and goes out once corrected.
+     *
+     * @param array{reported: int, failed: int} $stats
+     */
+    private function reportPurchasesAbroad(Company $company, ElectronicInvoiceProviderSetting $setting, ElectronicReporterInterface $reporter, DateTimeImmutable $from, array &$stats): void
+    {
+        /** @var list<Bill> $bills */
+        $bills = $this->entityManager->getRepository(Bill::class)->createQueryBuilder('b')
+            ->andWhere('b.company = :company')
+            ->andWhere('b.issueDate >= :since OR (b.issueDate IS NULL AND b.receivedDate >= :since)')
+            ->setParameter('company', $company->getId(), UlidType::NAME)
+            ->setParameter('since', $from->setTime(0, 0), Types::DATE_IMMUTABLE)
+            ->getQuery()
+            ->getResult();
+
+        foreach ($bills as $bill) {
+            if (! $this->foreignPurchases->concerns($bill)) {
+                continue;
+            }
+
+            try {
+                $data = $this->foreignPurchases->purchase($bill);
+                $send = static fn (): array => null === $data ? [] : $reporter->reportForeignPurchase($setting->getSettings(), $data);
+            } catch (ForeignSaleException $e) {
+                $data = $e;
+                $send = static fn (): array => throw $e;
+            }
+
+            if (null !== $data) {
+                $this->file($company, $setting, ReportKind::Purchase, $bill->getId(), $stats, $send);
+            }
         }
     }
 

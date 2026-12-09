@@ -1967,12 +1967,21 @@ einvoicing:
             help: 'Augias passes each invoice and credit note to a business established outside France on to your platform, which reports it to the tax administration. Only sales made from the day you switch this on are reported.'
             optional: 'Optional for a small or micro business until %date%, required from that date.'
             required: 'Required since %date% if you sell to businesses abroad.'
+        switch_purchases_abroad:
+            label: 'Report my purchases from businesses abroad (e-reporting)'
+            help: 'Augias passes each purchase and credit note from a supplier established outside France on to your platform, which reports it to the tax administration: services, and goods bought inside the European Union (imports are not reported). Only purchases dated from the day you switch this on are reported.'
+            optional: 'Optional for a small or micro business until %date%, required from that date.'
+            required: 'Required since %date% if you buy from businesses abroad.'
+        purchases_abroad:
+            missing_number: 'the supplier''s invoice number or date is missing, fill it in on the purchase'
+            missing_supplier_vat_number: 'the supplier''s EU VAT number is missing, fill it in on the supplier''s page'
+            rate_unknown: 'the VAT entered matches no French rate: check the purchase''s VAT amount'
         abroad:
             missing_siren: 'your company''s SIREN is missing, fill it in in the settings'
             missing_client_vat_number: 'the client''s EU VAT number is missing, fill it in on the client''s page'
             vat_not_in_euros: 'VAT has to be reported in euros, and this invoice is in another currency'
         off:
-            title: 'Your sales to private individuals and abroad are not reported'
+            title: 'Your sales to private individuals and abroad, and your purchases from abroad, are not reported'
             text: 'For a small or micro business, the date it becomes required is %date%. You can switch reporting on now.'
             action: 'Switch on'
         reminder:
@@ -1988,6 +1997,12 @@ einvoicing:
                 overdue:
                     title: 'Reporting your sales to businesses abroad has been required since %date%'
                 switch: 'It is not switched on: your sales to businesses abroad are not passed on to the tax administration.'
+            purchases_abroad:
+                soon:
+                    title: 'Reporting your purchases from businesses abroad will be required on %date%'
+                overdue:
+                    title: 'Reporting your purchases from businesses abroad has been required since %date%'
+                switch: 'It is not switched on: your purchases from businesses abroad are not passed on to the tax administration.'
             platform: 'It is switched on, but no electronic invoicing platform is in use: nothing is passed on to the tax administration.'
             activate: 'Switch reporting on'
             connect: 'Connect a platform'
@@ -2041,6 +2056,7 @@ einvoicing:
             refund: Refund
             payment_received: 'Invoice paid (B2B)'
             payment_sent: 'Purchase paid (B2B)'
+            purchase: 'Purchase from abroad'
         column:
             date: Date
             category: Category
