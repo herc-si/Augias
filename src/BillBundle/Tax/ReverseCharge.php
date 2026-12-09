@@ -69,6 +69,17 @@ final readonly class ReverseCharge
             && (SupplyType::Goods !== $bill->getSupplyType() || in_array($country, ForeignSaleBuilder::EUROPEAN_UNION, true));
     }
 
+    /**
+     * Owed by a company in franchise en base too: services, which make the
+     * buyer liable whatever it is (CGI art. 283-2). Not goods bought in the
+     * Union, taxed only past 10 000 € a year of such purchases (art. 256 bis
+     * I-2°), a threshold Augias does not follow.
+     */
+    public function appliesUnderFranchise(Bill $bill): bool
+    {
+        return SupplyType::Goods !== $bill->getSupplyType() && $this->applies($bill);
+    }
+
     /** What it goes under on the return. */
     public function category(Bill $bill): string
     {

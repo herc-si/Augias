@@ -131,9 +131,11 @@ Augias le fait seul dès qu'un achat remplit ces conditions :
 
 Choisissez le taux dans `Taux de la TVA autoliquidée` ; sans choix, Augias prend 20 %. La déclaration de TVA porte alors la TVA due en `TVA due sur achats à des entreprises étrangères (autoliquidée)` ou en `TVA due sur acquisitions intracommunautaires (autoliquidée)` pour des biens, et la même somme en `TVA déductible`. Ces achats ne comptent pas dans votre chiffre d'affaires. Si l'achat est annulé, les deux sont repris.
 
-:::note
-En franchise de TVA, vous devez aussi déclarer la TVA sur les services achetés à l'étranger, sans pouvoir la déduire. Augias ne le fait pas encore : déclarez-la vous-même.
-:::
+### En franchise de TVA
+
+Même sans facturer de TVA, vous devez celle des services achetés à une entreprise établie à l'étranger, et vous ne pouvez pas la déduire. Choisissez la nature `Services` et, au besoin, le `Taux de la TVA autoliquidée`. Pour la période de l'achat, la page `Déclarations` affiche alors une déclaration de TVA qui ne porte que cette TVA due. Elle se dépose sur un formulaire 3310-CA3, pour le mois de l'achat.
+
+Les biens achetés dans l'Union européenne ne sont pas concernés tant que ces achats restent sous 10 000 € par an. Augias ne suit pas ce seuil : au-delà, déclarez-les vous-même.
 
 ## Dépannage
 

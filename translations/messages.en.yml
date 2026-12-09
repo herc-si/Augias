@@ -644,6 +644,7 @@ bill:
         total_amount:
             label: 'Total Amount'
         reverse_charge_rate:
+            help_franchise: 'Only for a service bought from a business established abroad: even under the franchise you owe its VAT, without deducting it. Augias puts it on a VAT return.'
             help: 'Only for a purchase from a business established abroad that charges no VAT: you account for it yourself (reverse charge), due and deductible on the same return.'
             label: 'Reverse-charge VAT rate'
             placeholder: '20% (standard rate)'
@@ -651,6 +652,7 @@ bill:
             help: 'Tick if the bill says "Option pour le paiement de la taxe d''après les débits": the VAT on services is then deductible on the bill''s date, not on payment.'
             label: 'The supplier opted for VAT on debits'
         supply_type:
+            help_franchise: 'A service bought from a business established abroad makes you liable for its VAT, even under the franchise.'
             help: 'Goods: their VAT is deductible on the bill''s date. Services: on payment, unless the supplier opted for debits.'
             label: 'Purchase of'
         tax_amount:

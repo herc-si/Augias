@@ -131,9 +131,11 @@ Augias does it on its own as soon as a purchase meets these conditions:
 
 Pick the rate in `Reverse-charge VAT rate`; without a choice, Augias uses 20%. The VAT return then shows the VAT due under `VAT due on purchases from businesses abroad (reverse charge)`, or `VAT due on goods bought in the EU (reverse charge)` for goods, and the same amount under `VAT paid to suppliers`. These purchases are not part of your turnover. If the purchase is cancelled, both are taken back.
 
-:::note
-Under the VAT franchise, you also owe the VAT on services bought abroad, without deducting it. Augias does not do that yet: declare it yourself.
-:::
+### Under the VAT franchise
+
+Even without charging VAT, you owe the VAT on services bought from a business established abroad, and you cannot deduct it. Pick `Services` as the supply and, if needed, the `Reverse-charge VAT rate`. For the purchase's period, the `Declarations` page then shows a VAT return that carries only this VAT due. It is filed on a 3310-CA3 form, for the month of the purchase.
+
+Goods bought in the European Union are not concerned while such purchases stay under €10,000 a year. Augias does not track this threshold: above it, declare them yourself.
 
 ## Troubleshooting
 

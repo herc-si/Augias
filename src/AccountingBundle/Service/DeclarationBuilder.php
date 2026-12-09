@@ -116,7 +116,10 @@ final readonly class DeclarationBuilder
             $kinds[] = DeclarationKind::SocialContributions;
         }
 
-        if (! $profile->vatExempt && $period->getType() === $profile->vatPeriodicity()) {
+        if ($period->getType() === $profile->vatPeriodicity()
+            && (! $profile->vatExempt || $this->vatCalculator->owesUnderFranchise($period))) {
+            // In franchise en base, only for a period where services were
+            // bought from abroad: the VAT on them is owed all the same.
             $kinds[] = DeclarationKind::Vat;
         }
 

@@ -96,16 +96,18 @@
                             <div class="form-field">
                                 {{ form_row(form.taxAmount) }}
                             </div>
-                            <div class="form-field">
-                                {{ form_row(form.supplyType) }}
-                            </div>
+                        {% endif %}
+                        <div class="form-field">
+                            {{ form_row(form.supplyType) }}
+                        </div>
+                        {% if form.supplierVatOnDebits is defined %}
                             <div class="form-field form-field-wide">
                                 {{ form_row(form.supplierVatOnDebits) }}
                             </div>
-                            <div class="form-field">
-                                {{ form_row(form.reverseChargeRate) }}
-                            </div>
                         {% endif %}
+                        <div class="form-field">
+                            {{ form_row(form.reverseChargeRate) }}
+                        </div>
                         <div class="form-field form-field-wide">
                             {{ form_row(form.notes) }}
                         </div>
