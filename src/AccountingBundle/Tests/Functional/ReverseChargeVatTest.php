@@ -187,6 +187,29 @@ final class ReverseChargeVatTest extends KernelTestCase
         self::assertNotContains(DeclarationKind::Vat, $builder->kindsOwed($profile, $manager->periodFor($company, PeriodType::Quarter, new DateTimeImmutable('2026-06-20'))));
     }
 
+    /**
+     * A service from a business abroad that charged VAT, as Anthropic charges
+     * French VAT to a company without a VAT number: already paid, nothing owed
+     * and no return (Rémi, 09/12/2026).
+     */
+    public function testUnderTheFranchiseNotWhenTheSupplierChargedVat(): void
+    {
+        $config = self::getContainer()->get(SystemConfig::class);
+        $config->set(AccountingSettings::REGIME, MicroEntrepriseRegime::CODE);
+        $config->set(AccountingSettings::PRIMARY_ACTIVITY, ActivityNature::ServicesBnc->value);
+        $config->set(AccountingSettings::VAT_EXEMPT, '1');
+        $config->set(SystemConfig::VAT_EXEMPT_CONFIG_PATH, '1');
+
+        $this->bill($this->supplier('US'), SupplyType::Services, 20_000);
+
+        $builder = self::getContainer()->get(DeclarationBuilder::class);
+        $profile = self::getContainer()->get(AccountingProfileProvider::class)->forCompany($this->entityManager->find(Company::class, $this->company->getId()));
+        $manager = self::getContainer()->get(AccountingPeriodManager::class);
+        $company = $this->entityManager->find(Company::class, $this->company->getId());
+
+        self::assertNotContains(DeclarationKind::Vat, $builder->kindsOwed($profile, $manager->periodFor($company, PeriodType::Quarter, new DateTimeImmutable('2026-03-20'))));
+    }
+
     private function supplier(string $country): Client
     {
         $supplier = ClientFactory::createOne(['name' => 'Supplier ' . $country, 'currencyCode' => 'EUR', 'isCompany' => true]);

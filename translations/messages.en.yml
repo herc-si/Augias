@@ -658,6 +658,7 @@ bill:
             label: 'Purchase of'
         tax_amount:
             help: 'The VAT the supplier charged, as printed on their bill. Leave empty if there is none.'
+            help_franchise: "The VAT the supplier charged, as it appears on their invoice. You do not reclaim it, but it matters: a service bought abroad without VAT has you declare it, a purchase that already bears some does not. Leave empty if there is none."
             label: 'VAT'
     grid:
         balance: "Balance"

@@ -658,6 +658,7 @@ bill:
             label: 'Achat de'
         tax_amount:
             help: "La TVA facturée par le fournisseur, telle qu'elle figure sur sa facture. Laissez vide s'il n'y en a pas."
+            help_franchise: "La TVA facturée par le fournisseur, telle qu'elle figure sur sa facture. Vous ne la récupérez pas, mais elle compte : un service acheté à l'étranger sans TVA vous la fait déclarer, pas un achat qui en porte déjà. Laissez vide s'il n'y en a pas."
             label: 'TVA'
     grid:
         balance: "Solde"

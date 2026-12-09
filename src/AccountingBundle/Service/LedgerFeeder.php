@@ -1071,7 +1071,9 @@ final class LedgerFeeder
         // The supplier's tax, in the share of the bill this payment settles.
         // No breakdown by rate: deductible VAT is declared as one figure, and
         // a supplier's bill is recorded as one too.
-        $billTax = $bill->getTaxAmount();
+        // None in franchise en base: the VAT is kept on the bill, but it is
+        // part of what the purchase cost, with nothing deducted.
+        $billTax = $profile->vatExempt ? null : $bill->getTaxAmount();
 
         if ($billTax instanceof BigNumber) {
             $tax = $this->shareOf($billTax, $payment->getAmount(), $bill->getTotalAmount());

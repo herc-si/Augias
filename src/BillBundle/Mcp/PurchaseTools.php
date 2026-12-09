@@ -88,7 +88,7 @@ final readonly class PurchaseTools
      * @param int|string  $total_amount           Total including tax, in the minor unit (e.g. cents)
      * @param string|null $supplier_id            Supplier ULID (a client record marked as supplier)
      * @param string|null $supplier_name          Name of the supplier, when supplier_id is not given: the one of that name, or a new one
-     * @param int|string|null $tax_amount         VAT included in the total, in the minor unit; refused for a company in VAT franchise
+     * @param int|string|null $tax_amount         VAT the supplier charged, included in the total, in the minor unit; give it in VAT franchise too (not deducted, but a purchase from abroad without it owes VAT)
      * @param string|null $bill_number            The supplier's invoice number
      * @param string|null $issue_date             ISO-8601 date of the supplier's invoice
      * @param string|null $due_date               ISO-8601 due date
@@ -247,13 +247,12 @@ final readonly class PurchaseTools
         $bill->setNotes($notes);
         $bill->setCategory($this->category($category_id));
 
-        if ($this->systemConfig->isVatExempt()) {
-            if ($tax_amount !== null && ! $this->amount($tax_amount, 'tax_amount')?->isZero()) {
-                throw new ToolCallException('The company is in VAT franchise (franchise en base): it deducts no VAT, so a purchase takes no tax_amount.');
-            }
-        } else {
-            $bill->setTaxAmount($this->amount($tax_amount, 'tax_amount'));
-            $bill->setSupplyType(SupplyType::tryFrom($supply_type) ?? throw new ToolCallException('supply_type must be "services" or "goods".'));
+        // In franchise en base too: nothing is deducted, but a purchase from
+        // abroad that bears no VAT owes it (CGI art. 283-2).
+        $bill->setTaxAmount($this->amount($tax_amount, 'tax_amount'));
+        $bill->setSupplyType(SupplyType::tryFrom($supply_type) ?? throw new ToolCallException('supply_type must be "services" or "goods".'));
+
+        if (! $this->systemConfig->isVatExempt()) {
             $bill->setSupplierVatOnDebits($supplier_vat_on_debits);
         }
 
