@@ -7,7 +7,7 @@
 # with this source code in the file LICENSE.
 #}
 
-{#- A document to a private individual or a business abroad: not sent, reported. Nothing for anything else. -#}
+{#- A document to a private individual or a business abroad, or a purchase from one: not sent, reported. Nothing for anything else. -#}
 {%- set state = ereporting_state(document) -%}
 {%- if state is not null -%}
     <div class="doc-sidebar-card" id="ereporting-card">
@@ -21,17 +21,17 @@
             {% if state.report is not null and state.report.success %}
                 <p class="small mb-2">
                     <span class="badge bg-green-lt">{{ 'einvoicing.ereporting.filed.done'|trans }}</span>
-                    {{ 'einvoicing.ereporting.invoice.done'|trans({'%date%': state.report.updated|format_datetime('medium', 'short')}) }}
+                    {{ (state.texts ~ 'done')|trans({'%date%': state.report.updated|format_datetime('medium', 'short')}) }}
                 </p>
             {% elseif not state.waiting %}
-                <p class="text-muted small mb-2">{{ ('einvoicing.ereporting.invoice.' ~ (state.switchedOn ? 'before' : 'off.' ~ state.sales.value))|trans }}</p>
+                <p class="text-muted small mb-2">{{ (state.texts ~ (state.switchedOn ? 'before' : 'off.' ~ state.sales.value))|trans }}</p>
             {% elseif state.report is null %}
-                <p class="text-muted small mb-2">{{ 'einvoicing.ereporting.invoice.pending'|trans }}</p>
+                <p class="text-muted small mb-2">{{ (state.texts ~ 'pending')|trans }}</p>
             {% else %}
-                <p class="text-danger small mb-2">{{ 'einvoicing.ereporting.invoice.failed'|trans({'%message%': state.report.message|trans}) }}</p>
+                <p class="text-danger small mb-2">{{ (state.texts ~ 'failed')|trans({'%message%': state.report.message|trans}) }}</p>
             {% endif %}
             {% if route_allowed('_einvoicing_ereporting') %}
-                <a href="{{ path('_einvoicing_ereporting') }}" class="small">{{ 'einvoicing.ereporting.invoice.view'|trans }}</a>
+                <a href="{{ path('_einvoicing_ereporting') }}" class="small">{{ (state.texts ~ 'view')|trans }}</a>
             {% endif %}
         </div>
     </div>

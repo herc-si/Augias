@@ -242,6 +242,12 @@
                 </div>
             </div>
 
+            {# A purchase from a business abroad: reported by the company as buyer. #}
+            {%- set ereporting -%}{{ include('@AugiasElectronicInvoicing/_ereporting_card.html.twig', {document: bill}) }}{%- endset -%}
+            {%- if ereporting|trim is not empty %}
+                <div class="mt-3">{{ ereporting }}</div>
+            {% endif %}
+
             {% if bill.creditNote %}
             {# A credit note: what it was used for. #}
             <div class="doc-sidebar-card mt-3">

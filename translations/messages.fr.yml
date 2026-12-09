@@ -2080,6 +2080,14 @@ einvoicing:
             since: Depuis
             what: Déclaration
             document: Document
+        purchase:
+            before: "Non déclaré : cet achat est antérieur au début de vos déclarations."
+            done: 'Déclaré le %date%'
+            failed: "Le dépôt a échoué : %message%. Augias réessaie toutes les heures."
+            off:
+                purchases_abroad: "Non déclaré : la déclaration de vos achats aux entreprises étrangères n'est pas activée."
+            pending: "Sera déclaré lors du prochain passage, dans l'heure."
+            view: 'Voir le suivi'
         invoice:
             off:
                 private: "Non déclarée : la déclaration de vos ventes aux particuliers n'est pas activée."
