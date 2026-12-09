@@ -5,7 +5,7 @@ declare(strict_types=1);
 /*
  * This file is part of Augias project.
  *
- * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -41,20 +41,7 @@ final readonly class BigNumberTypeConverter implements TypeConverterInterface
     ) {
     }
 
-    /**
-     * Deprecated in API Platform 4.2, and dead on this stack: the interface types this
-     * parameter as `Symfony\Component\PropertyInfo\Type`, which Symfony 8 removed in
-     * favour of TypeInfo. The parameter is therefore declared `mixed` — naming a class
-     * that does not exist would be a lie — and the call is passed straight through.
-     *
-     * @param mixed $type a `Symfony\Component\PropertyInfo\Type` on Symfony 7 and below
-     */
     #[Override]
-    public function convertType(mixed $type, bool $input, Operation $rootOperation, string $resourceClass, string $rootResource, ?string $property, int $depth): GraphQLType | string | null
-    {
-        return $this->decorated->convertType($type, $input, $rootOperation, $resourceClass, $rootResource, $property, $depth);
-    }
-
     public function convertPhpType(Type $type, bool $input, Operation $rootOperation, string $resourceClass, string $rootResource, ?string $property, int $depth): GraphQLType | string | null
     {
         if ($type->isIdentifiedBy(TypeIdentifier::OBJECT) && $type->isIdentifiedBy(BigNumber::class)) {
