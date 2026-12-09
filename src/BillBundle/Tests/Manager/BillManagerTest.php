@@ -22,7 +22,6 @@ use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Enum\SupplyType;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceReceipt;
-use Augias\SettingsBundle\SystemConfig;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -62,7 +61,7 @@ final class BillManagerTest extends TestCase
         $entityManager->shouldReceive('persist')->twice();
         $entityManager->shouldReceive('flush')->once();
 
-        $manager = new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository), $this->systemConfig());
+        $manager = new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository));
 
         $bill = $manager->createFromReceipt($receipt);
 
@@ -101,7 +100,7 @@ final class BillManagerTest extends TestCase
         $entityManager->shouldReceive('persist');
         $entityManager->shouldReceive('flush');
 
-        $bill = new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository), $this->systemConfig())->createFromReceipt($receipt);
+        $bill = new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository))->createFromReceipt($receipt);
 
         self::assertEquals(new DateTimeImmutable('2026-11-03'), $bill->getReceivedDate());
     }
@@ -113,7 +112,7 @@ final class BillManagerTest extends TestCase
      */
     public function testCreateFromReceiptCarriesTheVatDetails(): void
     {
-        $bill = $this->billFrom($this->receiptWithVat(), vatExempt: false);
+        $bill = $this->billFrom($this->receiptWithVat());
 
         self::assertSame('10000', (string) $bill->getTaxAmount());
         self::assertSame(SupplyType::Goods, $bill->getSupplyType());
@@ -122,19 +121,19 @@ final class BillManagerTest extends TestCase
     }
 
     /**
-     * A company in franchise deducts nothing, and is not asked for the VAT on
-     * the form either.
+     * Kept in franchise too, though nothing is deducted: a purchase from
+     * abroad that bears VAT owes none (Rémi's Anthropic invoices, 09/12/2026).
      */
-    public function testCreateFromReceiptLeavesTheVatOutForACompanyInFranchise(): void
+    public function testCreateFromReceiptKeepsTheVatForACompanyInFranchiseToo(): void
     {
-        $bill = $this->billFrom($this->receiptWithVat(), vatExempt: true);
+        $bill = $this->billFrom($this->receiptWithVat());
 
-        self::assertNull($bill->getTaxAmount());
+        self::assertSame('10000', (string) $bill->getTaxAmount());
     }
 
     public function testAMixedInvoiceIsTakenAsServices(): void
     {
-        $bill = $this->billFrom($this->receiptWithVat()->setSupplyType(null)->setSupplierVatOnDebits(false), vatExempt: false);
+        $bill = $this->billFrom($this->receiptWithVat()->setSupplyType(null)->setSupplierVatOnDebits(false));
 
         self::assertSame(SupplyType::Services, $bill->getSupplyType());
         self::assertFalse($bill->isTaxDeductibleOnIssue());
@@ -162,7 +161,7 @@ final class BillManagerTest extends TestCase
         $entityManager->shouldReceive('persist')->once();
         $entityManager->shouldReceive('flush')->once();
 
-        $manager = new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository), $this->systemConfig());
+        $manager = new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository));
 
         $bill = $manager->createFromReceipt($receipt);
 
@@ -191,7 +190,7 @@ final class BillManagerTest extends TestCase
         $entityManager->shouldReceive('persist')->once();
         $entityManager->shouldReceive('flush')->once();
 
-        $manager = new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository), $this->systemConfig());
+        $manager = new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository));
 
         $bill = $manager->createFromReceipt($receipt);
 
@@ -215,7 +214,7 @@ final class BillManagerTest extends TestCase
         $entityManager->shouldReceive('persist')->twice();
         $entityManager->shouldReceive('flush')->once();
 
-        $manager = new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository), $this->systemConfig());
+        $manager = new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository));
 
         $bill = $manager->createFromReceipt($receipt);
 
@@ -238,7 +237,7 @@ final class BillManagerTest extends TestCase
         $entityManager->shouldReceive('persist')->twice();
         $entityManager->shouldReceive('flush')->once();
 
-        $manager = new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository), $this->systemConfig());
+        $manager = new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository));
 
         $bill = $manager->createFromReceipt($receipt);
 
@@ -261,7 +260,7 @@ final class BillManagerTest extends TestCase
             ->setSupplierVatOnDebits(true);
     }
 
-    private function billFrom(ElectronicInvoiceReceipt $receipt, bool $vatExempt): Bill
+    private function billFrom(ElectronicInvoiceReceipt $receipt): Bill
     {
         $clientRepository = M::mock(ClientRepository::class);
         $clientRepository->shouldReceive('findOneByTaxIdentifierValue')->andReturnNull();
@@ -271,14 +270,7 @@ final class BillManagerTest extends TestCase
         $entityManager->shouldReceive('persist');
         $entityManager->shouldReceive('flush');
 
-        return new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository), $this->systemConfig($vatExempt))->createFromReceipt($receipt);
+        return new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository))->createFromReceipt($receipt);
     }
 
-    private function systemConfig(bool $vatExempt = false): SystemConfig
-    {
-        $config = M::mock(SystemConfig::class);
-        $config->shouldReceive('isVatExempt')->andReturn($vatExempt);
-
-        return $config;
-    }
 }

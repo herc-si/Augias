@@ -20,7 +20,6 @@ use Augias\BillBundle\Import\SupplierDetails;
 use Augias\BillBundle\Repository\BillRepository;
 use Augias\CoreBundle\Enum\SupplyType;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceReceipt;
-use Augias\SettingsBundle\SystemConfig;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -38,7 +37,6 @@ final readonly class BillManager
     public function __construct(
         private EntityManagerInterface $entityManager,
         private SupplierResolver $suppliers,
-        private SystemConfig $systemConfig,
         private ?BillRepository $bills = null,
         private ?BillCreditManager $credits = null,
         private ?SupplierDetails $supplierDetails = null,
@@ -87,11 +85,10 @@ final readonly class BillManager
             $bill->setReceivedDate(new DateTimeImmutable($fetched->format('Y-m-d')));
         }
 
-        // Only for a company that deducts VAT at all — one in franchise en
-        // base has no use for it, and is not asked for it on the form either.
-        if (! $this->systemConfig->isVatExempt($receipt->getCompany())) {
-            $bill->setTaxAmount($receipt->getTaxAmount());
-        }
+        // Kept in franchise en base too, though nothing is deducted: whether
+        // the supplier charged VAT is what tells a purchase from abroad that
+        // owes it (CGI art. 283-2) from one that already bears it.
+        $bill->setTaxAmount($receipt->getTaxAmount());
 
         $this->entityManager->persist($bill);
         $this->entityManager->flush();

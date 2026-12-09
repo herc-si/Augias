@@ -166,21 +166,19 @@ final class BillType extends AbstractType
             ]);
         }
 
-        // Only for a company that is in the scope of VAT. One in franchise en
-        // base deducts nothing, and would be asked for a figure it can do
-        // nothing with. Read from the shared setting rather than from the
-        // accounting profile: bills are kept whether or not the accounting
-        // module is configured.
+        // Asked in franchise en base too, though nothing is deducted: a
+        // purchase from abroad that bears no VAT owes it (CGI art. 283-2),
+        // one that bears some does not. Read from the shared setting rather
+        // than from the accounting profile: bills are kept whether or not
+        // the accounting module is configured.
         $vatExempt = $this->systemConfig->isVatExempt();
 
-        if (! $vatExempt) {
-            $builder->add('taxAmount', MoneyType::class, [
-                'label' => 'bill.form.tax_amount.label',
-                'help' => 'bill.form.tax_amount.help',
-                'currency' => $options['currency'],
-                'required' => false,
-            ]);
-        }
+        $builder->add('taxAmount', MoneyType::class, [
+            'label' => 'bill.form.tax_amount.label',
+            'help' => $vatExempt ? 'bill.form.tax_amount.help_franchise' : 'bill.form.tax_amount.help',
+            'currency' => $options['currency'],
+            'required' => false,
+        ]);
 
         // The two facts that decide when that VAT is deductible, asked
         // where the VAT is. In franchise en base, what was bought still

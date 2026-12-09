@@ -22,7 +22,6 @@ use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Storage\DocumentStorage;
 use Augias\MoneyBundle\Currency\CurrencyScale;
 use Augias\MoneyBundle\Currency\SupportedCurrencies;
-use Augias\SettingsBundle\SystemConfig;
 use Brick\Math\BigDecimal;
 use Brick\Math\BigInteger;
 use Brick\Math\RoundingMode;
@@ -53,7 +52,6 @@ final readonly class BillImporter
         private SupplierResolver $suppliers,
         private SupplierDetails $supplierDetails,
         private EntityManagerInterface $entityManager,
-        private SystemConfig $systemConfig,
         private SupportedCurrencies $currencies,
         private DocumentStorage $storage,
         private BillRepository $bills,
@@ -122,7 +120,10 @@ final readonly class BillImporter
             $bill->setCreditedBill($credited instanceof Bill ? $credited : null);
         }
 
-        if (null !== $invoice->tax && ! $this->systemConfig->isVatExempt($company)) {
+        // Kept in franchise en base too, though nothing is deducted: whether
+        // the supplier charged VAT is what tells a purchase from abroad that
+        // owes it (CGI art. 283-2) from one that already bears it.
+        if (null !== $invoice->tax) {
             $bill->setTaxAmount($this->minor($invoice->tax, $currency));
         }
 
