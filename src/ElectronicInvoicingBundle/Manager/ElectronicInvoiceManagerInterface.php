@@ -29,14 +29,21 @@ interface ElectronicInvoiceManagerInterface
 
     /**
      * Returns the submission the platform already accepted, without sending
-     * again, when there is one: a document is deposited once.
+     * again, when there is one: a document is deposited once. One the
+     * platform rejected since does not count: the document is sent again.
      *
      * @throws LogicException if no active provider is configured, or it is unknown
      */
     public function send(Invoice | CreditNote $invoice): ElectronicInvoiceSubmission;
 
     /**
-     * Whether the platform has already accepted this document.
+     * Whether the platform has this document, and did not reject it since.
      */
     public function wasAccepted(Invoice | CreditNote $document): bool;
+
+    /**
+     * Whether the client refused it (fr:210): it stays issued, and only a
+     * credit note cancels it.
+     */
+    public function wasRefused(Invoice | CreditNote $document): bool;
 }

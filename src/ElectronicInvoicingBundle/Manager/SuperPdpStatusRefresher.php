@@ -268,6 +268,8 @@ final readonly class SuperPdpStatusRefresher
                     ...$this->documentContext($submission),
                     'submission' => $submission,
                     'statusCode' => $statusCode,
+                    // Refused by the client rather than rejected: said apart.
+                    'refused' => SuperPdpProvider::REFUSED_STATUS_CODE === $statusCode,
                 ])
             );
         } catch (Throwable $e) {

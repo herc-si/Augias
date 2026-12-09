@@ -12,5 +12,13 @@
 {% block title %}{{ ux_icon('tabler:building-broadcast-tower', {width: 24, height: 24, class: 'me-2'}) }}{{ 'einvoicing.marketplace.title'|trans }}{% endblock %}
 
 {% block content %}
+    {% if einvoicing_sending_off() %}
+        <div class="alert alert-warning" role="status" id="einvoicing-sending-off">
+            {{ 'settings.page.einvoicing.status.off_connected'|trans }}
+            {% if route_allowed('_settings') %}
+                <a href="{{ path('_settings', {section: 'invoice'}) }}" class="alert-link">{{ 'einvoicing.sending_off.turn_on'|trans }}</a>
+            {% endif %}
+        </div>
+    {% endif %}
     <twig:ElectronicInvoiceMarketplace />
 {% endblock %}

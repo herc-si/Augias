@@ -44,7 +44,7 @@
                 {% set status = statuses[submission.id] %}
                 {% set sentDocument = submission.document %}
                 <a href="{{ submission.creditNote ? path('_credit_notes_view', {id: sentDocument.id}) : path('_invoices_view', {id: sentDocument.id}) }}"
-                   class="attention-item{{ status.value == 'rejected' ? ' attention-item--danger' }}">
+                   class="attention-item{{ status.value in ['rejected', 'refused'] ? ' attention-item--danger' }}">
                     <span class="attention-item-main">
                         {#
                          # An invoice only gets its number when it is issued, and

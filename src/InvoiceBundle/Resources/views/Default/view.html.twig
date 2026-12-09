@@ -111,7 +111,8 @@
                                 {% if route_allowed('_einvoicing_send') %}
                                 <a class="dropdown-item" href="{{ path('_einvoicing_send', {'id' : invoice.id}) }}">
                                     {{ ux_icon('tabler:building-broadcast-tower', {width: 16, height: 16}) }}
-                                    {{ "invoice.view.toolbar.send_electronic"|trans }}
+                                    {# Sent before, and the platform no longer has it: rejected. #}
+                                    {{ (electronicPending|default(false) and invoice.electronicInvoiceSubmissions is not empty ? "invoice.view.toolbar.resend_electronic" : "invoice.view.toolbar.send_electronic")|trans }}
                                 </a>
                                 {% endif %}
                             </li>
@@ -720,6 +721,16 @@
                     </div>
                 </div>
             {% endif %}
+
+            {#- To a business, while the platform is connected but sending is off: nothing fails, so say it. -#}
+            {%- if invoice.client and invoice.client.company and einvoicing_sending_off() %}
+                <div class="alert alert-warning" role="status" id="einvoicing-sending-off">
+                    {{ 'einvoicing.sending_off.invoice'|trans }}
+                    {% if route_allowed('_settings') %}
+                        <a href="{{ path('_settings', {section: 'invoice'}) }}" class="alert-link">{{ 'einvoicing.sending_off.turn_on'|trans }}</a>
+                    {% endif %}
+                </div>
+            {%- endif %}
 
             {# Electronic Invoice Submissions Card (if any) #}
             {{ include('@AugiasElectronicInvoicing/_submissions_card.html.twig', {submissions: invoice.electronicInvoiceSubmissions}) }}

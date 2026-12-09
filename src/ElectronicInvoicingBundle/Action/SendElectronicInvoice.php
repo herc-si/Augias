@@ -50,6 +50,17 @@ final class SendElectronicInvoice
 
     private function sendAndReturnTo(Invoice | CreditNote $invoice, string $route): RedirectResponse
     {
+        // Refused by the client: still issued, and a second deposit would be
+        // a second invoice. Only a credit note undoes it.
+        if ($this->manager->wasRefused($invoice)) {
+            return new class($route) extends RedirectResponse implements FlashResponse {
+                public function getFlash(): Generator
+                {
+                    yield FlashResponse::FLASH_WARNING => 'einvoicing.send.refused_by_client';
+                }
+            };
+        }
+
         // Already on the platform: nothing is deposited a second time, and
         // the flash says so rather than "sent successfully".
         if ($this->manager->wasAccepted($invoice)) {

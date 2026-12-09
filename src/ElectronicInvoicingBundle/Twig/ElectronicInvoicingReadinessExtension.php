@@ -68,4 +68,15 @@ final readonly class ElectronicInvoicingReadinessExtension
             'ready' => $siret && false !== $vat && $platform,
         ];
     }
+
+    /**
+     * A platform is connected, but the switch is off: suppliers' invoices
+     * still come in, while the company's own invoices do not go out — easy
+     * to miss, since nothing fails.
+     */
+    #[AsTwigFunction('einvoicing_sending_off')]
+    public function sendingOff(): bool
+    {
+        return $this->systemConfig->get(SystemConfig::ELECTRONIC_INVOICING_CONFIG_PATH) !== '1' && $this->registry->hasActiveProvider();
+    }
 }

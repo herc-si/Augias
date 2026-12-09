@@ -92,6 +92,42 @@ final class ElectronicInvoicingReadinessExtensionTest extends WebTestCase
     }
 
     /**
+     * Connected, switch off: suppliers' invoices come in, the company's own
+     * do not go out, and nothing fails to say so (09/12/2026).
+     */
+    public function testSendingIsOffOnlyWhenAPlatformIsConnectedAndTheSwitchIsOff(): void
+    {
+        $extension = self::getContainer()->get(ElectronicInvoicingReadinessExtension::class);
+        self::assertFalse($extension->sendingOff());
+
+        $this->platform();
+        self::assertTrue($extension->sendingOff());
+
+        self::getContainer()->get(SystemConfig::class)->set(SystemConfig::ELECTRONIC_INVOICING_CONFIG_PATH, '1');
+        self::assertFalse($extension->sendingOff());
+    }
+
+    public function testTheInvoiceTabSaysSendingIsOffWhileThePlatformIsConnected(): void
+    {
+        $this->platform();
+
+        $user = UserFactory::createOne(['companies' => [$this->company]]);
+        $this->em->clear();
+        $user = $this->em->find(User::class, $user->getId());
+        self::assertInstanceOf(User::class, $user);
+
+        $this->browser()
+            ->actingAs($user)
+            ->visit('/electronic-invoicing/providers')
+            ->assertSuccessful()
+            ->assertSeeElement('#einvoicing-sending-off')
+            ->visit('/settings?section=invoice')
+            ->assertSuccessful()
+            ->assertSeeElement('.einvoicing-panel.einvoicing-panel-warning')
+            ->assertSee('the platform is connected');
+    }
+
+    /**
      * @return array{siret: bool, vat: bool|null, platform: bool, ready: bool}
      */
     private function readiness(): array

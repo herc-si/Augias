@@ -79,6 +79,46 @@ final class ElectronicInvoicingFlowTest extends KernelTestCase
         self::assertSame([FlashResponse::FLASH_INFO => 'einvoicing.send.already_deposited'], iterator_to_array($response->getFlash()));
     }
 
+    /**
+     * Rejected by the platform after it took it (fr:213): the invoice was
+     * never issued, and goes out again once corrected (09/12/2026).
+     */
+    public function testAnInvoiceThePlatformRejectedIsDepositedAgain(): void
+    {
+        $invoice = $this->createInvoiceForClientWithSiret();
+        $this->configureActiveTestProvider();
+        $this->sendElectronicInvoice($invoice);
+        $this->markLatestDeposit($invoice, 'fr:213');
+
+        $action = self::getContainer()->get(SendElectronicInvoice::class);
+        $response = $action(Request::createFromGlobals(), $invoice);
+
+        self::assertCount(2, self::getContainer()->get(ElectronicInvoiceSubmissionRepository::class)->findAll());
+        self::assertInstanceOf(FlashResponse::class, $response);
+        self::assertSame([FlashResponse::FLASH_SUCCESS => 'einvoicing.send.success'], iterator_to_array($response->getFlash()));
+        self::assertTrue(self::getContainer()->get(ElectronicInvoiceManager::class)->wasAccepted($invoice));
+    }
+
+    /**
+     * Refused by the client (fr:210): the invoice stays issued, so it is not
+     * deposited again — a credit note cancels it.
+     */
+    public function testAnInvoiceTheClientRefusedIsNotDepositedAgain(): void
+    {
+        $invoice = $this->createInvoiceForClientWithSiret();
+        $this->configureActiveTestProvider();
+        $this->sendElectronicInvoice($invoice);
+        $this->markLatestDeposit($invoice, 'fr:210');
+
+        $action = self::getContainer()->get(SendElectronicInvoice::class);
+        $response = $action(Request::createFromGlobals(), $invoice);
+
+        self::assertCount(1, self::getContainer()->get(ElectronicInvoiceSubmissionRepository::class)->findAll());
+        self::assertInstanceOf(FlashResponse::class, $response);
+        self::assertSame([FlashResponse::FLASH_WARNING => 'einvoicing.send.refused_by_client'], iterator_to_array($response->getFlash()));
+        self::assertTrue(self::getContainer()->get(ElectronicInvoiceManager::class)->wasRefused($invoice));
+    }
+
     public function testSendingElectronicInvoiceWithSimulatedFailureCreatesFailedSubmission(): void
     {
         $invoice = $this->createInvoiceForClientWithSiret();
@@ -267,6 +307,18 @@ final class ElectronicInvoicingFlowTest extends KernelTestCase
 
         $entityManager->persist($providerSetting);
         $entityManager->flush();
+    }
+
+    /**
+     * What the status poll leaves on a SUPER PDP deposit: the test provider
+     * has no status of its own to come back with.
+     */
+    private function markLatestDeposit(Invoice $invoice, string $statusCode): void
+    {
+        $submission = $invoice->getElectronicInvoiceSubmissions()->first();
+        self::assertNotFalse($submission);
+        $submission->setProvider('super_pdp')->setStatusCode($statusCode);
+        self::getContainer()->get('doctrine')->getManager()->flush();
     }
 
     private function sendElectronicInvoice(Invoice $invoice): void
