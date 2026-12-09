@@ -4320,6 +4320,7 @@ saas:
         not_included: 'Non inclus'
         or_yearly: 'ou %price% par an'
         or_yearly_saving: 'ou %price% par an, soit %saving% d''économie'
+        pdf_reading: 'Lecture automatique des factures PDF de vos fournisseurs'
         per_month: /mois
         per_year: /an
         period:
