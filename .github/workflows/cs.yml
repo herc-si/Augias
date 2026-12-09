@@ -151,7 +151,7 @@ jobs:
       - run: bun install
 
       - name: Super-Linter
-        uses: github/super-linter/slim@4e8a7c2bf106c4c766c816b35ec612638dc9b6b2
+        uses: github/super-linter/slim@ecccb5e80af583b5e3d19585e7aba30a221dfbeb
         env:
           # exclude noisy dirs
           FILTER_REGEX_EXCLUDE: '(node_modules|vendor|dist|build|.git)'
