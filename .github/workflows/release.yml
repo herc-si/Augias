@@ -107,13 +107,13 @@ jobs:
         run: "./scripts/build_dist.sh ${BUILD_BRANCH} ${BUILD_VERSION}"
 
       - name: Upload TAR archive
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Augias-${{ needs.prepare.outputs.ref || github.ref }}.tar.gz
           path: build/dist/Augias-${{ needs.prepare.outputs.ref || github.ref }}.tar.gz
 
       - name: Upload ZIP archive
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Augias-${{ needs.prepare.outputs.ref || github.ref }}.zip
           path: build/dist/Augias-${{ needs.prepare.outputs.ref || github.ref }}.zip
@@ -183,7 +183,7 @@ jobs:
 
       - name: Upload static-php-cli build logs on failure
         if: failure()
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: static-php-build-logs-${{ matrix.os }}-${{ matrix.platform }}
           path: |
@@ -273,7 +273,7 @@ jobs:
 
       - name: Upload static-php-cli build logs on failure
         if: failure()
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: static-php-build-logs-linux-${{ matrix.arch }}
           path: |
@@ -287,7 +287,7 @@ jobs:
       # few days so it can be downloaded and run before tagging.
       - name: Keep the binary of an unreleased build
         if: needs.prepare.outputs.release != '1'
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: augias-linux-${{ matrix.arch }}
           path: frankenphp/dist/augias-linux-${{ matrix.arch }}
@@ -342,7 +342,7 @@ jobs:
 
       - name: Upload digest artifact
         if: needs.prepare.outputs.release == '1' && vars.PUBLISH_DOCKER == 'true'
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: digest-linux-${{ matrix.arch }}
           path: /tmp/digests/*
