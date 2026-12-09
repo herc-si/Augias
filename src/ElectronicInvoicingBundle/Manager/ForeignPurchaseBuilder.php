@@ -15,6 +15,7 @@ namespace Augias\ElectronicInvoicingBundle\Manager;
 
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Enum\BillStatus;
+use Augias\BillBundle\Tax\ReverseCharge;
 use Augias\CoreBundle\Enum\SupplyType;
 use Augias\ElectronicInvoicingBundle\Provider\ReportedPurchase;
 use Augias\TaxBundle\Form\Type\TaxIdentifierType;
@@ -44,9 +45,6 @@ use function trim;
  */
 final readonly class ForeignPurchaseBuilder
 {
-    /** French VAT rates: mainland, Corsica, and Guadeloupe, Martinique and Réunion. */
-    private const array FRENCH_RATES = ['20', '13', '10', '8.5', '5.5', '2.1', '1.75', '1.05', '0.9'];
-
     private const array NOT_HANDED_OVER = [BillStatus::Draft, BillStatus::Cancelled];
 
     public function __construct(
@@ -149,7 +147,7 @@ final readonly class ForeignPurchaseBuilder
      */
     private function rate(BigDecimal $net, BigDecimal $tax): string
     {
-        foreach (self::FRENCH_RATES as $rate) {
+        foreach (ReverseCharge::RATES as $rate) {
             $expected = $net->multipliedBy($rate)->dividedBy(100, 2, RoundingMode::HalfEven);
             $tolerance = BigDecimal::of('0.01')->plus($expected->multipliedBy('0.002'));
 

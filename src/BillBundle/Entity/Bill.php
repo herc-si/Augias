@@ -148,6 +148,15 @@ class Bill implements Journalled
     #[ORM\Column(name: 'supplier_vat_on_debits', type: Types::BOOLEAN, options: ['default' => false])]
     private bool $supplierVatOnDebits = false;
 
+    /**
+     * The French rate of the VAT the company accounts for itself on a
+     * purchase from a business abroad that charged none (reverse charge,
+     * CGI art. 283-1 and 283-2; intra-Community acquisitions, art. 256 bis).
+     * A percentage, "20". Null reads as the standard rate.
+     */
+    #[ORM\Column(name: 'reverse_charge_rate', type: Types::STRING, length: 8, nullable: true)]
+    private ?string $reverseChargeRate = null;
+
     #[ORM\Column(name: 'currency_code', type: Types::STRING, length: 3)]
     private string $currencyCode;
 
@@ -381,6 +390,18 @@ class Bill implements Journalled
         return $this->taxAmount instanceof BigNumber
             ? $this->totalAmount->toBigInteger()->minus($this->taxAmount)
             : $this->totalAmount;
+    }
+
+    public function getReverseChargeRate(): ?string
+    {
+        return $this->reverseChargeRate;
+    }
+
+    public function setReverseChargeRate(?string $reverseChargeRate): self
+    {
+        $this->reverseChargeRate = $reverseChargeRate;
+
+        return $this;
     }
 
     public function getCurrencyCode(): string

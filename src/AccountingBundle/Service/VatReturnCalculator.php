@@ -17,6 +17,7 @@ use Augias\AccountingBundle\Entity\AccountingPeriod;
 use Augias\AccountingBundle\Model\DeclarationLine;
 use Augias\AccountingBundle\Model\DeclarationResult;
 use Augias\AccountingBundle\Repository\LedgerEntryRepository;
+use Augias\BillBundle\Tax\ReverseCharge;
 use Brick\Math\BigDecimal;
 use Brick\Math\BigInteger;
 use function array_values;
@@ -69,11 +70,22 @@ final readonly class VatReturnCalculator
         );
 
         foreach ($collected as $share) {
-            $turnover = $turnover->plus($share['base']);
+            // What the company bought from abroad and accounts the VAT for
+            // itself: due like the rest, declared on its own lines, and no
+            // part of what it sold.
+            $label = match ($share['category']) {
+                ReverseCharge::ACQUISITION => 'accounting.declaration.line.vat_intra_eu_acquisition',
+                ReverseCharge::SERVICES => 'accounting.declaration.line.vat_reverse_charge',
+                default => 'accounting.declaration.line.vat_collected',
+            };
+
+            if ('accounting.declaration.line.vat_collected' === $label) {
+                $turnover = $turnover->plus($share['base']);
+            }
 
             $lines[] = new DeclarationLine(
                 'vat.collected.' . $share['rate'] . '.' . $share['category'],
-                'accounting.declaration.line.vat_collected',
+                $label,
                 DeclarationLine::KIND_VAT_COLLECTED,
                 $share['base'],
                 BigDecimal::of($share['rate']),

@@ -119,6 +119,22 @@ When a quarter takes back more VAT than it deducts, the VAT return shows it as `
 Credit notes received before this release, left among the documents received, are filed by your host. They name no invoice: set them against a purchase yourself from their page.
 :::
 
+## Buying from a business abroad without VAT
+
+When a business established abroad bills you without VAT (software bought in Ireland, work from an American consultant, equipment from Germany), you account for that VAT yourself: this is the reverse charge. It is due and deductible on the same return, so you pay nothing more, but it has to be on it.
+
+Augias does it on its own as soon as a purchase meets these conditions:
+
+- the supplier is a business without a SIREN, with an address outside France;
+- the invoice carries no VAT: leave `Of which VAT` empty;
+- it is a service, or goods bought in the European Union. Goods from elsewhere are imports, whose VAT goes through customs.
+
+Pick the rate in `Reverse-charge VAT rate`; without a choice, Augias uses 20%. The VAT return then shows the VAT due under `VAT due on purchases from businesses abroad (reverse charge)`, or `VAT due on goods bought in the EU (reverse charge)` for goods, and the same amount under `VAT paid to suppliers`. These purchases are not part of your turnover. If the purchase is cancelled, both are taken back.
+
+:::note
+Under the VAT franchise, you also owe the VAT on services bought abroad, without deducting it. Augias does not do that yet: declare it yourself.
+:::
+
 ## Troubleshooting
 
 ### `This file holds no readable Factur-X invoice`

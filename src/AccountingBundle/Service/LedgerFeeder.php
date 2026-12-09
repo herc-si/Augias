@@ -26,6 +26,7 @@ use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Entity\BillCreditAllocation;
 use Augias\BillBundle\Entity\BillPayment;
 use Augias\BillBundle\Enum\BillStatus;
+use Augias\BillBundle\Tax\ReverseCharge;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Entity\Company;
 use Augias\InvoiceBundle\Entity\BaseInvoice;
@@ -127,6 +128,7 @@ final class LedgerFeeder
         private readonly TranslatorInterface $translator,
         private readonly LedgerTaxSplitter $taxSplitter,
         private readonly CompanyBooks $companyBooks,
+        private readonly ReverseCharge $reverseCharge,
     ) {
     }
 
@@ -821,7 +823,9 @@ final class LedgerFeeder
      */
     public function recordBillReceipt(Bill $bill): ?LedgerEntry
     {
-        if (! $bill->getTaxAmount() instanceof BigNumber || ! $this->deductedOnReceipt($bill)) {
+        $reverseCharge = $this->reverseCharge->applies($bill) && in_array($bill->getStatus(), self::RECEIVED_BILL_STATUSES, true);
+
+        if (! $reverseCharge && (! $bill->getTaxAmount() instanceof BigNumber || ! $this->deductedOnReceipt($bill))) {
             return null;
         }
 
@@ -839,15 +843,23 @@ final class LedgerFeeder
             return null;
         }
 
-        $tax = $bill->getTaxAmount()->toBigInteger();
         $total = $bill->getTotalAmount()->toBigInteger();
+        // Accounted for by the company itself: due and deducted at once, the
+        // supplier's bill bearing none of it.
+        $tax = $reverseCharge ? $this->reverseCharge->tax($bill) : ($bill->getTaxAmount()?->toBigInteger() ?? BigInteger::zero());
+        $net = $reverseCharge ? $total : $total->minus($tax);
 
         // A supplier's credit note takes the deduction back, on its own date:
         // the same entry, the other way.
         if ($bill->isCreditNote()) {
             $tax = $tax->negated();
             $total = $total->negated();
+            $net = $net->negated();
         }
+
+        $shares = $reverseCharge
+            ? [['rate' => $this->reverseCharge->rate($bill), 'category' => $this->reverseCharge->category($bill), 'base' => (string) $net, 'tax' => (string) $tax, 'due' => TaxShare::DUE_REVERSE_CHARGE]]
+            : [];
 
         $entry = new LedgerEntry()
             ->setBook(LedgerBook::Bills)
@@ -858,7 +870,7 @@ final class LedgerFeeder
             ->setDocumentReference($bill->getBillNumber())
             ->setAmount($total)
             ->setCurrencyCode($bill->getCurrencyCode())
-            ->setTax($total->minus($tax), $tax, []);
+            ->setTax($net, $tax, $shares);
 
         $entry->setCompany($company)
             ->setCounterparty($bill->getSupplier());
@@ -909,7 +921,13 @@ final class LedgerFeeder
             ->setReverses($received);
 
         if (null !== $net && null !== $tax) {
-            $entry->setTax($net->toBigInteger()->negated(), $tax->toBigInteger()->negated(), []);
+            // The VAT accounted for on a purchase from abroad was due as well
+            // as deducted: both are taken back.
+            $shares = array_map(
+                static fn (array $share): array => ['base' => (string) BigInteger::of($share['base'])->negated(), 'tax' => (string) BigInteger::of($share['tax'])->negated()] + $share,
+                array_values(array_filter($received->getTaxBreakdown() ?? [], static fn (array $share): bool => ($share['due'] ?? null) === TaxShare::DUE_REVERSE_CHARGE)),
+            );
+            $entry->setTax($net->toBigInteger()->negated(), $tax->toBigInteger()->negated(), $shares);
         }
 
         $entry->setCompany($company)
