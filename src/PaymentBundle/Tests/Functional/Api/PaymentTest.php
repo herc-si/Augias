@@ -21,6 +21,7 @@ use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Enum\PaymentStatus;
 use Augias\PaymentBundle\Test\Factory\PaymentFactory;
+use Augias\PaymentBundle\Test\Factory\PaymentMethodFactory;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('functional')]
@@ -105,6 +106,31 @@ final class PaymentTest extends ApiTestCase
                 ],
             ],
         ], $data);
+    }
+
+    /**
+     * Two payments sharing a method made the collection fail on a circular reference:
+     * the method was embedded whole, with its payments (app-test, 09/12/2026).
+     */
+    public function testPaymentsSharingAMethodAreListedWithTheMethodName(): void
+    {
+        $client = ClientFactory::createOne();
+        $invoice = InvoiceFactory::createOne(['client' => $client]);
+        $method = PaymentMethodFactory::createOne(['factoryName' => 'offline', 'gatewayName' => 'cash', 'name' => 'Cash']);
+
+        foreach ([1, 2] as $ignored) {
+            PaymentFactory::createOne([
+                'invoice' => $invoice,
+                'client' => $client,
+                'method' => $method,
+                'status' => PaymentStatus::Captured,
+            ]);
+        }
+
+        $data = $this->requestGet('/api/payments');
+
+        self::assertSame(2, $data['totalItems']);
+        self::assertSame(['Cash', 'Cash'], array_column($data['member'], 'method'));
     }
 
     public function testGetPaymentsForClient(): void

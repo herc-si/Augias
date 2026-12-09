@@ -42,6 +42,7 @@ use Payum\Core\Model\Payment as BasePayment;
 use Symfony\Bridge\Doctrine\IdGenerator\UlidGenerator;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 use Symfony\Component\Uid\Ulid;
@@ -158,9 +159,21 @@ class Payment extends BasePayment
         return $this;
     }
 
+    /**
+     * Left out of the API: the payment method would be embedded whole, with its own
+     * payments, and two payments sharing a method made the collection loop (500 on
+     * GET /api/payments). The API gives the method's name instead, see getMethodName().
+     */
+    #[Ignore]
     public function getMethod(): ?PaymentMethod
     {
         return $this->method;
+    }
+
+    #[SerializedName('method')]
+    public function getMethodName(): ?string
+    {
+        return $this->method?->getName();
     }
 
     public function setMethod(PaymentMethod $method): self

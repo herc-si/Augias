@@ -10,7 +10,7 @@ Open-source invoicing application for small businesses/freelancers. Features: cl
 
 ## Technology Stack
 
-**Backend:** Symfony 8.1+, PHP 8.4.1+, Doctrine ORM, API Platform 4.0+, payum/payum-bundle, moneyphp/money
+**Backend:** Symfony 8.1+, PHP 8.4.1+, Doctrine ORM, API Platform 5.0+, payum/payum-bundle, moneyphp/money
 
 **Frontend:** Webpack (Encore), Stimulus, Tabler (Bootstrap 5.3), Sass, Bun
 
@@ -169,11 +169,11 @@ private Ulid $id;
 
 ## API
 
-API Platform 4.0+. Auth: `X-API-TOKEN` header.
+API Platform 5.0+. Auth: `X-API-TOKEN` header.
 
 Endpoints: `/api/invoices`, `/api/quotes`, `/api/clients`, `/api/contacts`, `/api/payments`, `/api/tax`
 
-Formats: JSON-LD (default), JSON-HAL, JSON, XML
+Formats: JSON-LD (default), JSON, JSON:API, XML
 
 Custom normalizers: `MoneyNormalizer`, `CreditNormalizer`, `DiscountNormalizer`
 

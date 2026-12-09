@@ -99,7 +99,6 @@ The API supports content negotiation via the `Accept` header. Available formats:
 | --- | --- |
 | `application/ld+json` (default) | JSON-LD with Hydra hypermedia |
 | `application/json` | Plain JSON |
-| `application/hal+json` | HAL JSON |
 | `application/vnd.api+json` | JSON:API |
 | `application/xml` or `text/xml` | XML |
 

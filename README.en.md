@@ -93,7 +93,7 @@ And the books that follow from it:
 - PCI-compliant — no card data ever touches your server
 
 ### 🔌 Integrations & API
-- REST API (JSON-LD, JSON-HAL, JSON, XML) powered by [API Platform 4](https://api-platform.com/)
+- REST API (JSON-LD, JSON, JSON:API, XML) powered by [API Platform 5](https://api-platform.com/)
 - Token-based auth (`X-API-TOKEN`)
 - Built-in MCP server with OAuth2 for AI agent automation
 - Meilisearch integration for fast full-text search across all data

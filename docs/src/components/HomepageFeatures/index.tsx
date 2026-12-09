@@ -91,7 +91,7 @@ const FeatureList: FeatureItem[] = [
     href: '/intro',
     Icon: ApiIcon,
     description: (
-      <>{translate({id: 'home.feature.api.description', message: "Reliez vos outils grâce à l’API REST JSON-LD/HAL/JSON propulsée par API Platform."})}</>
+      <>{translate({id: 'home.feature.api.description', message: "Reliez vos outils grâce à l’API REST JSON-LD/JSON propulsée par API Platform."})}</>
     ),
   },
   {

@@ -60,7 +60,7 @@ class InvoiceManagerTest extends TestCase
 
 - Test REST endpoints
 - Extend `ApiTestCase`
-- JSON-LD/HAL validation
+- JSON-LD validation
 
 ## Fixtures
 

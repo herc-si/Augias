@@ -434,7 +434,7 @@ class InvoiceManagerTest extends TestCase
 
 - Test REST API endpoints
 - Extend `ApiTestCase` base class
-- JSON-LD/HAL response validation
+- JSON-LD response validation
 
 ### Fixtures
 
@@ -786,7 +786,6 @@ Main resources:
 ### Supported Formats
 
 - JSON-LD (default)
-- JSON-HAL
 - JSON
 - XML
 - HTML (API documentation)

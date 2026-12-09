@@ -93,7 +93,7 @@ Et la comptabilité qui en découle :
 - Conforme PCI : aucune donnée de carte ne passe par votre serveur
 
 ### 🔌 Intégrations et API
-- Une API REST (JSON-LD, JSON-HAL, JSON, XML) propulsée par [API Platform 4](https://api-platform.com/)
+- Une API REST (JSON-LD, JSON, JSON:API, XML) propulsée par [API Platform 5](https://api-platform.com/)
 - Une authentification par jeton (`X-API-TOKEN`)
 - Un serveur MCP intégré, avec OAuth2, pour l'automatisation par des agents d'IA
 - L'intégration Meilisearch pour une recherche plein texte rapide dans toutes les données
