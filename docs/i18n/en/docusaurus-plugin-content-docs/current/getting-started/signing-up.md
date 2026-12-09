@@ -28,7 +28,7 @@ Augias sends you a **"Confirm your email address"** email straight away. Until y
 
 ## The setup
 
-Once your address is verified, Augias walks you through four steps, `Getting started`. The first two are required. If you close the page, you pick up where you left off.
+Once your address is verified, Augias walks you through five steps, `Getting started`. The first two are required. If you close the page, you pick up where you left off.
 
 ### 1. Your business
 
@@ -42,17 +42,25 @@ Enter your `SIREN` and click `Look up`: Augias fills in the rest from the French
 - the `VAT`: `VAT franchise (no VAT charged)` or `I charge VAT`, with your `Intra-community VAT number`, worked out from the SIREN;
 - the address.
 
-These details appear on your invoices and are used for electronic invoicing.
+These details appear on your invoices and are used for electronic invoicing. They are not enough to turn it on: that is the next step.
 
 :::tip
 A company under partial disclosure has no name or address in the public register. Augias says so: fill those fields in by hand.
 :::
 
-### 3. Your documents
+### 3. Connect electronic invoicing
+
+Electronic invoicing is only active once your SUPER PDP account is connected. Without it, your invoices do not go out as e-invoices and your suppliers' do not reach Augias. Receiving them has been required since 1 September 2026.
+
+Click `Connect my SUPER PDP account`: you create your account, or sign in to the one you have. SUPER PDP checks your identity (have the manager's ID ready), then you authorise Augias and come back to the setup. During the trial, add a payment method first, see [During the trial](#during-the-trial).
+
+To skip this step, click `Later`. Until the account is connected, an `Electronic invoicing is not active` banner stays at the top of the dashboard. Details are in [Electronic invoicing](./electronic-invoicing.md).
+
+### 4. Your documents
 
 Add your `Logo`, your `IBAN`, your `BIC` and the `Bank name`. They are printed on your invoices and quotes: without an IBAN, your clients don't know where to pay you. To skip this step, click `Later`. You'll find these fields in the settings, see [Bank details](../companies/bank-details.md).
 
-### 4. Protect your account
+### 5. Protect your account
 
 This step is optional, but recommended: a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis…) is added to your password. Click `Set up two-factor authentication`, scan the QR code, then enter the code shown. Keep your backup codes somewhere safe. To skip this step, click `Later`: it waits for you in the dashboard's list. Details are in [Two-factor authentication](../using-augias/two-factor-authentication.md).
 
@@ -64,7 +72,7 @@ To invoice:
 
 1. [Create a client](../managing-clients/create-new-client.md).
 2. Draw up a [quote](../quotes/creating-a-quote.md) or go straight to an [invoice](../invoices/creating-an-invoice.md).
-3. For a business client, turn on electronic invoicing by connecting a [SUPER PDP](./electronic-invoicing.md) account.
+3. If not done yet, connect your [SUPER PDP](./electronic-invoicing.md) account: without it, nothing goes out as an e-invoice.
 
 ## During the trial
 

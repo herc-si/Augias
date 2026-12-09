@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\ElectronicInvoicingBundle\Twig;
 
 use Augias\CoreBundle\Company\CompanySelectorInterface;
+use Augias\ElectronicInvoicingBundle\Onboarding\ElectronicInvoicingOnboarding;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicInvoiceProviderRegistry;
 use Augias\SettingsBundle\SystemConfig;
 use Augias\TaxBundle\Form\Type\TaxIdentifierType;
@@ -37,6 +38,7 @@ final readonly class ElectronicInvoicingReadinessExtension
         private SystemConfig $systemConfig,
         private TaxIdentifierRepository $taxIdentifierRepository,
         private CompanySelectorInterface $companySelector,
+        private ElectronicInvoicingOnboarding $onboarding,
     ) {
     }
 
@@ -67,6 +69,17 @@ final readonly class ElectronicInvoicingReadinessExtension
             'platform' => $platform,
             'ready' => $siret && false !== $vat && $platform,
         ];
+    }
+
+    /**
+     * No platform account connected: nothing goes out as an e-invoice and
+     * nothing comes in, whatever the switch says. The dashboard says so,
+     * rather than a line at the bottom of its checklist.
+     */
+    #[AsTwigFunction('einvoicing_not_connected')]
+    public function notConnected(): bool
+    {
+        return $this->companySelector->getCompany() instanceof Ulid && ! $this->onboarding->progress()->connected;
     }
 
     /**

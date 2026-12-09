@@ -96,7 +96,8 @@ final class Onboarding extends AbstractController
 
         if (! $current instanceof JourneyStep) {
             $this->journey->finish($user);
-            $this->addFlash('success', 'onboarding.flash.onboarding_complete');
+            [$type, $message] = $this->journey->finishedMessage($user);
+            $this->addFlash($type, $message);
 
             return $this->redirectToRoute('_dashboard');
         }

@@ -28,7 +28,7 @@ Augias vous envoie aussitôt un e-mail **« Confirmez votre adresse e-mail »**.
 
 ## La mise en route
 
-L'adresse vérifiée, Augias vous guide en quatre étapes, `Mise en route`. Les deux premières sont obligatoires. Si vous fermez la page, vous reprenez plus tard là où vous vous étiez arrêté.
+L'adresse vérifiée, Augias vous guide en cinq étapes, `Mise en route`. Les deux premières sont obligatoires. Si vous fermez la page, vous reprenez plus tard là où vous vous étiez arrêté.
 
 ### 1. Votre société
 
@@ -42,17 +42,25 @@ Saisissez votre `SIREN` et cliquez sur `Rechercher` : Augias complète le reste 
 - la `TVA` : `Franchise en base (pas de TVA facturée)` ou `Je facture la TVA`, avec votre `Numéro de TVA intracommunautaire`, calculé depuis le SIREN ;
 - l'adresse.
 
-Ces informations figurent sur vos factures et servent à la facturation électronique.
+Ces informations figurent sur vos factures et servent à la facturation électronique. Elles ne suffisent pas à l'activer : c'est l'étape suivante.
 
 :::tip
 Une entreprise en diffusion partielle n'a ni nom ni adresse dans l'annuaire public. Augias le signale : complétez ces champs à la main.
 :::
 
-### 3. Vos documents
+### 3. Connectez la facturation électronique
+
+La facturation électronique n'est active qu'une fois votre compte SUPER PDP connecté. Sans lui, vos factures ne partent pas en facture électronique et celles de vos fournisseurs n'arrivent pas dans Augias. Les recevoir est obligatoire depuis le 1er septembre 2026.
+
+Cliquez sur `Connecter mon compte SUPER PDP` : vous créez votre compte, ou vous vous connectez à celui que vous avez déjà. SUPER PDP vérifie votre identité (préparez une pièce d'identité du dirigeant), puis vous autorisez Augias et revenez à la mise en route. Pendant l'essai, ajoutez d'abord un moyen de paiement, voir [Pendant l'essai](#pendant-lessai).
+
+Pour passer cette étape, cliquez sur `Plus tard`. Tant que le compte n'est pas connecté, un bandeau `La facturation électronique n'est pas active` reste en haut du tableau de bord. Le détail est dans [Facturation électronique](./electronic-invoicing.md).
+
+### 4. Vos documents
 
 Ajoutez votre `Logo`, votre `IBAN`, votre `BIC` et le `Nom de la banque`. Ils s'impriment sur vos factures et vos devis : sans IBAN, vos clients ne savent pas où vous payer. Pour passer cette étape, cliquez sur `Plus tard`. Vous retrouverez ces champs dans les paramètres, voir [Coordonnées bancaires](../companies/bank-details.md).
 
-### 4. Protégez votre compte
+### 5. Protégez votre compte
 
 Cette étape est facultative, mais recommandée : un code donné par une application d'authentification (Google Authenticator, Microsoft Authenticator, Aegis…) s'ajoute à votre mot de passe. Cliquez sur `Configurer la double authentification`, scannez le QR code, puis saisissez le code affiché. Gardez vos codes de secours en lieu sûr. Pour passer cette étape, cliquez sur `Plus tard` : elle vous attend dans la liste du tableau de bord. Le détail est dans [Authentification à deux facteurs](../using-augias/two-factor-authentication.md).
 
@@ -64,7 +72,7 @@ Pour facturer :
 
 1. [Créez un client](../managing-clients/create-new-client.md).
 2. Établissez un [devis](../quotes/creating-a-quote.md) ou directement une [facture](../invoices/creating-an-invoice.md).
-3. Pour un client professionnel, activez la facturation électronique en connectant un compte [SUPER PDP](./electronic-invoicing.md).
+3. Si ce n'est pas déjà fait, connectez votre compte [SUPER PDP](./electronic-invoicing.md) : sans lui, rien ne part en facture électronique.
 
 ## Pendant l'essai
 

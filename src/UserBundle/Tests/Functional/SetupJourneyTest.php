@@ -15,8 +15,10 @@ namespace Augias\UserBundle\Tests\Functional;
 
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Company\CompanyBankDetails;
+use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\CoreBundle\Test\Traits\DoctrineTestTrait;
+use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\SettingsBundle\SystemConfig;
@@ -33,9 +35,9 @@ use Zenstruck\Browser\Test\HasBrowser;
 use function str_replace;
 
 /**
- * A new account is taken from its company to its first invoice, the client
- * last (Rémi, 23/11/2026): who the company is, its documents, the second
- * factor, electronic invoicing, then a first client.
+ * A new account is taken from its company to its second factor: who the
+ * company is, its electronic invoicing platform, its documents, then the
+ * second factor.
  */
 #[CoversClass(SetupJourney::class)]
 #[Group('functional')]
@@ -46,8 +48,9 @@ final class SetupJourneyTest extends WebTestCase
     use EnsureApplicationInstalled;
 
     /**
-     * Four steps since 30/11/2026: electronic invoicing and a first invoice
-     * are set up from their own pages, after signing up.
+     * Five steps since 09/12/2026: electronic invoicing is back as one screen
+     * that can be left for later — and then the journey does not end on
+     * "everything is set up".
      */
     public function testANewAccountGoesFromItsCompanyToItsSecondFactor(): void
     {
@@ -55,10 +58,14 @@ final class SetupJourneyTest extends WebTestCase
 
         $this->startWithCompany($browser)
             ->assertOn('/onboarding/identity')
-            ->assertSee('Step 2 of 4')
+            ->assertSee('Step 2 of 5')
             ->assertSee('Your company');
 
         $this->saveIdentity($browser)
+            ->assertOn('/onboarding/einvoicing')
+            ->assertSee('Step 3 of 5')
+            ->assertSee('It is not active until your SUPER PDP account is connected')
+            ->click('Later')
             ->assertOn('/onboarding/documents')
             ->fillField('form[bankName]', 'Banque Populaire')
             ->fillField('form[iban]', 'FR76 3000 6000 0112 3456 7890 189')
@@ -67,7 +74,9 @@ final class SetupJourneyTest extends WebTestCase
             ->assertSee('Protect your account')
             ->click('Later')
             ->assertOn('/dashboard')
-            ->assertSee('What you left for later is waiting');
+            ->assertSee('electronic invoicing is not active yet')
+            ->assertNotSee('all set up')
+            ->assertSeeElement('#einvoicing-not-connected');
 
         // No client, no invoice made on the way.
         self::assertSame(0, $this->em->getRepository(Client::class)->count([]));
@@ -92,6 +101,8 @@ final class SetupJourneyTest extends WebTestCase
 
         try {
             $this->saveIdentity($browser)
+                ->assertOn('/onboarding/einvoicing')
+                ->click('Later')
                 ->assertOn('/onboarding/documents')
                 ->assertNotSee('Your logo is saved')
                 ->attachFile('form[logo]', $logo)
@@ -122,6 +133,32 @@ final class SetupJourneyTest extends WebTestCase
         self::assertStringStartsWith('png|', (string) $config->get('system/company/logo', $company));
     }
 
+    /**
+     * Connected — here, a platform set up by hand — the step is passed over,
+     * and the dashboard has nothing to warn about.
+     */
+    public function testAConnectedPlatformPassesTheStepAndSilencesTheBanner(): void
+    {
+        $browser = $this->browser()->actingAs($this->createUser('jo@journey.test'));
+        $this->saveIdentity($this->startWithCompany($browser))->assertOn('/onboarding/einvoicing');
+
+        $this->em->clear();
+        $user = $this->em->getRepository(User::class)->findOneBy(['email' => 'jo@journey.test']);
+        self::assertInstanceOf(User::class, $user);
+        $first = $user->getCompanies()->first();
+        self::assertInstanceOf(Company::class, $first);
+        $company = $this->em->getReference(Company::class, $first->getId());
+        $setting = new ElectronicInvoiceProviderSetting();
+        $setting->setCompany($company)->setName('Test')->setProvider('test_provider')->setSettings([])->setActive(true);
+        $this->em->persist($setting);
+        $this->em->flush();
+
+        $browser->visit('/onboarding')
+            ->assertOn('/onboarding/documents')
+            ->visit('/dashboard')
+            ->assertNotSeeElement('#einvoicing-not-connected');
+    }
+
     public function testWhoTheCompanyIsCannotBeLeftForLater(): void
     {
         $browser = $this->browser()->actingAs($this->createUser('jo@journey.test'));
@@ -133,8 +170,8 @@ final class SetupJourneyTest extends WebTestCase
     }
 
     /**
-     * The two steps taken out: an address kept from before leads back into
-     * the journey, not to an error.
+     * The step taken out, and one not reached yet: an address kept from
+     * before leads back into the journey, not to an error.
      */
     public function testTheStepsTakenOutLeadBackToTheJourney(): void
     {
@@ -180,7 +217,7 @@ final class SetupJourneyTest extends WebTestCase
     {
         return $browser
             ->visit('/onboarding')
-            ->assertSee('Step 1 of 4')
+            ->assertSee('Step 1 of 5')
             ->fillField('form[company][companyName]', 'Acme')
             ->selectFieldOption('form[company][companyCurrency]', 'EUR')
             ->click('Continue');

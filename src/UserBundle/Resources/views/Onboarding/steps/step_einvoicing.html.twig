@@ -1,0 +1,57 @@
+{#
+# This file is part of Augias package.
+#
+# (c) Pierre du Plessis <open-source@solidworx.co>
+#
+# This source file is subject to the MIT license that is bundled
+# with this source code in the file LICENSE.
+#}
+
+<div class="onboarding-step-card" id="onboarding-einvoicing">
+    <div class="step-icon">{{ ux_icon('tabler:file-certificate', {width: 32, height: 32}) }}</div>
+    <h2 class="h2 text-center mb-2">{{ 'onboarding.einvoicing.title'|trans }}</h2>
+    <p class="text-muted text-center lead mb-4">{{ 'onboarding.einvoicing.description'|trans }}</p>
+
+    {% if step.done %}
+        <p class="text-center mb-4">{{ 'einvoicing.setup.platform.connected'|trans({'%name%': progress.platform.name}) }}</p>
+        <form method="post" action="{{ path('_onboarding_step', {step: 'einvoicing'}) }}" class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg w-100">{{ 'onboarding.navigation.continue'|trans }}</button>
+        </form>
+    {% else %}
+        <div class="step-benefits">
+            <ul class="mb-0">
+                <li>{{ 'einvoicing.setup.platform.what_1'|trans }}</li>
+                <li>{{ 'einvoicing.setup.platform.what_2'|trans }}</li>
+                <li>{{ 'einvoicing.setup.platform.what_3'|trans }}</li>
+            </ul>
+        </div>
+
+        {% if not progress.canConnectHere %}
+            {# Self-hosted: the platform is chosen and set up among the providers. #}
+            <p>{{ 'einvoicing.setup.platform.self_hosted'|trans }}</p>
+            <a href="{{ path('_einvoicing_providers') }}" class="btn btn-primary btn-lg w-100">
+                {{ ux_icon('tabler:building-broadcast-tower', {width: 18, height: 18}) }} {{ 'einvoicing.setup.platform.choose'|trans }}
+            </a>
+        {% elseif waitsForCardUntil %}
+            {# One block inside the alert: Tabler lays its children out in a row. #}
+            <div class="alert alert-info" role="status" id="trial-needs-card">
+                <div>
+                    <h4 class="alert-heading">{{ 'einvoicing.setup.platform.trial_needs_card_title'|trans }}</h4>
+                    <p>{{ 'einvoicing.setup.platform.trial_needs_card'|trans({'%date%': waitsForCardUntil|format_date('long')}) }}</p>
+                    <a href="{{ path('saas_subscription_change') }}" class="btn btn-primary">
+                        {{ ux_icon('tabler:credit-card', {width: 18, height: 18}) }} {{ 'einvoicing.setup.platform.trial_needs_card_cta'|trans }}
+                    </a>
+                </div>
+            </div>
+        {% else %}
+            <form method="post" action="{{ path('_einvoicing_setup_connect') }}" class="d-grid gap-2">
+                <input type="hidden" name="_token" value="{{ csrf_token('einvoicing_setup_connect') }}">
+                <input type="hidden" name="return" value="onboarding">
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    {{ ux_icon('tabler:plug-connected', {width: 18, height: 18}) }} {{ 'einvoicing.setup.platform.connect'|trans }}
+                </button>
+            </form>
+        {% endif %}
+        {% include '@AugiasUser/Onboarding/steps/_skip.html.twig' %}
+    {% endif %}
+</div>
