@@ -15,11 +15,15 @@ namespace Augias\AccountingBundle\Tests\Functional;
 
 use Augias\AccountingBundle\AccountingSettings;
 use Augias\AccountingBundle\Enum\ActivityNature;
+use Augias\AccountingBundle\Enum\DeclarationKind;
 use Augias\AccountingBundle\Enum\PeriodType;
 use Augias\AccountingBundle\Model\DeclarationLine;
 use Augias\AccountingBundle\Model\DeclarationResult;
+use Augias\AccountingBundle\Regime\Fr\MicroEntrepriseRegime;
 use Augias\AccountingBundle\Regime\Fr\ReelNormalRegime;
 use Augias\AccountingBundle\Service\AccountingPeriodManager;
+use Augias\AccountingBundle\Service\AccountingProfileProvider;
+use Augias\AccountingBundle\Service\DeclarationBuilder;
 use Augias\AccountingBundle\Service\LedgerFeeder;
 use Augias\AccountingBundle\Service\VatReturnCalculator;
 use Augias\BillBundle\Entity\Bill;
@@ -151,6 +155,36 @@ final class ReverseChargeVatTest extends KernelTestCase
             ['accounting.declaration.line.vat_deduction_reversed', '0', '0', '20000'],
         ], $this->lines($return));
         self::assertSame('0', (string) $return->totalDue());
+    }
+
+    /**
+     * In franchise en base: services bought from abroad owe their VAT, with
+     * nothing to deduct, and only that period owes a return; goods from the
+     * Union do not (under 10 000 € a year).
+     */
+    public function testUnderTheFranchiseOnlyServicesOweAndNothingIsDeducted(): void
+    {
+        $config = self::getContainer()->get(SystemConfig::class);
+        $config->set(AccountingSettings::REGIME, MicroEntrepriseRegime::CODE);
+        $config->set(AccountingSettings::PRIMARY_ACTIVITY, ActivityNature::ServicesBnc->value);
+        $config->set(AccountingSettings::VAT_EXEMPT, '1');
+        $config->set(SystemConfig::VAT_EXEMPT_CONFIG_PATH, '1');
+
+        $this->bill($this->supplier('US'), SupplyType::Services);
+        $this->bill($this->supplier('DE'), SupplyType::Goods);
+
+        $return = $this->vatReturn();
+
+        self::assertSame([['accounting.declaration.line.vat_reverse_charge', '100000', '20', '20000']], $this->lines($return));
+        self::assertSame('20000', (string) $return->totalDue());
+
+        $builder = self::getContainer()->get(DeclarationBuilder::class);
+        $profile = self::getContainer()->get(AccountingProfileProvider::class)->forCompany($this->entityManager->find(Company::class, $this->company->getId()));
+        $manager = self::getContainer()->get(AccountingPeriodManager::class);
+        $company = $this->entityManager->find(Company::class, $this->company->getId());
+
+        self::assertContains(DeclarationKind::Vat, $builder->kindsOwed($profile, $manager->periodFor($company, PeriodType::Quarter, new DateTimeImmutable('2026-03-20'))));
+        self::assertNotContains(DeclarationKind::Vat, $builder->kindsOwed($profile, $manager->periodFor($company, PeriodType::Quarter, new DateTimeImmutable('2026-06-20'))));
     }
 
     private function supplier(string $country): Client

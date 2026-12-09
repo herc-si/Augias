@@ -645,6 +645,7 @@ bill:
         total_amount:
             label: 'Montant total'
         reverse_charge_rate:
+            help_franchise: "Seulement pour un service acheté à une entreprise établie à l'étranger : même en franchise, vous devez la TVA dessus, sans pouvoir la déduire. Augias la porte sur une déclaration de TVA."
             help: "Seulement pour un achat à une entreprise établie à l'étranger qui ne facture pas de TVA : vous la déclarez vous-même (autoliquidation), due et déductible sur la même déclaration."
             label: 'Taux de la TVA autoliquidée'
             placeholder: '20 % (taux normal)'
@@ -652,6 +653,7 @@ bill:
             help: "Cochez si la facture porte la mention « Option pour le paiement de la taxe d'après les débits » : la TVA sur les services se déduit alors à la date de la facture, et non au paiement."
             label: 'Le fournisseur a opté pour les débits'
         supply_type:
+            help_franchise: "Un service acheté à une entreprise établie à l'étranger vous rend redevable de sa TVA, même en franchise."
             help: "Des biens : leur TVA se déduit à la date de la facture. Des services : au paiement, sauf option du fournisseur pour les débits."
             label: 'Achat de'
         tax_amount:

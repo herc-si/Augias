@@ -171,41 +171,49 @@ final class BillType extends AbstractType
         // nothing with. Read from the shared setting rather than from the
         // accounting profile: bills are kept whether or not the accounting
         // module is configured.
-        if (! $this->systemConfig->isVatExempt()) {
+        $vatExempt = $this->systemConfig->isVatExempt();
+
+        if (! $vatExempt) {
             $builder->add('taxAmount', MoneyType::class, [
                 'label' => 'bill.form.tax_amount.label',
                 'help' => 'bill.form.tax_amount.help',
                 'currency' => $options['currency'],
                 'required' => false,
             ]);
+        }
 
-            // The two facts that decide when that VAT is deductible, asked
-            // where the VAT is: nowhere else do they mean anything.
-            $builder->add('supplyType', SupplyTypeType::class, [
-                'label' => 'bill.form.supply_type.label',
-                'help' => 'bill.form.supply_type.help',
-                'attr' => ['class' => 'form-select'],
-            ]);
+        // The two facts that decide when that VAT is deductible, asked
+        // where the VAT is. In franchise en base, what was bought still
+        // matters: services from a business abroad make the company liable
+        // for their VAT (CGI art. 283-2).
+        $builder->add('supplyType', SupplyTypeType::class, [
+            'label' => 'bill.form.supply_type.label',
+            'help' => $vatExempt ? 'bill.form.supply_type.help_franchise' : 'bill.form.supply_type.help',
+            'attr' => ['class' => 'form-select'],
+        ]);
+
+        if (! $vatExempt) {
             $builder->add('supplierVatOnDebits', CheckboxType::class, [
                 'label' => 'bill.form.supplier_vat_on_debits.label',
                 'help' => 'bill.form.supplier_vat_on_debits.help',
                 'required' => false,
             ]);
-            // Only read for a purchase from a business abroad that charged
-            // no VAT: the company then accounts for it itself, at this rate.
-            $builder->add('reverseChargeRate', ChoiceType::class, [
-                'label' => 'bill.form.reverse_charge_rate.label',
-                'help' => 'bill.form.reverse_charge_rate.help',
-                'required' => false,
-                'placeholder' => 'bill.form.reverse_charge_rate.placeholder',
-                'choices' => array_combine(
-                    array_map(static fn (string $rate): string => str_replace('.', ',', $rate) . ' %', ReverseCharge::RATES),
-                    ReverseCharge::RATES,
-                ),
-                'choice_translation_domain' => false,
-                'attr' => ['class' => 'form-select'],
-            ]);
         }
+
+        // Only read for a purchase from a business abroad that charged
+        // no VAT: the company then accounts for it itself, at this rate.
+        $builder->add('reverseChargeRate', ChoiceType::class, [
+            'label' => 'bill.form.reverse_charge_rate.label',
+            'help' => $vatExempt ? 'bill.form.reverse_charge_rate.help_franchise' : 'bill.form.reverse_charge_rate.help',
+            'required' => false,
+            'placeholder' => 'bill.form.reverse_charge_rate.placeholder',
+            'choices' => array_combine(
+                array_map(static fn (string $rate): string => str_replace('.', ',', $rate) . ' %', ReverseCharge::RATES),
+                ReverseCharge::RATES,
+            ),
+            'choice_translation_domain' => false,
+            'attr' => ['class' => 'form-select'],
+        ]);
 
         // `supplier` was made optional so a brand new supplier can be typed
         // into `newSupplierName` instead of picked from the list (handled by

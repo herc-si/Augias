@@ -17,9 +17,11 @@ use Augias\AccountingBundle\Entity\AccountingPeriod;
 use Augias\AccountingBundle\Model\DeclarationLine;
 use Augias\AccountingBundle\Model\DeclarationResult;
 use Augias\AccountingBundle\Repository\LedgerEntryRepository;
+use Augias\BillBundle\Tax\FranchiseReverseCharge;
 use Augias\BillBundle\Tax\ReverseCharge;
 use Brick\Math\BigDecimal;
 use Brick\Math\BigInteger;
+use function array_filter;
 use function array_values;
 use function strcmp;
 use function usort;
@@ -49,11 +51,26 @@ final readonly class VatReturnCalculator
 {
     public function __construct(
         private LedgerEntryRepository $entryRepository,
+        private AccountingProfileProvider $profileProvider,
+        private FranchiseReverseCharge $franchiseReverseCharge,
     ) {
+    }
+
+    /**
+     * Whether a company in franchise en base owes VAT for this period: on
+     * services bought from businesses abroad.
+     */
+    public function owesUnderFranchise(AccountingPeriod $period): bool
+    {
+        return $this->franchiseOwed($period) !== [];
     }
 
     public function calculate(AccountingPeriod $period, string $currencyCode): DeclarationResult
     {
+        if ($this->profileProvider->forCompany($period->getCompany())->vatExempt) {
+            return $this->franchise($period, $currencyCode);
+        }
+
         $tax = $this->entryRepository->taxForPeriod($period);
         $lines = [];
         $turnover = BigInteger::zero();
@@ -130,5 +147,40 @@ final readonly class VatReturnCalculator
             $lines,
             $currencyCode,
         );
+    }
+
+    /**
+     * Only the VAT due on services bought from abroad: a company in
+     * franchise en base deducts nothing, and sells nothing under VAT.
+     */
+    private function franchise(AccountingPeriod $period, string $currencyCode): DeclarationResult
+    {
+        $lines = [];
+
+        foreach ($this->franchiseOwed($period) as $owed) {
+            $lines[] = new DeclarationLine(
+                'vat.collected.' . $owed['rate'] . '.' . ReverseCharge::SERVICES,
+                'accounting.declaration.line.vat_reverse_charge',
+                DeclarationLine::KIND_VAT_COLLECTED,
+                $owed['base'],
+                BigDecimal::of($owed['rate']),
+                $owed['tax'],
+                $currencyCode,
+                rateOverridable: false,
+            );
+        }
+
+        return new DeclarationResult(BigInteger::zero(), $lines, $currencyCode);
+    }
+
+    /**
+     * @return list<array{rate: string, base: BigInteger, tax: BigInteger}>
+     */
+    private function franchiseOwed(AccountingPeriod $period): array
+    {
+        return array_values(array_filter(
+            $this->franchiseReverseCharge->owed($period->getCompany(), $period->getStartDate(), $period->getEndDate()),
+            static fn (array $owed): bool => ! $owed['tax']->isZero(),
+        ));
     }
 }
