@@ -51,7 +51,7 @@
     "message": "REST API"
   },
   "home.feature.api.description": {
-    "message": "Integrate with your existing tools via the JSON-LD/HAL/JSON REST API powered by API Platform."
+    "message": "Integrate with your existing tools via the JSON-LD/JSON REST API powered by API Platform."
   },
   "home.feature.openSource.title": {
     "message": "Open Source"

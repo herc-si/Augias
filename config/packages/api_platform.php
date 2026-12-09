@@ -19,7 +19,6 @@ use Augias\CoreBundle\Exception\DocumentMustBeKept;
 $formats = [
     'jsonld' => ['mime_types' => ['application/ld+json']],
     'json' => ['mime_types' => ['application/json']],
-    'hal' => ['mime_types' => ['application/hal+json']],
     'jsonapi' => ['mime_types' => ['application/vnd.api+json']],
     'xml' => ['mime_types' => ['application/xml', 'text/xml']],
     'html' => ['mime_types' => ['text/html']],
@@ -153,7 +152,7 @@ The API supports the following formats, based on the `Accept` header:
 Example changing the format:
 
 ```bash
-curl -H "Accept: application/hal+json" https://example.com/api/invoices
+curl -H "Accept: application/json" https://example.com/api/invoices
 ```
 
 ### Swagger Versions

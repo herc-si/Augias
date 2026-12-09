@@ -132,7 +132,7 @@ final readonly class FeatureCopyRegistry
                 headline: 'Programmatic access via REST API',
                 description: 'Wire Augias into your stack — sync clients, push invoices, automate billing from anywhere.',
                 bullets: [
-                    'Full REST API (JSON-LD, HAL, JSON, XML)',
+                    'Full REST API (JSON-LD, JSON, JSON:API, XML)',
                     'API tokens with revocation',
                     'Integrations: Zapier, n8n, your own code',
                 ],

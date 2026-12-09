@@ -99,7 +99,6 @@ L'API négocie le format par l'en-tête `Accept`. Formats disponibles :
 | --- | --- |
 | `application/ld+json` (défaut) | JSON-LD avec hypermédia Hydra |
 | `application/json` | JSON simple |
-| `application/hal+json` | JSON HAL |
 | `application/vnd.api+json` | JSON:API |
 | `application/xml` ou `text/xml` | XML |
 
