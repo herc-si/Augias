@@ -16,10 +16,11 @@
         <div class="doc-sidebar-card-body">
             <div class="d-flex flex-column gap-3">
                 {% for submission in submissions %}
+                    {% set processingStatus = einvoicing_processing_status(submission) %}
                     <div class="d-flex align-items-start justify-content-between gap-2">
                         <div class="min-w-0">
                             <div class="d-flex align-items-center gap-2 flex-wrap">
-                                {{ einvoicing_status_label(einvoicing_processing_status(submission)) }}
+                                {{ einvoicing_status_label(processingStatus) }}
                                 <span class="text-muted small">{{ submission.provider|replace({'_': ' '})|capitalize }}</span>
                             </div>
                             {% if submission.externalReference is not empty %}
@@ -33,6 +34,12 @@
                         </div>
                         <div class="text-muted small text-nowrap">{{ submission.created|format_datetime('medium', 'short') }}</div>
                     </div>
+                    {# What to do next, said once, under the latest deposit (the list is newest first). #}
+                    {% if loop.first and processingStatus.value in ['rejected', 'refused'] %}
+                        <div class="alert alert-{{ processingStatus.value == 'refused' ? 'warning' : 'danger' }} small mb-0 py-2" role="status">
+                            {{ ('einvoicing.view.next.' ~ processingStatus.value)|trans }}
+                        </div>
+                    {% endif %}
                     {% if submission.events|length > 0 %}
                         <ol class="list-unstyled small border-start ps-3 ms-1 mb-0" aria-label="{{ 'einvoicing.view.history'|trans }}">
                             {% for event in submission.events %}

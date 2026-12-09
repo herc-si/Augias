@@ -11,7 +11,7 @@
 {% import "@AugiasCore/Layout/Email/components.html.twig" as email %}
 
 {%- block title -%}
-    {{ 'einvoicing.notification_rejected.heading'|trans({}, 'email') }}
+    {{ (refused|default(false) ? 'einvoicing.notification_rejected.heading_refused' : 'einvoicing.notification_rejected.heading')|trans({}, 'email') }}
 {%- endblock -%}
 
 {%- block content -%}
@@ -19,10 +19,10 @@
         <row>
             <columns>
                 <p style="color: #dc2626; font-size: 16px; font-weight: 600; line-height: 1.5; margin: 0 0 16px 0; Margin: 0 0 16px 0;">
-                    ⚠️ {{ 'einvoicing.notification_rejected.alert'|trans({}, 'email') }}
+                    ⚠️ {{ (refused|default(false) ? 'einvoicing.notification_rejected.heading_refused' : 'einvoicing.notification_rejected.alert')|trans({}, 'email') }}
                 </p>
                 <p style="color: #1e293b; font-size: 16px; line-height: 1.5; margin: 0 0 24px 0; Margin: 0 0 24px 0;">
-                    {{ 'einvoicing.notification_rejected.message'|trans({}, 'email') }}
+                    {{ (refused|default(false) ? 'einvoicing.notification_rejected.message_refused' : 'einvoicing.notification_rejected.message')|trans({}, 'email') }}
                 </p>
             </columns>
         </row>

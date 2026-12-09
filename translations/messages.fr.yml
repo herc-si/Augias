@@ -1947,7 +1947,7 @@ einvoicing:
             verified: 'Votre identité est vérifiée : vos factures électroniques partent et arrivent.'
             pending: 'La plateforme n''a pas encore confirmé votre identité. Nous vérifions toutes les heures, et vous prévenons par e-mail dès que c''est fait.'
             needs_review: 'La plateforme examine votre dossier : une information ne correspond pas (nom, adresse, dirigeant). Nous vous prévenons par e-mail dès qu''elle a conclu.'
-            failed: 'La plateforme n''a pas pu vérifier votre identité. Reprenez la vérification depuis votre compte SUPER PDP, ou contactez son support.'
+            failed: 'La plateforme n''a pas pu vérifier votre identité. Reprenez la vérification depuis votre compte SUPER PDP ; si cela bloque, écrivez à l''assistance.'
             unknown: 'Nous n''avons pas pu joindre la plateforme. Réessayez dans quelques minutes.'
             unreachable: 'La plateforme n''a pas répondu. Réessayez dans quelques minutes.'
             check: 'Vérifier maintenant'
@@ -2075,8 +2075,8 @@ einvoicing:
             production: 'Production'
             sandbox: 'Bac à sable'
         explain:
-            failed: "SUPER PDP a refusé de lier ces identifiants à l'entreprise. Rien ne peut être envoyé ni reçu : contactez son support."
-            needs_review: "Une incohérence (nom, immatriculation…) est en cours d'examen par le support de SUPER PDP. En attendant, la plateforme refuse tout envoi et toute réception."
+            failed: "SUPER PDP a refusé de lier ces identifiants à l'entreprise. Rien ne peut être envoyé ni reçu : écrivez à l'assistance, qui verra avec la plateforme."
+            needs_review: "Une incohérence (nom, immatriculation…) est en cours d'examen par SUPER PDP. En attendant, la plateforme refuse tout envoi et toute réception."
             unknown: "La plateforme n'a pas pu être interrogée."
         help: "Tant que la plateforme n'a pas vérifié l'identité de l'entreprise, elle refuse tout envoi et toute réception."
         stopped:
@@ -2199,9 +2199,9 @@ einvoicing:
             client_secret_help: "Laissez vide pour conserver la clé déjà enregistrée. Elle n'est jamais réaffichée."
             disconnected: "SUPER PDP ne reconnaît plus l'accès donné à Augias : l'accord a été retiré, ou le compte est resté inutilisé un an. Reconnectez le compte pour reprendre l'envoi."
             display_name: 'SUPER PDP'
-            needs_review: "SUPER PDP n'a pas encore vérifié l'identité de l'entreprise : son support examine le compte. Aucune facture ne peut partir d'ici là."
+            needs_review: "SUPER PDP n'a pas encore vérifié l'identité de l'entreprise : la plateforme examine le compte. Aucune facture ne peut partir d'ici là."
             receiver_unreachable: "Le client n'est pas joignable par la facturation électronique à l'adresse de sa fiche : personne n'y reçoit de facture. Vérifiez son SIREN et son « Adresse électronique » (celle de l'annuaire, par exemple 0225:123456789_12345), puis renvoyez la facture."
-            verification_failed: "SUPER PDP a refusé de lier ces identifiants à l'entreprise : aucune facture ne peut partir. Contactez son support."
+            verification_failed: "SUPER PDP a refusé de lier ces identifiants à l'entreprise : aucune facture ne peut partir. Écrivez à l'assistance, qui verra avec la plateforme."
             missing_credentials: "L'identifiant client et la clé secrète SUPER PDP doivent être configurés."
             tagline: 'Envoyez des factures Factur-X via SUPER PDP, une Plateforme Agréée (PA/PDP) française.'
         test:
@@ -2240,7 +2240,7 @@ einvoicing:
             connected: 'Compte SUPER PDP connecté.'
             denied: "La connexion à SUPER PDP a été annulée : rien n'a changé."
             expired: 'Cette connexion à SUPER PDP a expiré ou a déjà servi. Recommencez depuis la page des fournisseurs.'
-            failed: "SUPER PDP n'a pas confirmé la connexion. Réessayez dans un moment ; si cela persiste, contactez le support."
+            failed: "SUPER PDP n'a pas confirmé la connexion. Réessayez dans un moment ; si cela persiste, écrivez à l'assistance."
         connection:
             connect: 'Connecter le compte'
             connected: 'Connecté'
@@ -2256,7 +2256,11 @@ einvoicing:
         failed: "Échec de l'envoi de la facture électronique. Veuillez vérifier la configuration du fournisseur."
         only_disbursements: "Facture électronique non envoyée : elle ne porte que des débours. Ils figurent sur la note de débours, qui n'est pas une facture et ne passe pas par la plateforme."
         no_active_provider: "Aucun fournisseur de facturation électronique actif n'est configuré."
+        refused_by_client: "Le client a refusé cette facture : elle reste émise et ne peut pas être renvoyée. Pour l'annuler, établissez un avoir, puis une nouvelle facture si besoin."
         success: "La facture électronique a été transmise à la plateforme. Son statut s'affiche dans l'historique de la facture."
+    sending_off:
+        invoice: "L'envoi par la facturation électronique est désactivé : cette facture ne passera pas par la plateforme, bien que le client soit une entreprise."
+        turn_on: "L'activer dans les paramètres"
     sync:
         button: 'Synchroniser maintenant'
         done: 'Synchronisé : %received% facture(s) reçue(s), %refreshed% statut(s) mis à jour, %reported% déclaration(s) e-reporting, %failed% erreur(s).'
@@ -2264,6 +2268,9 @@ einvoicing:
         too_soon: "Déjà synchronisé il y a moins d'une minute : réessayez dans un instant."
     view:
         history: 'Historique'
+        next:
+            refused: "Le client a refusé cette facture : elle reste émise et ne peut pas être renvoyée. Pour l'annuler, établissez un avoir, puis une nouvelle facture si besoin."
+            rejected: "La plateforme n'a pas pris ce document : il n'est pas émis électroniquement. Corrigez ce qu'indiquent le message ou l'historique (fiche du client, SIREN, adresse électronique…), puis renvoyez-le."
         title: 'Facturation électronique'
 email: E-mail
 email_verification:
@@ -3057,6 +3064,7 @@ invoice:
             publish_and_send: 'Envoyer au client'
             reopen: Rouvrir
             send: 'Envoyer au client'
+            resend_electronic: 'Renvoyer la facture électronique'
             send_electronic: 'Envoyer la facture électronique'
             send_reminder: 'Envoyer un rappel'
             toggle_dropdown: 'Basculer le menu déroulant'
@@ -4696,6 +4704,7 @@ settings:
                 incomplete: 'Activée, mais il manque encore des éléments : rien ne part tant qu''ils ne sont pas renseignés.'
                 required: 'Obligatoire en réception depuis le %date% : à activer.'
                 off: 'Désactivée pour le moment.'
+                off_connected: "Désactivée : la plateforme est connectée et vous recevez les factures de vos fournisseurs, mais les vôtres ne partent pas par elle."
             calendar:
                 title: 'Calendrier de la réforme'
                 receive: 'Réception obligatoire pour toutes les entreprises'
@@ -4912,6 +4921,7 @@ status:
     paused: 'En pause'
     pending: 'En attente'
     refunded: Remboursé
+    refused: 'Refusée par le client'
     rejected: Rejeté
     settled: Soldé
     suspended: Suspendu

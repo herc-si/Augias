@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Notification;
 
+use Augias\ElectronicInvoicingBundle\Provider\SuperPdpProvider;
 use Augias\NotificationBundle\Attribute\AsNotification;
 use Augias\NotificationBundle\Enum\NotificationCategory;
 use Augias\NotificationBundle\Notification\NotificationMessage;
@@ -53,7 +54,18 @@ class ElectronicInvoiceRejectedNotification extends NotificationMessage
     #[Override]
     public function getSubject(): string
     {
-        return 'einvoicing.notification_rejected.heading';
+        return self::isRefusal($this->getParameters()) ? 'einvoicing.notification_rejected.heading_refused' : 'einvoicing.notification_rejected.heading';
+    }
+
+    /**
+     * The client refused it (fr:210): unlike a rejection, the invoice stays
+     * issued, and the e-mail must not say to send it again.
+     *
+     * @param array<string, mixed> $parameters
+     */
+    public static function isRefusal(array $parameters): bool
+    {
+        return SuperPdpProvider::REFUSED_STATUS_CODE === ($parameters['statusCode'] ?? null);
     }
 
     #[Override]

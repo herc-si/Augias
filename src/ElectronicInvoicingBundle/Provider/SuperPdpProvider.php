@@ -370,6 +370,7 @@ final readonly class SuperPdpProvider implements ElectronicInvoiceProviderInterf
 
         return match (true) {
             $statusCode === null => ElectronicInvoiceProcessingStatus::Pending,
+            self::REFUSED_STATUS_CODE === $statusCode => ElectronicInvoiceProcessingStatus::Refused,
             in_array($statusCode, self::REJECTED_STATUS_CODES, true) => ElectronicInvoiceProcessingStatus::Rejected,
             in_array($statusCode, self::ACCEPTED_STATUS_CODES, true) => ElectronicInvoiceProcessingStatus::Accepted,
             self::DISPUTED_STATUS_CODE === $statusCode => ElectronicInvoiceProcessingStatus::Disputed,

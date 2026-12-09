@@ -15,6 +15,7 @@ namespace Augias\ElectronicInvoicingBundle\Manager;
 
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceSubmission;
+use Augias\ElectronicInvoicingBundle\Enum\ElectronicInvoiceProcessingStatus;
 use Augias\ElectronicInvoicingBundle\Enum\ElectronicInvoicingProblem;
 use Augias\ElectronicInvoicingBundle\Provider\ElectronicInvoiceProviderRegistry;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicInvoiceProviderSettingRepository;
@@ -70,7 +71,8 @@ final readonly class ElectronicInvoiceManager implements ElectronicInvoiceManage
     {
         // Issuing transmits, and so does sending by email, the manual "send
         // electronically" action, and the subscription invoices: a document
-        // the platform already accepted is never deposited a second time.
+        // the platform already accepted is never deposited a second time —
+        // unless the platform rejected it since, which leaves it unissued.
         $accepted = $this->acceptedSubmission($invoice);
 
         if ($accepted instanceof ElectronicInvoiceSubmission) {
@@ -118,15 +120,39 @@ final readonly class ElectronicInvoiceManager implements ElectronicInvoiceManage
         return $this->acceptedSubmission($document) instanceof ElectronicInvoiceSubmission;
     }
 
+    public function wasRefused(Invoice | CreditNote $document): bool
+    {
+        $accepted = $this->acceptedSubmission($document);
+
+        return $accepted instanceof ElectronicInvoiceSubmission && ElectronicInvoiceProcessingStatus::Refused === $this->statusOf($accepted);
+    }
+
+    /**
+     * The deposit the platform still holds: one it took, and did not reject
+     * afterwards. A rejection (fr:213, fr:501) means the invoice was never
+     * issued, so it goes out again once corrected; a refusal by the client
+     * (fr:210) does not — that invoice exists, and a credit note cancels it.
+     */
     private function acceptedSubmission(Invoice | CreditNote $document): ?ElectronicInvoiceSubmission
     {
         foreach ($document->getElectronicInvoiceSubmissions() as $submission) {
-            if ($submission->isSuccess()) {
+            if ($submission->isSuccess() && ElectronicInvoiceProcessingStatus::Rejected !== $this->statusOf($submission)) {
                 return $submission;
             }
         }
 
         return null;
+    }
+
+    /**
+     * What the provider that took it makes of it; a provider since removed
+     * leaves the deposit as taken.
+     */
+    private function statusOf(ElectronicInvoiceSubmission $submission): ElectronicInvoiceProcessingStatus
+    {
+        $provider = $this->registry->get($submission->getProvider());
+
+        return $provider !== null ? $provider->resolveProcessingStatus($submission) : ElectronicInvoiceProcessingStatus::Pending;
     }
 
     private function submissionFor(Invoice | CreditNote $document): ElectronicInvoiceSubmission

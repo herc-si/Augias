@@ -9,12 +9,12 @@
 
 {# Plain text: nothing here is HTML, and a French apostrophe must not come out as &#039;. #}
 {% autoescape false %}
-{{ 'einvoicing.notification_rejected.heading'|trans({}, 'email') }}
+{{ (refused|default(false) ? 'einvoicing.notification_rejected.heading_refused' : 'einvoicing.notification_rejected.heading')|trans({}, 'email') }}
 {{ '='|repeat(60) }}
 
-⚠️  {{ 'einvoicing.notification_rejected.alert'|trans({}, 'email') }}
+⚠️  {{ (refused|default(false) ? 'einvoicing.notification_rejected.heading_refused' : 'einvoicing.notification_rejected.alert')|trans({}, 'email') }}
 
-{{ 'einvoicing.notification_rejected.message'|trans({}, 'email') }}
+{{ (refused|default(false) ? 'einvoicing.notification_rejected.message_refused' : 'einvoicing.notification_rejected.message')|trans({}, 'email') }}
 
 {{ 'einvoicing.notification_rejected.invoice_number'|trans({}, 'email') }}: {{ (number is defined and number ? number : (invoice_number(invoice) ?? invoice.id)) }}
 {% if client -%}

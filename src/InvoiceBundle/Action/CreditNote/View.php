@@ -96,7 +96,7 @@ final readonly class View
                 && $this->electronicInvoiceManager?->isEligible($creditNote) === true,
             'showElectronicInvoiceAction' => $creditNote->getStatus() !== CreditNoteStatus::Draft
                 && $this->electronicInvoiceManager?->isEligible($creditNote) === true
-                && ! $this->wasAccepted($creditNote),
+                && ! $this->electronicInvoiceManager->wasAccepted($creditNote),
         ];
     }
 
@@ -116,20 +116,5 @@ final readonly class View
             'client_id' => $clientId,
             'action' => $this->router->generate('_credit_notes_allocate', ['id' => $creditNote->getId()]),
         ]);
-    }
-
-    /**
-     * Already on its way: a submission the platform took. Sending again would
-     * duplicate it.
-     */
-    private function wasAccepted(CreditNote $creditNote): bool
-    {
-        foreach ($creditNote->getElectronicInvoiceSubmissions() as $submission) {
-            if ($submission->isSuccess()) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

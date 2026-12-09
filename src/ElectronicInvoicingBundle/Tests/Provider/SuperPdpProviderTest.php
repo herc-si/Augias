@@ -362,7 +362,7 @@ final class SuperPdpProviderTest extends KernelTestCase
         yield 'fr:209 Completed' => ['fr:209', ElectronicInvoiceProcessingStatus::Accepted];
         yield 'fr:212 Payment received' => ['fr:212', ElectronicInvoiceProcessingStatus::Accepted];
         yield 'fr:207 Disputed' => ['fr:207', ElectronicInvoiceProcessingStatus::Disputed];
-        yield 'fr:210 Refused' => ['fr:210', ElectronicInvoiceProcessingStatus::Rejected];
+        yield 'fr:210 Refused' => ['fr:210', ElectronicInvoiceProcessingStatus::Refused];
         yield 'fr:213 Rejected' => ['fr:213', ElectronicInvoiceProcessingStatus::Rejected];
         yield 'fr:501 Inadmissible' => ['fr:501', ElectronicInvoiceProcessingStatus::Rejected];
         yield 'api:rejected' => ['api:rejected', ElectronicInvoiceProcessingStatus::Rejected];

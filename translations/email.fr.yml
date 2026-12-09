@@ -62,7 +62,7 @@ einvoicing:
         invoice_number: 'Numéro de facture'
         declaration_rejected:
             heading: 'Déclaration e-reporting rejetée'
-            message: "L'administration fiscale a rejeté une déclaration e-reporting envoyée par votre plateforme. Vérifiez la période indiquée ci-dessous sur la page E-reporting, puis voyez avec votre plateforme ce qu'il faut corriger."
+            message: "L'administration fiscale a rejeté une déclaration e-reporting envoyée par votre plateforme. Vérifiez la période indiquée ci-dessous sur la page E-reporting, puis écrivez à l'assistance si vous ne voyez pas ce qu'il faut corriger."
         payment_sent_failed:
             heading: 'Paiement non signalé au fournisseur'
             message: "Le paiement d'un achat reçu par la facturation électronique n'a pas pu être signalé au fournisseur (statut « paiement transmis »). Augias réessaie toutes les heures ; si cela dure, vérifiez le compte dans les réglages."
@@ -85,8 +85,10 @@ einvoicing:
         alert: 'Facture électronique rejetée'
         client: Client
         heading: 'Facture électronique rejetée'
+        heading_refused: 'Facture refusée par le client'
         invoice_number: 'Numéro de facture'
-        message: "Une plateforme de facturation électronique a rejeté une facture qui lui avait été soumise. Veuillez vérifier les données de la facture et du client, puis la renvoyer."
+        message: "La plateforme de facturation électronique a rejeté une facture qui lui avait été soumise : elle n'est pas émise. Vérifiez les données de la facture et du client, puis renvoyez-la depuis sa page."
+        message_refused: "Le client a refusé cette facture par la facturation électronique. Elle reste émise et ne peut pas être renvoyée : pour l'annuler, établissez un avoir, puis une nouvelle facture si besoin. Le motif du refus figure dans l'historique de la facture."
         provider: Fournisseur
         status_code: 'Code de statut'
         view_invoice: 'Voir les détails de la facture'
