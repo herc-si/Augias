@@ -39,6 +39,36 @@ final class ClientListenerTest extends TestCase
         $this->create(new Client()->setIsClient(false)->setIsSupplier(true), 0);
     }
 
+    /**
+     * Created from an invoice, an import or the assistant, a client had no
+     * currency, and the reports put its documents apart under none.
+     */
+    public function testANewClientWithNoCurrencyTakesTheCompanys(): void
+    {
+        $client = new Client();
+        $this->prePersist($client, 'EUR');
+
+        self::assertSame('EUR', $client->getCurrencyCode(), 'Stored, not only held as an object.');
+        self::assertSame('EUR', $client->getCurrency()->getCode());
+    }
+
+    public function testAClientsOwnCurrencyIsKept(): void
+    {
+        $client = new Client()->setCurrencyCode('USD');
+        $this->prePersist($client, 'EUR');
+
+        self::assertSame('USD', $client->getCurrencyCode());
+    }
+
+    private function prePersist(Client $client, string $companyCurrency): void
+    {
+        $config = $this->createStub(SystemConfig::class);
+        $config->method('get')->willReturnMap([[SystemConfig::CURRENCY_CONFIG_PATH, null, $companyCurrency]]);
+
+        new ClientListener($this->createStub(NotificationManager::class), $config)
+            ->prePersist(new LifecycleEventArgs($client, $this->createStub(EntityManagerInterface::class)));
+    }
+
     private function create(Client $client, int $notifications): void
     {
         $manager = $this->createMock(NotificationManager::class);
