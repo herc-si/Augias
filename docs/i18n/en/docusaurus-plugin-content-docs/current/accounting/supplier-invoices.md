@@ -133,9 +133,14 @@ Pick the rate in `Reverse-charge VAT rate`; without a choice, Augias uses 20%. T
 
 ### Under the VAT franchise
 
-Even without charging VAT, you owe the VAT on services bought from a business established abroad that charged you none, and you cannot deduct it. Pick `Services` as the supply and, if needed, the `Reverse-charge VAT rate`.
+Even without charging VAT, you owe the VAT on services bought from a business established abroad that charged you none, and you cannot deduct it.
 
-Fill in `VAT` when the invoice carries some, under the franchise too: you do not reclaim it, but it is what says the VAT is already paid. Many suppliers abroad charge French VAT to a business without an EU VAT number; such a purchase has you declare nothing. For the purchase's period, the `Declarations` page then shows a VAT return that carries only this VAT due. It is filed on a 3310-CA3 form, for the month of the purchase.
+The form only asks about it for a supplier established abroad:
+
+- `Purchase of`: a service or goods;
+- `Does the supplier's invoice show VAT?`: answer `Yes` and copy the VAT amount from the invoice, or `No`.
+
+Many suppliers abroad charge French VAT to a business without an EU VAT number: answer `Yes`, you have nothing to declare. For a service without VAT, Augias tells you on saving how much is owed, at 20% (another rate is picked under `A rate other than 20%?`). For the purchase's period, the `Declarations` page then shows a VAT return that carries only this VAT due. It is filed on a 3310-CA3 form, for the month of the purchase.
 
 Goods bought in the European Union are not concerned while such purchases stay under €10,000 a year. Augias does not track this threshold: above it, declare them yourself.
 

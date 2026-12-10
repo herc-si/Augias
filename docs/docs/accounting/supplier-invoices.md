@@ -133,9 +133,14 @@ Choisissez le taux dans `Taux de la TVA autoliquidée` ; sans choix, Augias pren
 
 ### En franchise de TVA
 
-Même sans facturer de TVA, vous devez celle des services achetés à une entreprise établie à l'étranger qui ne vous en a pas facturé, et vous ne pouvez pas la déduire. Choisissez la nature `Services` et, au besoin, le `Taux de la TVA autoliquidée`.
+Même sans facturer de TVA, vous devez celle des services achetés à une entreprise établie à l'étranger qui ne vous en a pas facturé, et vous ne pouvez pas la déduire.
 
-Renseignez `TVA` quand la facture en porte une, même en franchise : vous ne la récupérez pas, mais c'est elle qui dit que la TVA est déjà payée. Beaucoup de fournisseurs étrangers facturent la TVA française à une entreprise sans numéro de TVA intracommunautaire ; un tel achat ne vous fait rien déclarer. Pour la période de l'achat, la page `Déclarations` affiche alors une déclaration de TVA qui ne porte que cette TVA due. Elle se dépose sur un formulaire 3310-CA3, pour le mois de l'achat.
+Le formulaire ne vous pose la question que pour un fournisseur établi à l'étranger :
+
+- `Achat de` : un service ou des biens ;
+- `La facture du fournisseur comporte-t-elle de la TVA ?` : répondez `Oui` et recopiez le montant de TVA de la facture, ou `Non`.
+
+Beaucoup de fournisseurs étrangers facturent la TVA française à une entreprise sans numéro de TVA intracommunautaire : répondez `Oui`, vous n'avez rien à déclarer. Pour un service sans TVA, Augias vous prévient à l'enregistrement du montant dû, au taux de 20 % (un autre taux se choisit sous `Un autre taux que 20 % ?`). Pour la période de l'achat, la page `Déclarations` affiche alors une déclaration de TVA qui ne porte que cette TVA due. Elle se dépose sur un formulaire 3310-CA3, pour le mois de l'achat.
 
 Les biens achetés dans l'Union européenne ne sont pas concernés tant que ces achats restent sous 10 000 € par an. Augias ne suit pas ce seuil : au-delà, déclarez-les vous-même.
 

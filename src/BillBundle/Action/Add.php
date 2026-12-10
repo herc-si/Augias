@@ -18,6 +18,7 @@ use Augias\BillBundle\Form\Type\BillType;
 use Augias\BillBundle\Import\PdfInvoiceReader;
 use Augias\BillBundle\Manager\SupplierResolver;
 use Augias\BillBundle\Storage\BillDocuments;
+use Augias\BillBundle\Tax\FranchiseVatNotice;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
@@ -47,6 +48,7 @@ final readonly class Add
         private PdfInvoiceReader $pdfReader,
         private CompanySelector $companySelector,
         private CompanyRepository $companies,
+        private FranchiseVatNotice $franchiseVat,
     ) {
     }
 
@@ -92,6 +94,12 @@ final readonly class Add
             $session = $request->getSession();
             assert($session instanceof Session);
             $session->getFlashBag()->add('success', 'bill.create.success');
+
+            $owed = $this->franchiseVat->message($bill);
+
+            if (null !== $owed) {
+                $session->getFlashBag()->add('warning', $owed);
+            }
 
             return new RedirectResponse($this->router->generate('_bills_view', ['id' => $bill->getId()]));
         }

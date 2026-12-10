@@ -563,6 +563,7 @@ assistant:
     voice_unreadable: 'L''enregistrement n''a pas pu être lu : réessayez.'
     yes: 'Oui'
 bill:
+    franchise_vat_owed: "Cet achat vous fait devoir %amount% de TVA (%rate% %, autoliquidation) : Augias l'ajoute à la déclaration de TVA de %month%, à payer même en franchise."
     create:
         success: 'Facture créée avec succès'
     credit:
@@ -645,7 +646,6 @@ bill:
         total_amount:
             label: 'Montant total'
         reverse_charge_rate:
-            help_franchise: "Seulement pour un service acheté à une entreprise établie à l'étranger : même en franchise, vous devez la TVA dessus, sans pouvoir la déduire. Augias la porte sur une déclaration de TVA."
             help: "Seulement pour un achat à une entreprise établie à l'étranger qui ne facture pas de TVA : vous la déclarez vous-même (autoliquidation), due et déductible sur la même déclaration."
             label: 'Taux de la TVA autoliquidée'
             placeholder: '20 % (taux normal)'
@@ -653,13 +653,20 @@ bill:
             help: "Cochez si la facture porte la mention « Option pour le paiement de la taxe d'après les débits » : la TVA sur les services se déduit alors à la date de la facture, et non au paiement."
             label: 'Le fournisseur a opté pour les débits'
         supply_type:
-            help_franchise: "Un service acheté à une entreprise établie à l'étranger vous rend redevable de sa TVA, même en franchise."
             help: "Des biens : leur TVA se déduit à la date de la facture. Des services : au paiement, sauf option du fournisseur pour les débits."
             label: 'Achat de'
         tax_amount:
             help: "La TVA facturée par le fournisseur, telle qu'elle figure sur sa facture. Laissez vide s'il n'y en a pas."
-            help_franchise: "La TVA facturée par le fournisseur, telle qu'elle figure sur sa facture. Vous ne la récupérez pas, mais elle compte : un service acheté à l'étranger sans TVA vous la fait déclarer, pas un achat qui en porte déjà. Laissez vide s'il n'y en a pas."
+            help_franchise: "Le montant de TVA tel qu'il figure sur la facture."
             label: 'TVA'
+        charges_vat:
+            label: 'La facture du fournisseur comporte-t-elle de la TVA ?'
+            answer_yes: 'Oui'
+            answer_no: 'Non'
+        franchise_abroad:
+            intro: "Ce fournisseur est établi à l'étranger : deux questions pour savoir si vous lui devez de la TVA."
+            owed: "Un service acheté à l'étranger sans TVA : c'est à vous de la payer, même en franchise (autoliquidation), sans pouvoir la récupérer. Augias prépare la déclaration de TVA du mois de la facture."
+            other_rate: 'Un autre taux que 20 % ?'
     grid:
         balance: "Solde"
         bill_number: "N° de facture"

@@ -22,6 +22,7 @@ use Augias\CoreBundle\Enum\CategoryUsage;
 use Augias\CoreBundle\Form\Type\SupplyTypeType;
 use Augias\CoreBundle\Repository\CategoryRepository;
 use Augias\CoreBundle\Storage\DocumentStorage;
+use Augias\ElectronicInvoicingBundle\Manager\ForeignSaleBuilder;
 use Augias\MoneyBundle\Form\Type\CurrencyType;
 use Augias\SettingsBundle\SystemConfig;
 use Doctrine\ORM\EntityRepository;
@@ -58,6 +59,7 @@ final class BillType extends AbstractType
         private readonly SystemConfig $systemConfig,
         private readonly TranslatorInterface $translator,
         private readonly CategoryRepository $categoryRepository,
+        private readonly ForeignSaleBuilder $foreignSales,
     ) {
     }
 
@@ -65,6 +67,10 @@ final class BillType extends AbstractType
     {
         $bill = $options['data'] ?? null;
         $existingSupplier = $bill instanceof Bill && $bill->hasSupplier() ? $bill->getSupplier() : null;
+        // Read from the shared setting rather than from the accounting
+        // profile: bills are kept whether or not the accounting module is
+        // configured.
+        $vatExempt = $this->systemConfig->isVatExempt();
 
         $builder
             // Unmapped: a brand new supplier can be typed into `newSupplierName`
@@ -83,6 +89,9 @@ final class BillType extends AbstractType
                 'placeholder' => 'bill.form.supplier.placeholder',
                 'query_builder' => static fn (EntityRepository $repository) => $repository->createQueryBuilder('c')
                     ->andWhere('c.isSupplier = true'),
+                // In franchise en base, the VAT questions only matter for a
+                // business abroad: the page shows them for such a supplier.
+                'choice_attr' => fn (Client $supplier): array => $vatExempt && $this->foreignSales->isBusinessAbroad($supplier) ? ['data-abroad' => '1'] : [],
             ])
             ->add('newSupplierName', TextType::class, [
                 'label' => 'bill.form.new_supplier_name.label',
@@ -166,13 +175,6 @@ final class BillType extends AbstractType
             ]);
         }
 
-        // Asked in franchise en base too, though nothing is deducted: a
-        // purchase from abroad that bears no VAT owes it (CGI art. 283-2),
-        // one that bears some does not. Read from the shared setting rather
-        // than from the accounting profile: bills are kept whether or not
-        // the accounting module is configured.
-        $vatExempt = $this->systemConfig->isVatExempt();
-
         $builder->add('taxAmount', MoneyType::class, [
             'label' => 'bill.form.tax_amount.label',
             'help' => $vatExempt ? 'bill.form.tax_amount.help_franchise' : 'bill.form.tax_amount.help',
@@ -186,11 +188,29 @@ final class BillType extends AbstractType
         // for their VAT (CGI art. 283-2).
         $builder->add('supplyType', SupplyTypeType::class, [
             'label' => 'bill.form.supply_type.label',
-            'help' => $vatExempt ? 'bill.form.supply_type.help_franchise' : 'bill.form.supply_type.help',
+            'help' => $vatExempt ? null : 'bill.form.supply_type.help',
             'attr' => ['class' => 'form-select'],
         ]);
 
-        if (! $vatExempt) {
+        if ($vatExempt) {
+            // A micro-entrepreneur reads « La facture comporte-t-elle de la
+            // TVA ? » more easily than an amount of VAT that decides, out of
+            // sight, whether a VAT return is owed. The amount is then only
+            // asked when the answer is yes.
+            $tax = $bill instanceof Bill ? $bill->getTaxAmount() : null;
+            $builder->add('chargesVat', ChoiceType::class, [
+                'label' => 'bill.form.charges_vat.label',
+                'mapped' => false,
+                'expanded' => true,
+                'required' => false,
+                'placeholder' => false,
+                'choices' => ['bill.form.charges_vat.answer_yes' => true, 'bill.form.charges_vat.answer_no' => false],
+                // Named, not the 0 and 1 a list of booleans gets by position:
+                // the page reads them.
+                'choice_value' => static fn (?bool $answer): string => null === $answer ? '' : ($answer ? 'yes' : 'no'),
+                'data' => null !== $tax && ! $tax->isZero(),
+            ]);
+        } else {
             $builder->add('supplierVatOnDebits', CheckboxType::class, [
                 'label' => 'bill.form.supplier_vat_on_debits.label',
                 'help' => 'bill.form.supplier_vat_on_debits.help',
@@ -202,7 +222,7 @@ final class BillType extends AbstractType
         // no VAT: the company then accounts for it itself, at this rate.
         $builder->add('reverseChargeRate', ChoiceType::class, [
             'label' => 'bill.form.reverse_charge_rate.label',
-            'help' => $vatExempt ? 'bill.form.reverse_charge_rate.help_franchise' : 'bill.form.reverse_charge_rate.help',
+            'help' => $vatExempt ? null : 'bill.form.reverse_charge_rate.help',
             'required' => false,
             'placeholder' => 'bill.form.reverse_charge_rate.placeholder',
             'choices' => array_combine(
@@ -212,6 +232,36 @@ final class BillType extends AbstractType
             'choice_translation_domain' => false,
             'attr' => ['class' => 'form-select'],
         ]);
+
+        if ($vatExempt) {
+            // « Non » clears an amount left in the field, or read from the
+            // supplier's PDF; « Oui » needs the amount, or the purchase would
+            // pass for one bearing none and a VAT return would be owed.
+            $builder->addEventListener(FormEvents::SUBMIT, function (FormEvent $event): void {
+                $form = $event->getForm();
+                $bill = $event->getData();
+
+                if (! $bill instanceof Bill || ! $this->foreignSales->isBusinessAbroad($form->get('supplier')->getData())) {
+                    return;
+                }
+
+                $chargesVat = $form->get('chargesVat')->getData();
+
+                if (false === $chargesVat) {
+                    $bill->setTaxAmount(null);
+
+                    return;
+                }
+
+                $tax = $bill->getTaxAmount();
+
+                if (true === $chargesVat && (null === $tax || $tax->isZero())) {
+                    $form->get('taxAmount')->addError(new FormError(
+                        $this->translator->trans('bill.constraint.tax_amount_required', [], 'validators'),
+                    ));
+                }
+            });
+        }
 
         // `supplier` was made optional so a brand new supplier can be typed
         // into `newSupplierName` instead of picked from the list (handled by

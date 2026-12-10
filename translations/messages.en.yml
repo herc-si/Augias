@@ -563,6 +563,7 @@ assistant:
     voice_unreadable: 'The recording could not be read: try again.'
     yes: 'Yes'
 bill:
+    franchise_vat_owed: 'This purchase makes you owe %amount% of VAT (%rate%%, reverse charge): Augias adds it to the VAT return for %month%, payable even under the franchise.'
     create:
         success: 'Bill created successfully'
     credit:
@@ -645,7 +646,6 @@ bill:
         total_amount:
             label: 'Total Amount'
         reverse_charge_rate:
-            help_franchise: 'Only for a service bought from a business established abroad: even under the franchise you owe its VAT, without deducting it. Augias puts it on a VAT return.'
             help: 'Only for a purchase from a business established abroad that charges no VAT: you account for it yourself (reverse charge), due and deductible on the same return.'
             label: 'Reverse-charge VAT rate'
             placeholder: '20% (standard rate)'
@@ -653,13 +653,20 @@ bill:
             help: 'Tick if the bill says "Option pour le paiement de la taxe d''après les débits": the VAT on services is then deductible on the bill''s date, not on payment.'
             label: 'The supplier opted for VAT on debits'
         supply_type:
-            help_franchise: 'A service bought from a business established abroad makes you liable for its VAT, even under the franchise.'
             help: 'Goods: their VAT is deductible on the bill''s date. Services: on payment, unless the supplier opted for debits.'
             label: 'Purchase of'
         tax_amount:
             help: 'The VAT the supplier charged, as printed on their bill. Leave empty if there is none.'
-            help_franchise: "The VAT the supplier charged, as it appears on their invoice. You do not reclaim it, but it matters: a service bought abroad without VAT has you declare it, a purchase that already bears some does not. Leave empty if there is none."
+            help_franchise: 'The VAT amount as it appears on the invoice.'
             label: 'VAT'
+        charges_vat:
+            label: 'Does the supplier''s invoice show VAT?'
+            answer_yes: 'Yes'
+            answer_no: 'No'
+        franchise_abroad:
+            intro: 'This supplier is established abroad: two questions to tell whether you owe VAT on this purchase.'
+            owed: 'A service bought abroad without VAT: you have to pay it yourself, even under the franchise (reverse charge), and cannot reclaim it. Augias prepares the VAT return for the month of the invoice.'
+            other_rate: 'A rate other than 20%?'
     grid:
         balance: "Balance"
         bill_number: "Bill #"
