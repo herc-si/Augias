@@ -17,6 +17,7 @@ use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Form\Type\BillType;
 use Augias\BillBundle\Manager\SupplierResolver;
 use Augias\BillBundle\Storage\BillDocuments;
+use Augias\BillBundle\Tax\FranchiseVatNotice;
 use Augias\ClientBundle\Entity\Client;
 use Doctrine\Persistence\ManagerRegistry;
 use Money\Currency;
@@ -39,6 +40,7 @@ final readonly class Edit
         private ManagerRegistry $doctrine,
         private BillDocuments $documents,
         private SupplierResolver $suppliers,
+        private FranchiseVatNotice $franchiseVat,
     ) {
     }
 
@@ -80,6 +82,12 @@ final readonly class Edit
             $session = $request->getSession();
             assert($session instanceof Session);
             $session->getFlashBag()->add('success', 'bill.edit.success');
+
+            $owed = $this->franchiseVat->message($bill);
+
+            if (null !== $owed) {
+                $session->getFlashBag()->add('warning', $owed);
+            }
 
             return new RedirectResponse($this->router->generate('_bills_view', ['id' => $bill->getId()]));
         }

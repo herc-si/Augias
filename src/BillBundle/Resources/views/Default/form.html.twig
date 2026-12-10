@@ -31,7 +31,7 @@
         </div>
     {% endif %}
 
-    {{ form_start(form) }}
+    {{ form_start(form, {attr: {'data-controller': 'bill-vat', 'data-action': 'change->bill-vat#update input->bill-vat#update'}}) }}
 
     {{ form_errors(form) }}
 
@@ -92,22 +92,45 @@
                         <div class="form-field">
                             {{ form_row(form.totalAmount) }}
                         </div>
-                        {% if form.taxAmount is defined %}
+                        {% if form.chargesVat is defined %}
+                            {# Franchise en base: only a supplier abroad raises a VAT question, shown by bill-vat. #}
+                            <div class="form-field form-field-wide d-none" {{ stimulus_target('bill-vat', 'abroad') }}>
+                                <p class="text-secondary mb-2">{{ 'bill.form.franchise_abroad.intro'|trans }}</p>
+                                <div class="form-grid">
+                                    <div class="form-field">
+                                        {{ form_row(form.supplyType) }}
+                                    </div>
+                                    <div class="form-field">
+                                        {{ form_row(form.chargesVat) }}
+                                    </div>
+                                    <div class="form-field d-none" {{ stimulus_target('bill-vat', 'tax') }}>
+                                        {{ form_row(form.taxAmount) }}
+                                    </div>
+                                </div>
+                                <div class="d-none" {{ stimulus_target('bill-vat', 'owed') }}>
+                                    <twig:Ui:Alert type="info" icon="tabler:info-circle">
+                                        {{ 'bill.form.franchise_abroad.owed'|trans }}
+                                        <details class="mt-2"{{ form.reverseChargeRate.vars.value ? ' open' }}>
+                                            <summary class="small">{{ 'bill.form.franchise_abroad.other_rate'|trans }}</summary>
+                                            <div class="mt-2">{{ form_row(form.reverseChargeRate) }}</div>
+                                        </details>
+                                    </twig:Ui:Alert>
+                                </div>
+                            </div>
+                        {% else %}
                             <div class="form-field">
                                 {{ form_row(form.taxAmount) }}
                             </div>
-                        {% endif %}
-                        <div class="form-field">
-                            {{ form_row(form.supplyType) }}
-                        </div>
-                        {% if form.supplierVatOnDebits is defined %}
+                            <div class="form-field">
+                                {{ form_row(form.supplyType) }}
+                            </div>
                             <div class="form-field form-field-wide">
                                 {{ form_row(form.supplierVatOnDebits) }}
                             </div>
+                            <div class="form-field">
+                                {{ form_row(form.reverseChargeRate) }}
+                            </div>
                         {% endif %}
-                        <div class="form-field">
-                            {{ form_row(form.reverseChargeRate) }}
-                        </div>
                         <div class="form-field form-field-wide">
                             {{ form_row(form.notes) }}
                         </div>
