@@ -53,7 +53,7 @@ final class CspReportTest extends TestCase
 
     private function send(string $body): \Symfony\Component\HttpFoundation\Response
     {
-        $logger = new class extends AbstractLogger {
+        $logger = new class() extends AbstractLogger {
             /**
              * @var list<array<string, mixed>>
              */
@@ -62,7 +62,7 @@ final class CspReportTest extends TestCase
             /**
              * @param array<string, mixed> $context
              */
-            public function log(mixed $level, string|Stringable $message, array $context = []): void
+            public function log(mixed $level, string | Stringable $message, array $context = []): void
             {
                 $this->logged[] = $context;
             }
