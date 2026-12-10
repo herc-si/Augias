@@ -4420,8 +4420,8 @@ report:
         basis: 'Base de calcul'
         basis_cash: 'Encaissé / payé'
         basis_accrual: 'Facturé'
-        intro_cash: "L'argent encaissé de vos clients et payé à vos fournisseurs en %year%, mois par mois, remboursements déduits, puis ce que vous devez sur vos ventes : ce qu'il vous reste."
-        intro_accrual: "Les factures émises et les achats reçus en %year%, à leur date, avoirs déduits, puis ce que vous devez sur vos ventes : ce qu'il vous reste."
+        intro_cash: "Mois par mois en %year% : ce que vos clients vous ont payé, moins ce que vous avez payé pour votre activité et les cotisations dues sur ces ventes. La dernière colonne est ce que vous avez gagné."
+        intro_accrual: "Mois par mois en %year% : ce que vous avez facturé, moins les achats reçus, vos frais et les cotisations dues sur vos ventes. La dernière colonne est ce que vous avez gagné."
         empty: 'Aucune vente ni aucun achat en %year%.'
         note: "Ventes hors taxes et hors débours ; achats et frais saisis dans vos livres, hors TVA récupérable. Un paiement compte pour la part hors taxes de son document."
         note_franchise: "Ventes hors débours ; achats et frais saisis dans vos livres tels que payés, TVA des fournisseurs comprise, puisque vous ne la récupérez pas en franchise."
