@@ -45,7 +45,7 @@ If you invoice in several currencies, each report shows one table per currency: 
 
 ## Sales and purchases
 
-The `Sales and purchases` tab puts what you sold next to what you bought, month by month over a calendar year, with the `Difference` and the year's total. A negative difference shows in red.
+The `Sales and purchases` tab answers "what did I really earn?": month by month over a calendar year, what you sold, what you spent, what you owe on your sales, and what you have `Left`, with the year's total. A negative figure left shows in red.
 
 Two bases to choose from:
 
@@ -56,9 +56,24 @@ Two bases to choose from:
 
 `Received / paid` is the basis of a micro-entreprise and of your bank account: it is the one that opens by default.
 
-Sales are counted before tax and without disbursements. Purchases are counted without the VAT you reclaim; [under the VAT franchise](../accounting/supplier-invoices.md#under-the-vat-franchise) you reclaim none, and they are counted as paid. A payment counts for the share before tax of its invoice. Drafts and cancelled documents do not count.
+Sales are counted before tax and without disbursements. A payment counts for the share before tax of its invoice. Drafts and cancelled documents do not count.
 
-The dashboard repeats the current year's three totals in the `Sales and purchases` card, on the `Received / paid` basis.
+The `Purchases and expenses` column holds your supplier invoices and the expenses you wrote in your books yourself (a train ticket, a subscription with no invoice in Augias). It counts them without the VAT you reclaim; [under the VAT franchise](../accounting/supplier-invoices.md#under-the-vat-franchise) you reclaim none, and they are counted as paid.
+
+The `Contributions and tax` column shows as soon as your [declarations](../accounting/declaring-your-turnover.md) cost you something:
+
+| What is counted | Where the amount comes from |
+|---|---|
+| Social contributions, training levy and flat income-tax payment of each period | The declaration you filed; until you do, what Augias computes on the sales already recorded, marked `(estimate)`. |
+| Under the VAT franchise, the VAT owed on services bought abroad | The period's VAT return: you pay it and cannot reclaim it. |
+
+A period's amount is spread over its months by their sales, since it is owed on them, even though you pay it once the period is over. Under the table, the `of which … estimated` line gives the part not declared yet.
+
+:::note
+Income tax without the flat payment is not counted: it depends on your whole household. Nor is the VAT of a company liable to it: it is neither a sale nor an expense.
+:::
+
+The dashboard repeats the current year's totals in the `Sales and purchases` card, on the `Received / paid` basis.
 
 ## A client's statement of account
 
