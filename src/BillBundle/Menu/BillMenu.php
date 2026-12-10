@@ -30,6 +30,8 @@ final class BillMenu
                 'route' => '_bills_index',
                 'extras' => [
                     'icon' => Icon::BILL,
+                    // The invoices received through the platform, reached from the purchases.
+                    'owns' => ['_einvoicing_incoming'],
                 ],
             ],
         );

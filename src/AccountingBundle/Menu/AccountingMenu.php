@@ -99,7 +99,7 @@ final readonly class AccountingMenu
             'accounting.menu.declarations',
             [
                 'route' => '_accounting_declarations',
-                'extras' => ['icon' => 'file-text'],
+                'extras' => ['icon' => 'file-text', 'owns' => ['_accounting_declaration_view']],
             ],
         );
 

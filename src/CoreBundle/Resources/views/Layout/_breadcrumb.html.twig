@@ -1,0 +1,36 @@
+{#
+ # This file is part of Augias project.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{#
+ # The way back to the list a page belongs to, read from the sidebar: its
+ # section, then the list. Nothing on the list itself, nor on a page the
+ # menu does not lead to. See Augias\CoreBundle\Menu\OwningPageVoter.
+ #}
+{% set current = knp_menu_get_current_item('sidebar') %}
+{% if current is not null and current.uri is not empty and current.uri != app.request.pathInfo %}
+    {% set trail = [] %}
+    {% set item = current %}
+    {% for i in 1..4 %}
+        {% if item is not null and item.parent is not null %}
+            {% set trail = [item]|merge(trail) %}
+            {% set item = item.parent %}
+        {% endif %}
+    {% endfor %}
+    <ol class="breadcrumb breadcrumb-arrows {{ class|default('') }}" aria-label="{{ 'layout.breadcrumb'|trans }}">
+        {% for crumb in trail %}
+            <li class="breadcrumb-item">
+                {% if crumb.uri is not empty %}
+                    <a href="{{ crumb.uri }}">{{ crumb.label|trans }}</a>
+                {% else %}
+                    <span class="text-secondary">{{ crumb.label|trans }}</span>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+{% endif %}

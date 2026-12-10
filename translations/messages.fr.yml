@@ -743,7 +743,6 @@ bill:
             pay: "La facture ne peut pas être payée"
             reopen: "La facture ne peut pas être réouverte"
     view:
-        breadcrumb: 'Fil d’Ariane'
         twin: "Le numéro %number% de ce fournisseur est déjà enregistré dans un autre achat. Si c'est la même facture, annulez l'un des deux, ou supprimez-le s'il est en brouillon."
         twin_open: "Voir l'autre achat"
         answer:
@@ -3127,6 +3126,7 @@ label:
 layout:
     add_company: 'Ajouter une société'
     api_keys: 'Clés API'
+    breadcrumb: 'Fil d’Ariane'
     aria:
         logo: Tabler
         open_create_menu: 'Ouvrir le menu de création'

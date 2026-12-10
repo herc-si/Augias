@@ -109,6 +109,8 @@
                                 <div class="page-pretitle">
                                     {{ block('pretitle')|raw }}
                                 </div>
+                            {% else %}
+                                {{ include('@AugiasCore/Layout/_breadcrumb.html.twig', {class: 'mb-1'}) }}
                             {% endif %}
                             <h2 class="page-title">
                                 {{ block('title')|raw }}
@@ -131,6 +133,11 @@
                 {% include "@AugiasCore/Company/_closing_banner.html.twig" %}
                 {% include "@AugiasElectronicInvoicing/_ereporting_reminder.html.twig" %}
                 {% include "@AugiasCore/flash.html.twig" %}
+
+                {# A page without a header, as the forms are, carries it above its content. #}
+                {% if block('title') is not defined or block('title')|trim is empty %}
+                    {{ include('@AugiasCore/Layout/_breadcrumb.html.twig', {class: 'mb-3 breadcrumb--above-form'}) }}
+                {% endif %}
 
                 {{ block('content') is defined ? block('content') }}
             </div>
