@@ -12,7 +12,7 @@
  #}
 
 <form method="post" action="{{ path('saas_company_abandon') }}" class="mt-4"
-      onsubmit="return confirm('{{ 'saas.abandon.confirm'|trans|e('js') }}');">
+      data-controller="confirm" data-action="confirm#ask" data-confirm-message-value="{{ 'saas.abandon.confirm'|trans }}">
     <input type="hidden" name="_token" value="{{ csrf_token('abandon_company') }}">
     <p class="text-secondary small mb-2">{{ 'saas.abandon.help'|trans }}</p>
     <button type="submit" class="btn btn-outline-danger">

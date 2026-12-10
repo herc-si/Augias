@@ -16,6 +16,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 return App::config([
     'monolog' => [
         'channels' => [
+            'csp',
             'mcp',
             'onboarding',
         ],

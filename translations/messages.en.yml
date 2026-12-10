@@ -2577,6 +2577,9 @@ installation:
             busy: Installing...
             done: Done
     process_page:
+        connection_lost: 'Connection lost, or the step did not finish'
+        hide_logs: 'Hide logs'
+        installing: 'Installing…'
         retry: Retry
         view_logs: 'View logs'
     progress:

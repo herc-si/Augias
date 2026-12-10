@@ -28,7 +28,7 @@
                         {% if canManage and not isOwner and member.role in assignable %}
                             <form method="post" action="{{ path('_member_role', {id: user.id.toBase32}) }}" class="d-flex gap-2">
                                 <input type="hidden" name="_token" value="{{ csrf_token('member_role_' ~ user.id.toBase32) }}">
-                                <select name="role" class="form-select form-select-sm w-auto" onchange="this.form.requestSubmit()" aria-label="{{ 'users.members.role'|trans }}">
+                                <select name="role" class="form-select form-select-sm w-auto" data-controller="page" data-action="page#submit" aria-label="{{ 'users.members.role'|trans }}">
                                     {% for role in assignable %}
                                         <option value="{{ role.value }}" {{ role == member.role ? 'selected' }}>{{ role.labelKey|trans }}</option>
                                     {% endfor %}
@@ -44,13 +44,13 @@
                     </td>
                     <td class="text-end text-nowrap">
                         {% if isMe and not isOwner %}
-                            <form method="post" action="{{ path('_member_leave') }}" class="d-inline" onsubmit="return confirm('{{ 'users.members.leave_confirm'|trans|e('js') }}')">
+                            <form method="post" action="{{ path('_member_leave') }}" class="d-inline" data-controller="confirm" data-action="confirm#ask" data-confirm-message-value="{{ 'users.members.leave_confirm'|trans }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token('member_leave') }}">
                                 <button class="btn btn-sm btn-ghost-danger">{{ 'users.members.leave'|trans }}</button>
                             </form>
                         {% elseif not isMe %}
                             {% if is_granted('company.close') %}
-                                <form method="post" action="{{ path('_member_transfer_ownership', {id: user.id.toBase32}) }}" class="d-inline" onsubmit="return confirm('{{ 'users.members.make_owner_confirm'|trans({'%email%': user.email})|e('js') }}')">
+                                <form method="post" action="{{ path('_member_transfer_ownership', {id: user.id.toBase32}) }}" class="d-inline" data-controller="confirm" data-action="confirm#ask" data-confirm-message-value="{{ 'users.members.make_owner_confirm'|trans({'%email%': user.email}) }}">
                                     <input type="hidden" name="_token" value="{{ csrf_token('member_owner_' ~ user.id.toBase32) }}">
                                     <button class="btn btn-sm btn-ghost-primary">{{ 'users.members.make_owner'|trans }}</button>
                                 </form>
@@ -79,7 +79,7 @@
                                 </div>
                             {% endif %}
                             {% if canManage and not isOwner and member.role in assignable %}
-                                <form method="post" action="{{ path('_member_remove', {id: user.id.toBase32}) }}" class="d-inline" onsubmit="return confirm('{{ 'users.members.remove_confirm'|trans({'%email%': user.email})|e('js') }}')">
+                                <form method="post" action="{{ path('_member_remove', {id: user.id.toBase32}) }}" class="d-inline" data-controller="confirm" data-action="confirm#ask" data-confirm-message-value="{{ 'users.members.remove_confirm'|trans({'%email%': user.email}) }}">
                                     <input type="hidden" name="_token" value="{{ csrf_token('member_remove_' ~ user.id.toBase32) }}">
                                     <button class="btn btn-sm btn-ghost-danger">{{ 'users.members.remove'|trans }}</button>
                                 </form>

@@ -31,8 +31,9 @@ final class InstanceLabelTest extends WebTestCase
     {
         $content = $this->signInPage('TEST');
 
-        self::assertStringContainsString('<div class="instance-label" role="status"><span>TEST</span></div>', $content);
-        self::assertStringContainsString('document.title = "[TEST] " + document.title;', $content);
+        self::assertStringContainsString('<div class="instance-label" role="status" data-instance-label="TEST"><span>TEST</span></div>', $content);
+        // The tab title is prefixed by app.ts, which reads that attribute: the CSP refuses inline scripts.
+        self::assertStringNotContainsString('document.title', $content);
     }
 
     public function testAnUnlabelledInstanceShowsNothing(): void

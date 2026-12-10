@@ -114,6 +114,7 @@ $config = LoginExtension::defaultFormLoginConfig([
         [
             'path' => '^(?:' .
                 '/_components/SystemInstallation|' .
+                '/csp-report$|' .
                 '/webhook/(?:lemon_squeezy|stripe)|' .
                 '/view/(?:quote|invoice)/[A-Za-z0-9-]{36}(?:\.pdf)?|' .
                 '/(?:login|register|register/challenge)$|' .

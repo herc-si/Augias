@@ -18,6 +18,7 @@ use Augias\CoreBundle\Action\Category\Edit as CategoryEdit;
 use Augias\CoreBundle\Action\Category\Index as CategoryIndex;
 use Augias\CoreBundle\Action\Category\QuickAdd as CategoryQuickAdd;
 use Augias\CoreBundle\Action\CreateCompany;
+use Augias\CoreBundle\Action\CspReport;
 use Augias\CoreBundle\Action\DeleteCompany;
 use Augias\CoreBundle\Action\DownloadActivityProof;
 use Augias\CoreBundle\Action\Search;
@@ -78,6 +79,12 @@ return static function (RoutingConfigurator $routingConfigurator): void {
         ->controller(ClientDownload::class)
         ->methods(['GET'])
         ->requirements(['uuid' => '[a-zA-Z0-9-]{36}', 'id' => '[0-9A-HJKMNP-TV-Z]{26}']);
+
+    // The CSP's report-uri, see CspReport.
+    $routingConfigurator
+        ->add('_csp_report', '/csp-report')
+        ->controller(CspReport::class)
+        ->methods(['POST']);
 
     $routingConfigurator
         ->add('_select_company', '/select-company')

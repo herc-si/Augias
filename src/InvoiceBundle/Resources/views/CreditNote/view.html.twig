@@ -37,7 +37,7 @@
 
         <div class="doc-view-header-actions">
             <div class="doc-view-utility-actions">
-                <button type="button" onclick="window.print()" class="btn btn-ghost btn-icon" title="{{ 'invoice.action.print'|trans }}">
+                <button type="button" data-controller="page" data-action="page#print" class="btn btn-ghost btn-icon" title="{{ 'invoice.action.print'|trans }}">
                     {{ ux_icon('tabler:printer', {width: 20, height: 20}) }}
                 </button>
                 {% if can_print_pdf() %}
