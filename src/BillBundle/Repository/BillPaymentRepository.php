@@ -17,6 +17,7 @@ use Augias\BillBundle\Entity\BillPayment;
 use Augias\BillBundle\Enum\BillPaymentMethod;
 use Augias\ClientBundle\Entity\Client;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Bridge\Doctrine\Types\UlidType;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
 
 /**
@@ -37,7 +38,8 @@ class BillPaymentRepository extends EntityRepository
         $payment = $this->createQueryBuilder('p')
             ->join('p.bill', 'b')
             ->andWhere('b.supplier = :supplier')
-            ->setParameter('supplier', $supplier)
+            // Typed: an entity bound bare reaches PostgreSQL as a string, not as the ULID's bytes.
+            ->setParameter('supplier', $supplier->getId(), UlidType::NAME)
             ->orderBy('p.paidDate', 'DESC')
             ->addOrderBy('p.id', 'DESC')
             ->setMaxResults(1)
