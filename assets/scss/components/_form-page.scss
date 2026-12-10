@@ -45,6 +45,18 @@
     &--wide   { max-width: 1100px; }
 }
 
+// The layout's breadcrumb sits above the form: lined up with it, not with the page.
+
+.breadcrumb--above-form {
+    margin-inline: auto;
+
+    &:has(+ .form-page .form-page-container--narrow) { max-width: 800px; }
+
+    &:has(+ .form-page .form-page-container--medium) { max-width: 900px; }
+
+    &:has(+ .form-page .form-page-container--wide)   { max-width: 1100px; }
+}
+
 // ============================================================================
 // PAGE HEADER
 // ============================================================================

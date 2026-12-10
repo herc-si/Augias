@@ -178,7 +178,7 @@ class MainMenu
             'menu.top.einvoicing',
             [
                 'route' => '_einvoicing_providers',
-                'extras' => ['icon' => 'building-broadcast-tower'],
+                'extras' => ['icon' => 'building-broadcast-tower', 'owns' => ['_einvoicing_setup']],
             ],
         );
     }
