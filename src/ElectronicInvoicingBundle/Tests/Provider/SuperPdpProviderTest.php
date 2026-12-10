@@ -34,6 +34,8 @@ use Augias\TaxBundle\Entity\LineTax;
 use Augias\TaxBundle\Test\Factory\TaxIdentifierFactory;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Monolog\Handler\TestHandler;
+use Monolog\Logger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -127,6 +129,11 @@ final class SuperPdpProviderTest extends KernelTestCase
             ),
         ]));
 
+        $logs = new TestHandler();
+        $logger = self::getContainer()->get('logger');
+        self::assertInstanceOf(Logger::class, $logger);
+        $logger->pushHandler($logs);
+
         $result = self::getContainer()->get(SuperPdpProvider::class)->send($this->createEligibleInvoice(), [
             'client_id' => 'id',
             'client_secret' => 'secret',
@@ -134,6 +141,8 @@ final class SuperPdpProviderTest extends KernelTestCase
 
         self::assertFalse($result->success);
         self::assertSame('einvoicing.provider.super_pdp.receiver_unreachable', $result->message);
+        self::assertTrue($logs->hasWarningThatContains('no one to take the invoice'));
+        self::assertFalse($logs->hasErrorRecords(), 'Not a fault: kept out of the error journal.');
     }
 
     /**
