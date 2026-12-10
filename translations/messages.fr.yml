@@ -4418,10 +4418,10 @@ report:
         estimated: 'estimé'
         estimated_total: 'dont %amount% estimés : les périodes pas encore déclarées, calculées sur les ventes déjà enregistrées.'
         basis: 'Base de calcul'
-        basis_cash: 'Encaissé / payé'
-        basis_accrual: 'Facturé'
-        intro_cash: "Mois par mois en %year% : ce que vos clients vous ont payé, moins ce que vous avez payé pour votre activité et les cotisations dues sur ces ventes. La dernière colonne est ce que vous avez gagné."
-        intro_accrual: "Mois par mois en %year% : ce que vous avez facturé, moins les achats reçus, vos frais et les cotisations dues sur vos ventes. La dernière colonne est ce que vous avez gagné."
+        basis_cash: 'Selon les paiements'
+        basis_accrual: 'Selon les factures'
+        intro_cash: "Ce qui a vraiment été payé, au mois du paiement : l'argent reçu de vos clients en %year%, moins ce que vous avez payé pour votre activité et les cotisations dues. Une facture pas encore payée n'apparaît pas. La dernière colonne est ce que vous avez gagné."
+        intro_accrual: "Ce qui a été facturé, au mois de la facture, payée ou non : vos factures de %year%, moins celles de vos fournisseurs, vos frais et les cotisations dues. Une facture compte dès sa date, même si personne ne l'a encore payée. La dernière colonne est ce que vous avez gagné."
         empty: 'Aucune vente ni aucun achat en %year%.'
         note: "Ventes hors taxes et hors débours ; achats et frais saisis dans vos livres, hors TVA récupérable. Un paiement compte pour la part hors taxes de son document."
         note_franchise: "Ventes hors débours ; achats et frais saisis dans vos livres tels que payés, TVA des fournisseurs comprise, puisque vous ne la récupérez pas en franchise."

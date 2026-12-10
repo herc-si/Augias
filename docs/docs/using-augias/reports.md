@@ -51,10 +51,10 @@ Deux bases de calcul au choix :
 
 | Base | Ventes | Achats |
 |---|---|---|
-| `Encaissé / payé` | L'argent reçu de vos clients, à la date du paiement, remboursements d'avoirs déduits. | L'argent payé à vos fournisseurs, à la date du paiement, remboursements reçus déduits. |
-| `Facturé` | Les factures émises, à leur date, avoirs déduits. | Les achats reçus, à la date de la facture du fournisseur, avoirs déduits. |
+| `Selon les paiements` | L'argent reçu de vos clients, à la date du paiement, remboursements d'avoirs déduits. | L'argent payé à vos fournisseurs, à la date du paiement, remboursements reçus déduits. |
+| `Selon les factures` | Les factures émises, payées ou non, à leur date, avoirs déduits. | Les achats reçus, à la date de la facture du fournisseur, avoirs déduits. |
 
-`Encaissé / payé` est la base d'une micro-entreprise et celle de votre compte en banque : c'est celle qui s'ouvre par défaut.
+Une facture pas encore payée apparaît `Selon les factures`, pas `Selon les paiements`. `Selon les paiements` est la base d'une micro-entreprise et celle de votre compte en banque : c'est celle qui s'ouvre par défaut.
 
 Les ventes sont comptées hors taxes et hors débours. Un paiement compte pour la part hors taxes de sa facture. Les brouillons et les documents annulés ne comptent pas.
 
@@ -73,7 +73,7 @@ Le montant d'une période est réparti sur ses mois selon leurs ventes, puisque 
 L'impôt sur le revenu sans versement libératoire n'est pas compté : il dépend de tout votre foyer. La TVA d'une entreprise qui y est soumise ne l'est pas non plus : elle n'est ni une vente ni une dépense.
 :::
 
-Le tableau de bord reprend les totaux de l'année en cours dans la carte `Ventes et achats`, sur la base `Encaissé / payé`.
+Le tableau de bord reprend les totaux de l'année en cours dans la carte `Ventes et achats`, calculés selon les paiements.
 
 ## Relevé de compte d'un client
 
