@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Augias\BillBundle\Action;
 
 use Augias\BillBundle\Entity\Bill;
-use Augias\BillBundle\Entity\BillPayment;
 use Augias\BillBundle\Form\Type\BillPaymentType;
 use Augias\BillBundle\Manager\BillPaymentManager;
 use Money\Currency;
@@ -48,7 +47,7 @@ final readonly class RecordPayment
             return new RedirectResponse($this->router->generate('_bills_view', ['id' => $bill->getId()]));
         }
 
-        $payment = new BillPayment();
+        $payment = $this->billPaymentManager->suggest($bill);
         $form = $this->formFactory->create(BillPaymentType::class, $payment, [
             'currency' => new Currency($bill->getCurrencyCode()),
         ]);

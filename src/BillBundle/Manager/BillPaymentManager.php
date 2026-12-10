@@ -17,6 +17,7 @@ use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Entity\BillPayment;
 use Augias\BillBundle\Enum\BillPaymentMethod;
 use Augias\BillBundle\Model\Graph;
+use Augias\BillBundle\Repository\BillPaymentRepository;
 use Brick\Math\BigNumber;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -38,7 +39,28 @@ final readonly class BillPaymentManager
     public function __construct(
         private EntityManagerInterface $entityManager,
         private WorkflowInterface $billStateMachine,
+        private BillPaymentRepository $payments,
     ) {
+    }
+
+    /**
+     * What the payment form starts from, so that paying a purchase in full
+     * is one click: what is still owed, on the day the invoice was received
+     * (today if it is yet to come, or unknown), the way this supplier was
+     * last paid, or by card, how most small purchases are paid.
+     */
+    public function suggest(Bill $bill): BillPayment
+    {
+        $today = new DateTimeImmutable('today');
+        $received = $bill->getReceivedDate();
+
+        $payment = new BillPayment();
+        $payment->setAmount(BigNumber::of($bill->getBalance()->getAmount()))
+            ->setCurrencyCode($bill->getCurrencyCode())
+            ->setPaidDate(null !== $received && $received <= $today ? $received : $today)
+            ->setMethod(($bill->hasSupplier() ? $this->payments->lastMethodFor($bill->getSupplier()) : null) ?? BillPaymentMethod::CreditCard);
+
+        return $payment;
     }
 
     public function recordPayment(
