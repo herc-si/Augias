@@ -17,6 +17,8 @@ use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Enum\BillPaymentMethod;
 use Augias\BillBundle\Manager\BillPaymentManager;
 use Augias\BillBundle\Model\Graph;
+use Augias\BillBundle\Repository\BillPaymentRepository;
+use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Entity\Company;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
@@ -45,7 +47,7 @@ final class BillPaymentManagerTest extends TestCase
         $entityManager->shouldReceive('persist')->once();
         $entityManager->shouldReceive('flush')->once();
 
-        $manager = new BillPaymentManager($entityManager, $workflow);
+        $manager = new BillPaymentManager($entityManager, $workflow, $this->createStub(BillPaymentRepository::class));
 
         $payment = $manager->recordPayment(
             $bill,
@@ -78,7 +80,7 @@ final class BillPaymentManagerTest extends TestCase
         $entityManager->shouldReceive('persist')->once();
         $entityManager->shouldReceive('flush')->once();
 
-        $manager = new BillPaymentManager($entityManager, $workflow);
+        $manager = new BillPaymentManager($entityManager, $workflow, $this->createStub(BillPaymentRepository::class));
 
         $manager->recordPayment(
             $bill,
@@ -101,7 +103,7 @@ final class BillPaymentManagerTest extends TestCase
         $entityManager->shouldReceive('persist')->once();
         $entityManager->shouldReceive('flush')->once();
 
-        $manager = new BillPaymentManager($entityManager, $workflow);
+        $manager = new BillPaymentManager($entityManager, $workflow, $this->createStub(BillPaymentRepository::class));
 
         $manager->recordPayment(
             $bill,
@@ -127,7 +129,7 @@ final class BillPaymentManagerTest extends TestCase
         $entityManager->shouldReceive('persist')->once();
         $entityManager->shouldReceive('flush')->once();
 
-        $manager = new BillPaymentManager($entityManager, $workflow);
+        $manager = new BillPaymentManager($entityManager, $workflow, $this->createStub(BillPaymentRepository::class));
 
         $manager->recordPayment(
             $bill,
@@ -135,5 +137,44 @@ final class BillPaymentManagerTest extends TestCase
             new DateTimeImmutable('2026-01-15'),
             BillPaymentMethod::BankTransfer,
         );
+    }
+
+    /**
+     * Paying a purchase in full is one click: what is still owed, on the
+     * day it was received, by card when the supplier was never paid before.
+     */
+    public function testSuggestsTheBalanceOnTheDayReceivedByCard(): void
+    {
+        $bill = new Bill();
+        $bill->setCompany(new Company());
+        $bill->setSupplier(new Client());
+        $bill->setTotalAmount(BigInteger::of(2160))->setCurrencyCode('EUR');
+        $bill->setReceivedDate(new DateTimeImmutable('2026-12-01'));
+
+        $payments = $this->createStub(BillPaymentRepository::class);
+        $payments->method('lastMethodFor')->willReturn(null);
+
+        $payment = new BillPaymentManager($this->createStub(EntityManagerInterface::class), $this->createStub(WorkflowInterface::class), $payments)->suggest($bill);
+
+        self::assertSame('2160', (string) $payment->getAmount());
+        self::assertSame('2026-12-01', $payment->getPaidDate()->format('Y-m-d'));
+        self::assertSame(BillPaymentMethod::CreditCard, $payment->getMethod());
+    }
+
+    public function testSuggestsHowTheSupplierWasLastPaidAndNeverAFutureDate(): void
+    {
+        $bill = new Bill();
+        $bill->setCompany(new Company());
+        $bill->setSupplier(new Client());
+        $bill->setTotalAmount(BigInteger::of(10000))->setCurrencyCode('EUR');
+        $bill->setReceivedDate(new DateTimeImmutable('+10 days'));
+
+        $payments = $this->createStub(BillPaymentRepository::class);
+        $payments->method('lastMethodFor')->willReturn(BillPaymentMethod::BankTransfer);
+
+        $payment = new BillPaymentManager($this->createStub(EntityManagerInterface::class), $this->createStub(WorkflowInterface::class), $payments)->suggest($bill);
+
+        self::assertSame(BillPaymentMethod::BankTransfer, $payment->getMethod());
+        self::assertSame(new DateTimeImmutable('today')->format('Y-m-d'), $payment->getPaidDate()->format('Y-m-d'));
     }
 }

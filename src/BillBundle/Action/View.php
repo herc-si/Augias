@@ -14,10 +14,10 @@ declare(strict_types=1);
 namespace Augias\BillBundle\Action;
 
 use Augias\BillBundle\Entity\Bill;
-use Augias\BillBundle\Entity\BillPayment;
 use Augias\BillBundle\Enum\BillStatus;
 use Augias\BillBundle\Form\Type\BillPaymentType;
 use Augias\BillBundle\Manager\BillDeletion;
+use Augias\BillBundle\Manager\BillPaymentManager;
 use Augias\BillBundle\Repository\BillRepository;
 use Money\Currency;
 use Symfony\Bridge\Twig\Attribute\Template;
@@ -30,6 +30,7 @@ final readonly class View
         private CreditUse $creditUse,
         private BillRepository $bills,
         private BillDeletion $deletion,
+        private BillPaymentManager $payments,
     ) {
     }
 
@@ -39,7 +40,7 @@ final readonly class View
     #[Template('@AugiasBill/Default/view.html.twig')]
     public function __invoke(Bill $bill): array
     {
-        $paymentForm = $this->formFactory->create(BillPaymentType::class, new BillPayment(), [
+        $paymentForm = $this->formFactory->create(BillPaymentType::class, $this->payments->suggest($bill), [
             'currency' => new Currency($bill->getCurrencyCode()),
             'action' => '',
         ]);

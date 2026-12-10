@@ -736,6 +736,7 @@ bill:
             pay: 'Bill cannot be paid'
             reopen: 'Bill cannot be re-opened'
     view:
+        breadcrumb: 'Breadcrumb'
         twin: 'This supplier''s number %number% is already recorded in another purchase. If it is the same invoice, cancel one of the two, or delete it if it is a draft.'
         twin_open: 'See the other purchase'
         answer:

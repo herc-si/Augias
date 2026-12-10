@@ -9,6 +9,13 @@
 
 {% extends "@AugiasCore/Layout/default.html.twig" %}
 
+{% block pretitle %}
+    <ol class="breadcrumb breadcrumb-arrows mb-1" aria-label="{{ 'bill.view.breadcrumb'|trans }}">
+        <li class="breadcrumb-item"><a href="{{ path('_bills_index') }}">{{ 'bill.menu.main'|trans }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ bill.billNumber ?: bill.supplier.name }}</li>
+    </ol>
+{% endblock pretitle %}
+
 {% block title %}
     {{ ux_icon(bill.creditNote ? 'tabler:receipt-refund' : 'tabler:receipt', {width: 24, height: 24, class: 'me-2'}) }}{{ bill.supplier.name }}
     {% if bill.creditNote %}<span class="badge bg-azure-lt ms-1">{{ bill.kind.translationKey|trans }}</span>{% endif %}
