@@ -51,10 +51,10 @@ Two bases to choose from:
 
 | Basis | Sales | Purchases |
 |---|---|---|
-| `Received / paid` | The money received from your clients, on the payment's date, credit note refunds deducted. | The money paid to your suppliers, on the payment's date, refunds received deducted. |
-| `Invoiced` | The invoices issued, on their date, credit notes deducted. | The purchases received, on the supplier invoice's date, credit notes deducted. |
+| `By payment` | The money received from your clients, on the payment's date, credit note refunds deducted. | The money paid to your suppliers, on the payment's date, refunds received deducted. |
+| `By invoice` | The invoices issued, paid or not, on their date, credit notes deducted. | The purchases received, on the supplier invoice's date, credit notes deducted. |
 
-`Received / paid` is the basis of a micro-entreprise and of your bank account: it is the one that opens by default.
+An invoice not paid yet shows `By invoice`, not `By payment`. `By payment` is the basis of a micro-entreprise and of your bank account: it is the one that opens by default.
 
 Sales are counted before tax and without disbursements. A payment counts for the share before tax of its invoice. Drafts and cancelled documents do not count.
 
@@ -73,7 +73,7 @@ A period's amount is spread over its months by their sales, since it is owed on 
 Income tax without the flat payment is not counted: it depends on your whole household. Nor is the VAT of a company liable to it: it is neither a sale nor an expense.
 :::
 
-The dashboard repeats the current year's totals in the `Sales and purchases` card, on the `Received / paid` basis.
+The dashboard repeats the current year's totals in the `Sales and purchases` card, by payment.
 
 ## A client's statement of account
 
