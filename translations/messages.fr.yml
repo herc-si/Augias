@@ -2577,6 +2577,9 @@ installation:
             busy: Installation en cours...
             done: Terminé
     process_page:
+        connection_lost: 'Connexion perdue, ou l''étape ne s''est pas terminée'
+        hide_logs: 'Masquer les journaux'
+        installing: 'Installation en cours…'
         retry: Réessayer
         view_logs: 'Voir les journaux'
     progress:

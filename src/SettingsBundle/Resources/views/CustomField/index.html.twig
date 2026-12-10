@@ -93,7 +93,7 @@
                                            aria-label="{{ 'action.edit'|trans }}">
                                             {{ ux_icon('tabler:pencil', {width: 16, height: 16}) }}
                                         </a>
-                                        <form method="post" action="{{ path('_settings_custom_fields_delete', {id: row.field.id}) }}" class="d-inline" onsubmit="return confirm('{{ 'custom_field.delete_confirm'|trans({'%label%': row.field.label, '%count%': row.count}) }}')">
+                                        <form method="post" action="{{ path('_settings_custom_fields_delete', {id: row.field.id}) }}" class="d-inline" data-controller="confirm" data-action="confirm#ask" data-confirm-message-value="{{ 'custom_field.delete_confirm'|trans({'%label%': row.field.label, '%count%': row.count}) }}">
                                             <input type="hidden" name="_token" value="{{ csrf_token('cf_delete_' ~ row.field.id) }}">
                                             <button class="btn btn-ghost-danger btn-icon btn-icon-sm" type="submit"
                                                     title="{{ 'action.delete'|trans }}"

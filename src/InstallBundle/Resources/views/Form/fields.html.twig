@@ -93,9 +93,9 @@
                                 <div class="datagrid-item">
                                     <div>Password</div>
                                     <div class="datagrid-content">
-                                        <span class="password-toggle-container">
+                                        <span class="password-toggle-container" data-controller="reveal-password">
                                             <code class="password-masked" data-password="{{ form.vars.data.databaseConfig.password }}">••••••••</code>
-                                            <button type="button" class="btn btn-sm btn-ghost-secondary password-toggle ms-2" onclick="togglePassword(this)">
+                                            <button type="button" class="btn btn-sm btn-ghost-secondary password-toggle ms-2" data-action="reveal-password#toggle">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-eye" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
                                                     <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
                                                     <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"></path>
@@ -157,9 +157,9 @@
                             <div class="datagrid-item">
                                 <div>Password</div>
                                 <div class="datagrid-content">
-                                    <span class="password-toggle-container">
+                                    <span class="password-toggle-container" data-controller="reveal-password">
                                         <code class="password-masked" data-password="{{ form.vars.data.userAccount.password }}">••••••••</code>
-                                        <button type="button" class="btn btn-sm btn-ghost-secondary password-toggle ms-2" onclick="togglePassword(this)">
+                                        <button type="button" class="btn btn-sm btn-ghost-secondary password-toggle ms-2" data-action="reveal-password#toggle">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-eye" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
                                                 <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
                                                 <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"></path>
@@ -181,26 +181,6 @@
             </div>
         </div>
     </div>
-
-    <script>
-        function togglePassword(button) {
-            const container = button.closest('.password-toggle-container');
-            const passwordElement = container.querySelector('.password-masked');
-            const eyeIcon = button.querySelector('.icon-eye');
-            const eyeOffIcon = button.querySelector('.icon-eye-off');
-            const actualPassword = passwordElement.getAttribute('data-password');
-
-            if (passwordElement.textContent === '••••••••') {
-                passwordElement.textContent = actualPassword;
-                eyeIcon.classList.add('d-none');
-                eyeOffIcon.classList.remove('d-none');
-            } else {
-                passwordElement.textContent = '••••••••';
-                eyeIcon.classList.remove('d-none');
-                eyeOffIcon.classList.add('d-none');
-            }
-        }
-    </script>
 {% endblock _installation_review_widget %}
 
 {% block _installation_database_config_driver_widget %}

@@ -31,3 +31,14 @@ app.register('loading', Loading);
 app.register('modal', Modal);
 
 export default app
+
+// What used to be inline scripts in the base layout: the CSP allows none.
+const instanceLabel = document.querySelector<HTMLElement>('[data-instance-label]')?.dataset.instanceLabel;
+if (instanceLabel) {
+    document.title = `[${instanceLabel}] ${document.title}`;
+}
+
+// Registered only where the browser allows it: HTTPS, or localhost.
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register('/sw.js');
+}

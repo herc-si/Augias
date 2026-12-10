@@ -29,7 +29,7 @@
                     </p>
                     <blockquote class="text-secondary mb-3" style="white-space: pre-line">{{ open.message }}</blockquote>
 
-                    <form method="post" action="{{ path('_support_revoke', {id: open.id}) }}" onsubmit="return confirm('{{ 'support.open.revoke_confirm'|trans|e('js') }}')">
+                    <form method="post" action="{{ path('_support_revoke', {id: open.id}) }}" data-controller="confirm" data-action="confirm#ask" data-confirm-message-value="{{ 'support.open.revoke_confirm'|trans }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('support_revoke_' ~ open.id) }}">
                         <button class="btn btn-danger">
                             {{ ux_icon('tabler:door-exit', {width: 18, height: 18}) }}

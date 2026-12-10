@@ -315,7 +315,7 @@
         {# Sticky Footer with Actions #}
         <div class="form-page-actions">
             <div class="form-page-actions-inner form-page-actions-inner--medium">
-                <button type="button" class="btn btn-ghost" onclick="history.back()">
+                <button type="button" class="btn btn-ghost" data-controller="page" data-action="page#back">
                     {{ ux_icon('tabler:arrow-left', {width: 18, height: 18}) }}
                     {{ 'client.cancel'|trans }}
                 </button>

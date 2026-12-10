@@ -69,7 +69,11 @@ final class PwaTest extends WebTestCase
             ->assertSuccessful()
             ->assertSeeElement('link[rel="manifest"][href="/manifest.json"]')
             ->assertSeeElement('link[rel="apple-touch-icon"]')
-            ->assertContains("navigator.serviceWorker.register('/sw.js')");
+            ->assertSeeElement('script[src*="/app."]');
+
+        // Registered from the bundle every page loads: the CSP refuses inline scripts.
+        $entry = (string) file_get_contents(self::getContainer()->getParameter('kernel.project_dir') . '/assets/app.ts');
+        self::assertStringContainsString("navigator.serviceWorker.register('/sw.js')", $entry);
     }
 
     /**

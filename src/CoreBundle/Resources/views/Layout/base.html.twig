@@ -18,17 +18,12 @@
 {% endblock stylesheets %}
 
 {% block javascripts %}
-    {# Every page, the sign-in one included: this is the only block no page overrides. #}
+    {# Every page, the sign-in one included: this is the only block no page overrides.
+       No inline script anywhere: the CSP refuses them. app.ts prefixes the tab
+       title from the label and registers the service worker. #}
     {% set instance_label = instance_label() %}
     {% if instance_label is not empty %}
-        <div class="instance-label" role="status"><span>{{ instance_label }}</span></div>
-        <script>document.title = {{ ('[' ~ instance_label ~ '] ')|json_encode|raw }} + document.title;</script>
+        <div class="instance-label" role="status" data-instance-label="{{ instance_label }}"><span>{{ instance_label }}</span></div>
     {% endif %}
     {{ encore_entry_script_tags('app') }}
-    {# Registered only where the browser allows it: HTTPS, or localhost. #}
-    <script>
-        if ('serviceWorker' in navigator && window.isSecureContext) {
-            navigator.serviceWorker.register('/sw.js');
-        }
-    </script>
 {% endblock javascripts %}
