@@ -45,7 +45,7 @@ Si vous facturez dans plusieurs devises, chaque rapport affiche un tableau par d
 
 ## Ventes et achats
 
-L'onglet `Ventes et achats` met côte à côte ce que vous avez vendu et ce que vous avez acheté, mois par mois, sur une année civile, avec la `Différence` et le total de l'année. Une différence négative est affichée en rouge.
+L'onglet `Ventes et achats` répond à « qu'est-ce que j'ai vraiment gagné ? » : mois par mois, sur une année civile, ce que vous avez vendu, ce que vous avez dépensé, ce que vous devez sur vos ventes, et ce qu'il vous `Reste`, avec le total de l'année. Un reste négatif est affiché en rouge.
 
 Deux bases de calcul au choix :
 
@@ -56,9 +56,24 @@ Deux bases de calcul au choix :
 
 `Encaissé / payé` est la base d'une micro-entreprise et celle de votre compte en banque : c'est celle qui s'ouvre par défaut.
 
-Les ventes sont comptées hors taxes et hors débours. Les achats sont comptés hors de la TVA que vous récupérez ; [en franchise de TVA](../accounting/supplier-invoices.md#en-franchise-de-tva), vous ne la récupérez pas, et ils sont comptés tels que payés. Un paiement compte pour la part hors taxes de sa facture. Les brouillons et les documents annulés ne comptent pas.
+Les ventes sont comptées hors taxes et hors débours. Un paiement compte pour la part hors taxes de sa facture. Les brouillons et les documents annulés ne comptent pas.
 
-Le tableau de bord reprend les trois totaux de l'année en cours dans la carte `Ventes et achats`, sur la base `Encaissé / payé`.
+La colonne `Achats et frais` reprend vos factures fournisseurs et les dépenses que vous avez saisies vous-même dans vos livres (un billet de train, un abonnement sans facture dans Augias). Elle les compte hors de la TVA que vous récupérez ; [en franchise de TVA](../accounting/supplier-invoices.md#en-franchise-de-tva), vous ne la récupérez pas, et ils sont comptés tels que payés.
+
+La colonne `Cotisations et impôt` apparaît dès que vos [déclarations](../accounting/declaring-your-turnover.md) vous coûtent quelque chose :
+
+| Ce qui est compté | D'où vient le montant |
+|---|---|
+| Cotisations sociales, contribution à la formation et versement libératoire de chaque période | La déclaration que vous avez transmise ; tant qu'elle ne l'est pas, ce qu'Augias calcule sur les ventes déjà enregistrées, marqué `(estimé)`. |
+| En franchise de TVA, la TVA due sur les services achetés à l'étranger | La déclaration de TVA de la période : vous la payez sans pouvoir la récupérer. |
+
+Le montant d'une période est réparti sur ses mois selon leurs ventes, puisque c'est sur elles qu'il est dû, même si vous le payez une fois la période finie. Sous le tableau, la ligne `dont … estimés` donne la part qui n'est pas encore déclarée.
+
+:::note
+L'impôt sur le revenu sans versement libératoire n'est pas compté : il dépend de tout votre foyer. La TVA d'une entreprise qui y est soumise ne l'est pas non plus : elle n'est ni une vente ni une dépense.
+:::
+
+Le tableau de bord reprend les totaux de l'année en cours dans la carte `Ventes et achats`, sur la base `Encaissé / payé`.
 
 ## Relevé de compte d'un client
 

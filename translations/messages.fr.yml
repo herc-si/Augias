@@ -1467,7 +1467,7 @@ custom_fields:
 dashboard:
     sales_and_purchases:
         title: 'Ventes et achats %year%'
-        subtitle: 'Encaissé et payé depuis le 1er janvier'
+        subtitle: 'Encaissé et payé depuis le 1er janvier, cotisations déduites'
         details: 'Détail par mois'
         left: 'Reste'
         empty: 'Aucune vente ni aucun achat en %year% pour l’instant.'
@@ -4412,16 +4412,21 @@ report:
         tab: 'Ventes et achats'
         month: 'Mois'
         sales: 'Ventes'
-        purchases: 'Achats'
-        balance: 'Différence'
+        purchases: 'Achats et frais'
+        contributions: 'Cotisations et impôt'
+        balance: 'Reste'
+        estimated: 'estimé'
+        estimated_total: 'dont %amount% estimés : les périodes pas encore déclarées, calculées sur les ventes déjà enregistrées.'
         basis: 'Base de calcul'
         basis_cash: 'Encaissé / payé'
         basis_accrual: 'Facturé'
-        intro_cash: "L'argent encaissé de vos clients et payé à vos fournisseurs en %year%, mois par mois, remboursements déduits."
-        intro_accrual: "Les factures émises et les achats reçus en %year%, à leur date, avoirs déduits."
+        intro_cash: "L'argent encaissé de vos clients et payé à vos fournisseurs en %year%, mois par mois, remboursements déduits, puis ce que vous devez sur vos ventes : ce qu'il vous reste."
+        intro_accrual: "Les factures émises et les achats reçus en %year%, à leur date, avoirs déduits, puis ce que vous devez sur vos ventes : ce qu'il vous reste."
         empty: 'Aucune vente ni aucun achat en %year%.'
-        note: "Ventes hors taxes et hors débours ; achats hors TVA récupérable. Un paiement compte pour la part hors taxes de son document."
-        note_franchise: "Ventes hors débours ; achats tels que payés, TVA des fournisseurs comprise, puisque vous ne la récupérez pas en franchise."
+        note: "Ventes hors taxes et hors débours ; achats et frais saisis dans vos livres, hors TVA récupérable. Un paiement compte pour la part hors taxes de son document."
+        note_franchise: "Ventes hors débours ; achats et frais saisis dans vos livres tels que payés, TVA des fournisseurs comprise, puisque vous ne la récupérez pas en franchise."
+        note_contributions: "Cotisations sociales, formation et versement libératoire de chaque période, répartis sur ses mois selon leurs ventes, même si vous les payez une fois la période finie. Une période pas encore déclarée compte pour ce qu'elle devrait coûter. L'impôt sur le revenu sans versement libératoire n'y est pas : il dépend de tout votre foyer."
+        note_contributions_franchise: "Cotisations sociales, formation et versement libératoire de chaque période, plus la TVA due sur les services achetés à l'étranger, que vous payez sans la récupérer ; répartis sur les mois de la période selon leurs ventes, même si vous les payez une fois la période finie. Une période pas encore déclarée compte pour ce qu'elle devrait coûter. L'impôt sur le revenu sans versement libératoire n'y est pas : il dépend de tout votre foyer."
     aged:
         csv:
             d1_30: '1 à 30 jours'

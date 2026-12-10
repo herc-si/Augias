@@ -13,6 +13,17 @@ declare(strict_types=1);
 
 namespace Augias\AccountingBundle\Report;
 
+use Augias\AccountingBundle\Entity\AccountingPeriod;
+use Augias\AccountingBundle\Entity\LedgerEntry;
+use Augias\AccountingBundle\Enum\DeclarationKind;
+use Augias\AccountingBundle\Enum\LedgerBook;
+use Augias\AccountingBundle\Enum\LedgerEntrySource;
+use Augias\AccountingBundle\Exception\UnknownRegimeException;
+use Augias\AccountingBundle\Repository\AccountingPeriodRepository;
+use Augias\AccountingBundle\Repository\DeclarationRepository;
+use Augias\AccountingBundle\Service\AccountingProfileProvider;
+use Augias\AccountingBundle\Service\CurrentCompany;
+use Augias\AccountingBundle\Service\DeclarationBuilder;
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Entity\BillCreditAllocation;
 use Augias\BillBundle\Entity\BillPayment;
@@ -37,8 +48,12 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use function array_key_last;
 use function array_map;
+use function array_unique;
+use function array_values;
 use function ksort;
+use function min;
 use function range;
 use function sprintf;
 
@@ -59,6 +74,19 @@ use function sprintf;
  * franchise en base gets none back, and counts what it paid. A payment counts
  * for the share of its document that is revenue, or cost.
  *
+ * What was spent without a supplier's bill — the expenses and purchases
+ * written by hand in the books — counts with the purchases.
+ *
+ * Then what the activity costs on top: the social contributions and the flat
+ * income-tax payment of each declared period, and, in franchise en base, the
+ * VAT self-assessed on services bought abroad, which the company pays and
+ * cannot get back. Each period's sum is spread over its months in proportion
+ * to their sales, on which it is owed — even though it is paid after the
+ * period ends; a period with no sale in the table keeps it on its last month.
+ * A period not yet declared counts for what Augias computes it will owe,
+ * flagged as an estimate. The VAT of a company liable to it is neither revenue nor cost,
+ * and is left out like the rest of the VAT.
+ *
  * Drafts and cancelled documents are left out. One table per currency, as
  * amounts in different currencies cannot be added.
  *
@@ -76,14 +104,20 @@ final readonly class SalesAndPurchases
     public function __construct(
         private EntityManagerInterface $entityManager,
         private SystemConfig $systemConfig,
+        private CurrentCompany $currentCompany,
+        private AccountingProfileProvider $profileProvider,
+        private AccountingPeriodRepository $periodRepository,
+        private DeclarationRepository $declarationRepository,
+        private DeclarationBuilder $declarationBuilder,
     ) {
     }
 
     /**
-     * @return array<string, array{months: array<int, array{sales: BigInteger, purchases: BigInteger, balance: BigInteger}>, sales: BigInteger, purchases: BigInteger, balance: BigInteger}> keyed by currency code, months 1 to 12
+     * @return array<string, array{months: array<int, array{sales: BigInteger, purchases: BigInteger, contributions: BigInteger, balance: BigInteger, estimated: bool}>, sales: BigInteger, purchases: BigInteger, contributions: BigInteger, estimated: BigInteger, balance: BigInteger}> keyed by currency code, months 1 to 12; `estimated` is the part of the contributions not declared yet
      */
-    public function forYear(int $year, string $basis = self::CASH): array
+    public function forYear(int $year, string $basis = self::CASH, ?DateTimeImmutable $today = null): array
     {
+        $today ??= new DateTimeImmutable('today');
         $from = new DateTimeImmutable(sprintf('%04d-01-01 00:00:00', $year));
         $to = new DateTimeImmutable(sprintf('%04d-12-31 23:59:59', $year));
         // In franchise en base the VAT on a purchase is a cost like the rest.
@@ -134,15 +168,36 @@ final readonly class SalesAndPurchases
             }
         }
 
+        foreach ($this->expenses($from, $to) as $entry) {
+            $net = $entry->getNetAmount();
+            $cost = $purchaseVatIsCost || null === $net ? $entry->getAmount() : $net;
+            $add($entry->getCurrencyCode(), $entry->getEntryDate(), 'purchases', $cost->toBigInteger());
+        }
+
+        foreach ($this->contributions($year, $today) as $line) {
+            $currency = $line['currency'];
+            $report[$currency] ??= $this->emptyTable();
+
+            foreach ($this->spread($line['amount'], $line['first'], $line['last'], $report[$currency]['months']) as $month => $amount) {
+                $report[$currency]['months'][$month]['contributions'] = $report[$currency]['months'][$month]['contributions']->plus($amount);
+                $report[$currency]['months'][$month]['estimated'] = $report[$currency]['months'][$month]['estimated'] || $line['estimated'];
+            }
+
+            if ($line['estimated']) {
+                $report[$currency]['estimated'] = $report[$currency]['estimated']->plus($line['amount']);
+            }
+        }
+
         foreach ($report as $currency => $table) {
             foreach ($table['months'] as $month => $row) {
-                $row['balance'] = $row['sales']->minus($row['purchases']);
+                $row['balance'] = $row['sales']->minus($row['purchases'])->minus($row['contributions']);
                 $table['months'][$month] = $row;
                 $table['sales'] = $table['sales']->plus($row['sales']);
                 $table['purchases'] = $table['purchases']->plus($row['purchases']);
+                $table['contributions'] = $table['contributions']->plus($row['contributions']);
             }
 
-            $table['balance'] = $table['sales']->minus($table['purchases']);
+            $table['balance'] = $table['sales']->minus($table['purchases'])->minus($table['contributions']);
             $report[$currency] = $table;
         }
 
@@ -152,7 +207,7 @@ final readonly class SalesAndPurchases
     }
 
     /**
-     * @return array{months: array<int, array{sales: BigInteger, purchases: BigInteger, balance: BigInteger}>, sales: BigInteger, purchases: BigInteger, balance: BigInteger}
+     * @return array{months: array<int, array{sales: BigInteger, purchases: BigInteger, contributions: BigInteger, balance: BigInteger, estimated: bool}>, sales: BigInteger, purchases: BigInteger, contributions: BigInteger, estimated: BigInteger, balance: BigInteger}
      */
     private function emptyTable(): array
     {
@@ -161,10 +216,146 @@ final readonly class SalesAndPurchases
         $months = [];
 
         foreach (range(1, 12) as $month) {
-            $months[$month] = ['sales' => $zero, 'purchases' => $zero, 'balance' => $zero];
+            $months[$month] = ['sales' => $zero, 'purchases' => $zero, 'contributions' => $zero, 'balance' => $zero, 'estimated' => false];
         }
 
-        return ['months' => $months, 'sales' => $zero, 'purchases' => $zero, 'balance' => $zero];
+        return ['months' => $months, 'sales' => $zero, 'purchases' => $zero, 'contributions' => $zero, 'estimated' => $zero, 'balance' => $zero];
+    }
+
+    /**
+     * A period's sum over its months, in proportion to their sales; the
+     * rounding left over goes to the last month with sales.
+     *
+     * @param array<int, array{sales: BigInteger, ...}> $months
+     * @return array<int, BigInteger>
+     */
+    private function spread(BigInteger $amount, int $first, int $last, array $months): array
+    {
+        $sales = [];
+
+        foreach (range($first, $last) as $month) {
+            if ($months[$month]['sales']->isPositive()) {
+                $sales[$month] = $months[$month]['sales'];
+            }
+        }
+
+        $total = BigInteger::sum(BigInteger::zero(), ...array_values($sales));
+
+        if ([] === $sales || ! $total->isPositive()) {
+            return [$last => $amount];
+        }
+
+        $shares = [];
+        $left = $amount;
+
+        foreach ($sales as $month => $monthSales) {
+            $shares[$month] = $amount->multipliedBy($monthSales)->dividedBy($total, RoundingMode::Down);
+            $left = $left->minus($shares[$month]);
+        }
+
+        $shares[array_key_last($shares)] = $shares[array_key_last($shares)]->plus($left);
+
+        return $shares;
+    }
+
+    /**
+     * What was written by hand in the expense book and the purchase register:
+     * spending with no bill in Augias. What the application writes there
+     * mirrors a bill, already counted.
+     *
+     * @return list<LedgerEntry>
+     */
+    private function expenses(DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        /** @var list<LedgerEntry> $entries */
+        $entries = $this->entityManager->createQueryBuilder()
+            ->select('e')
+            ->from(LedgerEntry::class, 'e')
+            ->where('e.book IN (:books)')
+            ->andWhere('e.source = :manual')
+            ->andWhere('e.entryDate BETWEEN :from AND :to')
+            ->setParameter('books', [LedgerBook::Expense->value, LedgerBook::Purchase->value])
+            ->setParameter('manual', LedgerEntrySource::Manual->value)
+            ->setParameter('from', $from, Types::DATE_IMMUTABLE)
+            ->setParameter('to', $to, Types::DATE_IMMUTABLE)
+            ->getQuery()
+            ->getResult();
+
+        return $entries;
+    }
+
+    /**
+     * What each period of the year owes on its sales: the figures filed, or,
+     * until they are, the ones computed now. Computed only — nothing is
+     * stored by looking at a report.
+     *
+     * @return list<array{currency: string, first: int, last: int, amount: BigInteger, estimated: bool}>
+     */
+    private function contributions(int $year, DateTimeImmutable $today): array
+    {
+        $company = $this->currentCompany->get();
+
+        if (null === $company) {
+            return [];
+        }
+
+        $profile = $this->profileProvider->forCompany($company);
+
+        if (! $profile->isConfigured()) {
+            return [];
+        }
+
+        $types = array_unique([$profile->declarationPeriodicity, $profile->vatPeriodicity()], SORT_REGULAR);
+        $lines = [];
+
+        foreach ($types as $type) {
+            foreach ($this->periodRepository->findForYear($company, $type, $year) as $period) {
+                if ((int) $period->getEndDate()->format('Y') !== $year || $period->getStartDate() > $today) {
+                    continue;
+                }
+
+                foreach ($this->declarationBuilder->kindsOwed($profile, $period) as $kind) {
+                    // VAT a liable company pays is what it collected: no cost.
+                    if ($kind === DeclarationKind::Vat && ! $profile->vatExempt) {
+                        continue;
+                    }
+
+                    $line = $this->owed($period, $kind, $today);
+
+                    if (null !== $line && ! $line['amount']->isZero()) {
+                        $lines[] = $line;
+                    }
+                }
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @return array{currency: string, first: int, last: int, amount: BigInteger, estimated: bool}|null
+     */
+    private function owed(AccountingPeriod $period, DeclarationKind $kind, DateTimeImmutable $today): ?array
+    {
+        $year = (int) $period->getEndDate()->format('Y');
+        // A yearly period may begin the year before, under a financial year.
+        $first = (int) $period->getStartDate()->format('Y') < $year ? 1 : (int) $period->getStartDate()->format('n');
+        // A period still running stops at the current month, the last one the
+        // report shows.
+        $last = (int) min($period->getEndDate(), $today)->format('n');
+        $declaration = $this->declarationRepository->findForPeriod($period, $kind);
+
+        if (null !== $declaration && $declaration->isSubmitted()) {
+            return ['currency' => $declaration->getCurrencyCode(), 'first' => $first, 'last' => $last, 'amount' => $declaration->getTotalDue()->toBigInteger(), 'estimated' => false];
+        }
+
+        try {
+            $result = $this->declarationBuilder->compute($period, $kind);
+        } catch (UnknownRegimeException) {
+            return null;
+        }
+
+        return ['currency' => $result->currencyCode, 'first' => $first, 'last' => $last, 'amount' => $result->totalDue(), 'estimated' => true];
     }
 
     /**

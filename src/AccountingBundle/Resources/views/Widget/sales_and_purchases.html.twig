@@ -24,19 +24,19 @@
 
     {% for currency, table in tables %}
         {% if tables|length > 1 %}<div class="text-secondary small mb-1">{{ currency }}</div>{% endif %}
+        {% set cells = [
+            ['report.balance.sales', table.sales, ''],
+            ['report.balance.purchases', table.purchases, ''],
+        ]|merge(table.contributions.isZero ? [] : [['report.balance.contributions', table.contributions, '']])|merge([
+            ['dashboard.sales_and_purchases.left', table.balance, table.balance.isNegative ? ' text-danger' : ' text-success'],
+        ]) %}
         <div class="row g-3{{ not loop.last ? ' mb-3' }}">
-            <div class="col-4">
-                <div class="text-secondary small">{{ 'report.balance.sales'|trans }}</div>
-                <div class="h3 mb-0 text-nowrap">{{ table.sales|formatCurrency(currency) }}</div>
-            </div>
-            <div class="col-4">
-                <div class="text-secondary small">{{ 'report.balance.purchases'|trans }}</div>
-                <div class="h3 mb-0 text-nowrap">{{ table.purchases|formatCurrency(currency) }}</div>
-            </div>
-            <div class="col-4">
-                <div class="text-secondary small">{{ 'dashboard.sales_and_purchases.left'|trans }}</div>
-                <div class="h3 mb-0 text-nowrap{{ table.balance.isNegative ? ' text-danger' : ' text-success' }}">{{ table.balance|formatCurrency(currency) }}</div>
-            </div>
+            {% for cell in cells %}
+                <div class="{{ cells|length > 3 ? 'col-6 col-md-3' : 'col-4' }}">
+                    <div class="text-secondary small">{{ cell[0]|trans }}</div>
+                    <div class="h3 mb-0 text-nowrap{{ cell[2] }}">{{ cell[1]|formatCurrency(currency) }}</div>
+                </div>
+            {% endfor %}
         </div>
     {% else %}
         <p class="text-secondary mb-0">{{ 'dashboard.sales_and_purchases.empty'|trans({'%year%': year}) }}</p>

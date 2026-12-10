@@ -13,9 +13,19 @@ declare(strict_types=1);
 
 namespace Augias\AccountingBundle\Tests\Report;
 
+use Augias\AccountingBundle\AccountingSettings;
 use Augias\AccountingBundle\Action\Report\SalesAndPurchases as Page;
 use Augias\AccountingBundle\Dashboard\SalesAndPurchasesWidget;
+use Augias\AccountingBundle\Entity\LedgerEntry;
+use Augias\AccountingBundle\Enum\ActivityNature;
+use Augias\AccountingBundle\Enum\DeclarationKind;
+use Augias\AccountingBundle\Enum\LedgerBook;
+use Augias\AccountingBundle\Enum\LedgerEntrySource;
+use Augias\AccountingBundle\Enum\PeriodType;
+use Augias\AccountingBundle\Regime\Fr\MicroEntrepriseRegime;
 use Augias\AccountingBundle\Report\SalesAndPurchases;
+use Augias\AccountingBundle\Service\AccountingPeriodManager;
+use Augias\AccountingBundle\Service\DeclarationBuilder;
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Entity\BillPayment;
 use Augias\BillBundle\Enum\BillPaymentMethod;
@@ -39,9 +49,12 @@ use Brick\Math\BigInteger;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use ReflectionMethod;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Browser\Test\HasBrowser;
+use function array_map;
+use function range;
 
 /**
  * « J'ai vendu tant, j'ai acheté tant, il me reste tant », month by month.
@@ -123,8 +136,79 @@ final class SalesAndPurchasesTest extends WebTestCase
             ->assertSeeElement('a[href$="/invoices/reports/sales-and-purchases"]');
 
         $csv = $browser->visit('/invoices/reports/sales-and-purchases.csv?year=2026')->assertSuccessful()->content();
-        self::assertStringContainsString('2026-03;EUR;900,00;0,00;900,00', $csv);
-        self::assertStringContainsString('2026;EUR;900,00;200,00;700,00', $csv);
+        self::assertStringContainsString('2026-03;EUR;900,00;0,00;0,00;900,00', $csv);
+        self::assertStringContainsString('2026;EUR;900,00;200,00;0,00;700,00', $csv);
+    }
+
+    /**
+     * « Ce que j'ai vraiment gagné »: the spending written by hand, then what
+     * each quarter owes on its sales — as filed, or as computed until it is.
+     */
+    public function testWhatTheActivityOwesAndTheExpensesComeOffWhatIsLeft(): void
+    {
+        $this->vatExempt(true);
+        $config = self::getContainer()->get(SystemConfig::class);
+        $config->set(SystemConfig::CURRENCY_CONFIG_PATH, 'EUR');
+        $config->set(AccountingSettings::REGIME, MicroEntrepriseRegime::CODE);
+        $config->set(AccountingSettings::PRIMARY_ACTIVITY, ActivityNature::ServicesBnc->value);
+        $config->set(AccountingSettings::DECLARATION_PERIODICITY, PeriodType::Quarter->value);
+        $config->set(AccountingSettings::VAT_EXEMPT, '1');
+
+        $this->entry(LedgerBook::Revenue, 100_000, '2026-02-10');
+        $this->entry(LedgerBook::Revenue, 50_000, '2026-05-10');
+        // A train ticket with no bill in Augias.
+        $this->entry(LedgerBook::Expense, 3_000, '2026-04-15');
+        // Mirrors a bill, already counted from the bill: left out.
+        $this->entry(LedgerBook::Purchase, 7_000, '2026-04-16')->setSource(LedgerEntrySource::BillPayment);
+        $this->em->flush();
+
+        $builder = self::getContainer()->get(DeclarationBuilder::class);
+        $periods = self::getContainer()->get(AccountingPeriodManager::class);
+        $company = $this->em->find(Company::class, $this->company->getId());
+        self::assertInstanceOf(Company::class, $company);
+        $q1 = $builder->forPeriod($periods->periodFor($company, PeriodType::Quarter, new DateTimeImmutable('2026-02-10')), DeclarationKind::SocialContributions);
+        $builder->markSubmitted($q1, 'URSSAF-1', null);
+        $filed = $q1->getTotalDue()->toInt();
+        $estimate = $builder->compute($periods->periodFor($company, PeriodType::Quarter, new DateTimeImmutable('2026-05-10')))->totalDue()->toInt();
+        self::assertGreaterThan(0, $filed);
+        self::assertGreaterThan(0, $estimate);
+
+        $report = self::getContainer()->get(SalesAndPurchases::class)->forYear(2026, SalesAndPurchases::CASH, new DateTimeImmutable('2026-12-10'))['EUR'];
+
+        self::assertSame(3_000, $report['months'][4]['purchases']->toInt());
+        self::assertSame($filed, $report['months'][3]['contributions']->toInt(), 'On the month that ends the quarter.');
+        self::assertFalse($report['months'][3]['estimated']);
+        self::assertSame($estimate, $report['months'][6]['contributions']->toInt());
+        self::assertTrue($report['months'][6]['estimated'], 'Not filed yet: what it should cost.');
+        self::assertSame($estimate, $report['estimated']->toInt());
+        self::assertSame($filed + $estimate, $report['contributions']->toInt());
+        self::assertSame(-3_000 - $filed - $estimate, $report['balance']->toInt());
+    }
+
+    /**
+     * Owed on each month's sales: a quarter's sum follows them, so a month
+     * that sold nothing does not swing into the red on its own.
+     */
+    public function testAPeriodsSumIsSpreadOverItsMonthsBySales(): void
+    {
+        $zero = BigInteger::zero();
+        $months = [];
+
+        foreach (range(1, 12) as $month) {
+            $months[$month] = ['sales' => $zero];
+        }
+
+        $months[1]['sales'] = BigInteger::of(30_000);
+        $months[2]['sales'] = BigInteger::of(60_000);
+
+        $spread = new ReflectionMethod(SalesAndPurchases::class, 'spread');
+        $report = self::getContainer()->get(SalesAndPurchases::class);
+
+        $shares = $spread->invoke($report, BigInteger::of(1_000), 1, 3, $months);
+        self::assertSame([1 => 333, 2 => 667], array_map(static fn (BigInteger $share): int => $share->toInt(), $shares), 'The rounding goes to the last month with sales.');
+
+        $shares = $spread->invoke($report, BigInteger::of(1_000), 4, 6, $months);
+        self::assertSame([6 => 1_000], array_map(static fn (BigInteger $share): int => $share->toInt(), $shares), 'No sale: on the last month.');
     }
 
     private function documents(): void
@@ -160,6 +244,26 @@ final class SalesAndPurchasesTest extends WebTestCase
         $this->em->persist($draftBill);
 
         $this->em->flush();
+    }
+
+    private function entry(LedgerBook $book, int $amount, string $on): LedgerEntry
+    {
+        $company = $this->em->find(Company::class, $this->company->getId());
+        self::assertInstanceOf(Company::class, $company);
+
+        $entry = new LedgerEntry()
+            ->setBook($book)
+            ->setEntryDate(new DateTimeImmutable($on))
+            ->setLabel('Operation')
+            ->setCounterpartyName('Someone')
+            ->setAmount(BigInteger::of($amount))
+            ->setCurrencyCode('EUR')
+            ->setActivityNature(ActivityNature::ServicesBnc)
+            ->setPeriod(self::getContainer()->get(AccountingPeriodManager::class)->periodFor($company, PeriodType::Quarter, new DateTimeImmutable($on)));
+        $entry->setCompany($company);
+        $this->em->persist($entry);
+
+        return $entry;
     }
 
     /**

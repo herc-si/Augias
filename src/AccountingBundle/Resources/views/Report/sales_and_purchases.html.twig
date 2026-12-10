@@ -41,7 +41,9 @@
     </div>
     <p class="text-secondary">{{ ('report.balance.intro_' ~ basis)|trans({'%year%': year}) }}</p>
 
-    {% set labels = {sales: 'report.balance.sales'|trans, purchases: 'report.balance.purchases'|trans, balance: 'report.balance.balance'|trans} %}
+    {% set labels = {sales: 'report.balance.sales'|trans, purchases: 'report.balance.purchases'|trans, contributions: 'report.balance.contributions'|trans, balance: 'report.balance.balance'|trans} %}
+    {# The column only for a company that owes something on its sales. #}
+    {% set withContributions = tables|filter(t => not t.contributions.isZero)|length > 0 %}
 
     {% for currency, table in tables %}
         <div class="report-table mb-4" data-currency="{{ currency }}">
@@ -56,6 +58,7 @@
                                 <th>{{ 'report.balance.month'|trans }}</th>
                                 <th class="text-end">{{ labels.sales }}</th>
                                 <th class="text-end">{{ labels.purchases }}</th>
+                                {% if withContributions %}<th class="text-end">{{ labels.contributions }}</th>{% endif %}
                                 <th class="text-end">{{ labels.balance }}</th>
                             </tr>
                         </thead>
@@ -66,6 +69,15 @@
                                         <td class="report-row-title">{{ ('%04d-%02d-01'|format(year, month))|date('Y-m-d')|format_date(pattern: 'MMMM') }}</td>
                                         <td class="text-end text-nowrap{{ row.sales.isZero ? ' report-cell-empty' }}" data-label="{{ labels.sales }}">{{ row.sales.isZero ? '—' : row.sales|formatCurrency(currency) }}</td>
                                         <td class="text-end text-nowrap{{ row.purchases.isZero ? ' report-cell-empty' }}" data-label="{{ labels.purchases }}">{{ row.purchases.isZero ? '—' : row.purchases|formatCurrency(currency) }}</td>
+                                        {% if withContributions %}
+                                            <td class="text-end text-nowrap{{ row.contributions.isZero ? ' report-cell-empty' }}" data-label="{{ labels.contributions }}">
+                                                {#- One element: the stacked layout on a phone lays out each child apart. -#}
+                                                <span>
+                                                    {{- row.contributions.isZero ? '—' : row.contributions|formatCurrency(currency) -}}
+                                                    {% if row.estimated %} <span class="text-secondary small fst-italic">({{ 'report.balance.estimated'|trans }})</span>{% endif -%}
+                                                </span>
+                                            </td>
+                                        {% endif %}
                                         <td class="text-end text-nowrap fw-semibold{{ row.balance.isNegative ? ' text-danger' }}" data-label="{{ labels.balance }}">{{ row.balance|formatCurrency(currency) }}</td>
                                     </tr>
                                 {% endif %}
@@ -76,11 +88,15 @@
                                 <td class="report-row-title">{{ 'report.column.total'|trans }}</td>
                                 <td class="text-end text-nowrap" data-label="{{ labels.sales }}">{{ table.sales|formatCurrency(currency) }}</td>
                                 <td class="text-end text-nowrap" data-label="{{ labels.purchases }}">{{ table.purchases|formatCurrency(currency) }}</td>
+                                {% if withContributions %}<td class="text-end text-nowrap" data-label="{{ labels.contributions }}">{{ table.contributions|formatCurrency(currency) }}</td>{% endif %}
                                 <td class="text-end text-nowrap{{ table.balance.isNegative ? ' text-danger' }}" data-label="{{ labels.balance }}">{{ table.balance|formatCurrency(currency) }}</td>
                             </tr>
                         </tfoot>
                     </table>
                 </div>
+                {% if not table.estimated.isZero %}
+                    <p class="text-secondary small mb-0 mt-2 report-estimated">{{ 'report.balance.estimated_total'|trans({'%amount%': table.estimated|formatCurrency(currency)}) }}</p>
+                {% endif %}
             </twig:Ui:Card>
         </div>
     {% else %}
@@ -91,5 +107,8 @@
 
     {% if tables is not empty %}
         <p class="text-secondary small">{{ (vatExempt ? 'report.balance.note_franchise' : 'report.balance.note')|trans }}</p>
+        {% if withContributions %}
+            <p class="text-secondary small">{{ (vatExempt ? 'report.balance.note_contributions_franchise' : 'report.balance.note_contributions')|trans }}</p>
+        {% endif %}
     {% endif %}
 {% endblock %}
