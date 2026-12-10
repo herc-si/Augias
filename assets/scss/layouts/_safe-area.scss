@@ -1,0 +1,51 @@
+/**
+ * Augias — iPhone and iPad safe areas
+ *
+ * The platform's layout lets the page run under the status bar and around the
+ * notch (`viewport-fit=cover`, `black-translucent` status bar), which is what
+ * an installed app looks like. Nothing then kept the page out of those areas:
+ * installed on an iPhone, the menu button sat under the clock and was hard to
+ * touch (10/12/2026).
+ *
+ * `env(safe-area-inset-*)` is 0 in every browser tab and on every other
+ * device, so none of this moves anything there.
+ */
+
+// The dark bar runs under the status bar, where the clock shows white on it;
+// its content starts below. Tabler's own padding, measured: 0.25rem above and
+// 0.5rem on the sides as a top bar, none as the sidebar.
+
+.navbar.navbar-vertical {
+    padding-top: calc(0.25rem + env(safe-area-inset-top));
+
+    > .container-fluid {
+        padding-right: max(0.5rem, env(safe-area-inset-right));
+        padding-left: max(0.5rem, env(safe-area-inset-left));
+    }
+}
+
+@media (width >= 992px) {
+
+    .navbar.navbar-vertical {
+        padding-top: env(safe-area-inset-top);
+
+        > .container-fluid {
+            padding-right: env(safe-area-inset-right);
+            padding-left: env(safe-area-inset-left);
+        }
+    }
+}
+
+// Clear of the notch held sideways, and of the home bar at the bottom.
+
+.page-wrapper {
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+}
+
+// Pages without the bar — sign-in, sign-up, errors — start below the status bar.
+
+body:not(:has(.navbar-vertical)) {
+    padding-top: env(safe-area-inset-top);
+}
