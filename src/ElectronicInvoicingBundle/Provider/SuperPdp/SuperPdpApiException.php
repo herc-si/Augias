@@ -15,6 +15,7 @@ namespace Augias\ElectronicInvoicingBundle\Provider\SuperPdp;
 
 use RuntimeException;
 use Throwable;
+use function str_contains;
 
 /**
  * Thrown when the SuperPDP API rejects a request. Carries the `http_ko`
@@ -46,6 +47,17 @@ final class SuperPdpApiException extends RuntimeException
     public function isForbidden(): bool
     {
         return 403 === $this->httpStatus;
+    }
+
+    /**
+     * The Peppol network has no one at the client's address to take an
+     * e-invoice: "pre-check: receiver address <0225:000000001> does not
+     * accept this document <busdox-docid-qns::…>" (test instance,
+     * 06/10/2026). The client's situation, not a fault of Augias.
+     */
+    public function isReceiverUnreachable(): bool
+    {
+        return str_contains($this->getMessage(), 'does not accept this document');
     }
 
     /** The credentials themselves were refused. */

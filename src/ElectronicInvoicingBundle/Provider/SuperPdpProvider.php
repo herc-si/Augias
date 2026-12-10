@@ -271,11 +271,8 @@ final readonly class SuperPdpProvider implements ElectronicInvoiceProviderInterf
      */
     private function forbiddenReason(array $config, SuperPdpApiException $e): string
     {
-        // The Peppol network has no one at the client's address for an
-        // e-invoice: "pre-check: receiver address <0225:000000001> does not
-        // accept this document <busdox-docid-qns::…>" (test instance,
-        // 06/10/2026) — a bare SIREN the directory does not know.
-        if (str_contains($e->getMessage(), 'does not accept this document')) {
+        // A bare SIREN the directory does not know.
+        if ($e->isReceiverUnreachable()) {
             return 'einvoicing.provider.super_pdp.receiver_unreachable';
         }
 
@@ -324,7 +321,13 @@ final readonly class SuperPdpProvider implements ElectronicInvoiceProviderInterf
             $document = $this->documentBuilder->build($invoice);
             $response = $this->client->sendInvoice($accessToken, $document, (string) $invoice->getId());
         } catch (SuperPdpApiException $e) {
-            $this->logger->error('SUPER PDP rejected the invoice submission.', ['exception' => $e, 'invoice' => (string) $invoice->getId()]);
+            // A client nobody can reach on the network is the client's
+            // situation: the invoice's history and the alert tell the user. As
+            // an error it filled the operators' error journal with what was
+            // never a fault (10/12/2026).
+            $e->isReceiverUnreachable()
+                ? $this->logger->warning('SUPER PDP found no one to take the invoice at the client\'s address.', ['exception' => $e, 'invoice' => (string) $invoice->getId()])
+                : $this->logger->error('SUPER PDP rejected the invoice submission.', ['exception' => $e, 'invoice' => (string) $invoice->getId()]);
 
             return ElectronicInvoiceSubmissionResult::failure($this->forbiddenReason($config, $e));
         } catch (Throwable $e) {
