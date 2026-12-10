@@ -1465,6 +1465,12 @@ custom_field:
 custom_fields:
     label: 'Custom fields'
 dashboard:
+    sales_and_purchases:
+        title: 'Sales and purchases %year%'
+        subtitle: 'Received and paid since 1 January'
+        details: 'Month by month'
+        left: 'Left'
+        empty: 'No sale nor purchase in %year% yet.'
     actions:
         add_client: 'Add Client'
         create_invoice: 'New Invoice'
@@ -1718,6 +1724,7 @@ dashboard:
     widget:
         accounting_declarations: 'Declarations Outstanding'
         accounting_turnover: 'Turnover vs Limits'
+        sales_and_purchases: 'Sales and purchases this year'
         attention_required: 'Attention Required'
         document_follow_up: 'Document follow-up'
         einvoicing_incoming: 'Electronic Inbox'
@@ -4401,6 +4408,20 @@ saas:
         title: 'Your trial has ended'
 save: Save
 report:
+    balance:
+        tab: 'Sales and purchases'
+        month: 'Month'
+        sales: 'Sales'
+        purchases: 'Purchases'
+        balance: 'Difference'
+        basis: 'Basis'
+        basis_cash: 'Received / paid'
+        basis_accrual: 'Invoiced'
+        intro_cash: 'The money received from your clients and paid to your suppliers in %year%, month by month, refunds deducted.'
+        intro_accrual: 'The invoices issued and the purchases received in %year%, by their date, credit notes deducted.'
+        empty: 'No sale nor purchase in %year%.'
+        note: 'Sales before tax and without disbursements; purchases without the VAT you reclaim. A payment counts for the share before tax of its document.'
+        note_franchise: 'Sales without disbursements; purchases as paid, suppliers'' VAT included, since you do not reclaim it under the franchise.'
     aged:
         csv:
             d1_30: '1 to 30 days'

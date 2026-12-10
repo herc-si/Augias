@@ -1,12 +1,12 @@
 ---
 title: Consulter les rapports
-description: "La balance âgée, le chiffre d'affaires par client et le relevé de compte : qui vous doit quoi, et ce que chaque client vous a rapporté."
+description: "La balance âgée, le chiffre d'affaires par client, les ventes et achats et le relevé de compte : qui vous doit quoi, ce que chaque client vous a rapporté et ce qu'il vous reste."
 sidebar_position: 8
 ---
 
 # Consulter les rapports
 
-La page `Rapports`, dans le menu, répond à deux questions : qui vous doit de l'argent et depuis quand, et ce que chaque client vous a rapporté sur une année. Les chiffres sont lus directement dans vos factures, vos avoirs et vos paiements : ils sont à jour à chaque ouverture de la page.
+La page `Rapports`, dans le menu, répond à trois questions : qui vous doit de l'argent et depuis quand, ce que chaque client vous a rapporté sur une année, et ce qu'il vous reste une fois vos achats payés. Les chiffres sont lus directement dans vos factures, vos avoirs et vos paiements : ils sont à jour à chaque ouverture de la page.
 
 ## Balance âgée
 
@@ -42,6 +42,23 @@ Une facture compte pour l'année de sa date de facture, un paiement pour l'anné
 :::note
 Si vous facturez dans plusieurs devises, chaque rapport affiche un tableau par devise : des montants en devises différentes ne sont jamais additionnés.
 :::
+
+## Ventes et achats
+
+L'onglet `Ventes et achats` met côte à côte ce que vous avez vendu et ce que vous avez acheté, mois par mois, sur une année civile, avec la `Différence` et le total de l'année. Une différence négative est affichée en rouge.
+
+Deux bases de calcul au choix :
+
+| Base | Ventes | Achats |
+|---|---|---|
+| `Encaissé / payé` | L'argent reçu de vos clients, à la date du paiement, remboursements d'avoirs déduits. | L'argent payé à vos fournisseurs, à la date du paiement, remboursements reçus déduits. |
+| `Facturé` | Les factures émises, à leur date, avoirs déduits. | Les achats reçus, à la date de la facture du fournisseur, avoirs déduits. |
+
+`Encaissé / payé` est la base d'une micro-entreprise et celle de votre compte en banque : c'est celle qui s'ouvre par défaut.
+
+Les ventes sont comptées hors taxes et hors débours. Les achats sont comptés hors de la TVA que vous récupérez ; [en franchise de TVA](../accounting/supplier-invoices.md#en-franchise-de-tva), vous ne la récupérez pas, et ils sont comptés tels que payés. Un paiement compte pour la part hors taxes de sa facture. Les brouillons et les documents annulés ne comptent pas.
+
+Le tableau de bord reprend les trois totaux de l'année en cours dans la carte `Ventes et achats`, sur la base `Encaissé / payé`.
 
 ## Relevé de compte d'un client
 

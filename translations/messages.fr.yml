@@ -1465,6 +1465,12 @@ custom_field:
 custom_fields:
     label: 'Champs personnalisés'
 dashboard:
+    sales_and_purchases:
+        title: 'Ventes et achats %year%'
+        subtitle: 'Encaissé et payé depuis le 1er janvier'
+        details: 'Détail par mois'
+        left: 'Reste'
+        empty: 'Aucune vente ni aucun achat en %year% pour l’instant.'
     actions:
         add_client: 'Ajouter un client'
         create_invoice: 'Nouvelle facture'
@@ -1718,6 +1724,7 @@ dashboard:
     widget:
         accounting_declarations: 'Déclarations en attente'
         accounting_turnover: "Chiffre d'affaires et seuils"
+        sales_and_purchases: 'Ventes et achats de l’année'
         attention_required: 'Points à traiter'
         document_follow_up: 'Suivi des documents'
         einvoicing_incoming: 'Réception électronique'
@@ -4401,6 +4408,20 @@ saas:
         title: 'Votre essai est terminé'
 save: Enregistrer
 report:
+    balance:
+        tab: 'Ventes et achats'
+        month: 'Mois'
+        sales: 'Ventes'
+        purchases: 'Achats'
+        balance: 'Différence'
+        basis: 'Base de calcul'
+        basis_cash: 'Encaissé / payé'
+        basis_accrual: 'Facturé'
+        intro_cash: "L'argent encaissé de vos clients et payé à vos fournisseurs en %year%, mois par mois, remboursements déduits."
+        intro_accrual: "Les factures émises et les achats reçus en %year%, à leur date, avoirs déduits."
+        empty: 'Aucune vente ni aucun achat en %year%.'
+        note: "Ventes hors taxes et hors débours ; achats hors TVA récupérable. Un paiement compte pour la part hors taxes de son document."
+        note_franchise: "Ventes hors débours ; achats tels que payés, TVA des fournisseurs comprise, puisque vous ne la récupérez pas en franchise."
     aged:
         csv:
             d1_30: '1 à 30 jours'

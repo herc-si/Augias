@@ -1,0 +1,23 @@
+{#
+ # This file is part of Augias project.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{# The tabs of the reports page, shared with the one AccountingBundle adds. #}
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link{{ report == 'aged' ? ' active' }}" href="{{ path('_reports', {report: 'aged'}) }}">{{ 'report.aged.tab'|trans }}</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link{{ report == 'revenue' ? ' active' }}" href="{{ path('_reports', {report: 'revenue'}) }}">{{ 'report.revenue.tab'|trans }}</a>
+    </li>
+    {% if route_allowed('_reports_balance') %}
+        <li class="nav-item">
+            <a class="nav-link{{ report == 'balance' ? ' active' }}" href="{{ path('_reports_balance') }}">{{ 'report.balance.tab'|trans }}</a>
+        </li>
+    {% endif %}
+</ul>

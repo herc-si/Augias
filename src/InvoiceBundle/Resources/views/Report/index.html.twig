@@ -25,14 +25,7 @@
 {% endblock %}
 
 {% block content %}
-    <ul class="nav nav-tabs mb-3">
-        <li class="nav-item">
-            <a class="nav-link{{ report == 'aged' ? ' active' }}" href="{{ path('_reports', {report: 'aged'}) }}">{{ 'report.aged.tab'|trans }}</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link{{ report == 'revenue' ? ' active' }}" href="{{ path('_reports', {report: 'revenue'}) }}">{{ 'report.revenue.tab'|trans }}</a>
-        </li>
-    </ul>
+    {% include '@AugiasInvoice/Report/_tabs.html.twig' %}
 
     {% if report == 'aged' %}
         <p class="text-secondary">{{ 'report.aged.intro'|trans({'%date%': today|format_date('long')}) }}</p>
