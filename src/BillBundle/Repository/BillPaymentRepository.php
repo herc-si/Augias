@@ -17,8 +17,8 @@ use Augias\BillBundle\Entity\BillPayment;
 use Augias\BillBundle\Enum\BillPaymentMethod;
 use Augias\ClientBundle\Entity\Client;
 use Doctrine\Persistence\ManagerRegistry;
-use Symfony\Bridge\Doctrine\Types\UlidType;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
+use Symfony\Bridge\Doctrine\Types\UlidType;
 
 /**
  * @extends EntityRepository<BillPayment>
