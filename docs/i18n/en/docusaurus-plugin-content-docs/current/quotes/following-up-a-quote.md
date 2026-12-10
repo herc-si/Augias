@@ -46,7 +46,7 @@ To invoice part of the quote before the work is finished, see [Billing a deposit
 
 ## Other actions
 
-These are under `More Actions`, depending on the quote's status:
+These are under `⋮ More Actions`, depending on the quote's status:
 
 - `Clone` creates a new draft with the same content, for instance to offer an alternative.
 - `Cancel` withdraws a draft or pending quote.

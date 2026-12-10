@@ -35,7 +35,7 @@ Si le client n'a pas reçu le premier e-mail ou demande une copie, cliquez de no
 
 ### Relance manuelle
 
-Pour relancer sans renvoyer toute la facture, choisissez `Envoyer un rappel` dans le menu `Plus d'actions`. Voir [Relances de paiement](./payment-reminders.md).
+Pour relancer sans renvoyer toute la facture, choisissez `Envoyer un rappel` dans le menu `⋮ Plus d'actions`. Voir [Relances de paiement](./payment-reminders.md).
 
 ## Donner le lien au client
 

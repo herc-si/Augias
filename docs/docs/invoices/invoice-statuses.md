@@ -81,7 +81,7 @@ Annuler une facture :
 1. la passe au statut **Annulée** et arrête toutes les relances ;
 2. transforme les paiements déjà enregistrés en **crédit client**, utilisable sur les prochaines factures.
 
-Pour annuler, ouvrez le menu `Plus d'actions` de la facture et choisissez `Annuler`.
+Pour annuler, ouvrez le menu `⋮ Plus d'actions` de la facture et choisissez `Annuler`.
 
 Une facture annulée peut être rouverte par `Rouvrir` : elle redevient un brouillon.
 

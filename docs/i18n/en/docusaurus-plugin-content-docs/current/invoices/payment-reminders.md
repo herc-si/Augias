@@ -69,7 +69,7 @@ Reminders are checked and dispatched **once per hour**. There may be up to a one
 You can send a reminder to a client at any time, regardless of where the invoice is in the automated schedule. Manual reminders do not affect or reset the automated schedule.
 
 1. Open the invoice you want to remind the client about.
-2. Click the **`···` More Actions** button in the toolbar.
+2. Click the **`⋮ More Actions`** button in the toolbar.
 3. Select **Send Reminder** from the dropdown.
 
 ![The More Actions dropdown on an invoice view page with Send Reminder highlighted](/img/invoices/send-reminder-menu.png)

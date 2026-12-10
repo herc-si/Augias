@@ -13,7 +13,7 @@
 <div class="form-page">
     {# Outside the bill's own form: a form cannot hold another. #}
     {% if (bill is not defined or bill.id is empty) and route_allowed('_bills_import') %}
-        <div class="form-page-container form-page-container--narrow mb-3">
+        <div class="form-page-container form-page-container--narrow pb-0 mb-3">
             <twig:Ui:Alert type="info" icon="tabler:upload">
                 <form method="post" action="{{ path('_bills_import') }}" enctype="multipart/form-data" class="d-flex flex-column flex-md-row align-items-md-center gap-2">
                     <input type="hidden" name="_token" value="{{ csrf_token('bill_import') }}">

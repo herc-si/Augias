@@ -65,7 +65,7 @@ Les relances sont vérifiées et envoyées **une fois par heure**. Il peut donc 
 Vous pouvez relancer un client à tout moment, où que la facture en soit dans le calendrier. Une relance manuelle ne modifie ni ne remet à zéro le calendrier automatique.
 
 1. Ouvrez la facture concernée.
-2. Cliquez sur le bouton `Plus d'actions` de la barre d'outils.
+2. Cliquez sur le bouton `⋮ Plus d'actions` de la barre d'outils.
 3. Choisissez `Envoyer un rappel`.
 
 ![Le menu Plus d'actions d'une facture avec Envoyer un rappel](/img/invoices/send-reminder-menu.png)

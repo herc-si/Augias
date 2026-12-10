@@ -46,7 +46,7 @@ Pour facturer une partie du devis avant la fin du travail, voir [Facturer un aco
 
 ## Autres actions
 
-Ces actions se trouvent sous `Plus d'actions`, selon le statut du devis :
+Ces actions se trouvent sous `⋮ Plus d'actions`, selon le statut du devis :
 
 - `Dupliquer` crée un nouveau brouillon avec le même contenu, par exemple pour proposer une variante.
 - `Annuler` retire un devis brouillon ou en attente.

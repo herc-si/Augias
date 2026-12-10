@@ -36,7 +36,7 @@ Pour essayer sans argent réel, prenez les identifiants de l'onglet `Sandbox` et
 
 ## Modifier ou supprimer
 
-La colonne `Moyens de paiement actifs` liste vos moyens de paiement, pour les modifier ou les supprimer. Sur téléphone, les deux colonnes deviennent les onglets `Marketplace` et `Actifs`.
+La colonne `Moyens de paiement actifs` liste vos moyens de paiement, pour les modifier ou les supprimer. Sur téléphone, les deux colonnes deviennent les onglets `Passerelles` et `Actifs`.
 
 ## Ce que voit le client
 

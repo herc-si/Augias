@@ -80,7 +80,7 @@ Cancelling an invoice does two things:
 1. Sets the status to **Cancelled** and stops all automated reminders.
 2. Converts any payments already recorded on the invoice into **client credits**, which can be applied to future invoices.
 
-To cancel an invoice, click the `···` More Actions button on the invoice view and select `Cancel`. A confirmation step prevents accidental cancellations.
+To cancel an invoice, click the `⋮ More Actions` button on the invoice view and select `Cancel`. A confirmation step prevents accidental cancellations.
 
 :::warning
 Cancellation cannot be undone through the UI. If you cancelled by mistake, the only recovery path is to clone the invoice and re-issue it.

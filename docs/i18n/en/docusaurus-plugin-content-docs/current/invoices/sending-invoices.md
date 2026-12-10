@@ -35,7 +35,7 @@ If the client missed the first email or requests a copy, click `Send` again from
 
 ### Manual payment reminders
 
-To send a payment reminder without re-sending the full invoice, use `Send Reminder` from the **More Actions** (`···`) menu. See [Payment reminders](./payment-reminders.md) for details.
+To send a payment reminder without re-sending the full invoice, use `Send Reminder` from the `⋮ More Actions` menu. See [Payment reminders](./payment-reminders.md) for details.
 
 ## Giving the client the link
 

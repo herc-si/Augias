@@ -19,7 +19,7 @@ Quand un [régime comptable](../accounting/setting-up-accounting.md) est configu
 C'est le cas le plus courant.
 
 1. Ouvrez la facture. Elle doit être en attente, en retard ou payée.
-2. Dans le menu `Plus d'actions`, cliquez sur `Établir un avoir`.
+2. Dans le menu `⋮ Plus d'actions`, cliquez sur `Établir un avoir`.
 
 Le formulaire s'ouvre déjà rempli : le client, la facture dans `Facture concernée`, le motif `Annulation`, les lignes de la facture et sa remise. Ajustez les lignes pour ne créditer qu'une partie de la facture.
 
@@ -33,7 +33,7 @@ Elle ne se saisit pas : le formulaire l'indique sur une ligne, `Remise de la fac
 
 Pour une ristourne ou un geste commercial qui ne se rapporte à aucune facture en particulier :
 
-1. Dans le menu latéral, ouvrez `Avoirs`, puis cliquez sur `Créer un avoir`.
+1. Dans le menu latéral, ouvrez `Prestation` → `Avoirs`, puis cliquez sur `Créer un avoir`.
 2. Choisissez le client, puis le `Motif` : `Annulation`, `Retour`, `Ristourne`, `Geste commercial` ou `Correction d'erreur`.
 3. Laissez `Facture concernée` sur `Aucune facture précise`, ou choisissez une facture. Seules les factures émises du client sont proposées : en attente, en retard ou payées.
 

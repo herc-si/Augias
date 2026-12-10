@@ -59,9 +59,9 @@ Connecting SUPER PDP is enough to receive. Sending and reporting are set apart, 
 | Report your sales to private individuals | Yes | No effect | On |
 
 - The three reports (sales to private individuals, sales to and purchases from businesses abroad) are switched on when the account is opened. You can switch them off until the date they become compulsory for your company: 1 September 2027 for a small or micro business, 1 September 2026 for a mid-sized or large company, as the company register gives it. After that date they stay on.
-- The assistant switches sending on. If you connect SUPER PDP from the `Electronic Invoicing` menu, sending stays as it was.
+- The assistant switches sending on. If you connect SUPER PDP from `System` → `Electronic Invoicing`, sending stays as it was.
 - With sending off, the invoice is issued as usual and can go by email, but nothing is deposited. No error message appears.
-- An invoice issued before sending was switched on does not go by itself: open it, then `More Actions`, `Send Electronic Invoice`.
+- An invoice issued before sending was switched on does not go by itself: open it, then `⋮ More Actions`, `Send Electronic Invoice`.
 - To stop everything, receiving included, delete the provider in `Electronic Invoicing`. Its access is withdrawn on SUPER PDP too.
 
 ## Following an invoice you sent
@@ -91,7 +91,7 @@ A deposited invoice cannot be edited or cancelled: it is corrected by a [credit 
 | Situation | What to do |
 | --- | --- |
 | Sending failed, nothing was deposited | Correct the client's record or the account, then send the same invoice again |
-| The client received it, and it is wrong, disputed or refused | `More Actions`, `Raise a credit note`, then a new invoice if the sale still stands |
+| The client received it, and it is wrong, disputed or refused | `⋮ More Actions`, `Raise a credit note`, then a new invoice if the sale still stands |
 | It was deposited, then rejected by a platform | Augias does not deposit it a second time. Read the reason, then [ask for help](../using-augias/asking-for-help.md) before raising a credit note |
 
 ## Selling to private individuals
@@ -140,7 +140,7 @@ When you record the payment, Augias tells the supplier.
 
 ## Troubleshooting
 
-If the invoice did not go, correct the cause, then send the same one again: `More Actions`, `Send Electronic Invoice`.
+If the invoice did not go, correct the cause, then send the same one again: `⋮ More Actions`, `Send Electronic Invoice`.
 
 ### The e-invoicing directory does not list this client
 
