@@ -41,6 +41,7 @@ final class RoutePermissionMap
         '_access_log' => null,
         '_change_password' => null,
         '_create_company' => null,
+        '_csp_report' => null, // Browsers reporting a refused script, see CspReport.
         '_dashboard' => null,
         '_dashboard_layout_reset' => null,
         '_dashboard_layout_save' => null,

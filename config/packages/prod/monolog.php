@@ -40,6 +40,15 @@ return App::config([
                 'formatter' => 'monolog.formatter.json',
                 'channels' => ['onboarding'],
             ],
+            // What browsers report the Content-Security-Policy refused, see
+            // CspReport: below the fingers_crossed threshold, so a handler of its own.
+            'csp' => [
+                'type' => 'stream',
+                'path' => 'php://stderr',
+                'level' => 'warning',
+                'formatter' => 'monolog.formatter.json',
+                'channels' => ['csp'],
+            ],
             // Errors into the journal the operator console reads (error_records):
             // what an error-tracking service would receive, kept on this server.
             'error_journal' => [
