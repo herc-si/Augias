@@ -59,9 +59,9 @@ Connecter SUPER PDP suffit pour recevoir. Envoyer et déclarer se règlent à pa
 | Déclarer vos ventes aux particuliers | Oui | Sans effet | Activé |
 
 - Les trois déclarations (ventes aux particuliers, ventes et achats avec des entreprises étrangères) sont activées dès l'ouverture du compte. Vous pouvez les désactiver jusqu'à la date où elles deviennent obligatoires pour votre entreprise : le 1er septembre 2027 pour une PME ou une micro-entreprise, le 1er septembre 2026 pour une entreprise de taille intermédiaire ou une grande entreprise, selon l'annuaire des entreprises. Cette date passée, elles restent activées.
-- L'assistant active l'envoi. Si vous connectez SUPER PDP depuis le menu `Facturation électronique`, l'envoi reste comme il était.
+- L'assistant active l'envoi. Si vous connectez SUPER PDP depuis `Système` → `Facturation électronique`, l'envoi reste comme il était.
 - Envoi désactivé, la facture est émise normalement et peut partir par e-mail, mais rien n'est déposé. Aucun message d'erreur ne s'affiche.
-- Une facture émise avant l'activation ne part pas toute seule : ouvrez-la, puis `Plus d'actions`, `Envoyer la facture électronique`.
+- Une facture émise avant l'activation ne part pas toute seule : ouvrez-la, puis `⋮ Plus d'actions`, `Envoyer la facture électronique`.
 - Pour tout arrêter, y compris la réception, supprimez le fournisseur dans `Facturation électronique`. Son accès est aussi retiré sur SUPER PDP.
 
 ## Suivre une facture envoyée
@@ -91,7 +91,7 @@ Une facture déposée ne se modifie pas et ne s'annule pas : elle se corrige par
 | Situation | Que faire |
 | --- | --- |
 | L'envoi a échoué, rien n'a été déposé | Corriger la fiche du client ou le compte, puis renvoyer la même facture |
-| Le client l'a reçue, et elle est fausse, en litige ou refusée | `Plus d'actions`, `Établir un avoir`, puis refaire une facture si la vente tient toujours |
+| Le client l'a reçue, et elle est fausse, en litige ou refusée | `⋮ Plus d'actions`, `Établir un avoir`, puis refaire une facture si la vente tient toujours |
 | Elle a été déposée, puis rejetée par une plateforme | Augias ne la dépose pas une seconde fois. Lire le motif, puis [demander de l'aide](../using-augias/asking-for-help.md) avant d'établir un avoir |
 
 ## Vendre à des particuliers
@@ -140,7 +140,7 @@ Quand vous enregistrez le paiement, Augias le signale au fournisseur.
 
 ## Dépannage
 
-Si la facture n'est pas partie, corrigez la cause, puis renvoyez la même : `Plus d'actions`, `Envoyer la facture électronique`.
+Si la facture n'est pas partie, corrigez la cause, puis renvoyez la même : `⋮ Plus d'actions`, `Envoyer la facture électronique`.
 
 ### L'annuaire de la facturation électronique ne connaît pas ce client
 

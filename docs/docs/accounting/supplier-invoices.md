@@ -6,7 +6,7 @@ sidebar_position: 6
 
 # Enregistrer les factures fournisseurs
 
-Enregistrez les factures de vos fournisseurs pour connaître ce que vous devez et la TVA que vous pouvez déduire. Dans le menu latéral, cliquez sur `Factures d'achat`, puis sur `Ajouter une facture`.
+Enregistrez les factures de vos fournisseurs pour connaître ce que vous devez et la TVA que vous pouvez déduire. Dans le menu latéral, ouvrez `Prestation`, cliquez sur `Factures d'achat`, puis sur `Ajouter une facture`.
 
 Les factures que vos fournisseurs envoient par la plateforme de facturation électronique arrivent seules, sans rien à saisir. Pour les autres, importez le fichier du fournisseur ou saisissez la facture.
 

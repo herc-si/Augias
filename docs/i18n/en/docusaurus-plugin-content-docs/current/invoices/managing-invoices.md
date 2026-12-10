@@ -37,7 +37,7 @@ The **Client** panel shows the client name (linked to their profile) and the con
 
 ## Editing an invoice
 
-Click `Edit` from the invoice list actions or from `More Actions` on the invoice view page to open the edit form. The edit form is identical to the create form.
+Click `Edit` from the invoice list actions or from `⋮ More Actions` on the invoice view page to open the edit form. The edit form is identical to the create form.
 
 :::info
 You can edit an invoice in any status, but changes to a **Pending** or **Overdue** invoice will not automatically re-send the email to the client. Use `Send` after editing if you want the client to receive an updated copy.
@@ -50,7 +50,7 @@ Cloning creates a new invoice pre-filled with the same client, line items, disco
 To clone an invoice:
 
 1. Open the invoice view page.
-2. Click the `···` **More Actions** button.
+2. Click the `⋮ More Actions` button.
 3. Select `Clone`.
 
 ![The More Actions dropdown on an invoice view showing Clone, Send Reminder, Edit, and Cancel options](/img/invoices/invoice-more-actions.png)
@@ -68,7 +68,7 @@ Cancelling an invoice marks it as **Cancelled**, stops all automated payment rem
 To cancel an invoice:
 
 1. Open the invoice view page.
-2. Click `···` **More Actions** → `Cancel`.
+2. Click `⋮ More Actions` → `Cancel`.
 3. Confirm the cancellation in the dialog.
 
 :::warning
@@ -79,6 +79,6 @@ Cancellation cannot be undone. If you need to re-issue the invoice, clone it fir
 
 Archiving moves a completed or cancelled invoice out of the active list. It does not delete the invoice or affect any financial totals — it simply keeps the active list clean.
 
-To archive one or more invoices, check the checkboxes in the invoice list and use the bulk-action controls that appear, or use the `···` More Actions menu on a single invoice view.
+To archive one or more invoices, check the checkboxes in the invoice list and use the bulk-action controls that appear, or use the `⋮ More Actions` menu on a single invoice view.
 
 Archived invoices are visible in the `Archived` tab on the invoice list page.

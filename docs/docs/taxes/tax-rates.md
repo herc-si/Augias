@@ -12,6 +12,8 @@ Les taux de taxe définissent les pourcentages ou les montants fixes qu'Augias a
 
 Dans le menu latéral, dépliez **Système** et cliquez sur **Taux de taxe**. La liste montre tous les taux de votre entreprise.
 
+En franchise en base de TVA, cette entrée n'apparaît pas : vous ne facturez pas de TVA, il n'y a pas de taux à gérer.
+
 ## Ajouter un taux
 
 Cliquez sur **Ajouter un taux de taxe** pour ouvrir le formulaire.

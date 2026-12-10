@@ -56,6 +56,15 @@
     }
 }
 
+// A design that paints its header row (Augias, Compact, Studio) sets the colour
+// on <thead>; the platform's `.table thead th` paints every cell light grey with
+// grey text on top of it, which left white headings on a near-white band.
+
+table.doc-lines > thead[style] > tr > th {
+    background: transparent;
+    color: inherit;
+}
+
 // The designs above and the default public views share the line layout. An
 // explicit class rather than :has(thead): browsers without :has() (older
 // Android ones) would have kept the wide table.

@@ -37,7 +37,7 @@ Le cadre **Client** donne le nom du client (avec un lien vers sa fiche) et le co
 
 ## Modifier une facture
 
-Cliquez sur `Modifier` dans les actions de la liste, ou dans `Plus d'actions` sur la page de la facture. Le formulaire est le même qu'à la création.
+Cliquez sur `Modifier` dans les actions de la liste, ou dans `⋮ Plus d'actions` sur la page de la facture. Le formulaire est le même qu'à la création.
 
 Un brouillon se modifie librement. Une facture déjà émise se corrige par un [avoir](./credit-notes.md). Quand un [régime comptable](../accounting/setting-up-accounting.md) est configuré, Augias refuse de la modifier et vous ramène sur la facture.
 
@@ -52,7 +52,7 @@ La duplication crée une nouvelle facture avec le même client, les mêmes ligne
 Pour dupliquer une facture :
 
 1. Ouvrez la facture.
-2. Cliquez sur le bouton `Plus d'actions`.
+2. Cliquez sur le bouton `⋮ Plus d'actions`.
 3. Choisissez `Dupliquer`.
 
 ![Le menu Plus d'actions d'une facture](/img/invoices/invoice-more-actions.png)
@@ -70,7 +70,7 @@ Annuler une facture la passe au statut **Annulée**, arrête toutes les relances
 Pour annuler :
 
 1. Ouvrez la facture.
-2. Cliquez sur `Plus d'actions`, puis `Annuler`.
+2. Cliquez sur `⋮ Plus d'actions`, puis `Annuler`.
 
 :::warning
 N'annulez de cette façon qu'un brouillon, ou une facture qui n'a jamais été remise au client. Une facture émise se corrige par un [avoir](./credit-notes.md) ; avec un régime comptable, `Annuler` n'est d'ailleurs plus proposé pour elle.
@@ -82,6 +82,6 @@ Une facture annulée peut être rouverte avec `Rouvrir` : elle redevient un brou
 
 L'archivage sort une facture payée ou annulée de la liste active. La facture n'est ni supprimée ni retirée des totaux financiers : la liste reste simplement plus lisible.
 
-Pour archiver une ou plusieurs factures, cochez-les dans la liste et utilisez les actions groupées qui apparaissent, ou passez par `Plus d'actions` sur la page d'une facture.
+Pour archiver une ou plusieurs factures, cochez-les dans la liste et utilisez les actions groupées qui apparaissent, ou passez par `⋮ Plus d'actions` sur la page d'une facture.
 
 Les factures archivées se retrouvent dans l'onglet `Archivées` de la liste.

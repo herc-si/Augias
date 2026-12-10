@@ -18,7 +18,7 @@ En haut de la page :
 
 - le **nom** du client en titre, avec un badge actif ou archivé ;
 - sous le nom : le site web (s'il est renseigné), la devise et le numéro de TVA, chacun précédé d'une petite icône ;
-- à droite, les boutons `Créer un devis` et `Créer une facture`, et le menu `Plus d'actions` avec `Modifier` (ouvre [le formulaire](./create-new-client.md) rempli avec la fiche) et `Supprimer`.
+- à droite, les boutons `Créer un devis` et `Créer une facture`, et le menu `⋮ Plus d'actions` avec `Modifier` (ouvre [le formulaire](./create-new-client.md) rempli avec la fiche) et `Supprimer`.
 
 ## Indicateurs
 
@@ -82,7 +82,7 @@ Les adresses ne sont pas typées facturation ou livraison. Sur un nouveau docume
 
 ## Modifier le client
 
-`Plus d'actions` → `Modifier` met à jour les informations du client (nom, site web, devise, identifiants). Le formulaire est celui de la création, déjà rempli. Les contacts et les adresses se gèrent directement sur la fiche, sans ouvrir ce formulaire.
+`⋮ Plus d'actions` → `Modifier` met à jour les informations du client (nom, site web, devise, identifiants). Le formulaire est celui de la création, déjà rempli. Les contacts et les adresses se gèrent directement sur la fiche, sans ouvrir ce formulaire.
 
 ## Voir aussi
 

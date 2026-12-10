@@ -19,7 +19,7 @@ When an [accounting regime](../accounting/setting-up-accounting.md) is set up, A
 This is the most common case.
 
 1. Open the invoice. It must be pending, overdue or paid.
-2. In the `More Actions` menu, click `Raise a credit note`.
+2. In the `⋮ More Actions` menu, click `Raise a credit note`.
 
 The form opens already filled in: the client, the invoice under `Invoice being credited`, the reason `Cancellation`, the invoice's lines and its discount. Adjust the lines to credit only part of the invoice.
 
@@ -33,7 +33,7 @@ It is not typed: the form shows it on one line, `Original invoice discount`. A p
 
 For a rebate or a commercial gesture that relates to no particular invoice:
 
-1. In the sidebar, open `Credit Notes`, then click `Create Credit Note`.
+1. In the sidebar, open `Services` → `Credit Notes`, then click `Create Credit Note`.
 2. Choose the client, then the `Reason`: `Cancellation`, `Return`, `Rebate`, `Commercial gesture` or `Error correction`.
 3. Leave `Invoice being credited` on `No specific invoice`, or choose an invoice. Only the client's issued invoices are offered: pending, overdue or paid.
 

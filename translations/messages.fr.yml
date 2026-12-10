@@ -3267,7 +3267,7 @@ notification:
         search_aria: 'Rechercher des intégrations de notification'
         search_placeholder: 'Rechercher des intégrations...'
         subtitle: 'Envoyez des notifications par SMS ou plateformes de chat'
-        title: Marketplace
+        title: 'Intégrations disponibles'
     provider:
         amazon_sns: 'Envoyez des SMS et notifications push avec Amazon SNS'
         discord: 'Envoyez des messages aux serveurs Discord'
@@ -3680,7 +3680,7 @@ payment:
             placeholder: 'Rechercher des passerelles...'
         tab:
             active: Actifs
-            marketplace: Marketplace
+            marketplace: Passerelles
     menu:
         main: Paiements
         methods: 'Moyens de paiement'
