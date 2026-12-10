@@ -237,6 +237,13 @@ final readonly class PurchaseTools
             $bill->setCreditedBill($credited);
         }
         $bill->setCurrencyCode(strtoupper($currency ?? $supplier->getCurrencyCode() ?? 'EUR'));
+
+        // A supplier created here takes its first purchase's currency, or it
+        // would take the company's when saved, and its credit notes, in that
+        // one, could no longer be set against the purchase.
+        if (null === $supplier->getCurrencyCode()) {
+            $supplier->setCurrencyCode($bill->getCurrencyCode());
+        }
         $bill->setTotalAmount($this->amount($total_amount, 'total_amount') ?? throw new ToolCallException('total_amount is required.'));
         $bill->setBillNumber($bill_number);
         $bill->setIssueDate($issue_date !== null ? $this->date($issue_date) : CarbonImmutable::today());

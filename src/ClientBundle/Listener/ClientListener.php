@@ -48,9 +48,20 @@ final readonly class ClientListener
 
         if (! $entity->getId() && ! $entity->getStatus()) {
             $entity->setStatus(ClientStatus::Active);
+        }
 
-            if ($entity->getCurrencyCode() === null) {
-                $entity->setCurrency($this->config->getCurrency());
+        // Every way of creating a client but the full form left it without a
+        // currency — the quick one on an invoice, the import, the assistant —
+        // and the reports then had amounts in no currency, apart from the rest.
+        // This sat under the status check above, which never holds: a new
+        // client is already active.
+        if (null === $entity->getCurrencyCode()) {
+            // Not yet attached to a company, it is being created in the current one.
+            $currency = $this->config->get(SystemConfig::CURRENCY_CONFIG_PATH, null !== $entity->getCompanyId() ? $entity->getCompany() : null);
+
+            if (null !== $currency && '' !== $currency) {
+                // The code is what is stored; the Currency object alone was not.
+                $entity->setCurrencyCode($currency)->setCurrency(new Currency($currency));
             }
         }
     }

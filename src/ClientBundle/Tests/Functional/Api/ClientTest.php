@@ -63,7 +63,8 @@ final class ClientTest extends ApiTestCase
             'name' => 'Dummy User',
             'website' => null,
             'status' => 'active',
-            'currencyCode' => null,
+            // Created with none: the company's.
+            'currencyCode' => 'USD',
             'taxIdentifiers' => [],
             'contacts' => [],
             'quotes' => [],
