@@ -1,12 +1,12 @@
 ---
 title: Reading the reports
-description: "Aged receivables and revenue per client: who owes you what, and what each client brought in."
+description: "Aged receivables, revenue per client, sales and purchases: who owes you what, what each client brought in, and what is left."
 sidebar_position: 8
 ---
 
 # Reading the reports
 
-The `Reports` page, in the menu, answers two questions: who owes you money and since when, and what each client brought in over a year. The figures are read straight from your invoices, credit notes and payments: they are up to date every time you open the page.
+The `Reports` page, in the menu, answers three questions: who owes you money and since when, what each client brought in over a year, and what is left once your purchases are paid. The figures are read straight from your invoices, credit notes and payments: they are up to date every time you open the page.
 
 ## Aged receivables
 
@@ -42,6 +42,23 @@ An invoice counts for the year of its invoice date, a payment for the year it wa
 :::note
 If you invoice in several currencies, each report shows one table per currency: amounts in different currencies are never added together.
 :::
+
+## Sales and purchases
+
+The `Sales and purchases` tab puts what you sold next to what you bought, month by month over a calendar year, with the `Difference` and the year's total. A negative difference shows in red.
+
+Two bases to choose from:
+
+| Basis | Sales | Purchases |
+|---|---|---|
+| `Received / paid` | The money received from your clients, on the payment's date, credit note refunds deducted. | The money paid to your suppliers, on the payment's date, refunds received deducted. |
+| `Invoiced` | The invoices issued, on their date, credit notes deducted. | The purchases received, on the supplier invoice's date, credit notes deducted. |
+
+`Received / paid` is the basis of a micro-entreprise and of your bank account: it is the one that opens by default.
+
+Sales are counted before tax and without disbursements. Purchases are counted without the VAT you reclaim; [under the VAT franchise](../accounting/supplier-invoices.md#under-the-vat-franchise) you reclaim none, and they are counted as paid. A payment counts for the share before tax of its invoice. Drafts and cancelled documents do not count.
+
+The dashboard repeats the current year's three totals in the `Sales and purchases` card, on the `Received / paid` basis.
 
 ## A client's statement of account
 

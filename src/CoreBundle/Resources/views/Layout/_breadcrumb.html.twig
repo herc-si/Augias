@@ -9,11 +9,12 @@
 
 {#
  # The way back to the list a page belongs to, read from the sidebar: its
- # section, then the list. Nothing on the list itself, nor on a page the
- # menu does not lead to. See Augias\CoreBundle\Menu\OwningPageVoter.
+ # section, then the list. Nothing on the list itself, on one of its tabs
+ # (the `tabs` extra), nor on a page the menu does not lead to. See Augias\CoreBundle\Menu\OwningPageVoter.
  #}
 {% set current = knp_menu_get_current_item('sidebar') %}
-{% if current is not null and current.uri is not empty and current.uri != app.request.pathInfo %}
+{% set ownRoute = current is null ? null : (current.extra('routes', [])|filter(r => r.route is defined)|first).route|default(null) %}
+{% if current is not null and current.uri is not empty and ownRoute != app.request.attributes.get('_route') and app.request.attributes.get('_route') not in current.extra('tabs', []) %}
     {% set trail = [] %}
     {% set item = current %}
     {% for i in 1..4 %}

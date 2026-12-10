@@ -28,7 +28,8 @@ final class ReportMenu
             'report.menu',
             [
                 'route' => '_reports',
-                'extras' => ['icon' => 'chart-bar'],
+                // Tabs of the same page, under other routes: no way back to show on them.
+                'extras' => ['icon' => 'chart-bar', 'tabs' => ['_reports_balance']],
             ],
         );
     }

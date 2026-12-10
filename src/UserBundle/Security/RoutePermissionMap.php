@@ -115,6 +115,8 @@ final class RoutePermissionMap
         '_invoices_view_recurring' => CompanyPermission::BillingRead,
         '_payments_index' => CompanyPermission::BillingRead,
         '_reports' => CompanyPermission::BillingRead,
+        '_reports_balance' => CompanyPermission::BillingRead,
+        '_reports_balance_export' => CompanyPermission::BillingRead,
         '_reports_export' => CompanyPermission::BillingRead,
         '_reports_statement' => CompanyPermission::BillingRead,
         '_quotes_get_fields' => CompanyPermission::BillingRead,

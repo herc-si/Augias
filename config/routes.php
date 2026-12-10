@@ -61,6 +61,8 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator->import('@AugiasAccountingBundle/Resources/config/routing.php')
         ->prefix('/accounting');
 
+    $routingConfigurator->import('@AugiasAccountingBundle/Resources/config/routing_reports.php');
+
     $routingConfigurator->import('@AugiasMcpBundle/Resources/config/routing.php')
         ->prefix('/');
 

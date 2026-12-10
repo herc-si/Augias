@@ -1,0 +1,44 @@
+{#
+ # This file is part of Augias project.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{# The year so far: see Augias\AccountingBundle\Dashboard\SalesAndPurchasesWidget. #}
+<twig:Ui:Card>
+    <twig:block name="header">
+        <div class="d-flex justify-content-between align-items-center w-100">
+            <div>
+                <h3 class="card-title mb-0">{{ 'dashboard.sales_and_purchases.title'|trans({'%year%': year}) }}</h3>
+                <small class="text-muted">{{ 'dashboard.sales_and_purchases.subtitle'|trans }}</small>
+            </div>
+            <a href="{{ path('_reports_balance') }}" class="btn btn-sm btn-ghost">
+                {{ 'dashboard.sales_and_purchases.details'|trans }}
+                {{ ux_icon('tabler:arrow-right', {width: 16, height: 16}) }}
+            </a>
+        </div>
+    </twig:block>
+
+    {% for currency, table in tables %}
+        {% if tables|length > 1 %}<div class="text-secondary small mb-1">{{ currency }}</div>{% endif %}
+        <div class="row g-3{{ not loop.last ? ' mb-3' }}">
+            <div class="col-4">
+                <div class="text-secondary small">{{ 'report.balance.sales'|trans }}</div>
+                <div class="h3 mb-0 text-nowrap">{{ table.sales|formatCurrency(currency) }}</div>
+            </div>
+            <div class="col-4">
+                <div class="text-secondary small">{{ 'report.balance.purchases'|trans }}</div>
+                <div class="h3 mb-0 text-nowrap">{{ table.purchases|formatCurrency(currency) }}</div>
+            </div>
+            <div class="col-4">
+                <div class="text-secondary small">{{ 'dashboard.sales_and_purchases.left'|trans }}</div>
+                <div class="h3 mb-0 text-nowrap{{ table.balance.isNegative ? ' text-danger' : ' text-success' }}">{{ table.balance|formatCurrency(currency) }}</div>
+            </div>
+        </div>
+    {% else %}
+        <p class="text-secondary mb-0">{{ 'dashboard.sales_and_purchases.empty'|trans({'%year%': year}) }}</p>
+    {% endfor %}
+</twig:Ui:Card>
