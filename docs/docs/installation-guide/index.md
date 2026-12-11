@@ -1,6 +1,6 @@
 ---
 title: Guide d'installation
-description: "Choisir comment installer Augias : installation rapide, Homebrew, Docker, paquet de distribution ou depuis les sources."
+description: "Choisir comment installer Augias : installation rapide, Docker, paquet de distribution ou depuis les sources."
 sidebar_position: 1
 ---
 
@@ -17,7 +17,6 @@ Ce guide couvre l'auto-hébergement : vous faites tourner Augias sur votre propr
 | Pour… | Utilisez |
 | --- | --- |
 | Démarrer en moins d'une minute, sans PHP ni serveur web à installer | [Installation rapide](./quick-install.mdx) **(conseillée)** |
-| Installer par un gestionnaire de paquets sur macOS ou Linux | [Homebrew](./homebrew.md) |
 | Installer un snap sur Ubuntu ou tout Linux avec snapd | [Snap](./snap.md) |
 | Installer nativement sur Debian, Ubuntu, RHEL, Fedora ou Alpine | [Paquets Linux](./linux-packages.mdx) |
 | Faire tourner Augias en conteneur à côté de vos autres services | [Docker](./docker.md) |
