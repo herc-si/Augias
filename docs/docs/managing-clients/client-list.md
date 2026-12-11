@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Liste des clients
 
-La page `Clients` (menu latéral → `Clients` → `Liste des clients`, ou `/clients`) réunit tout ce qui concerne vos clients : la liste de ceux que vous facturez, la recherche d'un client précis et l'archivage de ceux avec qui vous ne travaillez plus.
+La page `Clients` (`Clients` dans le menu latéral, ou `/clients`) réunit tout ce qui concerne vos clients : la liste de ceux que vous facturez, la recherche d'un client précis et l'archivage de ceux avec qui vous ne travaillez plus.
 
 ![La liste des clients avec les statistiques, les onglets Actifs et Archivés et le tableau](/img/managing-clients/client-list-active.png)
 

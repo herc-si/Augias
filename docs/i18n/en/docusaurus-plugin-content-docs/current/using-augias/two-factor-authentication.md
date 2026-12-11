@@ -14,7 +14,7 @@ An authenticator app is optional there, but recommended: your IBAN is on your in
 
 ## Open 2FA settings
 
-In the left sidebar, click your name or avatar to open the profile menu, then choose `Two-Factor Authentication`. You can also navigate directly to `/profile/2fa`.
+Click your avatar at the top right, choose `Profile`, then `Two-Factor Authentication` in the page's navigation. You can also navigate directly to `/profile/2fa`.
 
 ## Choose an authentication method
 
