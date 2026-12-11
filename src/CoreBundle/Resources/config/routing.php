@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -26,6 +27,7 @@ use Augias\CoreBundle\Action\SearchSuggestions;
 use Augias\CoreBundle\Action\SelectCompany;
 use Augias\CoreBundle\Action\TemplatePreviewAction;
 use Augias\CoreBundle\Action\ViewBilling;
+use Augias\CoreBundle\Action\WebManifest;
 use Augias\CoreBundle\Export\Action\DownloadExport;
 use Augias\CoreBundle\Export\Action\ListExports;
 use Augias\CoreBundle\Export\Action\RequestExport;
@@ -79,6 +81,12 @@ return static function (RoutingConfigurator $routingConfigurator): void {
         ->controller(ClientDownload::class)
         ->methods(['GET'])
         ->requirements(['uuid' => '[a-zA-Z0-9-]{36}', 'id' => '[0-9A-HJKMNP-TV-Z]{26}']);
+
+    // What a phone installs, named after the instance, see WebManifest.
+    $routingConfigurator
+        ->add('_web_manifest', '/manifest.webmanifest')
+        ->controller(WebManifest::class)
+        ->methods(['GET']);
 
     // The CSP's report-uri, see CspReport.
     $routingConfigurator

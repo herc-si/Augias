@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -115,6 +116,7 @@ $config = LoginExtension::defaultFormLoginConfig([
             'path' => '^(?:' .
                 '/_components/SystemInstallation|' .
                 '/csp-report$|' .
+                '/manifest\\.webmanifest$|' .
                 '/webhook/(?:lemon_squeezy|stripe)|' .
                 '/view/(?:quote|invoice)/[A-Za-z0-9-]{36}(?:\.pdf)?|' .
                 '/(?:login|register|register/challenge)$|' .
