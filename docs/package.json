@@ -31,10 +31,10 @@
 		"@docusaurus/module-type-aliases": "^3.10.1",
 		"@docusaurus/tsconfig": "^3.10.1",
 		"@docusaurus/types": "^3.10.1",
-		"@types/react": "^19.0.0",
+		"@types/react": "^19.3.3",
 		"markdownlint-cli2": "^0.24.0",
 		"typescript": "~7.0.2",
-		"wrangler": "^4.87.0"
+		"wrangler": "^4.169.0"
 	},
 	"browserslist": {
 		"production": [
