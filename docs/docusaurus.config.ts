@@ -1,6 +1,7 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import {outline} from './src/components/LegalIdentity/outline';
 
 const config: Config = {
   title: 'Augias',
@@ -28,12 +29,14 @@ const config: Config = {
   // The publisher's address, contact address and telephone number belong on
   // the published legal notice, not in a public repository: they come from the
   // environment of the build that publishes the site (.github/workflows/docs.yml)
-  // and are empty everywhere else. See src/components/LegalIdentity.
+  // and are empty everywhere else. See src/components/LegalIdentity. The phone
+  // number goes out as the outlines of its digits, never as text: harvesters
+  // read the pages and the configuration every page's JavaScript carries.
   customFields: {
     legalIdentity: {
       address: process.env.AUGIAS_LEGAL_ADDRESS ?? '',
       email: process.env.AUGIAS_LEGAL_EMAIL ?? '',
-      phone: process.env.AUGIAS_LEGAL_PHONE ?? '',
+      phone: outline(process.env.AUGIAS_LEGAL_PHONE ?? ''),
     },
   },
 

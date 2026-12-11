@@ -1,6 +1,7 @@
 import {type ReactNode} from 'react';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Admonition from '@theme/Admonition';
+import type {Outline} from './outline';
 
 /**
  * The publisher's postal address, contact address and telephone number.
@@ -13,17 +14,26 @@ import Admonition from '@theme/Admonition';
  */
 type Field = 'address' | 'email' | 'phone';
 
-function useLegalIdentity(): Record<Field, string> {
+type LegalIdentity = {address: string; email: string; phone: Outline | null};
+
+function useLegalIdentity(): LegalIdentity {
   const {siteConfig} = useDocusaurusContext();
 
-  return siteConfig.customFields?.legalIdentity as Record<Field, string>;
+  return siteConfig.customFields?.legalIdentity as LegalIdentity;
 }
 
-export function LegalField({name}: {name: Field}): ReactNode {
-  const value = useLegalIdentity()[name];
+const missing = <strong>[À COMPLÉTER]</strong>;
 
+export function LegalField({name}: {name: Field}): ReactNode {
+  const identity = useLegalIdentity();
+
+  if (name === 'phone') {
+    return identity.phone === null ? missing : <PhoneNumber outline={identity.phone} />;
+  }
+
+  const value = identity[name];
   if (value === '') {
-    return <strong>[À COMPLÉTER]</strong>;
+    return missing;
   }
 
   if (name === 'email') {
@@ -33,11 +43,28 @@ export function LegalField({name}: {name: Field}): ReactNode {
   return <>{value}</>;
 }
 
+/** The number drawn at the size of the text around it, in its colour. */
+function PhoneNumber({outline}: {outline: Outline}): ReactNode {
+  return (
+    <svg
+      viewBox={outline.viewBox}
+      role="img"
+      aria-label="numéro de téléphone, affiché en image"
+      style={{height: '0.95em', width: 'auto', verticalAlign: '-0.12em', fill: 'currentColor'}}>
+      <g transform="scale(1,-1)">
+        {outline.paths.map(({x, d}) => (
+          <path key={x} transform={`translate(${x} 0)`} d={d} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 /** Shown as long as one of the three is missing from the build. */
 export function LegalIncompleteWarning({title, children}: {title: string; children: ReactNode}): ReactNode {
   const identity = useLegalIdentity();
 
-  if (Object.values(identity).every((value) => value !== '')) {
+  if (identity.address !== '' && identity.email !== '' && identity.phone !== null) {
     return null;
   }
 
