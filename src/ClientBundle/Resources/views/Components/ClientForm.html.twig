@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -201,9 +202,10 @@
                 </div>
             </section>
 
-            {# Section: Other identifiers (optional, collapsed unless it already has data) #}
+            {# Section: Other identifiers (optional, collapsed unless it already has data).
+             # RCS, APE code, electronic address: a business's too, so hidden for an individual. #}
             {% set taxIdentifiersOpen = form.otherTaxIdentifiers|length > 0 %}
-            <section class="form-page-section client-form-section-optional" id="client-tax-identifiers-collection">
+            <section class="form-page-section client-form-section-optional{{ isIndividual ? ' d-none' }}" id="client-tax-identifiers-collection">
                 <div class="section-header section-header-toggle" role="button" tabindex="0" data-bs-toggle="collapse" data-bs-target="#client-tax-identifiers-content" aria-expanded="{{ taxIdentifiersOpen ? 'true' : 'false' }}" aria-controls="client-tax-identifiers-content">
                     <div class="section-icon">
                         {{ ux_icon('tabler:id', {width: 20, height: 20}) }}
@@ -242,9 +244,10 @@
                 </div>
             </section>
 
-            {# Section 3: Addresses (Optional, collapsed unless it already has data) #}
+            {# Section 3: Addresses (Optional, collapsed unless it already has data).
+             # Open: the country's list, last field of the card, falls past its edge. #}
             {% set addressesOpen = form.addresses|length > 0 %}
-            <section class="form-page-section client-form-section-optional" id="client-address-collection">
+            <section class="form-page-section form-page-section--open client-form-section-optional" id="client-address-collection">
                 <div class="section-header section-header-toggle" role="button" tabindex="0" data-bs-toggle="collapse" data-bs-target="#client-address-content" aria-expanded="{{ addressesOpen ? 'true' : 'false' }}" aria-controls="client-address-content">
                     <div class="section-icon">
                         {{ ux_icon('tabler:map-pin', {width: 20, height: 20}) }}

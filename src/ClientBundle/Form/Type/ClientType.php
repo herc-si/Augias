@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -173,9 +174,10 @@ class ClientType extends AbstractType
             ]);
         }
 
-        // An individual's SIRET, SIREN and VAT number are hidden, not
-        // dropped: a record switched from business keeps them otherwise, and
-        // they would say a company where the box says a person.
+        // An individual's identifiers (SIRET, SIREN, VAT number, and the
+        // others: RCS, APE code, electronic address) are hidden, not dropped:
+        // a record switched from business keeps them otherwise, and they
+        // would say a company where the box says a person (Rémi, 11/12/2026).
         $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event): void {
             $client = $event->getData();
 
@@ -184,9 +186,7 @@ class ClientType extends AbstractType
             }
 
             foreach ($client->getTaxIdentifiers()->toArray() as $identifier) {
-                if (in_array($identifier->getLabel(), TaxIdentifierType::PROMINENT_LABELS, true)) {
-                    $client->removeTaxIdentifier($identifier);
-                }
+                $client->removeTaxIdentifier($identifier);
             }
         });
 
