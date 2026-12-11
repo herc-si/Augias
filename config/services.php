@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -56,6 +57,10 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     // company brings its own.
     $parameters->set('env(AUGIAS_SUPER_PDP_CLIENT_ID)', '');
     $parameters->set('env(AUGIAS_SUPER_PDP_CLIENT_SECRET)', '');
+    // A relay for the calls to SUPER PDP (http://user:password@host:port),
+    // for a server outside the European Union: SUPER PDP filters the others
+    // out from 20/12/2026. Empty, the calls go out directly.
+    $parameters->set('env(AUGIAS_SUPER_PDP_PROXY)', '');
     // The registration page's proof of work (RegistrationChallenge): what a
     // browser spends on it. Lowered in the test environment only.
     // Measured on 17/11/2026: about two seconds on a desktop, started as soon as
