@@ -6,10 +6,10 @@ sidebar_position: 4
 
 # Métriques Prometheus
 
-Avec le [paquet de distribution](../installation-guide/distribution-package/index.mdx) d'Augias (le binaire unique), vous pouvez exposer un point de collecte compatible Prometheus, qui publie les métriques HTTP de Caddy et les statistiques des workers et des threads FrankenPHP.
+Avec le binaire autonome de l'[installation rapide](../installation-guide/quick-install.mdx), vous pouvez exposer un point de collecte compatible Prometheus, qui publie les métriques HTTP de Caddy et les statistiques des workers et des threads FrankenPHP.
 
 :::info
-Les métriques Prometheus ne sont disponibles qu'avec le paquet de distribution (le binaire `augias`). Les déploiements Docker et Helm n'exposent pas ce point de collecte par défaut.
+Les métriques Prometheus ne sont disponibles qu'avec le binaire `augias`. Le paquet de distribution, Docker et Helm n'exposent pas ce point de collecte par défaut.
 :::
 
 ## Activer les métriques
@@ -54,4 +54,4 @@ Le point `/metrics` publie les métriques habituelles du serveur HTTP Caddy (nom
 
 ## Voir aussi
 
-- [Installation du paquet de distribution](../installation-guide/distribution-package/index.mdx)
+- [Installation rapide](../installation-guide/quick-install.mdx)
