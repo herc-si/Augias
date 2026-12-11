@@ -45,7 +45,7 @@
     "message": "Self-Hosted"
   },
   "home.feature.selfHosted.description": {
-    "message": "Run on your own server with Docker, Symfony, or pre-built binaries. Full control over your data."
+    "message": "Run on your own server with a ready-to-run binary or the PHP sources. Full control over your data."
   },
   "home.feature.api.title": {
     "message": "REST API"

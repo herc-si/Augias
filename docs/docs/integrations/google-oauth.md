@@ -59,15 +59,6 @@ Réglez deux variables d'environnement sur l'instance, puis redémarrez l'applic
 
 Les deux doivent être renseignées pour activer l'intégration. Si l'une est vide, les boutons Google disparaissent partout.
 
-Avec Docker :
-
-```bash
-docker run \
-  -e AUGIAS_OAUTH_CLIENT_GOOGLE_CLIENT_ID=... \
-  -e AUGIAS_OAUTH_CLIENT_GOOGLE_CLIENT_SECRET=... \
-  augias/augias
-```
-
 Pour le paquet de distribution et les installations depuis les sources, ajoutez les valeurs au fichier `.env` à la racine de l'application :
 
 ```ini title=".env"

@@ -14,7 +14,7 @@ When you open Augias for the first time, you're sent to `/install`. The wizard c
 - Have your database connection details to hand. If you plan to use SQLite (the embedded database) you don't need anything extra.
 
 :::info
-The Quick install, Homebrew, and Docker images bundle their own PHP runtime. They auto-skip the **System Requirements** step described below — you'll go straight from the welcome screen to the database step.
+The Quick install bundles its own PHP runtime. It auto-skips the **System Requirements** step described below — you'll go straight from the welcome screen to the database step.
 :::
 
 ## Welcome
@@ -120,7 +120,7 @@ Click `Launch Augias` to go to the login page. Sign in with the admin email and 
 :::info
 If you installed via the [distribution package](./distribution-package/index.mdx) or from [Git](./git.md), one more thing is left: starting the background worker that handles emails and recurring invoices. See the [Cron job setup](./distribution-package/cron-job-setup.md) guide for systemd, cron, cPanel, Plesk, and Windows configurations.
 
-If you used [Quick install](./quick-install.mdx), [Homebrew](./homebrew.md), or [Docker](./docker.md), the worker is already running for you — nothing else to do.
+If you used [Quick install](./quick-install.mdx), the worker is already running for you — nothing else to do.
 :::
 
 ## Troubleshooting

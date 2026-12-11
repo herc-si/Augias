@@ -6,10 +6,10 @@ sidebar_position: 4
 
 # Prometheus metrics
 
-When running the Augias [distribution package](../installation-guide/distribution-package/index.mdx) (single binary), you can expose a Prometheus-compatible metrics endpoint that reports Caddy HTTP metrics and FrankenPHP worker and thread statistics.
+When running the self-contained binary of the [quick install](../installation-guide/quick-install.mdx), you can expose a Prometheus-compatible metrics endpoint that reports Caddy HTTP metrics and FrankenPHP worker and thread statistics.
 
 :::info
-Prometheus metrics are only available with the distribution package (the `augias` single binary). Docker and Helm deployments do not expose this endpoint by default.
+Prometheus metrics are only available with the `augias` binary. The distribution package does not expose this endpoint by default.
 :::
 
 ## Enable metrics
@@ -54,4 +54,4 @@ The `/metrics` endpoint reports standard Caddy HTTP server metrics (request coun
 
 ## Related
 
-- [Distribution package installation](../installation-guide/distribution-package/index.mdx)
+- [Quick install](../installation-guide/quick-install.mdx)

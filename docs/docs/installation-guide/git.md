@@ -7,7 +7,7 @@ sidebar_position: 9
 # Git (avancé)
 
 :::warning
-L'installation depuis Git s'adresse aux contributeurs et aux développeurs qui veulent travailler sur le code d'Augias. **Elle n'est pas conseillée en production** : utilisez plutôt l'[installation rapide](./quick-install.mdx), [Homebrew](./homebrew.md) ou [Docker](./docker.md).
+L'installation depuis Git s'adresse aux contributeurs et aux développeurs qui veulent travailler sur le code d'Augias. **Elle n'est pas conseillée en production** : utilisez plutôt l'[installation rapide](./quick-install.mdx).
 :::
 
 ## Configuration requise

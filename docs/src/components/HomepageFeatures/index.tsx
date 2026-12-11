@@ -107,7 +107,7 @@ const FeatureList: FeatureItem[] = [
     href: '/installation-guide',
     Icon: ServerIcon,
     description: (
-      <>{translate({id: 'home.feature.selfHosted.description', message: "Installez-le sur votre serveur avec Docker, Symfony ou un binaire prêt à l’emploi. Vos données restent chez vous."})}</>
+      <>{translate({id: 'home.feature.selfHosted.description', message: "Installez-le sur votre serveur avec un binaire prêt à l’emploi ou les sources PHP. Vos données restent chez vous."})}</>
     ),
   },
 ];

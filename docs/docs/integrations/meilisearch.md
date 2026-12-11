@@ -32,7 +32,7 @@ En production, donnez toujours une clé maîtresse à votre serveur Meilisearch 
 
 ## Configuration
 
-L'intégration se règle par trois variables d'environnement, comme toute variable d'Augias (option `-e` de Docker, ou fichier `.env` à la racine de l'application pour le paquet de distribution).
+L'intégration se règle par trois variables d'environnement, comme toute variable d'Augias (fichier `.env` à la racine de l'application pour le paquet de distribution).
 
 | Variable | Défaut | Description |
 | --- | --- | --- |

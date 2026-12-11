@@ -77,7 +77,7 @@ Sur le service hébergé, chaque offre comprend un nombre de questions par mois 
 
 ## En auto-hébergé
 
-L'assistant n'apparaît que si l'administrateur l'a configuré : rien ne part vers un service tiers sinon. Il n'y a pas de limite de questions. Il se règle par des variables d'environnement, comme toute variable d'Augias (option `-e` de Docker, ou fichier `.env` à la racine de l'application pour le paquet de distribution) :
+L'assistant n'apparaît que si l'administrateur l'a configuré : rien ne part vers un service tiers sinon. Il n'y a pas de limite de questions. Il se règle par des variables d'environnement, comme toute variable d'Augias (fichier `.env` à la racine de l'application pour le paquet de distribution) :
 
 | Variable | Rôle |
 |---|---|
