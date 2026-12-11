@@ -109,7 +109,7 @@ bin/console cache:clear
 bin/console doctrine:migrations:migrate
 
 # Quality (see .claude/skills/code-quality.md)
-composer cs-fix              # ECS — runs both configs; two file headers, see the skill
+composer cs-fix              # ECS — runs the three configs; three file headers, see the skill
 bin/phpstan analyse
 bin/phpunit
 bin/rector process --dry-run  # Preview refactoring suggestions
@@ -135,7 +135,7 @@ bin/rector process --dry-run  # Preview refactoring suggestions
 - Always type hints (params + returns)
 - Prefer `final` classes — **exception: Doctrine entities must never be `final`**, as Doctrine generates proxy classes by extending them at runtime
 - Use PHP 8.1+ backed enums for fixed sets of values (status, type, etc.), NEVER class constants
-- File header required (see .claude/skills/code-quality.md)
+- File header required (see .claude/skills/code-quality.md); an inherited file you change gets HERC SI added below its author
 
 ### Doctrine
 

@@ -45,6 +45,9 @@ This source file is subject to the MIT license that is bundled
 with this source code in the file LICENSE.
 EOF;
 
+/** @var list<string> $sharedHeaderFiles */
+$sharedHeaderFiles = require __DIR__ . '/ecs-shared-files.php';
+
 return ECSConfig::configure()
     ->withPaths([
         __DIR__ . '/config',
@@ -102,6 +105,9 @@ return ECSConfig::configure()
             __DIR__ . '/src/CatalogBundle',
             __DIR__ . '/src/ElectronicInvoicingBundle',
             __DIR__ . '/src/SupplierBundle',
+            // Inherited files HERC SI has changed: both names in the header,
+            // kept by ecs-shared.php.
+            ...$sharedHeaderFiles,
         ],
         TypeToVarTagFixer::class => [
             __DIR__ . '/config/reference.php',

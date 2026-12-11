@@ -37,14 +37,38 @@ them, and `migrations/`:
  */
 ```
 
-Do not hand-edit headers — both are stamped automatically. A new file simply
-needs `declare(strict_types=1);`, and the fix command adds the right one.
+An inherited file that HERC SI changes keeps its author's notice and adds
+HERC SI below it (Rémi, 11/12/2026). **When you change such a PHP or Twig file,
+add the HERC SI line by hand**, once:
+
+```php
+/*
+ * This file is part of Augias project.
+ *
+ * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+```
+
+From then on `ecs-shared.php` keeps that header and `ecs.php` leaves it alone
+(`ecs-shared-files.php` finds those files by their header). Never remove
+Pierre du Plessis's line: the MIT licence asks that it stay.
+
+Otherwise do not hand-edit headers — they are stamped automatically. A new
+file simply needs `declare(strict_types=1);`, and the fix command adds the
+right one.
 
 ## ECS (Easy Coding Standard)
 
-Configs: `ecs.php` (everything) and `ecs-herc.php` (headers for the bundles
-above). Two are needed because `HeaderCommentFixer` takes a single header
-string. **Always run both** — the composer scripts do:
+Configs: `ecs.php` (everything), `ecs-herc.php` (headers for the bundles
+above) and `ecs-shared.php` (two-name headers of inherited files HERC SI
+changed). Three are needed because `HeaderCommentFixer` takes a single header
+string. **Always run all three, and never with a path argument** (a path
+replaces the config's own list: `-c ecs-herc.php src/ClientBundle` stamps HERC
+SI over every upstream file of the bundle) — the composer scripts do:
 
 ```bash
 composer cs        # Check
@@ -54,7 +78,7 @@ composer cs-fix    # Fix
 Standards: PSR-12, Symfony, PHPUnit, clean code principles
 
 Running `bin/ecs check --fix` alone still works, but skips the header check on
-those five bundles.
+those five bundles and on the two-name files.
 
 ## PHPStan (Static Analysis)
 

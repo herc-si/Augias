@@ -322,11 +322,13 @@
         },
         "cs": [
             "bin/ecs check",
-            "bin/ecs check -c ecs-herc.php"
+            "bin/ecs check -c ecs-herc.php",
+            "bin/ecs check -c ecs-shared.php"
         ],
         "cs-fix": [
             "bin/ecs check --fix",
-            "bin/ecs check --fix -c ecs-herc.php"
+            "bin/ecs check --fix -c ecs-herc.php",
+            "bin/ecs check --fix -c ecs-shared.php"
         ]
     }
 }
