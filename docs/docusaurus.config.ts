@@ -241,7 +241,15 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Augias. Construit avec Docusaurus.`,
+      // HERC SI publishes Augias and hosts the service: its logo, white on the dark footer.
+      logo: {
+        alt: 'HERC SI, éditeur d’Augias',
+        src: 'img/herc-si-logo-blanc.svg',
+        href: '/legal/mentions-legales',
+        width: 136,
+        height: 40,
+      },
+      copyright: `Copyright © ${new Date().getFullYear()} Augias, édité par HERC SI. Construit avec Docusaurus.`,
     },
     prism: {
       theme: prismThemes.github,

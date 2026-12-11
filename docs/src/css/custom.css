@@ -329,3 +329,12 @@ table thead {
 .navbar-signup svg {
   display: none;
 }
+
+/* Docusaurus dims the footer logo to half until hovered: HERC SI's stays legible. */
+.footer__logo {
+  opacity: 1;
+}
+
+.footer a:has(> .footer__logo) {
+  opacity: 1;
+}
