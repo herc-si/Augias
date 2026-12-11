@@ -50,20 +50,21 @@ final readonly class WebManifest
     /**
      * @param string $shortName what the phone writes under the icon: a dozen
      *                          characters at most before it is cut
-     * @param string $scope     the path the app covers, with a trailing slash;
-     *                          also where it opens, and what tells it from
-     *                          another app of the same server
+     * @param string      $scope     the path the app covers, with a trailing
+     *                               slash: what tells it from another app of
+     *                               the same server
+     * @param string|null $startUrl  where it opens, the scope itself if null
      *
      * @return array<string, mixed>
      */
-    public static function document(string $name, string $shortName, string $description, string $scope): array
+    public static function document(string $name, string $shortName, string $description, string $scope, ?string $startUrl = null): array
     {
         return [
             'name' => $name,
             'short_name' => $shortName,
             'description' => $description,
             'id' => $scope,
-            'start_url' => $scope,
+            'start_url' => $startUrl ?? $scope,
             'scope' => $scope,
             'display' => 'standalone',
             'orientation' => 'any',
