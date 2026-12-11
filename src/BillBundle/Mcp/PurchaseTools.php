@@ -484,7 +484,7 @@ final readonly class PurchaseTools
      *
      * @return array{results: list<array<string, mixed>>, count: int, total_due: list<array{currency: string, balance: string}>}
      */
-    #[McpTool(name: 'list_unpaid_bills', description: 'List the purchases still to pay (pending and overdue supplier invoices, without drafts and credit notes), oldest due date first, with what is left on each and the total due by currency.')]
+    #[McpTool(name: 'list_unpaid_bills', description: 'List the purchases still to pay (pending and overdue supplier invoices, without drafts and credit notes), oldest due date first, with what is left on each and the total due by currency. Only what is still to pay: for everything bought over a year, use get_sales_and_purchases.')]
     #[McpScopeRequired(McpScope::Read)]
     public function listUnpaidBills(int $limit = 50): array
     {

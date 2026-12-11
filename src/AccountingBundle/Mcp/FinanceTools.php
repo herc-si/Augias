@@ -26,6 +26,7 @@ use Augias\AccountingBundle\Model\PendingDeclaration;
 use Augias\AccountingBundle\Model\TurnoverSummary;
 use Augias\AccountingBundle\Regime\RegimeInterface;
 use Augias\AccountingBundle\Regime\RegimeRegistry;
+use Augias\AccountingBundle\Report\SalesAndPurchases;
 use Augias\AccountingBundle\Repository\AccountingPeriodRepository;
 use Augias\AccountingBundle\Repository\BankAccountRepository;
 use Augias\AccountingBundle\Repository\BankTransactionRepository;
@@ -48,6 +49,7 @@ use Mcp\Capability\Attribute\McpTool;
 use Mcp\Exception\ToolCallException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
+use function in_array;
 
 /**
  * The books, the turnover held against the regime's ceilings, the declarations
@@ -76,6 +78,7 @@ final readonly class FinanceTools
         private ReconciliationSuggester $suggester,
         private TranslatorInterface $translator,
         private McpScopeGuard $scopeGuard,
+        private SalesAndPurchases $salesAndPurchases,
     ) {
     }
 
@@ -130,6 +133,77 @@ final readonly class FinanceTools
                 $this->limitUsageCalculator->forTurnover($regime, $profile, $turnover, $today),
             ),
             'current_period' => $period instanceof AccountingPeriod ? $this->period($period) : null,
+        ];
+    }
+
+    /**
+     * What is left of a year's sales once the purchases, the expenses and
+     * the contributions are paid: the « Ventes et achats » report, which an
+     * assistant asked « combien il me reste » answered from the unpaid
+     * bills alone and a contribution rate it made up (11/12/2026).
+     *
+     * @param int|null $year  Calendar year, this one when left out
+     * @param string   $basis "cash" (money received and paid, the default) or "accrual" (invoices and bills by their date)
+     *
+     * @return array<string, mixed>
+     */
+    #[McpTool(name: 'get_sales_and_purchases', description: 'What the company sold, bought and has left over a calendar year, month by month: sales (excl. tax and disbursements), purchases (supplier bills and the expenses written in the books, all of them, paid or not by basis), social contributions and flat income tax (as declared, or as Augias computes them until they are, flagged estimated), and the balance left. Use it for « combien j\'ai gagné / acheté », « ce qu\'il me reste », « bilan », « cotisations ». Basis "cash" (default) or "accrual". Needs mcp:finance.')]
+    #[McpScopeRequired(McpScope::Finance)]
+    public function getSalesAndPurchases(?int $year = null, string $basis = SalesAndPurchases::CASH): array
+    {
+        $this->scopeGuard->require(McpScope::Finance);
+
+        if (! in_array($basis, [SalesAndPurchases::CASH, SalesAndPurchases::ACCRUAL], true)) {
+            throw new ToolCallException(sprintf('Unknown basis "%s". Use "cash" or "accrual".', $basis));
+        }
+
+        $today = new DateTimeImmutable('today');
+        $year ??= (int) $today->format('Y');
+
+        if ($year < 2000 || $year > (int) $today->format('Y')) {
+            throw new ToolCallException(sprintf('No figures for %d.', $year));
+        }
+
+        $tables = [];
+
+        foreach ($this->salesAndPurchases->forYear($year, $basis, $today) as $currency => $table) {
+            $months = [];
+
+            foreach ($table['months'] as $month => $row) {
+                if ($row['sales']->isZero() && $row['purchases']->isZero() && $row['contributions']->isZero()) {
+                    continue;
+                }
+
+                $months[] = [
+                    'month' => sprintf('%04d-%02d', $year, $month),
+                    'sales_total' => (string) $row['sales'],
+                    'purchases_total' => (string) $row['purchases'],
+                    'contributions_total' => (string) $row['contributions'],
+                    'balance' => (string) $row['balance'],
+                    'contributions_estimated' => $row['estimated'],
+                ];
+            }
+
+            $tables[] = [
+                'currency' => $currency,
+                'sales_total' => (string) $table['sales'],
+                'purchases_total' => (string) $table['purchases'],
+                'contributions_total' => (string) $table['contributions'],
+                'contributions_estimated_total' => (string) $table['estimated'],
+                'balance' => (string) $table['balance'],
+                'months' => $months,
+            ];
+        }
+
+        return [
+            'year' => $year,
+            'basis' => $basis,
+            'up_to' => $today->format('Y-m-d'),
+            'note' => SalesAndPurchases::CASH === $basis
+                ? 'Cash basis: money received from clients and paid to suppliers, by the day it moved. Purchases unpaid yet are not in it; the balance is not the bank balance.'
+                : 'Accrual basis: invoices issued and purchases received, by their date, paid or not.',
+            'contributions_note' => 'contributions_total holds the social contributions, the training levy and the flat income-tax payment of each period of the year; contributions_estimated_total is the part not declared yet, computed by Augias at the rates of the regime.',
+            'tables' => $tables,
         ];
     }
 
