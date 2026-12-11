@@ -51,8 +51,12 @@
     "message": "Privacy policy",
     "description": "The label of footer link with label=Politique de confidentialité linking to /legal/politique-de-confidentialite"
   },
+  "logo.alt": {
+    "message": "HERC SI, publisher of Augias",
+    "description": "The alt text of footer logo"
+  },
   "copyright": {
-    "message": "Copyright © 2026 Augias. Built with Docusaurus.",
+    "message": "Copyright © 2026 Augias, published by HERC SI. Built with Docusaurus.",
     "description": "The footer copyright"
   },
   "link.item.label.Créer votre compte": {
