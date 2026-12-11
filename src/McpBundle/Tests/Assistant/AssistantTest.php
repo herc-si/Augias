@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -455,6 +456,32 @@ final class AssistantTest extends KernelTestCase
 
         // Words it does not know: every tool, rather than an assistant that cannot do what is asked.
         self::assertSame(array_keys(AssistantToolbox::FAMILIES), AssistantToolbox::familiesFor('Bonjour'));
+    }
+
+    /**
+     * « L'argent qui me reste, tu retires les achats, les cotisations »
+     * brought the purchases alone: the assistant added up the unpaid bills
+     * and a contribution rate of its own (Rémi, 11/12/2026). Such questions
+     * now come with the report that has the answer.
+     */
+    public function testWhatIsLeftIsAskedOfTheReportThatKnowsIt(): void
+    {
+        foreach ([
+            "Tu peux dire mon bilan financier jusqu'à aujourd'hui ?",
+            "Non, l'argent qui me reste au total. Donc tu retires les achats, les cotisations.",
+            "Ok, et maintenant, est-ce que tu peux me dire l'argent disponible avec une estimation des cotisations que je devrais payer ?",
+            "Combien j'ai acheté cette année ?",
+        ] as $question) {
+            $offered = array_column(array_column($this->toolbox()->definitions(AssistantToolbox::familiesFor($question)), 'function'), 'name');
+
+            self::assertContains('get_sales_and_purchases', $offered, $question);
+        }
+
+        $readable = AssistantToolbox::readableAmounts(['tables' => [['currency' => 'EUR', 'sales_total' => '85600', 'contributions_estimated_total' => '22342', 'balance' => '40780', 'months' => [['month' => '2026-12', 'purchases_total' => '2160']]]]], 'EUR');
+        self::assertSame('856,00 €', $readable['tables'][0]['sales_total']);
+        self::assertSame('223,42 €', $readable['tables'][0]['contributions_estimated_total']);
+        self::assertSame('21,60 €', $readable['tables'][0]['months'][0]['purchases_total']);
+        self::assertSame('2026-12', $readable['tables'][0]['months'][0]['month']);
     }
 
     /**

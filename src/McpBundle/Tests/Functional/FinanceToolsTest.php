@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -93,6 +94,25 @@ final class FinanceToolsTest extends KernelTestCase
         self::assertSame('80000', $entries['results'][0]['amount']);
 
         self::assertSame(0, $this->tool()->listBankAccounts()['count']);
+
+        // What is left: the sale, less the contributions Augias computes on
+        // it until the quarter is declared, flagged as an estimate.
+        $left = $this->tool()->getSalesAndPurchases();
+        self::assertSame((int) $today->format('Y'), $left['year']);
+        $table = $left['tables'][0];
+        self::assertSame('80000', $table['sales_total']);
+        self::assertSame('0', $table['purchases_total']);
+        self::assertGreaterThan(0, (int) $table['contributions_total']);
+        self::assertSame($table['contributions_total'], $table['contributions_estimated_total']);
+        self::assertSame((string) (80000 - (int) $table['contributions_total']), $table['balance']);
+        self::assertSame($today->format('Y-m'), $table['months'][0]['month']);
+
+        try {
+            $this->tool()->getSalesAndPurchases(basis: 'nope');
+            self::fail('An unknown basis was accepted.');
+        } catch (ToolCallException $exception) {
+            self::assertStringContainsString('accrual', $exception->getMessage());
+        }
 
         try {
             $this->tool()->listLedgerEntries(book: 'nope');
