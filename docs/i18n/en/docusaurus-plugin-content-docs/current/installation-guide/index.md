@@ -17,8 +17,6 @@ Augias is self-hosted only: you run it on your own infrastructure and keep your 
 | If you want to… | Use this |
 | --- | --- |
 | Get running in under a minute, no PHP or webserver setup | [Quick install](./quick-install.mdx) **(recommended)** |
-| Install as a snap on Ubuntu or any Linux with snapd | [Snap](./snap.md) |
-| Install natively on Debian, Ubuntu, RHEL, Fedora, or Alpine | [Linux packages](./linux-packages.mdx) |
 | Run Augias as a container alongside your other services | [Docker](./docker.md) |
 | Deploy to a Kubernetes cluster | [Helm](./helm.md) |
 | Deploy to shared hosting, an existing webserver, or have full control over the stack | [Distribution package](./distribution-package/index.mdx) |

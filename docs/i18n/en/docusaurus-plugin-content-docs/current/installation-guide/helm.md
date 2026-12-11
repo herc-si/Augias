@@ -97,14 +97,6 @@ helm install augias helm/augias \
   --set "ingress.tls[0].hosts[0]=invoices.example.com"
 ```
 
-## OCI registry (alternative)
-
-The chart is also published to GitHub Container Registry as an OCI artifact. Use this if you prefer OCI-native installs or want to pin to an exact version without adding a repo:
-
-```bash
-helm install augias oci://ghcr.io/augias/charts/augias --version 3.0.0
-```
-
 ## Key values reference
 
 | Value | Default | Description |

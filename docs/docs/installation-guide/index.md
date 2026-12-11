@@ -17,8 +17,6 @@ Ce guide couvre l'auto-hébergement : vous faites tourner Augias sur votre propr
 | Pour… | Utilisez |
 | --- | --- |
 | Démarrer en moins d'une minute, sans PHP ni serveur web à installer | [Installation rapide](./quick-install.mdx) **(conseillée)** |
-| Installer un snap sur Ubuntu ou tout Linux avec snapd | [Snap](./snap.md) |
-| Installer nativement sur Debian, Ubuntu, RHEL, Fedora ou Alpine | [Paquets Linux](./linux-packages.mdx) |
 | Faire tourner Augias en conteneur à côté de vos autres services | [Docker](./docker.md) |
 | Déployer sur un cluster Kubernetes | [Helm](./helm.md) |
 | Déployer sur un hébergement mutualisé, un serveur web existant, ou garder la main sur toute la pile | [Paquet de distribution](./distribution-package/index.mdx) |
