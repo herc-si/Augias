@@ -40,9 +40,9 @@ jobs:
 
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # v3
 
-      # Two configs: ecs.php for everything, ecs-herc.php for the file headers
-      # of the bundles HERC SI wrote. See ecs-herc.php for why one run cannot
-      # do both.
+      # Three configs: ecs.php for everything, ecs-herc.php for the file
+      # headers of the bundles HERC SI wrote, ecs-shared.php for the inherited
+      # files HERC SI changed. See ecs-herc.php for why one run cannot do all.
       - name: Run EasyCodingStandard
         run: composer cs
 

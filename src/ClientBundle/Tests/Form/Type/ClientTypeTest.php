@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -24,6 +25,7 @@ use Augias\CoreBundle\Service\CustomField\CustomFieldTypeResolver;
 use Augias\CoreBundle\Tests\FormTestCase;
 use Augias\MoneyBundle\Form\Type\CurrencyType;
 use Augias\SettingsBundle\SystemConfig;
+use Augias\TaxBundle\Entity\TaxIdentifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Mockery as M;
 use Money\Currency;
@@ -142,7 +144,8 @@ final class ClientTypeTest extends FormTestCase
 
     /**
      * A business switched to an individual loses its SIRET, SIREN and VAT
-     * number: hidden on the form, they would otherwise stay on the record.
+     * number, and its other identifiers (RCS…): hidden on the form, they
+     * would otherwise stay on the record.
      */
     public function testAnIndividualKeepsNoBusinessIdentifier(): void
     {
@@ -151,6 +154,7 @@ final class ClientTypeTest extends FormTestCase
         $client = new Client();
         $client->setName('Doe Consulting');
         $client->setSiret('12345678900012')->setSiren('123456789')->setVatNumber('FR12123456789');
+        $client->addOtherTaxIdentifier((new TaxIdentifier())->setLabel('RCS')->setValue('RCS Paris 123 456 789'));
 
         $form = $this->factory->create(ClientType::class, $client);
         $form->submit([
@@ -170,6 +174,7 @@ final class ClientTypeTest extends FormTestCase
         self::assertNull($client->getSiret());
         self::assertNull($client->getSiren());
         self::assertNull($client->getVatNumber());
+        self::assertCount(0, $client->getTaxIdentifiers());
     }
 
     /**

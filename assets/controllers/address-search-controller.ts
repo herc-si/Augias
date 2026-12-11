@@ -1,5 +1,9 @@
 import { Controller } from '@hotwired/stimulus';
 
+interface TomSelectLike {
+    setValue(value: string): void;
+}
+
 interface FoundAddress {
     label: string;
     street: string;
@@ -158,6 +162,13 @@ export default class AddressSearch extends Controller<HTMLElement> {
         const country = this.field('country');
         if (country instanceof HTMLSelectElement && country.value !== 'FR') {
             this.set(country, 'FR');
+            // The country is an autocomplete widget, which does not see the
+            // select change under it: without this it still showed no
+            // country (Rémi, 11/12/2026). On the next frame too, as a live
+            // component may rebuild the widget once it hears the change.
+            const widget = (): TomSelectLike | undefined => (country as HTMLSelectElement & { tomselect?: TomSelectLike }).tomselect;
+            widget()?.setValue('FR');
+            requestAnimationFrame(() => widget()?.setValue('FR'));
         }
 
         this.set(this.field('street1'), address.street);

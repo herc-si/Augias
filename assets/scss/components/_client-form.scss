@@ -240,7 +240,10 @@
     background: var(--swp-surface);
     border: 1px solid var(--swp-border);
     border-radius: var(--swp-radius-md);
-    overflow: hidden;
+
+    // Not clipped: the country's list, last field of the card, opens past
+    // its bottom edge. The header keeps the rounded corners instead.
+    overflow: visible;
     transition: border-color var(--swp-transition-fast),
                 box-shadow var(--swp-transition-fast);
 
@@ -257,6 +260,7 @@
     padding: var(--swp-space-3) var(--swp-space-4);
     background: var(--swp-gray-50);
     border-bottom: 1px solid var(--swp-border-light);
+    border-radius: var(--swp-radius-md) var(--swp-radius-md) 0 0;
 }
 
 .address-icon {

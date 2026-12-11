@@ -57,6 +57,8 @@ return ECSConfig::configure()
         // file, so it lints itself here — with its own header, which is the
         // right one for it.
         __FILE__,
+        __DIR__ . '/ecs-shared.php',
+        __DIR__ . '/ecs-shared-files.php',
     ])
     ->withConfiguredRule(HeaderCommentFixer::class, [
         'comment_type' => 'comment',

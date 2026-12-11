@@ -114,6 +114,7 @@ jobs:
       - run: bin/rector --ansi
       - run: bin/ecs --fix --ansi
       - run: bin/ecs --fix --ansi -c ecs-herc.php
+      - run: bin/ecs --fix --ansi -c ecs-shared.php
 
       - uses: stefanzweifel/git-auto-commit-action@b863ae1933cb653a53c021fe36dbb774e1fb9403 # v5.2.0
         with:
