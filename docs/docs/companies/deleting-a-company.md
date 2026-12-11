@@ -18,7 +18,7 @@ Seule l'entreprise active peut être fermée. Si ce n'est pas celle que vous vou
 
 ## Étapes
 
-1. Ouvrez `Paramètres` depuis le menu latéral.
+1. Dans le menu latéral, ouvrez `Système` → `Paramètres`.
 2. Descendez jusqu'au cadre **Zone dangereuse**, en bas de la page.
 3. Cliquez sur `Fermer la société`. Une fenêtre de confirmation s'ouvre.
 4. Tapez le nom de l'entreprise exactement comme affiché dans le champ `Nom de la société`. Le bouton reste inactif tant que le nom ne correspond pas.

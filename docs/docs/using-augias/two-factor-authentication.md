@@ -14,7 +14,7 @@ L'application d'authentification y est facultative, mais recommandée : votre IB
 
 ## Ouvrir les réglages
 
-Dans le menu latéral, cliquez sur votre nom ou votre avatar pour ouvrir le menu du profil, puis choisissez `Authentification à deux facteurs`. L'adresse directe est `/profile/2fa`.
+Cliquez sur votre avatar en haut à droite, choisissez `Profil`, puis `Authentification à deux facteurs` dans la navigation de la page. L'adresse directe est `/profile/2fa`.
 
 ## Choisir une méthode
 

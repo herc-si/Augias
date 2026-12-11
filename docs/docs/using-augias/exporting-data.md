@@ -26,7 +26,7 @@ Le fichier se télécharge aussitôt.
 
 L'export complet rassemble tout ce que contient votre entreprise (clients, contacts, factures, devis, paiements, etc.) dans une seule archive.
 
-1. Dans le menu latéral, cliquez sur votre nom pour ouvrir le menu du profil, puis choisissez `Export de données`. L'adresse directe est `/profile/exports`.
+1. Cliquez sur votre avatar en haut à droite, puis choisissez `Export de données`. L'adresse directe est `/profile/exports`.
 2. Cliquez sur `Demander un export`.
 3. Augias prépare l'export en tâche de fond et vous prévient par e-mail quand il est prêt.
 4. Revenez sur `Export de données` et cliquez sur `Télécharger` à côté de l'export terminé.

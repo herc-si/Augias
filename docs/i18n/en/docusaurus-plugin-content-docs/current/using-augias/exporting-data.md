@@ -26,7 +26,7 @@ The file downloads immediately.
 
 A full export packages everything in your company — clients, contacts, invoices, quotes, payments, and more — into a single downloadable archive.
 
-1. In the left sidebar, click your name to open the profile menu, then choose `Data Export`. You can also navigate to `/profile/exports`.
+1. Click your avatar at the top right, then choose `Data Export`. You can also navigate to `/profile/exports`.
 2. Click `Request Export`.
 3. Augias queues the export as a background job. You'll receive an email notification when it's ready.
 4. Return to the `Data Export` page and click `Download` next to the completed export.

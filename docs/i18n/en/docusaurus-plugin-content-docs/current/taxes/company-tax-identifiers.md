@@ -10,7 +10,7 @@ Company tax identifiers are your own business's tax registration numbers — VAT
 
 ## Navigate to the settings
 
-Go to **Settings** in the sidebar. The **Company Tax Identifiers** section appears at the bottom of the **Company** settings tab.
+In the sidebar, open **System** → **Settings**. The **Company Tax Identifiers** section appears at the bottom of the **Company** settings tab.
 
 ## Add an identifier
 

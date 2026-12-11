@@ -10,7 +10,7 @@ Votre page de profil réunit vos informations personnelles et les réglages de v
 
 ## Ouvrir votre profil
 
-Cliquez sur votre nom ou votre avatar dans le menu latéral. La page présente vos informations en deux parties : **Informations personnelles** et **Sécurité**.
+Cliquez sur votre avatar en haut à droite, puis sur `Profil`. La page présente vos informations en deux parties : **Informations personnelles** et **Sécurité**.
 
 ## Modifier vos informations
 
@@ -37,19 +37,19 @@ La partie **Sécurité** indique si la double authentification est active. Cliqu
 
 ## Notifications
 
-Dans le menu latéral, choisissez `Notifications` sous votre profil. Vous y choisissez les événements qui déclenchent une notification et les canaux qui la reçoivent (l'e-mail est toujours disponible ; les autres dépendent de vos intégrations).
+Dans la navigation de la page du profil, choisissez `Notifications`. Vous y choisissez les événements qui déclenchent une notification et les canaux qui la reçoivent (l'e-mail est toujours disponible ; les autres dépendent de vos intégrations).
 
 ## Clés API
 
-Dans le menu latéral, `Clés API` permet de créer, consulter et révoquer les jetons personnels qui authentifient vos appels à l'[API REST](../api/rest-api.md).
+Dans la navigation du profil, `Clés API` permet de créer, consulter et révoquer les jetons personnels qui authentifient vos appels à l'[API REST](../api/rest-api.md).
 
 ## Applications connectées
 
-Dans le menu latéral, `Applications connectées` liste les applications OAuth qui ont accès à votre compte, et permet de leur retirer cet accès.
+Dans la navigation du profil, `Applications connectées` liste les applications OAuth qui ont accès à votre compte, et permet de leur retirer cet accès.
 
 ## Export de données
 
-Dans le menu latéral, `Export de données` permet de demander un export complet des données de votre entreprise. Voir [Exporter vos données](./exporting-data.md).
+Dans la navigation du profil, `Export de données` permet de demander un export complet des données de votre entreprise. Voir [Exporter vos données](./exporting-data.md).
 
 ## Voir aussi
 

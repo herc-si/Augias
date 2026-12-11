@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Client list
 
-The `Clients` page (sidebar → `Clients` → `List Clients`, or `/clients`) is the entry point for everything client-related — viewing the list of clients you bill, finding a specific client, and archiving the ones you no longer work with.
+The `Clients` page (`Clients` in the sidebar, or `/clients`) is the entry point for everything client-related — viewing the list of clients you bill, finding a specific client, and archiving the ones you no longer work with.
 
 ![The Clients list with stats row, Active/Archived tabs, and a populated grid](/img/managing-clients/client-list-active.png)
 
@@ -30,7 +30,7 @@ The two icons at the right of every row are `View` (eye icon) — opens the clie
 
 ## Creating a client
 
-Click the green `+ Create Client` button at the top right. See [Creating a client](./create-new-client.md) for the full form walkthrough.
+Click `Add Client` at the top right. See [Creating a client](./create-new-client.md) for the full form walkthrough.
 
 ## Archiving a client
 

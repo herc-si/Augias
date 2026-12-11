@@ -31,7 +31,7 @@ Annuler, mettre en pause ou archiver la facture récurrente ne touche **pas** le
 
 ## Retrouver toutes les factures récurrentes
 
-La liste des factures récurrentes (menu latéral → `Factures récurrentes` → `Récurrentes`) les classe par onglet :
+La liste des factures récurrentes (`Prestation` → `Factures de vente`, puis le bouton `Récurrentes`) les classe par onglet :
 
 - **`Actives`** : les factures récurrentes actives, en brouillon et en pause ;
 - **`Terminées`** : celles qui ont atteint leur condition de fin ;

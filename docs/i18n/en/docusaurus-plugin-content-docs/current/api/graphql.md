@@ -42,7 +42,7 @@ GraphiQL is the fastest way to explore what's available — use the `Docs` panel
 
 ## Authentication
 
-GraphQL uses the same API token authentication as the REST API. Create a token at `Settings` → `API Keys` (see [Creating an API token](./rest-api.md#creating-an-api-token)), then send it in the `X-API-TOKEN` header on every request.
+GraphQL uses the same API token authentication as the REST API. Create a token at `API Keys` (see [Creating an API token](./rest-api.md#creating-an-api-token)), then send it in the `X-API-TOKEN` header on every request.
 
 ```bash
 curl -X POST https://augias.app/api/graphql \
@@ -373,7 +373,7 @@ query {
 
 ### `401 Unauthorized`
 
-The `X-API-TOKEN` header is missing, incorrect, or the token has been revoked. Verify the header name and value — the header must be `X-API-TOKEN` (not `Authorization` or `Bearer`). If the token no longer works, generate a new one from `Settings` → `API Keys`.
+The `X-API-TOKEN` header is missing, incorrect, or the token has been revoked. Verify the header name and value — the header must be `X-API-TOKEN` (not `Authorization` or `Bearer`). If the token no longer works, generate a new one from `API Keys`.
 
 ### Query returns `null` for a resource
 
@@ -402,4 +402,4 @@ GraphiQL is served at `/api/graphql` and requires a browser. If you're getting a
 
 ### API token management operations fail
 
-API token management (listing, creating, and revoking tokens) is not available via GraphQL — use the [REST API](./rest-api.md) or the `Settings` → `API Keys` page in the UI instead.
+API token management (listing, creating, and revoking tokens) is not available via GraphQL — use the [REST API](./rest-api.md) or the `API Keys` page in the UI instead.

@@ -18,7 +18,7 @@ You can only close the company that's currently active. If the one you want to c
 
 ## Steps
 
-1. Go to `Settings` from the sidebar.
+1. In the sidebar, open `System` → `Settings`.
 2. Scroll to the bottom of the page to the **Danger Zone** panel.
 3. Click `Close Company`. A confirmation modal opens.
 4. Type the company name exactly as shown into the `Company Name` input. The button stays disabled until the typed name matches.

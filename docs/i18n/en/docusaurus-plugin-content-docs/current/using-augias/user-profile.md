@@ -10,7 +10,7 @@ Your profile page brings together your personal details and account settings in 
 
 ## Open your profile
 
-Click your name or avatar in the left sidebar. The profile page shows your current information under two sections: **Personal Information** and **Security**.
+Click your avatar at the top right, then `Profile`. The profile page shows your current information under two sections: **Personal Information** and **Security**.
 
 ## Update personal details
 
@@ -37,19 +37,19 @@ The **Security** section shows whether 2FA is active on your account. Click `Ena
 
 ## Notification preferences
 
-From the sidebar, choose `Notifications` under your profile. You can choose which events trigger notifications and which channels receive them (email is always available; other channels depend on your configured integrations).
+In the profile page's navigation, choose `Notifications`. You can choose which events trigger notifications and which channels receive them (email is always available; other channels depend on your configured integrations).
 
 ## API tokens
 
-From the sidebar, choose `API Keys` to create, view, and revoke personal API tokens used to authenticate requests to the [REST API](../api/rest-api.md).
+In the profile navigation, choose `API Keys` to create, view, and revoke personal API tokens used to authenticate requests to the [REST API](../api/rest-api.md).
 
 ## Connected apps
 
-From the sidebar, choose `Connected Apps` to see and revoke OAuth applications that have been granted access to your account.
+In the profile navigation, choose `Connected Apps` to see and revoke OAuth applications that have been granted access to your account.
 
 ## Data export
 
-From the sidebar, choose `Data Export` to request a full export of your company data. See [Exporting data](./exporting-data.md) for details.
+In the profile navigation, choose `Data Export` to request a full export of your company data. See [Exporting data](./exporting-data.md) for details.
 
 ## Related
 
