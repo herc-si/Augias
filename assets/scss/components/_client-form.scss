@@ -240,6 +240,7 @@
     background: var(--swp-surface);
     border: 1px solid var(--swp-border);
     border-radius: var(--swp-radius-md);
+
     // Not clipped: the country's list, last field of the card, opens past
     // its bottom edge. The header keeps the rounded corners instead.
     overflow: visible;
