@@ -14,7 +14,7 @@ sidebar_position: 8
 - Ayez sous la main les informations de connexion à votre base de données. Avec SQLite (la base intégrée), rien de plus n'est nécessaire.
 
 :::info
-L'installation rapide et les images Docker embarquent leur propre PHP. Elles sautent l'étape de **vérification des prérequis** décrite ci-dessous : vous passez directement de l'accueil à la base de données.
+L'installation rapide embarque son propre PHP. Elle saute l'étape de **vérification des prérequis** décrite ci-dessous : vous passez directement de l'accueil à la base de données.
 :::
 
 ## Accueil
@@ -120,7 +120,7 @@ Cliquez sur `Lancer Augias` pour arriver sur la page de connexion. Connectez-vou
 :::info
 Si vous avez installé le [paquet de distribution](./distribution-package/index.mdx) ou depuis [Git](./git.md), il reste à démarrer le processus de fond qui envoie les e-mails et génère les factures récurrentes. Voir le guide des [tâches planifiées](./distribution-package/cron-job-setup.md) pour systemd, cron, cPanel, Plesk et Windows.
 
-Avec l'[installation rapide](./quick-install.mdx) ou [Docker](./docker.md), le processus de fond tourne déjà : rien d'autre à faire.
+Avec l'[installation rapide](./quick-install.mdx), le processus de fond tourne déjà : rien d'autre à faire.
 :::
 
 ## Dépannage

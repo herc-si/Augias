@@ -7,7 +7,7 @@ sidebar_position: 9
 # Git (advanced)
 
 :::warning
-Installing from Git is intended for contributors and developers who want to hack on the Augias source. **It is not recommended for production use** — for that, use the [quick install](./quick-install.mdx) or [Docker](./docker.md).
+Installing from Git is intended for contributors and developers who want to hack on the Augias source. **It is not recommended for production use** — for that, use the [quick install](./quick-install.mdx).
 :::
 
 ## System requirements

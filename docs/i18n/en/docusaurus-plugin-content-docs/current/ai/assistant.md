@@ -77,7 +77,7 @@ On the hosted service, each plan includes a number of questions per month for th
 
 ## Self-hosted
 
-The assistant only appears once the administrator has configured it: nothing goes to a third-party service otherwise. There is no question limit. It is set with environment variables, like any Augias variable (Docker's `-e` option, or the `.env` file at the application root for the distribution package):
+The assistant only appears once the administrator has configured it: nothing goes to a third-party service otherwise. There is no question limit. It is set with environment variables, like any Augias variable (the `.env` file at the application root for the distribution package):
 
 | Variable | Purpose |
 |---|---|

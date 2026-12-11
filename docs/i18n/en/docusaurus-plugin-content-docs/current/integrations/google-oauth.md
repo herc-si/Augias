@@ -59,15 +59,6 @@ Set two environment variables on the Augias instance, then restart the applicati
 
 Both variables must be set for the integration to activate. Leaving either empty disables the Google buttons everywhere in the UI.
 
-For Docker:
-
-```bash
-docker run \
-  -e AUGIAS_OAUTH_CLIENT_GOOGLE_CLIENT_ID=... \
-  -e AUGIAS_OAUTH_CLIENT_GOOGLE_CLIENT_SECRET=... \
-  augias/augias
-```
-
 For the distribution package and source installs, add the values to `.env` at the root of the application:
 
 ```ini title=".env"

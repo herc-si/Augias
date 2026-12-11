@@ -1,12 +1,12 @@
 ---
 title: Installation Guide
-description: Choose how to install Augias — quick install, Docker, distribution package, or from source.
+description: Choose how to install Augias — quick install, distribution package, or from source.
 sidebar_position: 1
 ---
 
 # Installation Guide
 
-Augias runs anywhere you can run a binary, a Docker container, or PHP. Pick the method that fits your environment — each path below is self-contained, so you only follow the steps that apply to it.
+Augias runs anywhere you can run a binary or PHP. Pick the method that fits your environment — each path below is self-contained, so you only follow the steps that apply to it.
 
 :::tip[Don't want to host it yourself?]
 Augias is self-hosted only: you run it on your own infrastructure and keep your own backups.
@@ -17,8 +17,6 @@ Augias is self-hosted only: you run it on your own infrastructure and keep your 
 | If you want to… | Use this |
 | --- | --- |
 | Get running in under a minute, no PHP or webserver setup | [Quick install](./quick-install.mdx) **(recommended)** |
-| Run Augias as a container alongside your other services | [Docker](./docker.md) |
-| Deploy to a Kubernetes cluster | [Helm](./helm.md) |
 | Deploy to shared hosting, an existing webserver, or have full control over the stack | [Distribution package](./distribution-package/index.mdx) |
 | Hack on the source or contribute back upstream | [Git (advanced)](./git.md) |
 

@@ -33,7 +33,7 @@ Une fois par jour, Augias compare votre chiffre d'affaires de l'année à chaque
 Chaque étape n'est signalée qu'une fois par an. Repasser sous un seuil n'efface rien : le chiffre d'affaires annuel ne baisse pas, et le franchissement a bien eu lieu.
 
 :::info
-La vérification quotidienne est une tâche planifiée. Avec Docker et le binaire, elle tourne seule ; dans une installation manuelle, mettez en place le [processus de fond](../installation-guide/distribution-package/cron-job-setup.md), sinon les alertes ne partiront jamais.
+La vérification quotidienne est une tâche planifiée. Avec le binaire, elle tourne seule ; dans une installation manuelle, mettez en place le [processus de fond](../installation-guide/distribution-package/cron-job-setup.md), sinon les alertes ne partiront jamais.
 :::
 
 ## Ouvrir une déclaration

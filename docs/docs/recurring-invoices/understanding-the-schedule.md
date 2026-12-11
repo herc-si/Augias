@@ -19,7 +19,7 @@ Le planificateur d'Augias passe **toutes les heures**. À chaque passage, il :
 Cette dernière étape garantit qu'une facture récurrente ne produit jamais qu'une facture par jour concerné, même si le planificateur passe plusieurs fois.
 
 :::warning
-C'est le planificateur qui fait le travail : sans lui, aucune facture n'est générée. Le guide des [tâches planifiées](../installation-guide/distribution-package/cron-job-setup.md) explique sa mise en place sur chaque plateforme. Docker et l'installation rapide le lancent automatiquement.
+C'est le planificateur qui fait le travail : sans lui, aucune facture n'est générée. Le guide des [tâches planifiées](../installation-guide/distribution-package/cron-job-setup.md) explique sa mise en place sur chaque plateforme. L'installation rapide le lance automatiquement.
 :::
 
 ## Types de récurrence

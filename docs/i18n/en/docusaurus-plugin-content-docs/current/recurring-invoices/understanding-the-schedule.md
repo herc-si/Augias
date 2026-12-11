@@ -19,7 +19,7 @@ Augias's background scheduler runs **every hour**. On each run, it:
 That last step means a recurring invoice will only ever produce one invoice per matching day, even if the scheduler runs many times.
 
 :::warning
-The scheduler is what does the work — without it running, no invoices are generated. The [Cron job setup guide](../installation-guide/distribution-package/cron-job-setup.md) covers how to set it up on each platform. The Docker and quick-install paths run it automatically.
+The scheduler is what does the work — without it running, no invoices are generated. The [Cron job setup guide](../installation-guide/distribution-package/cron-job-setup.md) covers how to set it up on each platform. The quick install runs it automatically.
 :::
 
 ## Recurring types

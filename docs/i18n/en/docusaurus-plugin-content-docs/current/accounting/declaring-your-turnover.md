@@ -33,7 +33,7 @@ Once a day, Augias compares your turnover for the year with each limit and raise
 Each milestone is raised once per year. Falling back below a limit clears nothing — annual turnover does not go down, and the crossing happened.
 
 :::info
-The daily check runs as a scheduled task. On Docker and the single binary it runs by itself; on a manual installation, set up the [background worker](../installation-guide/distribution-package/cron-job-setup.md) or the alerts will never fire.
+The daily check runs as a scheduled task. On the single binary it runs by itself; on a manual installation, set up the [background worker](../installation-guide/distribution-package/cron-job-setup.md) or the alerts will never fire.
 :::
 
 ## Open a declaration

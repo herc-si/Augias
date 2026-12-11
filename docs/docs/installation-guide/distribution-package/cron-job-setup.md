@@ -22,7 +22,7 @@ Sans ce processus, ni les fonctions asynchrones ni les tâches planifiées ne s'
 :::
 
 :::info
-Ce processus n'est à mettre en place qu'avec le [paquet de distribution](./index.mdx) ou une installation depuis [Git](../git.md). L'[installation rapide](../quick-install.mdx) et [Docker](../docker.md) le lancent automatiquement.
+Ce processus n'est à mettre en place qu'avec le [paquet de distribution](./index.mdx) ou une installation depuis [Git](../git.md). L'[installation rapide](../quick-install.mdx) le lance automatiquement.
 :::
 
 ## Choisir une plateforme

@@ -30,7 +30,7 @@ AUGIAS_MAILER_DSN=ses+smtp://ACCESS_KEY:SECRET_KEY@default?region=eu-west-3
 
 Characters such as `@`, `:` or `/` in the password must be URL-encoded too.
 
-Set it where your installation reads its environment: the `environment` of the containers with Docker, the chart's values with Helm, or the server's environment. You can also keep it out of files entirely as a secret:
+Set it where your installation reads its environment: the server's environment. You can also keep it out of files entirely as a secret:
 
 ```bash
 bin/console secrets:set AUGIAS_MAILER_DSN

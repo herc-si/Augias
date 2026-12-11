@@ -22,7 +22,7 @@ Without a worker running, async features and scheduled tasks won't fire — emai
 :::
 
 :::info
-You only need to set up a worker when running from the [distribution package](./index.mdx) or from [Git](../git.md). The [quick install](../quick-install.mdx) and [Docker](../docker.md) installs run the worker automatically.
+You only need to set up a worker when running from the [distribution package](./index.mdx) or from [Git](../git.md). The [quick install](../quick-install.mdx) runs the worker automatically.
 :::
 
 ## Pick a platform

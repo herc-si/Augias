@@ -30,7 +30,7 @@ AUGIAS_MAILER_DSN=ses+smtp://ACCESS_KEY:SECRET_KEY@default?region=eu-west-3
 
 Les caractères comme `@`, `:` ou `/` dans le mot de passe doivent aussi être encodés pour une URL.
 
-Réglez-le là où votre installation lit son environnement : l'`environment` des conteneurs avec Docker, les valeurs du chart avec Helm, ou l'environnement du serveur. Vous pouvez aussi le garder hors de tout fichier, comme secret :
+Réglez-le là où votre installation lit son environnement : l'environnement du serveur. Vous pouvez aussi le garder hors de tout fichier, comme secret :
 
 ```bash
 bin/console secrets:set AUGIAS_MAILER_DSN

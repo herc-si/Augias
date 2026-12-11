@@ -32,7 +32,7 @@ Always set a master key on your Meilisearch server in production (`MEILI_MASTER_
 
 ## Configuration
 
-The integration is configured through three environment variables, set the same way you set any other Augias environment variable (Docker `-e` flag, or a `.env` file in the application root for the distribution package).
+The integration is configured through three environment variables, set the same way you set any other Augias environment variable (a `.env` file in the application root for the distribution package).
 
 | Variable | Default | Description |
 | --- | --- | --- |
