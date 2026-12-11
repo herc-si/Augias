@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -11,8 +12,9 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    {# In the head, where this block sits: what makes the app installable. #}
-    <link rel="manifest" href="/manifest.json">
+    {# In the head, where this block sits: what makes the app installable.
+       Its own block, for a page that is another app: the operator console. #}
+    {% block web_manifest %}<link rel="manifest" href="{{ path('_web_manifest') }}">{% endblock %}
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     {{ encore_entry_link_tags('app') }}
 {% endblock stylesheets %}

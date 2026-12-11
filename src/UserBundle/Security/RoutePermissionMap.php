@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -83,6 +84,7 @@ final class RoutePermissionMap
         '_view_invoice_receipt_external' => null,
         '_view_quote_answer' => null,
         '_view_quote_external' => null,
+        '_web_manifest' => null, // What a phone installs, see WebManifest.
         '_webhook_controller' => null,
 
         // Seeing the company's documents and books: every member.

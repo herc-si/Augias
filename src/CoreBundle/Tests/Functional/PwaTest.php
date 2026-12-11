@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -37,10 +38,10 @@ final class PwaTest extends WebTestCase
     public function testTheManifestPointsAtIconsThatExist(): void
     {
         $public = self::getContainer()->getParameter('kernel.project_dir') . '/public';
-        $manifest = json_decode((string) file_get_contents($public . '/manifest.json'), true, 8, JSON_THROW_ON_ERROR);
+        $manifest = $this->manifest();
 
-        self::assertIsArray($manifest);
         self::assertSame('Augias', $manifest['name']);
+        self::assertSame('Augias', $manifest['short_name']);
         self::assertSame('standalone', $manifest['display']);
         self::assertSame('/', $manifest['start_url']);
 
@@ -62,12 +63,32 @@ final class PwaTest extends WebTestCase
         self::assertTrue(file_exists($public . '/sw.js') && file_exists($public . '/offline.html'));
     }
 
+    /**
+     * Installed from the test server and from the pre-production one, both
+     * apps were "Augias" on the phone (Rémi, 11/12/2026): the instance's
+     * label is in the name.
+     */
+    public function testALabelledInstanceInstallsUnderItsLabel(): void
+    {
+        $_SERVER['AUGIAS_INSTANCE_LABEL'] = $_ENV['AUGIAS_INSTANCE_LABEL'] = 'TEST';
+
+        try {
+            $manifest = $this->manifest();
+        } finally {
+            unset($_SERVER['AUGIAS_INSTANCE_LABEL'], $_ENV['AUGIAS_INSTANCE_LABEL']);
+        }
+
+        self::assertSame('Augias TEST', $manifest['name']);
+        self::assertSame('Augias TEST', $manifest['short_name']);
+        self::assertSame('/', $manifest['id']);
+    }
+
     public function testEveryPageLinksTheManifestAndRegistersTheWorker(): void
     {
         $this->browser()
             ->visit('/login')
             ->assertSuccessful()
-            ->assertSeeElement('link[rel="manifest"][href="/manifest.json"]')
+            ->assertSeeElement('link[rel="manifest"][href="/manifest.webmanifest"]')
             ->assertSeeElement('link[rel="apple-touch-icon"]')
             ->assertSeeElement('script[src*="/app."]');
 
@@ -86,5 +107,26 @@ final class PwaTest extends WebTestCase
 
         self::assertStringContainsString("cache.addAll([OFFLINE, '/icons/icon-192.png'])", $worker);
         self::assertStringNotContainsString('cache.put', $worker);
+    }
+
+    /**
+     * Asked without signing in, as a phone does.
+     *
+     * @return array<string, mixed>
+     */
+    private function manifest(): array
+    {
+        self::ensureKernelShutdown();
+        $client = self::createClient();
+        $client->request('GET', '/manifest.webmanifest');
+
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'application/manifest+json');
+
+        $manifest = json_decode((string) $client->getResponse()->getContent(), true, 8, JSON_THROW_ON_ERROR);
+        self::assertIsArray($manifest);
+
+        /** @var array<string, mixed> $manifest */
+        return $manifest;
     }
 }
