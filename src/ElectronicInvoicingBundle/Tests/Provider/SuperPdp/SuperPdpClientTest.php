@@ -37,6 +37,26 @@ final class SuperPdpClientTest extends TestCase
         self::assertSame('a-token', $client->getAccessToken('id', 'secret'));
     }
 
+    /**
+     * SUPER PDP accepts calls from the European Union only, from 20/12/2026:
+     * a server elsewhere sends them through a relay there, and only them.
+     */
+    public function testCallsGoThroughTheRelayWhenOneIsSet(): void
+    {
+        $proxies = [];
+        $httpClient = new MockHttpClient(static function (string $method, string $url, array $options) use (&$proxies): MockResponse {
+            $proxies[] = $options['proxy'] ?? null;
+
+            return new MockResponse((string) json_encode(['access_token' => 'abc']));
+        });
+
+        new SuperPdpClient($httpClient, 'http://relay:secret@relay.example:3128')->getAccessToken('id', 'secret');
+        new SuperPdpClient($httpClient)->getAccessToken('id', 'secret');
+        new SuperPdpClient($httpClient, '')->getAccessToken('id', 'secret');
+
+        self::assertSame(['http://relay:secret@relay.example:3128', null, null], $proxies);
+    }
+
     public function testGetAccessTokenThrowsWhenTokenIsMissing(): void
     {
         $httpClient = new MockHttpClient(new MockResponse((string) json_encode(['token_type' => 'Bearer'])));

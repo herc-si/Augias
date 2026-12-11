@@ -52,6 +52,18 @@ AUGIAS_SUPER_PDP_CLIENT_SECRET=votre-secret
 Les jetons des entreprises connectées sont chiffrés avec le secret de l'application (`AUGIAS_APP_SECRET`). Si vous changez ce secret, chaque entreprise devra reconnecter son compte.
 :::
 
+## Serveur situé hors de l'Union européenne
+
+Depuis le 20 décembre 2026, SUPER PDP n'accepte plus que les appels venant d'adresses IP situées dans l'Union européenne. Si votre serveur est ailleurs, en Suisse par exemple, faites passer ces appels par un relais (proxy HTTP) situé dans l'Union :
+
+```ini title=".env"
+AUGIAS_SUPER_PDP_PROXY=http://utilisateur:mot-de-passe@relais.exemple.fr:3128
+```
+
+Seuls les appels à SUPER PDP passent par ce relais ; le reste du trafic d'Augias sort directement. Les échanges restent chiffrés de bout en bout : le relais ne voit que le nom du serveur contacté. Limitez-le à la destination `api.superpdp.tech` et à l'adresse de votre serveur. Laissez la variable vide pour ne pas utiliser de relais.
+
+Vérifiez où se situe votre adresse sortante avec [l'outil de MaxMind](https://www.maxmind.com/en/geoip-demo), celui qu'indique SUPER PDP.
+
 ## Laisser tourner le processus de fond
 
 L'envoi des déclarations, la réception des factures et la mise à jour des statuts se font toutes les heures, par le [processus de fond](./distribution-package/cron-job-setup.md). Il garde aussi les connexions actives : un compte inutilisé pendant un an est déconnecté par SUPER PDP.

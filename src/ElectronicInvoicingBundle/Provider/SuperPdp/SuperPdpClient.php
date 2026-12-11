@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\ElectronicInvoicingBundle\Provider\SuperPdp;
 
 use DateTimeImmutable;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
@@ -43,9 +44,22 @@ final readonly class SuperPdpClient
 {
     private const string BASE_URL = 'https://api.superpdp.tech';
 
+    private HttpClientInterface $httpClient;
+
+    /**
+     * @param string $proxy Where the calls to SUPER PDP go out, when not
+     *                      straight from this server: SUPER PDP accepts only
+     *                      addresses in the European Union from 20/12/2026,
+     *                      and a server elsewhere (Switzerland included) goes
+     *                      through a relay there. Empty: no relay. Every other
+     *                      call this application makes goes out directly.
+     */
     public function __construct(
-        private HttpClientInterface $httpClient,
+        HttpClientInterface $httpClient,
+        #[Autowire(env: 'AUGIAS_SUPER_PDP_PROXY')]
+        string $proxy = '',
     ) {
+        $this->httpClient = $proxy === '' ? $httpClient : $httpClient->withOptions(['proxy' => $proxy]);
     }
 
     /**
