@@ -144,4 +144,27 @@ final class SettingsTest extends LiveComponentTest
 
         $this->assertMatchesHtmlSnapshot($this->replaceNumberingYear($this->replaceChecksum((string) $this->settingsComponent->render())));
     }
+
+    /**
+     * The usual markup the assistant prices with, on the quotes tab
+     * (13/12/2026).
+     */
+    public function testTheUsualMarkupIsSetOnTheQuotesTab(): void
+    {
+        $this->settingsComponent->set('section', 'quote');
+        $html = (string) $this->settingsComponent->render();
+
+        self::assertStringContainsString('id="default-markup-title"', $html);
+        self::assertStringContainsString('name="settings[default_markup]"', $html);
+
+        $this->settingsComponent->set('settings.default_markup', '1.4');
+        $this->settingsComponent->call('save');
+
+        $setting = self::getContainer()
+            ->get('doctrine')
+            ->getRepository(Setting::class)
+            ->findOneBy(['key' => 'quote/default_markup']);
+
+        self::assertSame('1.40', $setting->getValue());
+    }
 }

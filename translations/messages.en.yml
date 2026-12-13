@@ -4688,6 +4688,10 @@ settings:
     numbering:
         description: 'Configure how %type% numbers are generated.'
     page:
+        default_markup:
+            title: 'Usual markup'
+            label: 'Markup coefficient'
+            help: "The selling price of an item with none of its own in the catalogue: purchase price × this coefficient (1.4 for 40 % more). The assistant uses it to work out a price rather than ask you. Leave it empty for it to ask."
         unsaved: 'Unsaved changes'
         default_terms:
             credit_note_help: 'How the amount of the credit note comes back to the client. One text, whether the client is a business or a private individual: no penalties or payment term on a credit note. Leave empty to put nothing.'

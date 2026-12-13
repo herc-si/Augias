@@ -28,9 +28,11 @@ use Augias\McpBundle\Assistant\Assistant;
 use Augias\McpBundle\Assistant\AssistantClient;
 use Augias\McpBundle\Assistant\AssistantToolbox;
 use Augias\McpBundle\Tests\Functional\SignsInMember;
+use Augias\QuoteBundle\Config\ConfigProvider;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\QuoteBundle\Enum\QuoteStatus;
 use Augias\QuoteBundle\Test\Factory\QuoteFactory;
+use Augias\SettingsBundle\SystemConfig;
 use Augias\UserBundle\Enum\CompanyRole;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -617,7 +619,29 @@ final class AssistantTest extends KernelTestCase
 
         $prompt = $this->sent[0]['messages'][0]['content'];
         self::assertStringContainsString('utilise calculate, jamais de tête', $prompt);
-        self::assertStringContainsString('demande-la toutes en une seule question', $prompt);
+        self::assertStringContainsString('demande-les toutes en une seule question', $prompt);
+    }
+
+    /**
+     * A selling price from a purchase price: the catalogue's own when it
+     * has one, else the company's usual markup, asked for only when none is
+     * set (Rémi, 13/12/2026).
+     */
+    public function testTheUsualMarkupIsGivenToTheModel(): void
+    {
+        $assistant = $this->assistant([['content' => 'Pas de coefficient.'], ['content' => 'Coefficient 1,4.']]);
+
+        $assistant->ask('Quel prix pour 2 rouleaux à 600 € ?', 'Augias');
+        $prompt = $this->sent[0]['messages'][0]['content'];
+        self::assertStringContainsString('son sale_price : reprends-le', $prompt);
+        self::assertStringContainsString('demande le coefficient à la personne', $prompt);
+
+        $config = self::getContainer()->get(SystemConfig::class);
+        self::assertInstanceOf(SystemConfig::class, $config);
+        $config->set(ConfigProvider::DEFAULT_MARKUP, '1.40');
+
+        $assistant->ask('Quel prix pour 2 rouleaux à 600 € ?', 'Augias');
+        self::assertStringContainsString('le coefficient habituel de l\'entreprise est 1,4 : utilise-le', $this->sent[1]['messages'][0]['content']);
     }
 
     public function testAModelThatNeverAnswersIsGivenUpOn(): void

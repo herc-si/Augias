@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -93,6 +94,7 @@ final class SystemConfigTest extends KernelTestCase
             'invoice/reminder/pre_due_enabled' => '1',
             'invoice/watermark' => '1',
             'quote/bcc_address' => null,
+            'quote/default_markup' => null,
             'quote/default_terms/business' => $terms(TermsDocument::Quote, true),
             'quote/default_terms/individual' => $terms(TermsDocument::Quote, false),
             'quote/email_subject' => null,

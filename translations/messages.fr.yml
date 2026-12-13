@@ -4688,6 +4688,10 @@ settings:
     numbering:
         description: 'Configurez la génération des numéros de %type%.'
     page:
+        default_markup:
+            title: 'Marge habituelle'
+            label: 'Coefficient de marge'
+            help: "Le prix de vente d'un article qui n'a pas le sien au catalogue : prix d'achat × ce coefficient (1,4 pour 40 % de plus). L'assistant s'en sert pour un calcul de prix au lieu de vous le demander. Laissez vide pour qu'il vous le demande."
         unsaved: 'Modifications non enregistrées'
         default_terms:
             credit_note_help: "Comment le montant de l'avoir revient au client. Un seul texte, que le client soit une entreprise ou un particulier : pas de pénalités ni de délai de paiement sur un avoir. Laissez vide pour ne rien reprendre."
