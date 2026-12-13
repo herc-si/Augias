@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -101,11 +102,13 @@ class ItemType extends AbstractType
             ]
         );
 
-        if ($this->taxAvailability->isOffered()) {
-            // Only where tax is: goods and services differ by when their VAT
-            // falls due, which is nothing to a company that charges none.
-            $builder->add('supplyType', SupplyTypeType::class);
+        // Goods or a service, with or without tax: it decides when VAT falls
+        // due, and, in a micro-entreprise, which turnover a sale counts in —
+        // hardware resold by an IT consultant is a sale of goods, declared
+        // apart from the services (13/12/2026).
+        $builder->add('supplyType', SupplyTypeType::class);
 
+        if ($this->taxAvailability->isOffered()) {
             $builder->add(
                 'taxes',
                 LiveCollectionType::class,
