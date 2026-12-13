@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -15,6 +16,7 @@ namespace Augias\InvoiceBundle\Action;
 
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Repository\ClientRepository;
+use Augias\CoreBundle\Billing\DefaultSupplyType;
 use Augias\CoreBundle\Billing\TotalCalculator;
 use Augias\InvoiceBundle\DTO\InvoiceFormDTO;
 use Augias\InvoiceBundle\Email\InvoiceEmail;
@@ -46,6 +48,7 @@ use function assert;
 final class Create extends AbstractController
 {
     public function __construct(
+        private readonly DefaultSupplyType $defaultSupplyType,
         private readonly ClientRepository $clientRepository,
         private readonly WorkflowInterface $invoiceStateMachine,
         private readonly RouterInterface $router,
@@ -92,7 +95,7 @@ final class Create extends AbstractController
         // One empty line to start with, once the client is known: before, the
         // form asks for it first. See ManagesNoteLines::openTheFirstLineOnceTheClientIsKnown().
         if ($client instanceof Client) {
-            $dto->lines->add(new Line());
+            $dto->lines->add(new Line()->setSupplyType(($this->defaultSupplyType)()));
         }
 
         // Contact auto-selection is handled by the LiveComponent's initializeContacts() hook

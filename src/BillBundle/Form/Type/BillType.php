@@ -19,6 +19,7 @@ use Augias\BillBundle\Tax\ReverseCharge;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Entity\Category;
 use Augias\CoreBundle\Enum\CategoryUsage;
+use Augias\CoreBundle\Enum\SupplyType;
 use Augias\CoreBundle\Form\Type\SupplyTypeType;
 use Augias\CoreBundle\Repository\CategoryRepository;
 use Augias\CoreBundle\Storage\DocumentStorage;
@@ -189,6 +190,8 @@ final class BillType extends AbstractType
         $builder->add('supplyType', SupplyTypeType::class, [
             'label' => 'bill.form.supply_type.label',
             'help' => $vatExempt ? null : 'bill.form.supply_type.help',
+            // What was bought, not what the company sells.
+            'empty_data' => SupplyType::Services->value,
             'attr' => ['class' => 'form-select'],
         ]);
 
