@@ -50,7 +50,7 @@ Chaque ligne comporte :
 | **Quantité** | `1` par défaut. Jusqu'à six décimales, pour facturer exactement des fractions d'heure, une consommation ou un poids. |
 | **Unité** | Ce que compte la quantité : `Unité`, `Heure`, `Jour`, `Mois`, `Kilogramme`, `Litre`, `Mètre` ou `Forfait`. Reprise du produit quand vous l'ajoutez depuis le catalogue. Le PDF l'affiche après la quantité, et la facture électronique la transmet. |
 | **TVA** | Un taux de taxe facultatif pour cette ligne. Les taux se gèrent dans `Système` → `Taux de taxe`. |
-| **Nature** | `Bien` ou `Service`. Elle fixe quand la TVA est due ; le champ n'apparaît que si vous facturez la TVA. |
+| **Nature** | `Bien` ou `Service`. Une nouvelle ligne prend celle de votre `Activité principale`, un produit du catalogue la sienne. Elle fixe quand la TVA est due et, en micro-entreprise, à quel chiffre d'affaires la vente compte : voir [Vos livres](../accounting/your-books.md#ventes-et-prestations-sur-une-même-facture). |
 | **Débours** | À cocher pour une somme avancée au nom du client et refacturée à l'euro près, sans taxe. Voir [Refacturer des débours](./disbursements.md). |
 
 La colonne **Total** et le cadre **Totaux** à droite se mettent à jour pendant la saisie.

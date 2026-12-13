@@ -42,6 +42,16 @@ Open such an entry and it says so: *This entry mirrors a payment recorded in the
 
 `Activity` is the field worth checking. Automatic entries are filed under your `Main activity`, and if that particular receipt belongs to another one, change it here — it decides which ceiling and contribution rate the receipt counts towards.
 
+### Sales and services on one invoice
+
+Lines marked `Goods` count as `Sale of goods`, even when your main activity is a service: an IT consultant who resells hardware, a craftsman who supplies what they fit. A payment is then written as two entries, one under your main activity and one under `Sale of goods` (*Invoice payment: goods*), in proportion to the lines. A part payment is shared the same way. A refund takes both parts back.
+
+If your main activity is the sale of goods, the whole receipt stays there: services are not told apart.
+
+:::info
+Payments recorded before this split stay under your main activity. To correct one, change its `Activity` while its period is not sealed.
+:::
+
 :::warning
 Refunds are not booked automatically. A refunded payment leaves its original receipt in the book; record the reversal yourself as a negative entry, so both the receipt and its reversal stay visible.
 :::

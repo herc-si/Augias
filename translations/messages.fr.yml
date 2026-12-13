@@ -256,8 +256,10 @@ accounting:
             deposit_refunded: 'Acompte remboursé : TVA due à la livraison'
             invoice_issued: 'Facture émise : TVA exigible'
             invoice_payment: 'Encaissement de facture'
+            invoice_payment_goods: 'Encaissement de facture : marchandises'
             invoice_payment_with_disbursement: 'Encaissement de facture, hors %disbursed% de débours'
             invoice_refund: 'Remboursement client'
+            invoice_refund_goods: 'Remboursement client : marchandises'
             invoice_refund_with_disbursement: 'Remboursement client, hors %disbursed% de débours'
         source:
             bill_cancelled: 'Facture fournisseur annulée'
@@ -271,6 +273,8 @@ accounting:
             invoice_payment: 'Encaissement de facture'
             invoice_refund: 'Remboursement client'
             manual: 'Saisie manuelle'
+            payment_goods: 'Encaissement de facture, marchandises'
+            refund_goods: 'Remboursement client, marchandises'
     invoice:
         cancel_blocked: "Cette facture a été émise et ne peut plus être annulée. Établissez un avoir qui s'y rapporte : menu « Plus d'actions », « Établir un avoir »."
         edit_blocked: "Cette facture a été émise et ne peut plus être modifiée. Établissez un avoir qui s'y rapporte : menu « Plus d'actions », « Établir un avoir »."

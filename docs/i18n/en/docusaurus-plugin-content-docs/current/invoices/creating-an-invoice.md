@@ -50,7 +50,7 @@ Each line item has these fields:
 | **Qty** | The quantity. Defaults to `1`. Fractional quantities are supported to six decimal places, so you can bill part-hours, metered usage or weights exactly. |
 | **Unit** | What the quantity counts: `Unit`, `Hour`, `Day`, `Month`, `Kilogram`, `Litre`, `Metre` or `Flat rate`. Filled in from the product when you add one from the catalogue. The PDF shows it after the quantity (`3 h`, `2 d`), and the electronic invoice carries it. |
 | **Tax** | An optional tax rate to apply to this line. Tax rates are managed in `System` → `Tax Rates`. |
-| **Supply** | `Goods` or `Service`. It sets when the VAT falls due; the field only shows if you charge VAT. |
+| **Supply** | `Goods` or `Service`. A new line takes your `Main activity`'s, a catalogue product its own. It sets when the VAT falls due and, in a micro-entreprise, which turnover the sale counts towards: see [Your books](../accounting/your-books.md#sales-and-services-on-one-invoice). |
 | **Disbursement** | Tick it for money advanced in the client's name and re-billed at cost, with no tax. See [Re-billing disbursements](./disbursements.md). |
 
 The **Total** column and the **Summary** panel on the right update in real time as you type.

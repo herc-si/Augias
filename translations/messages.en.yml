@@ -256,8 +256,10 @@ accounting:
             deposit_refunded: 'Deposit refunded: VAT due on delivery'
             invoice_issued: 'Invoice issued: VAT due'
             invoice_payment: 'Invoice payment'
+            invoice_payment_goods: 'Invoice payment: goods'
             invoice_payment_with_disbursement: 'Invoice payment, excluding %disbursed% of disbursements'
             invoice_refund: 'Refund to client'
+            invoice_refund_goods: 'Refund to client: goods'
             invoice_refund_with_disbursement: 'Refund to client, excluding %disbursed% of disbursements'
         source:
             bill_cancelled: 'Supplier bill cancelled'
@@ -271,6 +273,8 @@ accounting:
             invoice_payment: 'Invoice payment'
             invoice_refund: 'Refund to client'
             manual: 'Manual entry'
+            payment_goods: 'Invoice payment, goods'
+            refund_goods: 'Refund to client, goods'
     invoice:
         cancel_blocked: 'This invoice has been issued and can no longer be cancelled. Raise a credit note against it instead: More Actions, Raise a credit note.'
         edit_blocked: 'This invoice has been issued and can no longer be edited. Raise a credit note against it instead: More Actions, Raise a credit note.'
