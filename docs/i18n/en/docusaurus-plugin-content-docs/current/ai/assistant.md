@@ -38,6 +38,12 @@ The assistant reads the open company's data to answer. A few examples:
 
 It follows your role in the company: it reads nothing you could not open yourself.
 
+## Working out a sum
+
+The assistant also works out the sums of a job or a quote: measurements, an area, how many rolls or tins to order, a selling price from a purchase price and a margin. For example: "Pool of 8 m by 4, 1.20 m to 1.80 m deep, rolls of 1.65 m by 25 m, 10 % waste: how many rolls? Purchase price €600 a roll, markup 1.4."
+
+It gives the result with every step, so you can check it. The figures come from you or from the catalogue (a product's purchase price): when it lacks a measurement, the size of a roll or your margin, it asks you rather than guessing.
+
 :::warning
 The assistant is an AI model: it can be wrong. Check an important figure on the matching screen before relying on it.
 :::

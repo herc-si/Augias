@@ -38,6 +38,12 @@ L'assistant lit les données de l'entreprise ouverte pour répondre. Quelques ex
 
 Il respecte votre rôle dans l'entreprise : il ne lit rien que vous ne pourriez pas ouvrir vous-même.
 
+## Faire un calcul
+
+L'assistant fait aussi les calculs d'un chantier ou d'un devis : un métré, une surface, le nombre de rouleaux ou de pots à commander, un prix de vente à partir d'un prix d'achat et d'une marge. Par exemple : « Piscine de 8 m sur 4, profondeur de 1,20 m à 1,80 m, rouleaux de 1,65 m sur 25 m, 10 % de chutes : combien de rouleaux ? Prix d'achat 600 € le rouleau, coefficient 1,4. »
+
+Il donne le résultat avec le détail de chaque étape, pour que vous puissiez le vérifier. Les chiffres viennent de vous ou du catalogue (le prix d'achat d'un produit) : s'il lui manque une dimension, la taille d'un rouleau ou votre marge, il vous la demande au lieu de la deviner.
+
 :::warning
 L'assistant est un modèle d'intelligence artificielle : il peut se tromper. Vérifiez un chiffre important dans l'écran correspondant avant de vous en servir.
 :::

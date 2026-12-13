@@ -592,6 +592,34 @@ final class AssistantTest extends KernelTestCase
         self::assertStringContainsString('services_bnc = « Prestations de services (BNC) »', $this->sent[0]['messages'][0]['content']);
     }
 
+    /**
+     * Asked to work out a liner for a pool, the model was forbidden any sum
+     * and gave nothing (13/12/2026): it is given a calculator, whatever the
+     * request is about, and told to ask for what it lacks.
+     */
+    public function testTheModelWorksOutASumWithTheCalculator(): void
+    {
+        $assistant = $this->assistant([
+            ['tool_calls' => [['id' => 'call_1', 'type' => 'function', 'function' => ['name' => 'calculate', 'arguments' => '{"steps":[{"name":"surface","expression":"8 * 4 + 2 * (8 + 4) * 1.5"},{"name":"rouleaux","expression":"ceil(surface / (1.65 * 25))"}]}']]]],
+            ['content' => 'Il faut 2 rouleaux.'],
+        ]);
+
+        $answer = $assistant->ask('Combien de rouleaux pour une piscine de 8 sur 4, 1,50 m de profondeur, rouleaux de 1,65 × 25 m ?', 'Augias');
+
+        self::assertSame('Il faut 2 rouleaux.', $answer->text);
+        self::assertSame(['calculate'], $answer->toolsUsed);
+
+        $names = array_column(array_column($this->sent[0]['tools'], 'function'), 'name');
+        self::assertContains('calculate', $names);
+
+        $second = $this->sent[1]['messages'];
+        self::assertSame("surface = 8 * 4 + 2 * (8 + 4) * 1.5 = 68\nrouleaux = ceil(surface / (1.65 * 25)) = 2", $second[array_key_last($second)]['content']);
+
+        $prompt = $this->sent[0]['messages'][0]['content'];
+        self::assertStringContainsString('utilise calculate, jamais de tête', $prompt);
+        self::assertStringContainsString('demande-la toutes en une seule question', $prompt);
+    }
+
     public function testAModelThatNeverAnswersIsGivenUpOn(): void
     {
         $loop = ['tool_calls' => [['id' => 'c', 'type' => 'function', 'function' => ['name' => 'list_invoices_by_status', 'arguments' => '{"status":"paid"}']]]];

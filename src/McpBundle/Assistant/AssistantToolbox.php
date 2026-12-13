@@ -229,7 +229,7 @@ final class AssistantToolbox
             }
         }
 
-        return $name === self::MORE_TOOLS ? 'core' : 'finance';
+        return in_array($name, [self::MORE_TOOLS, AssistantCalculator::TOOL], true) ? 'core' : 'finance';
     }
 
     /**
@@ -265,6 +265,9 @@ final class AssistantToolbox
                 ],
             ];
         }
+
+        // Sums are asked about anything: always there.
+        $definitions[] = AssistantCalculator::definition();
 
         $missing = array_values(array_diff(array_keys(self::FAMILIES), $families ?? array_keys(self::FAMILIES)));
 
