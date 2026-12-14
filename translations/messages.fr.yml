@@ -3595,6 +3595,7 @@ payment:
             sandbox:
                 help: "Utilisez l'environnement de test de la passerelle avec des identifiants de test - aucun argent réel n'est échangé. Désactivez cette option pour accepter des paiements réels."
                 label: 'Mode test (bac à sable)'
+            secret_saved: 'Clé enregistrée : laissez vide pour la garder'
             stripe:
                 secret_key:
                     help: "Commence par « sk_live_ » (ou « rk_live_ » pour une clé restreinte, avec l'écriture sur « Checkout Sessions »). Gardez-la confidentielle : elle permet d'encaisser sur votre compte."

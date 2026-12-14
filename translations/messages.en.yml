@@ -3595,6 +3595,7 @@ payment:
             sandbox:
                 help: "Use the gateway's test environment with test credentials - no real money changes hands. Turn this off to accept live payments."
                 label: 'Test (sandbox) mode'
+            secret_saved: 'Saved: leave empty to keep it'
             stripe:
                 secret_key:
                     help: "Starts with \"sk_live_\" (or \"rk_live_\" for a restricted key, with write access to Checkout Sessions). Keep it private: it lets payments be taken on your account."

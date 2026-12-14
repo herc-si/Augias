@@ -42,6 +42,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
 use function assert;
 use function is_array;
+use function is_scalar;
+use function trim;
 
 /**
  * @see \Augias\PaymentBundle\Tests\Twig\Components\PaymentSettingsTest
@@ -96,6 +98,13 @@ final class PaymentSettings extends AbstractController
 
         $factory = (string) $this->paymentMethod()->getFactoryName();
         $typed = is_array($this->formValues['config'] ?? null) ? $this->formValues['config'] : [];
+
+        // A secret left empty is the one saved, as on saving.
+        foreach (PaymentMethodType::savedSecrets($this->getForm()) as $name => $value) {
+            if (! is_scalar($typed[$name] ?? null) || trim((string) $typed[$name]) === '') {
+                $typed[$name] = $value;
+            }
+        }
 
         $this->connectionTestResult = $this->connectionTest->run($factory, [...($this->paymentMethod()->getConfig() ?? []), ...$typed])->toArray();
     }

@@ -38,6 +38,8 @@ To try it without real money, take the credentials from the `Sandbox` tab and tu
 
 In the window of a Stripe or PayPal method, `Test the connection` checks the credentials typed, even before they are saved. Nothing is created at Stripe or PayPal: no payment, no session.
 
+On a method already saved, the secret key is never shown again: leave the field empty to keep the saved one, to test or to change the name. Paste a key there only to replace it.
+
 - Green: the live credentials work, your clients can pay.
 - Orange: the connection works, but with a test key or the sandbox: no real payment will go through.
 - Red: the message says what is wrong: a wrong or incomplete key, the publishable key (`pk_…`) instead of the secret one, a restricted key without write access to "Checkout Sessions", sandbox PayPal credentials in live mode (or the other way round), a PayPal app without access to payments.

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Augias\PaymentBundle\Tests\Twig\Components;
 
+use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Test\LiveComponentTest;
 use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Factory\PaymentFactories;
@@ -22,6 +23,7 @@ use Augias\PaymentBundle\PayPal\PayPalClient;
 use Augias\PaymentBundle\Stripe\StripeCheckoutClient;
 use Augias\PaymentBundle\Twig\Components\PaymentSettings;
 use Doctrine\Bundle\DoctrineBundle\Registry;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
@@ -70,6 +72,50 @@ final class PaymentSettingsTest extends LiveComponentTest
         self::assertSame(['Authorization: Bearer rk_live_typed', 'Authorization: Bearer rk_live_typed'], $sent);
         self::assertStringContainsString('this live key may create payments', $html);
         self::assertNull(self::getContainer()->get('doctrine')->getRepository(PaymentMethod::class)->findOneBy(['name' => 'Carte bancaire']));
+    }
+
+    /**
+     * The key is never sent back to the page: left empty, the one saved is
+     * kept, to test the connection and to save (14/12/2026: « si je fais
+     * modifier et tester, ça me demande de remettre la clé »).
+     */
+    public function testASavedKeyIsKeptWhenItsFieldIsLeftEmpty(): void
+    {
+        $this->csrfTokenManager->method('isTokenValid')->willReturn(true);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $method = new PaymentMethod();
+        $method->setName('Carte')->setGatewayName('carte')->setFactoryName('augias_stripe')->setConfig(['factory' => 'augias_stripe', 'secret_key' => 'rk_live_saved'])->setEnabled(true);
+        $method->setCompany($em->getReference(Company::class, $this->company->getId()));
+        $em->persist($method);
+        $em->flush();
+
+        $sent = [];
+        $http = new MockHttpClient(static function (string $verb, string $url, array $options) use (&$sent): JsonMockResponse {
+            $sent[] = $options['normalized_headers']['authorization'][0] ?? '';
+
+            return $verb === 'GET'
+                ? new JsonMockResponse(['data' => []])
+                : new JsonMockResponse(['error' => ['code' => 'parameter_missing']], ['http_code' => 400]);
+        });
+        self::getContainer()->set(ConnectionTest::class, new ConnectionTest(new StripeCheckoutClient($http), new PayPalClient($http)));
+
+        $component = $this->createLiveComponent(name: PaymentSettings::class, data: ['method' => 'carte'], client: $this->client)->actingAs($this->getUser());
+        $html = $component->render()->toString();
+
+        self::assertStringNotContainsString('rk_live_saved', $html);
+        self::assertStringContainsString('Saved: leave empty to keep it', $html);
+
+        $component->call('testConnection');
+        self::assertSame(['Authorization: Bearer rk_live_saved', 'Authorization: Bearer rk_live_saved'], $sent);
+        self::assertStringNotContainsString('rk_live_saved', $component->render()->toString());
+
+        $component->set('payment_methods', ['name' => 'Carte bancaire', 'config' => ['secret_key' => ''], 'enabled' => true])->call('save');
+
+        $em->clear();
+        $saved = $em->getRepository(PaymentMethod::class)->findOneBy(['gatewayName' => 'carte']);
+        self::assertInstanceOf(PaymentMethod::class, $saved);
+        self::assertSame('Carte bancaire', $saved->getName());
+        self::assertSame('rk_live_saved', $saved->getConfig()['secret_key'] ?? null);
     }
 
     public function testSavePaymentSettings(): void
