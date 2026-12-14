@@ -64,7 +64,7 @@ function plans(): Plan[] {
         translate({id: 'pricing.plan.entreprise.h1', message: 'Factures sans limite'}),
         translate({id: 'pricing.plan.entreprise.h2', message: '5 utilisateurs'}),
         translate({id: 'pricing.plan.entreprise.h3', message: 'Relances automatiques, votre marque, API REST'}),
-        translate({id: 'pricing.plan.entreprise.h4', message: 'Assistant intégré : 500 questions par mois'}),
+        translate({id: 'pricing.plan.entreprise.h4', message: 'Assistant intégré : 400 questions par mois'}),
       ],
     },
     {
@@ -76,7 +76,7 @@ function plans(): Plan[] {
         translate({id: 'pricing.plan.agence.h1', message: '5 sociétés sur un abonnement'}),
         translate({id: 'pricing.plan.agence.h2', message: 'Utilisateurs sans limite'}),
         translate({id: 'pricing.plan.agence.h3', message: 'Tout Entreprise compris'}),
-        translate({id: 'pricing.plan.agence.h4', message: 'Assistant intégré : 1 500 questions par mois'}),
+        translate({id: 'pricing.plan.agence.h4', message: 'Assistant intégré : 800 questions par mois'}),
       ],
     },
   ];
@@ -99,7 +99,7 @@ function rows(): {label: string; values: Value[]}[] {
     {label: translate({id: 'pricing.row.companies', message: 'Sociétés couvertes'}), values: ['1', '1', '1', '5']},
     {label: translate({id: 'pricing.row.onlinePayments', message: 'Paiement en ligne'}), values: [false, true, true, true]},
     {label: translate({id: 'pricing.row.recurring', message: 'Factures récurrentes'}), values: [false, true, true, true]},
-    {label: translate({id: 'pricing.row.assistant', message: 'Assistant IA (questions par mois)'}), values: [false, '200', '500', translate({id: 'pricing.value.assistantAgence', message: '1 500'})]},
+    {label: translate({id: 'pricing.row.assistant', message: 'Assistant IA (questions par mois)'}), values: [false, '200', '400', '800']},
     // Read by the assistant, one question each: Factur-X is read on every plan.
     {label: translate({id: 'pricing.row.pdfReading', message: 'Lecture automatique des factures PDF de vos fournisseurs'}), values: [false, true, true, true]},
     {label: translate({id: 'pricing.row.reminders', message: 'Relances automatiques'}), values: [false, false, true, true]},
