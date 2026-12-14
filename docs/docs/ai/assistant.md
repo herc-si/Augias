@@ -50,6 +50,10 @@ Pour un prix de vente, il reprend celui du produit au catalogue. Pour un article
 L'assistant est un modèle d'intelligence artificielle : il peut se tromper. Vérifiez un chiffre important dans l'écran correspondant avant de vous en servir.
 :::
 
+## Vérifier le paramétrage
+
+Demandez « Ma société est-elle bien paramétrée ? » ou « Suis-je prêt à facturer ? ». L'assistant relit vos réglages point par point : nom, adresse, SIREN, SIRET, numéro de TVA, coordonnées, logo, devise, IBAN, régime et TVA, numérotation, conditions par défaut, moyens de paiement et facturation électronique. Il dit d'abord ce qui manque, puis ce qui est conseillé, avec pour chacun le lien vers l'écran où le régler.
+
 ## Faire une modification
 
 Demandez ce que vous voulez faire, par exemple « Ajoute au catalogue Conseil à 80 € de l'heure » ou « Crée un devis pour Dupont, 3 heures de conseil ». Avant de créer quoi que ce soit, l'assistant affiche une carte qui détaille ce qui sera fait : le nom du client, chaque ligne, les montants, l'unité.
@@ -64,11 +68,12 @@ L'assistant ne fait qu'une modification à la fois. Il peut :
 - ajouter ou modifier un article du catalogue, une catégorie ;
 - créer ou modifier un client ou un contact, ajouter une adresse ou un identifiant fiscal ;
 - envoyer un devis, une facture ou une relance, enregistrer un paiement ;
-- saisir un achat en brouillon, le valider, enregistrer son paiement au fournisseur. Par exemple : « Saisis un achat de 120 € chez Papeterie Martin, facture F-118 du 2 décembre ».
+- saisir un achat en brouillon, le valider, enregistrer son paiement au fournisseur. Par exemple : « Saisis un achat de 120 € chez Papeterie Martin, facture F-118 du 2 décembre » ;
+- modifier les coordonnées de l'entreprise (e-mail, téléphone, adresse), sa devise, son IBAN, son BIC et le nom de sa banque, les conditions par défaut des factures et des devis, la marge habituelle. Le SIRET, le numéro de TVA, le logo, le régime, la TVA, la numérotation et la facturation électronique se règlent dans leurs écrans : l'assistant vous en donne le lien.
 
-Une confirmation vaut pour toute la demande, sauf pour un envoi, un paiement ou la validation d'un achat : chacun se confirme à part. Un achat dont la facture est [déjà enregistrée](../accounting/supplier-invoices.md#une-facture-déjà-enregistrée) est refusé.
+Une confirmation vaut pour toute la demande, sauf pour un envoi, un paiement, la validation d'un achat ou un changement des réglages de l'entreprise : chacun se confirme à part. Un achat dont la facture est [déjà enregistrée](../accounting/supplier-invoices.md#une-facture-déjà-enregistrée) est refusé.
 
-Il ne supprime rien, ne répond pas à vos fournisseurs et ne touche ni aux avoirs, ni aux taux de taxe, ni aux livres comptables. Un membre dont le rôle ne permet pas de modifier les documents, comme un comptable, ne peut rien faire faire à l'assistant, même en confirmant.
+Il ne supprime rien, ne répond pas à vos fournisseurs et ne touche ni aux avoirs, ni aux taux de taxe, ni aux livres comptables. Un membre dont le rôle ne permet pas de modifier les documents, comme un comptable, ne peut rien faire faire à l'assistant, même en confirmant. Seuls le propriétaire et les administrateurs peuvent lui faire changer les réglages de l'entreprise.
 
 :::tip
 Regardez surtout les montants sur la carte : c'est là qu'une erreur de compréhension se voit, par exemple 0,80 € au lieu de 80 €.

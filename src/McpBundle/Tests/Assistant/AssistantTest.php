@@ -487,6 +487,35 @@ final class AssistantTest extends KernelTestCase
     }
 
     /**
+     * « Peux-tu vérifier que ma société est bien paramétrée ? », then « Tu
+     * as corrigé la devise ? » (14/12/2026): the assistant had nothing to
+     * check the settings with, and nothing to change them with. A change to
+     * the settings is confirmed on its own card, never on the way to
+     * something else.
+     */
+    public function testTheCompanySetupIsCheckedAndChangedOnItsOwnCard(): void
+    {
+        foreach ([
+            'Peux-tu vérifier que ma société est bien paramétrée ?',
+            'Tu as corrigé la devise par défaut ?',
+            'Ajoute mon IBAN',
+            'Suis-je prêt à facturer ?',
+        ] as $question) {
+            $offered = array_column(array_column($this->toolbox()->definitions(AssistantToolbox::familiesFor($question)), 'function'), 'name');
+
+            self::assertContains('check_company_setup', $offered, $question);
+            self::assertContains('update_company_settings', $offered, $question);
+        }
+
+        $this->asTheAssistant();
+        self::assertTrue($this->toolbox()->isWrite('update_company_settings'));
+        self::assertFalse($this->toolbox()->runsOnceApproved('update_company_settings'));
+        self::assertNotNull($this->toolbox()->refusal('update_company_settings', ['iban' => 'FR76 0000']));
+        self::assertNotNull($this->toolbox()->refusal('update_company_settings', ['siret' => '12345678900012']));
+        self::assertNull($this->toolbox()->refusal('update_company_settings', ['currency' => 'EUR']));
+    }
+
+    /**
      * Asked for a company that is not a client, the assistant looks in the
      * French register, as the client form does (Rémi, 27/11/2026).
      */
