@@ -3472,6 +3472,27 @@ payment:
         help: 'Une fois activé, vous serez redirigé vers la passerelle de paiement pour finaliser le paiement'
         label: 'Traiter le paiement en ligne'
     client: Client
+    connection_test:
+        button: 'Tester la connexion'
+        help: 'Vérifie les identifiants saisis, enregistrés ou non, sans créer de paiement.'
+        missing: 'Renseignez d''abord les identifiants.'
+        paypal:
+            denied: 'PayPal accepte ces identifiants, mais l''application n''a pas accès aux paiements : cochez « Accept payments » dans ses réglages sur developer.paypal.com.'
+            invalid_live: 'PayPal refuse ces identifiants en production. Vérifiez le Client ID et le secret ; des identifiants de bac à sable ne marchent qu''avec la case « Mode test (bac à sable) » cochée.'
+            invalid_sandbox: 'PayPal refuse ces identifiants en bac à sable. Vérifiez le Client ID et le secret ; des identifiants de production ne marchent qu''avec la case « Mode test (bac à sable) » décochée.'
+            live: 'Connexion réussie : PayPal accepte ces identifiants de production, vos clients peuvent payer.'
+            sandbox: 'Connexion réussie, mais en bac à sable : aucun vrai paiement ne passera. Décochez « Mode test (bac à sable) » avec vos identifiants de production pour encaisser vraiment.'
+        running: 'Vérification en cours…'
+        stripe:
+            denied: 'Stripe reconnaît cette clé, mais elle n''a pas le droit de créer des paiements : pour une clé restreinte, donnez-lui l''écriture sur « Checkout Sessions » dans le tableau de bord Stripe.'
+            format: 'Ce n''est pas une clé secrète Stripe : elle commence par « sk_live_ » (ou « rk_live_ » pour une clé restreinte).'
+            invalid: 'Stripe refuse cette clé : elle est fausse, incomplète, expirée ou supprimée.'
+            live: 'Connexion réussie : cette clé de production peut créer des paiements, vos clients peuvent payer par carte.'
+            publishable: 'C''est la clé publiable (pk_…). Il faut la clé secrète (sk_…) ou une clé restreinte (rk_…).'
+            test: 'Connexion réussie, mais avec une clé de test : aucun vrai paiement ne passera. Mettez une clé « sk_live_ » ou « rk_live_ » pour encaisser vraiment.'
+        unexpected: 'Réponse inattendue de %provider% : %detail%'
+        unreachable: '%provider% ne répond pas pour le moment : réessayez dans quelques minutes.'
+        unsupported: 'Ce moyen de paiement ne se teste pas.'
     create:
         credit_note_label: 'Avoir %number%'
         credit_notes_help: 'Impute les avoirs ouverts du client sur cette facture ; enregistrez ensuite ci-dessous le paiement de ce qui reste.'

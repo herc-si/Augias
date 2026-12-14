@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -16,9 +17,14 @@ namespace Augias\PaymentBundle\Tests\Twig\Components;
 use Augias\CoreBundle\Test\LiveComponentTest;
 use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Factory\PaymentFactories;
+use Augias\PaymentBundle\Gateway\ConnectionTest;
+use Augias\PaymentBundle\PayPal\PayPalClient;
+use Augias\PaymentBundle\Stripe\StripeCheckoutClient;
 use Augias\PaymentBundle\Twig\Components\PaymentSettings;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\JsonMockResponse;
 
 final class PaymentSettingsTest extends LiveComponentTest
 {
@@ -32,6 +38,38 @@ final class PaymentSettingsTest extends LiveComponentTest
         )->actingAs($this->getUser());
 
         $this->assertMatchesHtmlSnapshot($this->replaceChecksum($component->render()->toString()));
+    }
+
+    /**
+     * The key as typed, not saved yet, is the one checked; nothing is saved.
+     */
+    public function testTheConnectionIsTestedWithTheKeyTyped(): void
+    {
+        $sent = [];
+        $http = new MockHttpClient(static function (string $method, string $url, array $options) use (&$sent): JsonMockResponse {
+            $sent[] = $options['normalized_headers']['authorization'][0] ?? '';
+
+            return $method === 'GET'
+                ? new JsonMockResponse(['data' => []])
+                : new JsonMockResponse(['error' => ['code' => 'parameter_missing']], ['http_code' => 400]);
+        });
+        self::getContainer()->set(ConnectionTest::class, new ConnectionTest(new StripeCheckoutClient($http), new PayPalClient($http)));
+
+        $component = $this->createLiveComponent(
+            name: PaymentSettings::class,
+            data: ['method' => 'stripe_checkout'],
+            client: $this->client,
+        )->actingAs($this->getUser());
+
+        $html = $component->set('payment_methods', [
+            'name' => 'Carte bancaire',
+            'config' => ['secret_key' => 'rk_live_typed'],
+            'enabled' => true,
+        ])->call('testConnection')->render()->toString();
+
+        self::assertSame(['Authorization: Bearer rk_live_typed', 'Authorization: Bearer rk_live_typed'], $sent);
+        self::assertStringContainsString('this live key may create payments', $html);
+        self::assertNull(self::getContainer()->get('doctrine')->getRepository(PaymentMethod::class)->findOneBy(['name' => 'Carte bancaire']));
     }
 
     public function testSavePaymentSettings(): void

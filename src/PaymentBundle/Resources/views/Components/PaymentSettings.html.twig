@@ -2,6 +2,7 @@
 # This file is part of Augias package.
 #
 # (c) Pierre du Plessis <open-source@solidworx.co>
+# (c) HERC SI <opensource@herc-si.fr>
 #
 # This source file is subject to the MIT license that is bundled
 # with this source code in the file LICENSE.
@@ -92,6 +93,31 @@
                     {# Compound-level errors on the config field itself (not rendered by form_widget) #}
                     {{ form_errors(form.config) }}
                     {{ form_widget(form.config) }}
+
+                    {% if canTestConnection %}
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                            <button type="button"
+                                    class="btn btn-outline-primary"
+                                    data-action="live#action"
+                                    data-live-action-param="testConnection"
+                                    data-loading="addAttribute(disabled)">
+                                {{ ux_icon('tabler:plug-connected', {width: 18, height: 18}) }}
+                                {{ 'payment.connection_test.button'|trans }}
+                            </button>
+                            <span class="text-muted small" data-loading="hide">{{ 'payment.connection_test.help'|trans }}</span>
+                            <span class="text-muted small" data-loading="show">{{ 'payment.connection_test.running'|trans }}</span>
+                        </div>
+                        {% if connectionTestResult %}
+                            <div class="mt-3" role="status">
+                                <twig:Ui:Alert
+                                    type="{{ connectionTestResult.level }}"
+                                    icon="{{ connectionTestResult.level == 'success' ? 'tabler:circle-check' : (connectionTestResult.level == 'warning' ? 'tabler:alert-triangle' : 'tabler:circle-x') }}"
+                                >
+                                    {{ connectionTestResult.message|trans(connectionTestResult.parameters) }}
+                                </twig:Ui:Alert>
+                            </div>
+                        {% endif %}
+                    {% endif %}
                 </section>
             {% endif %}
 

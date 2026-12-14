@@ -34,6 +34,14 @@ Il vous faut un compte PayPal professionnel.
 
 Pour essayer sans argent réel, prenez les identifiants de l'onglet `Sandbox` et cochez `Mode test (bac à sable)`. Les deux vont ensemble : des identifiants de test sont refusés en mode réel, et inversement.
 
+## Tester la connexion
+
+Dans la fenêtre d'un moyen Stripe ou PayPal, `Tester la connexion` vérifie les identifiants saisis, avant même de les enregistrer. Rien n'est créé chez Stripe ou PayPal : ni paiement, ni session.
+
+- En vert, les identifiants de production fonctionnent : vos clients peuvent payer.
+- En orange, la connexion marche, mais avec une clé de test ou le bac à sable : aucun vrai paiement ne passera.
+- En rouge, le message dit ce qui ne va pas : clé fausse ou incomplète, clé publiable (`pk_…`) au lieu de la clé secrète, clé restreinte sans l'écriture sur « Checkout Sessions », identifiants PayPal de bac à sable en mode réel (ou l'inverse), application PayPal sans accès aux paiements.
+
 ## Modifier ou supprimer
 
 La colonne `Moyens de paiement actifs` liste vos moyens de paiement, pour les modifier ou les supprimer. Sur téléphone, les deux colonnes deviennent les onglets `Passerelles` et `Actifs`.
