@@ -15,7 +15,11 @@ namespace Augias\SettingsBundle\Mcp;
 
 use const JSON_THROW_ON_ERROR;
 use Augias\AccountingBundle\AccountingSettings;
+use Augias\ClientBundle\Registry\CompanyRegistry;
+use Augias\ClientBundle\Registry\RegistryCompany;
+use Augias\ClientBundle\Registry\RegistryUnavailable;
 use Augias\CoreBundle\Company\CompanyBankDetails;
+use Augias\ElectronicInvoicingBundle\Onboarding\CompanyIdentity;
 use Augias\ElectronicInvoicingBundle\Onboarding\ElectronicInvoicingOnboarding;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
 use Augias\McpBundle\Mcp\McpScopeGuard;
@@ -50,7 +54,10 @@ use function mb_strimwidth;
 use function mb_strtoupper;
 use function preg_replace;
 use function sprintf;
+use function str_contains;
 use function str_replace;
+use function str_starts_with;
+use function Symfony\Component\String\u;
 use function trim;
 
 /**
@@ -74,6 +81,9 @@ final readonly class CompanySetupTools
 
     /** Missing, and worth setting. */
     public const string ADVISED = 'advised';
+
+    /** Could not be compared: the register does not make it public, or did not answer. */
+    public const string UNVERIFIED = 'unverified';
 
     /**
      * What update_company_settings writes, by argument: the settings path,
@@ -106,6 +116,7 @@ final readonly class CompanySetupTools
         private TranslatorInterface $translator,
         private AuthorizationCheckerInterface $authorization,
         private ValidatorInterface $validator,
+        private CompanyRegistry $registry,
         private McpScopeGuard $scopeGuard,
     ) {
     }
@@ -182,13 +193,124 @@ final readonly class CompanySetupTools
             default => 'assistant.setup.value.einvoicing_identity',
         }), $setup, '_einvoicing_setup');
 
-        $missing = count(array_filter($checks, static fn (array $check): bool => $check['status'] === self::MISSING));
-        $advised = count(array_filter($checks, static fn (array $check): bool => $check['status'] === self::ADVISED));
+        $this->registryChecks($identity, $address, $add, $setup);
+
+        $count = static fn (string $status): int => count(array_filter($checks, static fn (array $check): bool => $check['status'] === $status));
 
         return [
-            'summary' => sprintf('%d missing, %d advised, %d ok. The person sets these on the screen given; update_company_settings changes only contact details, address, currency, bank details, default terms and the usual markup.', $missing, $advised, count($checks) - $missing - $advised),
+            'summary' => sprintf('%d missing, %d advised, %d unverified, %d ok. Items named « (annuaire) » compare the settings with the French companies register (recherche-entreprises.api.gouv.fr): say so, and that the register is public data that may lag behind. The person sets these on the screen given; update_company_settings changes only contact details, address, currency, bank details, default terms and the usual markup.', $count(self::MISSING), $count(self::ADVISED), $count(self::UNVERIFIED), $count(self::OK)),
             'checks' => $checks,
         ];
+    }
+
+    /**
+     * The identity held in the settings, compared with the French companies
+     * register: the establishment exists and is open, the SIRET is the
+     * SIREN's, and the name, address, VAT number and start date agree. An
+     * individual entrepreneur in partial diffusion has no public name nor
+     * street: said unverified, never wrong.
+     *
+     * @param array<string, string|null> $address
+     * @param callable(string, string, ?string, string, string, array<string, string>=): void $add
+     */
+    private function registryChecks(CompanyIdentity $identity, array $address, callable $add, string $where): void
+    {
+        $number = $identity->siret ?? $identity->siren;
+
+        if ($number === null) {
+            return;
+        }
+
+        $value = fn (string $key, array $parameters = []): string => $this->translator->trans('assistant.setup.registry.' . $key, $parameters);
+
+        if ($identity->siret !== null && $identity->siren !== null && ! str_starts_with($identity->siret, $identity->siren)) {
+            $add('registry_establishment', self::MISSING, $value('siret_mismatch', ['%siret%' => $identity->siret, '%siren%' => $identity->siren]), $where, '_einvoicing_setup');
+
+            return;
+        }
+
+        try {
+            $found = $this->registry->lookUp($number);
+        } catch (RegistryUnavailable) {
+            $add('registry_establishment', self::UNVERIFIED, $value('unavailable'), $where, '_einvoicing_setup');
+
+            return;
+        }
+
+        if (! $found instanceof RegistryCompany) {
+            $add('registry_establishment', self::MISSING, $value('not_found', ['%number%' => $number]), $where, '_einvoicing_setup');
+
+            return;
+        }
+
+        $add('registry_establishment', $found->active ? self::OK : self::MISSING, $value($found->active ? 'active' : 'closed', [
+            '%number%' => $number,
+            '%activity%' => $found->activityCode ?? '?',
+        ]), $where, '_einvoicing_setup');
+
+        $name = trim((string) $this->config->get('system/company/company_name'));
+
+        if ($found->name === null) {
+            $add('registry_name', self::UNVERIFIED, $value('withheld'), $where, '_einvoicing_setup');
+        } else {
+            $same = $name !== '' && (str_contains(self::plain($found->name), self::plain($name)) || str_contains(self::plain($name), self::plain($found->name)));
+            $add('registry_name', $same ? self::OK : self::ADVISED, $same ? $value('same', ['%value%' => $found->name]) : $value('differs', ['%registry%' => $found->name, '%settings%' => $name]), $where, '_einvoicing_setup');
+        }
+
+        $this->compareAddress($found, $address, $add, $value, $where);
+
+        if ($identity->vatNumber !== null) {
+            $expected = $found->vatNumber();
+            $same = mb_strtoupper((string) preg_replace('/\s+/', '', $identity->vatNumber)) === $expected;
+            $add('registry_vat_number', $same ? self::OK : self::MISSING, $same ? $value('same', ['%value%' => $expected]) : $value('vat_differs', ['%registry%' => $expected, '%settings%' => $identity->vatNumber]), $where, '_einvoicing_setup');
+        }
+
+        $start = trim((string) $this->config->get(AccountingSettings::ACTIVITY_START_DATE));
+
+        if ($found->createdOn !== null) {
+            $same = $start !== '' && str_starts_with($start, $found->createdOn);
+            $add('registry_start_date', $same ? self::OK : self::ADVISED, $same ? $value('same', ['%value%' => $found->createdOn]) : $value('differs', ['%registry%' => $found->createdOn, '%settings%' => $start !== '' ? $start : '—']), $this->where('menu.top.settings', 'settings.page.tab.accounting'), '_settings', ['section' => 'accounting']);
+        }
+    }
+
+    /**
+     * The postcode and the town, which the register gives even when the
+     * street is withheld (the town alone, then).
+     *
+     * @param array<string, string|null> $address
+     * @param callable(string, string, ?string, string, string, array<string, string>=): void $add
+     * @param callable(string, array<string, string>=): string $value
+     */
+    private function compareAddress(RegistryCompany $found, array $address, callable $add, callable $value, string $where): void
+    {
+        $registry = trim(($found->zip ?? '') . ' ' . ($found->city ?? ''));
+
+        if ($registry === '') {
+            $add('registry_address', self::UNVERIFIED, $value('withheld'), $where, '_einvoicing_setup');
+
+            return;
+        }
+
+        $settings = trim(($address['zip'] ?? '') . ' ' . ($address['city'] ?? ''));
+        $same = self::plain($settings) === self::plain($registry);
+
+        if ($found->zip === null && $found->city !== null) {
+            $same = self::plain($address['city'] ?? '') === self::plain($found->city);
+        }
+
+        $text = $same
+            ? $value($found->withheld ? 'same_town' : 'same', ['%value%' => $registry])
+            : $value('differs', ['%registry%' => $registry . ($found->street1 !== null ? ', ' . $found->street1 : ''), '%settings%' => $settings !== '' ? $settings : '—']);
+
+        $add('registry_address', $same ? self::OK : self::ADVISED, $text, $where, '_einvoicing_setup');
+    }
+
+    /**
+     * Upper case, no accents, words only: « Saint-Étienne » is « SAINT ETIENNE ».
+     */
+    private static function plain(string $text): string
+    {
+        return trim((string) preg_replace('/[^A-Z0-9]+/', ' ', u($text)->ascii()->upper()->toString()));
     }
 
     /**

@@ -13,7 +13,10 @@ declare(strict_types=1);
 
 namespace Augias\SettingsBundle\Tests\Mcp;
 
+use Augias\ClientBundle\Registry\CompanyRegistry;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\ElectronicInvoicingBundle\Onboarding\CompanyIdentity;
+use Augias\ElectronicInvoicingBundle\Onboarding\ElectronicInvoicingOnboarding;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\McpBundle\Security\McpOAuthAuthenticator;
 use Augias\McpBundle\Security\McpScope;
@@ -25,7 +28,12 @@ use Augias\UserBundle\Enum\CompanyRole;
 use Mcp\Exception\ToolCallException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\JsonMockResponse;
+use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use function array_column;
@@ -120,6 +128,99 @@ final class CompanySetupToolsTest extends KernelTestCase
         $this->expectExceptionMessage('Your role');
 
         $this->tool()->updateCompanySettings(iban: 'FR7630006000011234567890189');
+    }
+
+    /**
+     * An individual entrepreneur in partial diffusion, as HERC SI is: the
+     * register gives the establishment, its activity and town, not the name
+     * nor the street. Unverified, never wrong.
+     */
+    public function testTheIdentityIsComparedWithTheRegister(): void
+    {
+        $this->activateScopes([McpScope::Read->value]);
+        $this->register(new JsonMockResponse(['results' => [self::withheldCompany()]]));
+        $this->identity(new CompanyIdentity(siren: '514072248', siret: '51407224800024', zip: '38270', city: 'Bellegarde-Poussieu', vatExempt: true));
+
+        $checks = $this->checks();
+
+        self::assertSame(CompanySetupTools::OK, $checks['Établissement (annuaire)']['status']);
+        self::assertStringContainsString('62.09Z', $checks['Établissement (annuaire)']['value']);
+        self::assertSame(CompanySetupTools::UNVERIFIED, $checks['Nom (annuaire)']['status']);
+        self::assertSame(CompanySetupTools::OK, $checks['Adresse (annuaire)']['status']);
+        self::assertStringContainsString('rue n\'est pas publique', $checks['Adresse (annuaire)']['value']);
+        self::assertSame(CompanySetupTools::ADVISED, $checks['Date de début d\'activité (annuaire)']['status']);
+        self::assertStringContainsString('2026-09-01', $checks['Date de début d\'activité (annuaire)']['value']);
+    }
+
+    public function testAWrongVatNumberAndAClosedEstablishmentAreSaid(): void
+    {
+        $this->activateScopes([McpScope::Read->value]);
+        $company = self::withheldCompany();
+        $company['siege']['etat_administratif'] = 'F';
+        $this->register(new JsonMockResponse(['results' => [$company]]));
+        $this->identity(new CompanyIdentity(siren: '514072248', siret: '51407224800024', vatNumber: 'FR00514072248', zip: '38270', city: 'Bellegarde-Poussieu'));
+
+        $checks = $this->checks();
+
+        self::assertSame(CompanySetupTools::MISSING, $checks['Établissement (annuaire)']['status']);
+        self::assertSame(CompanySetupTools::MISSING, $checks['N° de TVA (calculé depuis le SIREN)']['status']);
+        self::assertStringContainsString('FR79514072248', $checks['N° de TVA (calculé depuis le SIREN)']['value']);
+    }
+
+    /**
+     * A register that does not answer is not a company that does not exist.
+     */
+    public function testARegisterThatDoesNotAnswerLeavesItUnverified(): void
+    {
+        $this->activateScopes([McpScope::Read->value]);
+        $this->register(new MockResponse('', ['http_code' => 503]));
+        $this->identity(new CompanyIdentity(siren: '514072248', siret: '51407224800024', zip: '38270', city: 'Bellegarde-Poussieu', vatExempt: true));
+
+        self::assertSame(CompanySetupTools::UNVERIFIED, $this->checks()['Établissement (annuaire)']['status']);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function withheldCompany(): array
+    {
+        return [
+            'siren' => '514072248',
+            'nom_complet' => '[NON-DIFFUSIBLE]',
+            'nom_raison_sociale' => '[NON-DIFFUSIBLE]',
+            'statut_diffusion' => 'P',
+            'etat_administratif' => 'A',
+            'activite_principale' => '62.09Z',
+            'siege' => [
+                'siret' => '51407224800024',
+                'libelle_voie' => '[NON-DIFFUSIBLE]',
+                'code_postal' => '[NON-DIFFUSIBLE]',
+                'libelle_commune' => 'BELLEGARDE-POUSSIEU',
+                'date_creation' => '2026-09-01',
+                'activite_principale' => '62.09Z',
+                'etat_administratif' => 'A',
+            ],
+        ];
+    }
+
+    private function register(MockResponse $response): void
+    {
+        self::getContainer()->set(CompanyRegistry::class, new CompanyRegistry(new MockHttpClient($response), new ArrayAdapter(), new NullLogger(), retryDelayMs: 0));
+    }
+
+    private function identity(CompanyIdentity $identity): void
+    {
+        self::getContainer()->get(ElectronicInvoicingOnboarding::class)->saveIdentity($identity);
+    }
+
+    /**
+     * @return array<string, array<string, string>>
+     */
+    private function checks(): array
+    {
+        $checks = $this->tool()->checkCompanySetup()['checks'];
+
+        return array_combine(array_column($checks, 'item'), $checks);
     }
 
     private function tool(): CompanySetupTools

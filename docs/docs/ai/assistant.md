@@ -54,6 +54,8 @@ L'assistant est un modèle d'intelligence artificielle : il peut se tromper. Vé
 
 Demandez « Ma société est-elle bien paramétrée ? » ou « Suis-je prêt à facturer ? ». L'assistant relit vos réglages point par point : nom, adresse, SIREN, SIRET, numéro de TVA, coordonnées, logo, devise, IBAN, régime et TVA, numérotation, conditions par défaut, moyens de paiement et facturation électronique. Il dit d'abord ce qui manque, puis ce qui est conseillé, avec pour chacun le lien vers l'écran où le régler.
 
+Quand votre SIREN ou votre SIRET est renseigné, il compare aussi vos réglages avec l'[annuaire des entreprises](https://annuaire-entreprises.data.gouv.fr/) : l'établissement existe et est en activité, le SIRET appartient bien au SIREN, le nom, le code postal et la commune correspondent, le numéro de TVA est celui qui découle du SIREN, la date de début d'activité est la même. Pour un entrepreneur individuel en diffusion partielle, le nom et la rue ne sont pas publics : l'assistant le dit au lieu de les déclarer faux. Il ne corrige pas votre identité lui-même : l'écran **Facturation électronique** la reprend de l'annuaire.
+
 ## Faire une modification
 
 Demandez ce que vous voulez faire, par exemple « Ajoute au catalogue Conseil à 80 € de l'heure » ou « Crée un devis pour Dupont, 3 heures de conseil ». Avant de créer quoi que ce soit, l'assistant affiche une carte qui détaille ce qui sera fait : le nom du client, chaque ligne, les montants, l'unité.

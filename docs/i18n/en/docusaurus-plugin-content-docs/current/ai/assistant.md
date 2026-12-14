@@ -54,6 +54,8 @@ The assistant is an AI model: it can be wrong. Check an important figure on the 
 
 Ask "Is my company set up properly?" or "Am I ready to invoice?". The assistant goes through your settings one by one: name, address, SIREN, SIRET, VAT number, contact details, logo, currency, IBAN, regime and VAT, numbering, default terms, payment methods and electronic invoicing. It says first what is missing, then what is advised, each with a link to the screen where it is set.
 
+When your SIREN or SIRET is set, it also compares your settings with the French [companies register](https://annuaire-entreprises.data.gouv.fr/): the establishment exists and is trading, the SIRET belongs to the SIREN, the name, postcode and town match, the VAT number is the one the SIREN gives, the activity start date is the same. For a sole trader in partial diffusion, the name and street are not public: the assistant says so rather than calling them wrong. It does not correct your identity itself: the **Electronic invoicing** screen takes it from the register.
+
 ## Making a change
 
 Ask for what you want done, for example "Add Consulting to the catalogue at €80 an hour" or "Create a quote for Dupont, 3 hours of consulting". Before creating anything, the assistant shows a card detailing what will be done: the client's name, every line, the amounts, the unit.
