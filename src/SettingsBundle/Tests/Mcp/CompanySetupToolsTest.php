@@ -73,6 +73,10 @@ final class CompanySetupToolsTest extends KernelTestCase
         self::assertSame(CompanySetupTools::ADVISED, $checks['IBAN (affiché sur les factures)']['status']);
         self::assertStringContainsString('section=system', $checks['IBAN (affiché sur les factures)']['url']);
         self::assertSame(CompanySetupTools::OK, $checks['Devise']['status']);
+        // The offline ones named: « 0 » was read as « no payment method at all ».
+        self::assertSame(CompanySetupTools::ADVISED, $checks['Moyens de paiement']['status']);
+        self::assertStringContainsString('En ligne (carte, PayPal) : aucun', $checks['Moyens de paiement']['value']);
+        self::assertStringNotContainsString('à la main : aucun', $checks['Moyens de paiement']['value']);
         self::assertStringContainsString('missing', $setup['summary']);
     }
 

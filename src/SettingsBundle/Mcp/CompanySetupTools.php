@@ -183,8 +183,20 @@ final readonly class CompanySetupTools
 
         $add('default_markup', $this->filled(ConfigProvider::DEFAULT_MARKUP) ? self::OK : self::ADVISED, $this->config->get(ConfigProvider::DEFAULT_MARKUP), $this->where('menu.top.settings', 'settings.page.tab.quote'), '_settings', ['section' => 'quote']);
 
-        $methods = $this->paymentMethods->getTotalMethodsConfigured(false);
-        $add('payment_methods', $methods > 0 ? self::OK : self::ADVISED, (string) $methods, $this->translator->trans('payment.menu.methods'), '_payment_settings_index');
+        // Named, the offline ones too: « 0 » read as « no payment method at
+        // all » for a company taking transfers (préprod, 14/12/2026).
+        $online = [];
+        $offline = [];
+
+        foreach ($this->paymentMethods->getAvailablePaymentMethods(true) as $method) {
+            $method->isInternal() ? $offline[] = (string) $method->getName() : $online[] = (string) $method->getName();
+        }
+
+        $none = $this->translator->trans('assistant.setup.value.none');
+        $add('payment_methods', $online !== [] ? self::OK : self::ADVISED, $this->translator->trans('assistant.setup.value.payment_methods', [
+            '%online%' => $online !== [] ? implode(', ', $online) : $none,
+            '%offline%' => $offline !== [] ? implode(', ', $offline) : $none,
+        ]), $this->translator->trans('payment.menu.methods'), '_payment_settings_index');
 
         $add('einvoicing', $progress->isDone() ? self::OK : self::MISSING, $this->translator->trans(match (true) {
             $progress->isDone() => 'assistant.setup.value.einvoicing_done',
