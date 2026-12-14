@@ -551,7 +551,7 @@
     "message": "Automatic reminders, your brand, REST API"
   },
   "pricing.plan.entreprise.h4": {
-    "message": "Built-in assistant: 500 questions a month"
+    "message": "Built-in assistant: 400 questions a month"
   },
   "pricing.plan.agence.pitch": {
     "message": "Everything in Entreprise, for several companies and an unlimited team."
@@ -566,7 +566,7 @@
     "message": "Everything in Entreprise"
   },
   "pricing.plan.agence.h4": {
-    "message": "Built-in assistant: 1,500 questions a month"
+    "message": "Built-in assistant: 800 questions a month"
   },
   "pricing.row.invoices": {
     "message": "Invoices per month"
@@ -708,8 +708,5 @@
   },
   "pricing.terms.link": {
     "message": "terms and conditions"
-  },
-  "pricing.value.assistantAgence": {
-    "message": "1,500"
   }
 }
