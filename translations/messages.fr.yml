@@ -789,7 +789,7 @@ billing:
     withholding: 'Retenues et ajustements'
 catalog:
     action:
-        add: "Ajouter une prestation"
+        add: "Ajouter un bien ou un service"
         created: "Fiche créée avec succès"
         updated: "Fiche mise à jour avec succès"
     form:
@@ -817,13 +817,13 @@ catalog:
         section:
             identity: "Identification"
             pricing: "Tarification"
-        subtitle: "Enregistrez une prestation ou un produit une fois, réutilisez-le en un clic sur vos devis et factures."
+        subtitle: "Enregistrez un bien ou un service une fois, réutilisez-le en un clic sur vos devis et factures."
         tax:
             help: "Appliquée automatiquement à la ligne, modifiable au cas par cas."
             label: "Taxe par défaut"
             placeholder: "Aucune taxe"
         type:
-            label: "Type"
+            label: "Nature"
         unit:
             label: "Unité de vente"
     grid:
@@ -835,19 +835,19 @@ catalog:
         sale_price: "Prix de vente"
         tax: "Taxe"
         title: "Catalogue"
-        type: "Type"
+        type: "Nature"
         unit: "Unité"
     list:
         title: "Catalogue"
     menu:
-        list: "Prestations et produits"
+        list: "Biens et services"
         main: "Catalogue"
     picker:
         label: "Ajouter depuis le catalogue"
         placeholder: "Depuis le catalogue…"
     type:
-        product: "Produit"
-        service: "Prestation"
+        product: "Bien"
+        service: "Service"
     unit:
         day: "Jour"
         flat_rate: "Forfait"

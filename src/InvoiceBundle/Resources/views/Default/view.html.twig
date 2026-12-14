@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -14,6 +15,8 @@
 {% endblock page_title %}
 
 {% block content %}
+    {# Goods or a service beside each line, on this page only (Billing/_line_nature). #}
+    {% set show_line_nature = true %}
 {% set currency = invoice.client.currency %}
 {# Its contacts, or its client's when it has none: whom sending reaches. #}
 {% set recipients = invoice.recipients %}
@@ -355,7 +358,7 @@
                                     </tr>
                                 {% else %}
                                     <tr>
-                                        <td class="column-description" data-label="{{ 'invoice.item.heading.description'|trans }}">{{ item.description|nl2br }}{% if item.disbursement %} <span class="badge bg-secondary-lt">{{ 'invoice.item.disbursement.badge'|trans }}</span>{% endif %}</td>
+                                        <td class="column-description" data-label="{{ 'invoice.item.heading.description'|trans }}">{{ item.description|nl2br }}{% if item.disbursement %} <span class="badge bg-secondary-lt">{{ 'invoice.item.disbursement.badge'|trans }}</span>{% endif %}{{ include('@AugiasCore/Billing/_line_nature.html.twig', {line: item}) }}</td>
                                         <td class="column-price" data-label="{{ 'invoice.item.heading.price'|trans }}">{{ item.price|formatCurrency(currency) }}</td>
                                         <td class="column-qty" data-label="{{ 'invoice.item.heading.qty'|trans }}">{{ item|line_quantity }}</td>
                                         {% if invoice.tax.positive %}

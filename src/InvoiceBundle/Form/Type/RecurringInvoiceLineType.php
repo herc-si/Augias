@@ -92,7 +92,7 @@ class RecurringInvoiceLineType extends AbstractType
         // due, and, in a micro-entreprise, which turnover a sale counts in —
         // hardware resold by an IT consultant is a sale of goods, declared
         // apart from the services (13/12/2026).
-        $builder->add('supplyType', SupplyTypeType::class);
+        $builder->add('supplyType', SupplyTypeType::class, ['expanded' => true]);
 
         if ($this->taxAvailability->isOffered()) {
             $builder->add(

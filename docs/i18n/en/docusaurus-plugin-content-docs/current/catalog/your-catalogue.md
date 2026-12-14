@@ -1,22 +1,22 @@
 ---
 title: Your catalogue
-description: Save your services and products, then add them to your quotes and invoices in one click.
+description: Save your goods and services, then add them to your quotes and invoices in one click.
 sidebar_position: 1
 ---
 
 # Your catalogue
 
-Save the services and products you often sell once: they then go onto your quote and invoice lines in one click, with their price, unit and tax.
+Save the goods and services you often sell once: they then go onto your quote and invoice lines in one click, with their price, unit and tax.
 
 ## Add an item
 
-Open `Catalogue` → `Services and products`, then click `Add an item`.
+Open `Catalogue` → `Goods and services`, then click `Add an item`.
 
 ### Identification
 
 - `Name`: shown at the top of the line.
 - `Internal reference`: optional, but unique when filled in.
-- `Type`: `Service` or `Product`. It sets the line's nature (service or goods), which matters for VAT and electronic invoicing.
+- `Supply`: `Goods` or `Service`. It is the nature copied onto the quote or invoice line: it matters for VAT, electronic invoicing and, in a micro-entreprise, for keeping sales of goods apart in the revenue book.
 - `Category`: to sort the catalogue. The `+` button next to the field creates one without leaving the item.
 - `Description`: shown under the name on the document line, where it can still be changed.
 

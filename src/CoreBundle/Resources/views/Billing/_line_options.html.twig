@@ -1,0 +1,34 @@
+{#
+# This file is part of Augias package.
+#
+# (c) HERC SI <opensource@herc-si.fr>
+#
+# This source file is subject to the MIT license that is bundled
+# with this source code in the file LICENSE.
+#}
+
+{#
+# Under a line's description, on one row: goods or a service, as two
+# buttons, and the disbursement switch beside them, its explanation in a
+# tooltip. A select and a framed switch with its help used to stack up
+# under every line (14/12/2026). Shared by the invoice, quote, recurring
+# invoice and credit note forms; each still shows the disbursement's tax
+# error itself, next to the tax column it concerns.
+#}
+{%- if item.supplyType is defined or item.disbursement is defined %}
+    <div class="item-line-options">
+        {%- if item.supplyType is defined %}
+            <div class="btn-group btn-group-sm item-supply-type" role="radiogroup" aria-label="{{ 'form.field.supply_type'|trans }}">
+                {%- for choice in item.supplyType %}
+                    <input type="radio" class="btn-check" id="{{ choice.vars.id }}" name="{{ choice.vars.full_name }}" value="{{ choice.vars.value }}" autocomplete="off"{% if choice.vars.checked %} checked{% endif %}>
+                    <label class="btn btn-outline-primary" for="{{ choice.vars.id }}">{{ choice.vars.label|trans }}</label>
+                    {%- do choice.setRendered() %}
+                {%- endfor %}
+            </div>
+            {%- do item.supplyType.setRendered() %}
+        {%- endif %}
+        {%- if item.disbursement is defined %}
+            <div class="item-disbursement-check" title="{{ 'form.field.disbursement.help'|trans }}">{{ form_widget(item.disbursement) }}</div>
+        {%- endif %}
+    </div>
+{%- endif %}

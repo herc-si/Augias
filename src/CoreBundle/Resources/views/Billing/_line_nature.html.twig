@@ -1,0 +1,19 @@
+{#
+# This file is part of Augias package.
+#
+# (c) HERC SI <opensource@herc-si.fr>
+#
+# This source file is subject to the MIT license that is bundled
+# with this source code in the file LICENSE.
+#}
+
+{#
+# Goods or a service, beside a line's description, on the pages of the
+# application only: the page that sets show_line_nature passes it down to
+# the document template it includes. What the client sees and the PDF are
+# left as they are (14/12/2026, « je ne vois pas si les lignes sont du bien
+# ou du service »).
+#}
+{%- if show_line_nature|default(false) and line.supplyType is defined -%}
+    {{ ' ' }}<span class="badge line-nature {{ line.supplyType.value == 'goods' ? 'bg-teal-lt' : 'bg-azure-lt' }}">{{ line.supplyType.translationKey|trans }}</span>
+{%- endif -%}
