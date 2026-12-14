@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -81,6 +82,26 @@ final readonly class PayPalClient
     public function capture(PayPalCredentials $credentials, string $id): array
     {
         return $this->call($credentials, 'GET', '/v2/payments/captures/' . rawurlencode($id));
+    }
+
+    /**
+     * Whether these credentials get a token and may reach the orders, nothing
+     * created: an order that cannot exist is asked for, which PayPal says it
+     * does not find only to an application allowed to read orders.
+     *
+     * @throws PayPalException when the token or the orders are refused, or PayPal cannot be reached
+     */
+    public function probe(PayPalCredentials $credentials): void
+    {
+        try {
+            $this->order($credentials, 'AUGIAS-CONNECTION-TEST');
+        } catch (PayPalException $e) {
+            if (in_array($e->issue, ['RESOURCE_NOT_FOUND', 'INVALID_RESOURCE_ID'], true)) {
+                return;
+            }
+
+            throw $e;
+        }
     }
 
     /**

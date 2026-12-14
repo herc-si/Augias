@@ -3531,6 +3531,27 @@ payment:
         help: 'When enabled, you will be redirected to the payment gateway to complete the payment'
         label: 'Process payment online'
     client: Client
+    connection_test:
+        button: 'Test the connection'
+        help: 'Checks the credentials typed, saved or not, without creating any payment.'
+        missing: 'Enter the credentials first.'
+        paypal:
+            denied: 'PayPal accepts these credentials, but the app has no access to payments: tick "Accept payments" in its settings on developer.paypal.com.'
+            invalid_live: 'PayPal turns these credentials down in live mode. Check the Client ID and the secret; sandbox credentials only work with "Test (sandbox) mode" ticked.'
+            invalid_sandbox: 'PayPal turns these credentials down in the sandbox. Check the Client ID and the secret; live credentials only work with "Test (sandbox) mode" unticked.'
+            live: 'Connected: PayPal accepts these live credentials, your clients can pay.'
+            sandbox: 'Connected, but in the sandbox: no real payment will go through. Untick "Test (sandbox) mode" with your live credentials to take real payments.'
+        running: 'Checking…'
+        stripe:
+            denied: 'Stripe knows this key, but it may not create payments: for a restricted key, give it write access to "Checkout Sessions" in the Stripe dashboard.'
+            format: 'This is not a Stripe secret key: it starts with "sk_live_" (or "rk_live_" for a restricted key).'
+            invalid: 'Stripe turns this key down: it is wrong, incomplete, expired or deleted.'
+            live: 'Connected: this live key may create payments, your clients can pay by card.'
+            publishable: 'This is the publishable key (pk_…). The secret key (sk_…) or a restricted key (rk_…) is needed.'
+            test: 'Connected, but with a test key: no real payment will go through. Use an "sk_live_" or "rk_live_" key to take real payments.'
+        unexpected: 'Unexpected answer from %provider%: %detail%'
+        unreachable: '%provider% does not answer for now: try again in a few minutes.'
+        unsupported: 'This payment method cannot be tested.'
     create:
         credit_note_label: 'Credit note %number%'
         credit_notes_help: 'Sets the client''s open credit notes against this invoice; then record the payment of what is left below.'
@@ -3633,6 +3654,7 @@ payment:
             sandbox:
                 help: "Use the gateway's test environment with test credentials - no real money changes hands. Turn this off to accept live payments."
                 label: 'Test (sandbox) mode'
+            secret_saved: 'Saved: leave empty to keep it'
             stripe:
                 secret_key:
                     help: "Starts with \"sk_live_\" (or \"rk_live_\" for a restricted key, with write access to Checkout Sessions). Keep it private: it lets payments be taken on your account."

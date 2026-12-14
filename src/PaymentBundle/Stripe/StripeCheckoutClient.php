@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -68,6 +69,42 @@ final readonly class StripeCheckoutClient
     public function expireSession(StripeKeys $keys, string $id): array
     {
         return $this->request($keys, 'POST', 'checkout/sessions/' . rawurlencode($id) . '/expire', []);
+    }
+
+    /**
+     * What Stripe answers this key, nothing created: one session listed (to
+     * read), and one asked for without its parameters (to write), which
+     * Stripe turns down as incomplete only when the key may create one.
+     *
+     * @return array{read: int, write: int, write_code: string|null, message: string|null}
+     *
+     * @throws RuntimeException when Stripe cannot be reached
+     */
+    public function probe(StripeKeys $keys): array
+    {
+        $options = ['auth_bearer' => $keys->secretKey, 'headers' => ['Stripe-Version' => self::API_VERSION], 'timeout' => 10];
+
+        try {
+            $read = $this->httpClient->request('GET', self::BASE_URI . 'checkout/sessions?limit=1', $options);
+            $readStatus = $read->getStatusCode();
+            $readError = $read->toArray(false)['error'] ?? null;
+
+            if ($readStatus >= 300) {
+                return ['read' => $readStatus, 'write' => 0, 'write_code' => null, 'message' => is_array($readError) && is_string($readError['message'] ?? null) ? $readError['message'] : null];
+            }
+
+            $write = $this->httpClient->request('POST', self::BASE_URI . 'checkout/sessions', [...$options, 'headers' => [...$options['headers'], 'Content-Type' => 'application/x-www-form-urlencoded'], 'body' => '']);
+            $error = $write->toArray(false)['error'] ?? null;
+
+            return [
+                'read' => $readStatus,
+                'write' => $write->getStatusCode(),
+                'write_code' => is_array($error) && is_string($error['code'] ?? null) ? $error['code'] : null,
+                'message' => is_array($error) && is_string($error['message'] ?? null) ? $error['message'] : null,
+            ];
+        } catch (ExceptionInterface $e) {
+            throw new RuntimeException('Stripe could not be reached: ' . $e->getMessage(), 0, $e);
+        }
     }
 
     /**
