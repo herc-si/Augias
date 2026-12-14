@@ -126,6 +126,8 @@ final readonly class FinanceTools
                     'label' => $this->translator->trans($usage->threshold->labelKey),
                     'ceiling' => (string) $usage->threshold->amount,
                     'nature' => $usage->threshold->nature?->value,
+                    // Measured on the whole turnover, not that activity's own.
+                    'whole_turnover' => $usage->threshold->wholeTurnover,
                     'prorated' => $usage->threshold->prorated,
                     'used_percent' => $usage->used,
                     'severity' => $usage->severity->value,

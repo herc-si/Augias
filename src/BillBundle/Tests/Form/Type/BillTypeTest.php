@@ -18,6 +18,8 @@ use Augias\BillBundle\Form\Type\BillType;
 use Augias\ClientBundle\Entity\Address;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
+use Augias\CoreBundle\Billing\DefaultSupplyType;
+use Augias\CoreBundle\Form\Type\SupplyTypeType;
 use Augias\CoreBundle\Repository\CategoryRepository;
 use Augias\CoreBundle\Tests\FormTestCase;
 use Augias\ElectronicInvoicingBundle\Manager\ForeignSaleBuilder;
@@ -206,7 +208,7 @@ final class BillTypeTest extends FormTestCase
      */
     protected function getTypes(): array
     {
-        return [...parent::getTypes(), new BillType(
+        return [...parent::getTypes(), new SupplyTypeType(self::getContainer()->get(DefaultSupplyType::class)), new BillType(
             self::getContainer()->get(SystemConfig::class),
             self::getContainer()->get(TranslatorInterface::class),
             self::getContainer()->get(CategoryRepository::class),

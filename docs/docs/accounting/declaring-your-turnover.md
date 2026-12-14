@@ -20,6 +20,8 @@ Trois seuils s'appliquent en micro-entreprise :
 | `Seuil de TVA` | Dépassé, il vous rend redevable de la TVA. |
 | `Seuil de TVA (majoré)` | La tolérance au-dessus du seuil. |
 
+Si vous vendez des marchandises en plus de vos prestations, les seuils des ventes de marchandises portent sur votre *chiffre d'affaires total, marchandises comprises* (par exemple 203 100 € en 2026), et ceux des prestations sur vos seules prestations (83 600 €) : les deux doivent être respectés.
+
 Un seuil marqué `proratisé` a été réduit parce que votre activité a commencé en cours d'année. Cela ne vaut que pour le plafond du régime, jamais pour les seuils de TVA.
 
 :::warning

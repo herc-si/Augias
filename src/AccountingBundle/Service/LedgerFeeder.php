@@ -326,13 +326,99 @@ final class LedgerFeeder
             $entry->setTax($split->net, $split->tax, $split->toArray());
         }
 
+        $goods = $this->splitOffGoods($entry, $invoice, $split, $profile, LedgerEntrySource::PaymentGoods);
         $entry = $this->persist($entry, $profile);
+
+        if ($goods instanceof LedgerEntry) {
+            $this->persist($goods, $profile);
+        }
 
         if ($deposit && $split instanceof LedgerTaxSplit) {
             $this->recordDeposit($invoice, $id, $split, LedgerEntrySource::DepositReceived);
         }
 
         return $entry;
+    }
+
+    /**
+     * Takes the goods sold on a document out of a revenue entry, into an
+     * entry of their own under the sale of goods.
+     *
+     * A micro-entreprise declares what it sells and what it does apart, each
+     * against its own ceiling and rate; an IT consultant may resell hardware
+     * as an accessory to their services (BOFiP BOI-BNC-DECLA-20-10 §220), and
+     * a craftsman supplies what they fit. The lines say which is which. Until
+     * 13/12/2026 the whole receipt went under the main activity.
+     *
+     * The goods' part is their share of the tax split when there is one, so
+     * each entry carries exactly the tax on what it records; otherwise their
+     * share of the document's net. A company that mainly sells goods keeps
+     * everything under that: its services are not told apart here.
+     *
+     * $entry keeps the rest. When everything on it was goods, it simply goes
+     * under the sale of goods, and there is no second entry.
+     *
+     * @throws MathException
+     */
+    private function splitOffGoods(LedgerEntry $entry, BaseInvoice $document, ?LedgerTaxSplit $split, AccountingProfile $profile, LedgerEntrySource $source): ?LedgerEntry
+    {
+        if ($profile->primaryActivity->isSaleOfGoods()) {
+            return null;
+        }
+
+        $amount = BigDecimal::of($entry->getAmount())->toScale(0, RoundingMode::HalfEven)->toBigInteger();
+        [$goodsSplit, $restSplit] = $split instanceof LedgerTaxSplit ? $split->partitionedByGoods() : [null, null];
+
+        if ($split instanceof LedgerTaxSplit) {
+            if (! $goodsSplit instanceof LedgerTaxSplit) {
+                return null;
+            }
+
+            $goods = $goodsSplit->net->plus($goodsSplit->tax);
+        } else {
+            $goods = BigDecimal::of($amount)
+                ->multipliedBy($this->taxSplitter->goodsShare($document))
+                ->toScale(0, RoundingMode::HalfEven)
+                ->toBigInteger();
+        }
+
+        if ($goods->isZero()) {
+            return null;
+        }
+
+        if ($goods->isEqualTo($amount) || ($split instanceof LedgerTaxSplit && ! $restSplit instanceof LedgerTaxSplit)) {
+            $entry->setActivityNature(ActivityNature::SaleOfGoods);
+
+            return null;
+        }
+
+        $entry->setAmount($amount->minus($goods));
+
+        if ($restSplit instanceof LedgerTaxSplit) {
+            $entry->setTax($restSplit->net, $restSplit->tax, $restSplit->toArray());
+        }
+
+        $goodsEntry = new LedgerEntry()
+            ->setBook($entry->getBook())
+            ->setSource($source)
+            ->setSourceId($entry->getSourceId())
+            ->setEntryDate($entry->getEntryDate())
+            ->setLabel($this->label(LedgerEntrySource::RefundGoods === $source ? 'accounting.entry.label.invoice_refund_goods' : 'accounting.entry.label.invoice_payment_goods', $entry->getCompany()))
+            ->setDocumentReference($entry->getDocumentReference())
+            ->setAmount($goods)
+            ->setCurrencyCode($entry->getCurrencyCode())
+            ->setActivityNature(ActivityNature::SaleOfGoods)
+            ->setSettlementMethod($entry->getSettlementMethod())
+            ->setCounterparty($entry->getCounterparty())
+            ->setCounterpartyName($entry->getCounterpartyName());
+
+        $goodsEntry->setCompany($entry->getCompany());
+
+        if ($goodsSplit instanceof LedgerTaxSplit) {
+            $goodsEntry->setTax($goodsSplit->net, $goodsSplit->tax, $goodsSplit->toArray());
+        }
+
+        return $goodsEntry;
     }
 
     /**
@@ -507,7 +593,16 @@ final class LedgerFeeder
             $entry->setTax($split->net, $split->tax, $split->toArray());
         }
 
-        return $this->persist($entry, $profile);
+        // The goods given back come off the sale of goods, read off the
+        // credit note's own lines, the way the payment's were.
+        $goods = $this->splitOffGoods($entry, $creditNote, $split, $profile, LedgerEntrySource::RefundGoods);
+        $entry = $this->persist($entry, $profile);
+
+        if ($goods instanceof LedgerEntry) {
+            $this->persist($goods, $profile);
+        }
+
+        return $entry;
     }
 
     /**
@@ -644,7 +739,62 @@ final class LedgerFeeder
             );
         }
 
-        return $this->persist($entry, $profile);
+        $entry = $this->persist($entry, $profile);
+        $this->reverseGoods($company, $id, $profile);
+
+        return $entry;
+    }
+
+    /**
+     * The goods' entry of a payment the gateway reversed, taken back the same
+     * way as the payment's own: exactly what was booked, on today's date.
+     */
+    private function reverseGoods(Company $company, Ulid $paymentId, AccountingProfile $profile): void
+    {
+        $original = $this->entryRepository->findBySource($company, LedgerBook::Revenue, LedgerEntrySource::PaymentGoods, $paymentId);
+
+        if (! $original instanceof LedgerEntry
+            || $this->entryRepository->findBySource($company, LedgerBook::Revenue, LedgerEntrySource::RefundGoods, $paymentId) instanceof LedgerEntry) {
+            return;
+        }
+
+        $entry = new LedgerEntry()
+            ->setBook(LedgerBook::Revenue)
+            ->setSource(LedgerEntrySource::RefundGoods)
+            ->setSourceId($paymentId)
+            ->setEntryDate(new DateTimeImmutable('today'))
+            ->setLabel($this->label('accounting.entry.label.invoice_refund_goods', $company))
+            ->setDocumentReference($original->getDocumentReference())
+            ->setAmount(BigDecimal::of($original->getAmount())->negated())
+            ->setCurrencyCode($original->getCurrencyCode())
+            ->setActivityNature($original->getActivityNature() ?? ActivityNature::SaleOfGoods)
+            ->setSettlementMethod($original->getSettlementMethod())
+            ->setCounterparty($original->getCounterparty())
+            ->setCounterpartyName($original->getCounterpartyName())
+            ->setReverses($original);
+
+        $entry->setCompany($company);
+
+        $net = $original->getNetAmount();
+        $tax = $original->getTaxAmount();
+
+        if (null !== $net && null !== $tax) {
+            $entry->setTax(
+                BigInteger::of((string) $net)->negated(),
+                BigInteger::of((string) $tax)->negated(),
+                array_map(
+                    static function (array $share): array {
+                        $share['base'] = (string) BigInteger::of($share['base'])->negated();
+                        $share['tax'] = (string) BigInteger::of($share['tax'])->negated();
+
+                        return $share;
+                    },
+                    $original->getTaxBreakdown() ?? [],
+                ),
+            );
+        }
+
+        $this->persist($entry, $profile);
     }
 
     /**

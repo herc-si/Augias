@@ -51,6 +51,9 @@ final class ThresholdMonitorTest extends KernelTestCase
     /** The BNC and BIC services ceiling for 2026-2028, in cents. */
     private const int SERVICES_CEILING = 8_360_000;
 
+    /** The sale of goods ceiling for 2026-2028, in cents. */
+    private const int GOODS_CEILING = 20_310_000;
+
     private EntityManagerInterface $entityManager;
 
     protected function setUp(): void
@@ -141,6 +144,21 @@ final class ThresholdMonitorTest extends KernelTestCase
 
         self::assertNotContains('micro_ceiling.sale_of_goods:100', $keys);
         self::assertNotContains('micro_ceiling.sale_of_goods:80', $keys);
+    }
+
+    /**
+     * A consultant who also resells hardware: the goods ceiling bounds the
+     * whole turnover (CGI art. 50-0), so a little of goods beside services
+     * near the goods ceiling is near it too (14/12/2026).
+     */
+    public function testTheGoodsCeilingOfAMixedBusinessCountsItsServices(): void
+    {
+        // 82 600 € of services, under their own ceiling, and 90 035 € of goods:
+        // 85 % of 203 100 € in all, though the goods alone are 44 %.
+        $this->revenue(self::SERVICES_CEILING - 100_000, new DateTimeImmutable('2026-02-10'));
+        $this->revenue((int) (self::GOODS_CEILING * 0.85) - self::SERVICES_CEILING + 100_000, new DateTimeImmutable('2026-02-11'), nature: ActivityNature::SaleOfGoods);
+
+        self::assertContains('micro_ceiling.sale_of_goods:80', $this->keysAndSteps($this->check()));
     }
 
     public function testACompanyThatKeepsNoBooksIsNeverAlerted(): void
@@ -242,7 +260,7 @@ final class ThresholdMonitorTest extends KernelTestCase
         return new TurnoverCalculator(self::getContainer()->get(LedgerEntryRepository::class));
     }
 
-    private function revenue(int $amount, DateTimeImmutable $on, string $currencyCode = 'EUR'): void
+    private function revenue(int $amount, DateTimeImmutable $on, string $currencyCode = 'EUR', ActivityNature $nature = ActivityNature::ServicesBnc): void
     {
         $entry = new LedgerEntry()
             ->setBook(LedgerBook::Revenue)
@@ -251,7 +269,7 @@ final class ThresholdMonitorTest extends KernelTestCase
             ->setCounterpartyName('Johnston PLC')
             ->setAmount(BigInteger::of($amount))
             ->setCurrencyCode($currencyCode)
-            ->setActivityNature(ActivityNature::ServicesBnc);
+            ->setActivityNature($nature);
 
         $entry->setCompany($this->companyReference());
 

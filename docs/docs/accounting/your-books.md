@@ -42,6 +42,16 @@ Une telle écriture le dit quand on l'ouvre : *Cette écriture reflète un paiem
 
 Le champ à vérifier est l'`Activité`. Les écritures automatiques sont rangées sous votre `Activité principale` ; si une recette relève d'une autre activité, changez-la ici : c'est ce qui décide du plafond et du taux de cotisation auxquels elle compte.
 
+### Ventes et prestations sur une même facture
+
+Les lignes marquées `Bien` sont comptées en `Vente de marchandises`, même si votre activité principale est une prestation de services : un informaticien qui revend du matériel, un artisan qui fournit ce qu'il pose. Un paiement s'écrit alors en deux écritures, l'une sous votre activité principale, l'autre sous `Vente de marchandises` (*Encaissement de facture : marchandises*), au prorata des lignes. Un paiement partiel est partagé dans la même proportion. Un remboursement reprend les deux parts.
+
+Si votre activité principale est la vente de marchandises, tout l'encaissement y reste : les prestations ne sont pas séparées.
+
+:::info
+Les paiements enregistrés avant cette séparation restent sous votre activité principale. Pour en corriger un, changez son `Activité` tant que sa période n'est pas scellée.
+:::
+
 Un remboursement s'écrit aussi seul : un paiement remboursé, ou le remboursement d'un [avoir](../invoices/credit-notes.md), produit une écriture négative datée du jour du remboursement. La recette d'origine reste dans le livre, et son annulation à côté.
 
 :::warning

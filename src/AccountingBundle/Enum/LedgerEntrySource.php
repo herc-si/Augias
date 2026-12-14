@@ -33,6 +33,19 @@ enum LedgerEntrySource: string
      */
     case InvoiceRefund = 'invoice_refund';
 
+    /**
+     * The goods sold on an invoice, out of a payment: a second revenue entry
+     * beside {@see self::InvoicePayment}, under the sale of goods, for a
+     * company whose main activity is services. An IT consultant who resells
+     * hardware declares those sales apart (13/12/2026). Same source id as
+     * the payment's own entry, which the unique key allows under another
+     * source.
+     */
+    case PaymentGoods = 'payment_goods';
+
+    /** That part given back: the goods' share of a refund. */
+    case RefundGoods = 'refund_goods';
+
     case BillPayment = 'bill_payment';
 
     /** An invoice issued with goods on it, in the sales journal. */
@@ -69,6 +82,8 @@ enum LedgerEntrySource: string
         return match ($this) {
             self::InvoicePayment => 'Invoice payment',
             self::InvoiceRefund => 'Refund to client',
+            self::PaymentGoods => 'Invoice payment, goods',
+            self::RefundGoods => 'Refund to client, goods',
             self::BillPayment => 'Supplier payment',
             self::InvoiceIssued => 'Invoice issued',
             self::CreditNoteIssued => 'Credit note issued',
@@ -86,6 +101,8 @@ enum LedgerEntrySource: string
         return match ($this) {
             self::InvoicePayment => 'accounting.entry.source.invoice_payment',
             self::InvoiceRefund => 'accounting.entry.source.invoice_refund',
+            self::PaymentGoods => 'accounting.entry.source.payment_goods',
+            self::RefundGoods => 'accounting.entry.source.refund_goods',
             self::BillPayment => 'accounting.entry.source.bill_payment',
             self::InvoiceIssued => 'accounting.entry.source.invoice_issued',
             self::CreditNoteIssued => 'accounting.entry.source.credit_note_issued',

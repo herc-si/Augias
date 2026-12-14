@@ -63,7 +63,7 @@ final readonly class LimitUsage
      */
     public static function measurable(Threshold $threshold, TurnoverSummary $turnover): bool
     {
-        return ! self::amountFor($threshold, $turnover)->isZero();
+        return $threshold->appliesTo($turnover);
     }
 
     private static function percentage(Threshold $threshold, TurnoverSummary $turnover): int
@@ -73,14 +73,8 @@ final readonly class LimitUsage
             ->toInt();
     }
 
-    /**
-     * A limit tied to an activity is measured against that activity's own
-     * turnover; one that spans every activity against the lot.
-     */
     private static function amountFor(Threshold $threshold, TurnoverSummary $turnover): BigInteger
     {
-        return null === $threshold->nature
-            ? $turnover->total()
-            : $turnover->forNature($threshold->nature);
+        return $threshold->measuredTurnover($turnover);
     }
 }

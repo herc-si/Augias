@@ -76,7 +76,34 @@ final class LimitUsageTest extends TestCase
         self::assertFalse(LimitUsage::measurable(self::threshold(ActivityNature::SaleOfGoods), $turnover));
     }
 
-    private static function threshold(?ActivityNature $nature): Threshold
+    /**
+     * A BNC consultant who resells hardware: the goods ceiling bounds the
+     * whole turnover, the goods alone would leave it nearly empty
+     * (14/12/2026, 500 € of goods and 1 000 € of services shown as 0%).
+     */
+    public function testTheGoodsLimitOfAMixedBusinessCountsTheWholeTurnover(): void
+    {
+        $turnover = self::turnover([
+            ActivityNature::ServicesBnc->value => BigInteger::of(3_885_000),
+            ActivityNature::SaleOfGoods->value => BigInteger::of(1_942_500),
+        ]);
+
+        self::assertSame(75, LimitUsage::for(self::threshold(ActivityNature::SaleOfGoods, wholeTurnover: true), $turnover)->used);
+        self::assertSame(50, LimitUsage::for(self::threshold(ActivityNature::ServicesBnc), $turnover)->used);
+    }
+
+    /**
+     * A services business without goods still has no goods row, though the
+     * goods limit would count its turnover once it sold some.
+     */
+    public function testTheGoodsLimitIsLeftOutWithoutGoods(): void
+    {
+        $turnover = self::turnover([ActivityNature::ServicesBnc->value => BigInteger::of(1_000_000)]);
+
+        self::assertFalse(LimitUsage::measurable(self::threshold(ActivityNature::SaleOfGoods, wholeTurnover: true), $turnover));
+    }
+
+    private static function threshold(?ActivityNature $nature, bool $wholeTurnover = false): Threshold
     {
         return new Threshold(
             'micro_ceiling.test',
@@ -84,6 +111,7 @@ final class LimitUsageTest extends TestCase
             BigInteger::of(7_770_000),
             'EUR',
             $nature,
+            wholeTurnover: $wholeTurnover,
         );
     }
 
