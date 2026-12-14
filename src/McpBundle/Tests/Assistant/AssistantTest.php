@@ -609,7 +609,7 @@ final class AssistantTest extends KernelTestCase
         $answer = $assistant->ask('Combien de rouleaux pour une piscine de 8 sur 4, 1,50 m de profondeur, rouleaux de 1,65 × 25 m ?', 'Augias');
 
         // The steps are shown under the answer, whatever the model wrote (14/12/2026).
-        self::assertSame("Il faut 2 rouleaux.\n\nDétail du calcul :\n- surface : 8 × 4 + 2 × (8 + 4) × 1,5 = 68\n- rouleaux : ceil(surface ÷ (1,65 × 25)) = 2", $answer->text);
+        self::assertSame("Il faut 2 rouleaux.\n\nDétail du calcul :\n- surface : 8 × 4 + 2 × (8 + 4) × 1,5 = 68\n- rouleaux : arrondi au-dessus(surface ÷ (1,65 × 25)) = 2", $answer->text);
         self::assertSame(['calculate'], $answer->toolsUsed);
 
         $names = array_column(array_column($this->sent[0]['tools'], 'function'), 'name');
@@ -623,6 +623,9 @@ final class AssistantTest extends KernelTestCase
         self::assertStringContainsString('demande-les toutes en une seule question', $prompt);
         self::assertStringContainsString('Augias affiche ces étapes sous ta réponse', $prompt);
         self::assertStringContainsString('Si elle ne répond qu\'à une partie de tes questions, redemande le reste', $prompt);
+        self::assertStringContainsString('ne suppose jamais une dimension qu\'elle n\'a pas donnée', $prompt);
+        self::assertStringContainsString('même une correction', $prompt);
+        self::assertStringContainsString('« sans chute ni recouvrement »', $prompt);
     }
 
     public function testAFailedSumAddsNoWorking(): void

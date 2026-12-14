@@ -60,9 +60,32 @@ final class AssistantCalculatorTest extends TestCase
         self::assertSame([
             'largeur : 1,25',
             'parois longues : 2 × 8 × 1,5 = 24',
-            'rouleaux : ceil(parois longues ÷ (largeur × 60)) = 1',
+            'rouleaux : arrondi au-dessus(parois longues ÷ (largeur × 60)) = 1',
         ], AssistantCalculator::shown($result));
         self::assertSame([], AssistantCalculator::shown(AssistantCalculator::run(['steps' => [['name' => 'a', 'expression' => '1 +']]])));
+    }
+
+    /**
+     * Told to name its steps in French, the model still wrote « rise »,
+     * « escalier_tread », « area_rouleau » (14/12/2026).
+     */
+    public function testEnglishStepNamesAreShownInFrench(): void
+    {
+        $result = AssistantCalculator::run(['steps' => [
+            ['name' => 'rise', 'expression' => '1.5 / 4'],
+            ['name' => 'escalier_tread', 'expression' => '4 * rise * 1'],
+            ['name' => 'area_rouleau', 'expression' => '1.65 * 25'],
+            ['name' => 'floor', 'expression' => '8 * 4'],
+            ['name' => 'rolls', 'expression' => 'ceil(floor / area_rouleau) + floor(0.5) + round(0.25, 1)'],
+        ]]);
+
+        self::assertSame([
+            'hauteur de marche : 1,5 ÷ 4 = 0,375',
+            'escalier girons : 4 × hauteur de marche × 1 = 1,5',
+            'surface rouleau : 1,65 × 25 = 41,25',
+            'fond : 8 × 4 = 32',
+            'rouleaux : arrondi au-dessus(fond ÷ surface rouleau) + arrondi au-dessous(0,5) + arrondi(0,25, 1) = 1,3',
+        ], AssistantCalculator::shown($result));
     }
 
     /**

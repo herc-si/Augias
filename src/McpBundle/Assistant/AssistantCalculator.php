@@ -19,6 +19,7 @@ use Brick\Math\Exception\MathException;
 use Brick\Math\RoundingMode;
 use InvalidArgumentException;
 use function array_key_exists;
+use function array_map;
 use function array_pop;
 use function array_shift;
 use function count;
@@ -32,6 +33,7 @@ use function mb_strtolower;
 use function mb_substr;
 use function preg_match;
 use function preg_replace;
+use function preg_replace_callback;
 use function sprintf;
 use function str_contains;
 use function str_replace;
@@ -63,6 +65,21 @@ final class AssistantCalculator
     private const string PI = '3.14159265358979323846';
 
     private const array FUNCTIONS = ['ceil', 'floor', 'round', 'sqrt', 'min', 'max', 'abs'];
+
+    /** The words of a step's name or a function shown in French. */
+    private const array FRENCH = [
+        'area' => 'surface', 'surface' => 'surface', 'width' => 'largeur', 'length' => 'longueur', 'height' => 'hauteur', 'depth' => 'profondeur',
+        'roll' => 'rouleau', 'rolls' => 'rouleaux', 'per' => 'par', 'number' => 'nombre', 'count' => 'nombre',
+        'pool' => 'piscine', 'floor' => 'fond', 'bottom' => 'fond', 'wall' => 'paroi', 'walls' => 'parois', 'long' => 'longues', 'short' => 'courtes', 'side' => 'côté', 'sides' => 'côtés',
+        'stair' => 'escalier', 'stairs' => 'escalier', 'staircase' => 'escalier', 'step' => 'marche', 'steps' => 'marches',
+        'rise' => 'hauteur de marche', 'run' => 'giron', 'tread' => 'girons', 'treads' => 'girons', 'riser' => 'contremarches', 'risers' => 'contremarches',
+        'perimeter' => 'périmètre', 'water' => 'eau', 'waste' => 'chutes', 'overlap' => 'recouvrement', 'margin' => 'marge', 'markup' => 'coefficient',
+        'price' => 'prix', 'cost' => 'coût', 'purchase' => 'achat', 'sale' => 'vente', 'selling' => 'vente', 'unit' => 'unitaire', 'quantity' => 'quantité',
+        'needed' => 'nécessaire', 'required' => 'nécessaire', 'with' => 'avec', 'without' => 'sans', 'and' => 'et', 'of' => 'de',
+    ];
+
+    /** The functions, as the person reads them. */
+    private const array FRENCH_FUNCTIONS = ['ceil' => 'arrondi au-dessus', 'floor' => 'arrondi au-dessous', 'round' => 'arrondi', 'sqrt' => 'racine'];
 
     /** @var list<array{0: string, 1: string}> */
     private array $tokens = [];
@@ -179,7 +196,7 @@ final class AssistantCalculator
                 continue;
             }
 
-            $label = str_replace('_', ' ', array_shift($parts));
+            $label = self::readable((string) array_shift($parts));
             $value = self::readable((string) array_pop($parts));
             $expression = self::readable(implode(' = ', $parts));
 
@@ -189,12 +206,27 @@ final class AssistantCalculator
         return $lines;
     }
 
-    /** « surface_parois * 1.5 » written « surface parois × 1,5 ». */
+    /**
+     * « surface_parois * 1.5 » written « surface parois × 1,5 », and the
+     * English the model names its steps in although told to use French
+     * (« rise », « tread », « area_rouleau », 14/12/2026) said in French.
+     */
     private static function readable(string $text): string
     {
         $text = (string) preg_replace('/(\d)\.(\d)/', '$1,$2', $text);
+        $text = (string) preg_replace_callback('/(\p{L}[\p{L}\d_]*)(\s*\()?/u', static function (array $match): string {
+            $called = isset($match[2]);
 
-        return str_replace(['_', '*', '/'], [' ', '×', '÷'], $text);
+            if ($called && isset(self::FRENCH_FUNCTIONS[$match[1]])) {
+                return self::FRENCH_FUNCTIONS[$match[1]] . '(';
+            }
+
+            $words = explode('_', $match[1]);
+
+            return implode(' ', array_map(static fn (string $word): string => self::FRENCH[mb_strtolower($word)] ?? $word, $words)) . ($called ? $match[2] : '');
+        }, $text);
+
+        return str_replace(['*', '/'], ['×', '÷'], $text);
     }
 
     private function evaluate(string $expression): BigDecimal
