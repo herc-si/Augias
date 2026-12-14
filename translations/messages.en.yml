@@ -817,13 +817,13 @@ catalog:
         section:
             identity: "Identification"
             pricing: "Pricing"
-        subtitle: "Save a product or service once and reuse it in one click on quotes and invoices."
+        subtitle: "Save goods or a service once and reuse them in one click on quotes and invoices."
         tax:
             help: "Applied to the line automatically, still editable case by case."
             label: "Default tax"
             placeholder: "No tax"
         type:
-            label: "Type"
+            label: "Supply"
         unit:
             label: "Sold by"
     grid:
@@ -835,18 +835,18 @@ catalog:
         sale_price: "Sale price"
         tax: "Tax"
         title: "Catalogue"
-        type: "Type"
+        type: "Supply"
         unit: "Unit"
     list:
         title: "Catalogue"
     menu:
-        list: "Services and products"
+        list: "Goods and services"
         main: "Catalogue"
     picker:
         label: "Add from the catalogue"
         placeholder: "From the catalogue…"
     type:
-        product: "Product"
+        product: "Goods"
         service: "Service"
     unit:
         day: "Day"
@@ -3212,7 +3212,7 @@ mcp:
 menu:
     button:
         create: Create
-    prestation: Services
+    prestation: Billing
     top:
         access_log: 'Access log'
         api: 'API Tokens'

@@ -444,21 +444,27 @@
         }
     }
 
-    .item-supply-type {
-        // Goods or a service: a small select under the description, for the
-        // same reason as the disbursement switch below.
+    .item-line-options {
+        // Goods or a service, and the disbursement switch, on one row under
+        // the description (Billing/_line_options): a select and a framed
+        // switch with its help used to stack up under every line.
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
         margin-top: 0.5rem;
-        max-width: 10rem;
+    }
+
+    .item-supply-type .btn {
+        padding: 0.125rem 0.625rem;
+        font-size: var(--swp-text-xs);
     }
 
     .item-disbursement-check {
-        // Under the description rather than in a column of its own: a rare
-        // qualifier on a line, and a whole column for it would widen the grid
-        // on every invoice that never uses one.
-        margin-top: 0.5rem;
+        font-size: var(--swp-text-xs);
 
-        .form-text {
-            font-size: 0.75rem;
+        .form-check {
+            margin-bottom: 0;
         }
     }
 

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -19,8 +20,10 @@ use Knp\Menu\ItemInterface;
 use SolidWorx\Platform\PlatformBundle\Attributes\Menu\MenuBuilder;
 
 /**
- * The "Prestation" section: the three documents that follow a piece of work
- * from estimate to money owed — quote, sales invoice, purchase invoice.
+ * The "Facturation" section: the documents that follow a piece of work from
+ * estimate to money owed — quote, sales invoice, purchase invoice, credit
+ * note. Called "Prestation" until 14/12/2026, when the catalogue took the
+ * words goods and services; the key menu.prestation stayed.
  *
  * The section is created here, in CoreBundle, but its children are added by the
  * bundles that own them ({@see \Augias\QuoteBundle\Menu\QuoteMenu} and friends),

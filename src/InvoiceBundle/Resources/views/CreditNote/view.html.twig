@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -12,6 +13,8 @@
 {% block page_title %}{{ (creditNote.numbered ? 'credit_note.title'|trans({'%id%': creditNote.creditNoteId}) : 'credit_note.title_draft'|trans) }}{% endblock %}
 
 {% block content %}
+    {# Goods or a service beside each line, on this page only (Billing/_line_nature). #}
+    {% set show_line_nature = true %}
     {% set currency = creditNote.client.currency %}
 
     <div class="doc-view-header">
@@ -125,7 +128,7 @@
                                 </tr>
                             {% else %}
                                 <tr>
-                                    <td>{{ line.description|nl2br }}</td>
+                                    <td>{{ line.description|nl2br }}{{ include('@AugiasCore/Billing/_line_nature.html.twig', {line: line}) }}</td>
                                     <td class="text-end">{{ line.price|formatCurrency(currency) }}</td>
                                     <td class="text-end">{{ line|line_quantity }}</td>
                                     <td class="text-end">{{ line.total|formatCurrency(currency) }}</td>

@@ -1,22 +1,22 @@
 ---
 title: Votre catalogue
-description: Enregistrer vos prestations et produits, puis les ajouter en un clic à vos devis et factures.
+description: Enregistrer vos biens et services, puis les ajouter en un clic à vos devis et factures.
 sidebar_position: 1
 ---
 
 # Votre catalogue
 
-Enregistrez une fois les prestations et produits que vous vendez souvent : ils s'ajoutent ensuite en un clic aux lignes de vos devis et factures, avec leur prix, leur unité et leur taxe.
+Enregistrez une fois les biens et services que vous vendez souvent : ils s'ajoutent ensuite en un clic aux lignes de vos devis et factures, avec leur prix, leur unité et leur taxe.
 
 ## Ajouter une fiche
 
-Ouvrez `Catalogue` → `Prestations et produits`, puis cliquez sur `Ajouter une prestation`.
+Ouvrez `Catalogue` → `Biens et services`, puis cliquez sur `Ajouter un bien ou un service`.
 
 ### Identification
 
 - `Désignation` : le nom, repris en tête de la ligne.
 - `Référence interne` : facultative, mais unique si vous la renseignez.
-- `Type` : `Prestation` ou `Produit`. Il donne la nature de la ligne (service ou bien), qui compte pour la TVA et la facturation électronique.
+- `Nature` : `Bien` ou `Service`. C'est la nature reprise sur la ligne du devis ou de la facture : elle compte pour la TVA, la facturation électronique et, en micro-entreprise, pour séparer les ventes de marchandises au livre des recettes.
 - `Catégorie` : pour ranger le catalogue. Le bouton `+` à côté du champ en crée une sans quitter la fiche.
 - `Description` : reprise sous la désignation, sur la ligne du document, où elle reste modifiable.
 

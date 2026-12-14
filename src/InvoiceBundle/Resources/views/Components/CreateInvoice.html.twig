@@ -210,14 +210,8 @@
                                             {{ form_widget(item.description, {attr: {placeholder: 'invoice.item.description.placeholder'|trans, rows: 2}}) }}
                                             {{ form_errors(item.description) }}
                                             {{ form_widget(item.note) }}{{ form_widget(item.position) }}
-                                            {%- if item.supplyType is defined %}
-                                                {# Goods or a service: when the VAT on the line falls due. Under the
-                                                 # description, like the disbursement switch, rather than in a column
-                                                 # of its own that most invoices would carry for nothing. #}
-                                                <div class="item-supply-type">{{ form_widget(item.supplyType, {attr: {'aria-label': 'form.field.supply_type'|trans}}) }}</div>
-                                            {%- endif %}
+                                            {{ include('@AugiasCore/Billing/_line_options.html.twig', {item: item}) }}
                                             {%- if item.disbursement is defined %}
-                                                <div class="item-disbursement-check">{{ form_row(item.disbursement) }}</div>
                                                 {# The violation is raised against `taxes`, and the tax column
                                                  # stops rendering that field the moment the box is ticked — so
                                                  # the message is shown here, next to what caused it. #}

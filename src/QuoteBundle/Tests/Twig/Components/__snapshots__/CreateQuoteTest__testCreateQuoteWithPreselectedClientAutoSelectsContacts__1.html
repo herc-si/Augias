@@ -166,8 +166,12 @@
                                             <span class="mobile-label">Description</span>
                                             <textarea id="quote_lines_0_description" name="quote[lines][0][description]" class="input-medium quote-item-name form-control" placeholder="Describe the service or product..." rows="2"></textarea>
                                             
-                                            <input type="hidden" id="quote_lines_0_note" name="quote[lines][0][note]" value="0"><input type="hidden" id="quote_lines_0_position" name="quote[lines][0][position]" value="0">                                                                                                <div class="item-supply-type"><select id="quote_lines_0_supplyType" name="quote[lines][0][supplyType]" class="form-select-sm form-select" aria-label="Supply"><option value="goods">Goods</option>
-<option value="services" selected>Service</option></select></div>                                        </div>
+                                            <input type="hidden" id="quote_lines_0_note" name="quote[lines][0][note]" value="0"><input type="hidden" id="quote_lines_0_position" name="quote[lines][0][position]" value="0">
+                                            
+    <div class="item-line-options">            <div class="btn-group btn-group-sm item-supply-type" role="radiogroup" aria-label="Supply">                    <input type="radio" class="btn-check" id="quote_lines_0_supplyType_0" name="quote[lines][0][supplyType]" value="goods" autocomplete="off">
+                    <label class="btn btn-outline-primary" for="quote_lines_0_supplyType_0">Goods</label>                    <input type="radio" class="btn-check" id="quote_lines_0_supplyType_1" name="quote[lines][0][supplyType]" value="services" autocomplete="off" checked>
+                    <label class="btn btn-outline-primary" for="quote_lines_0_supplyType_1">Service</label>            </div>    </div>
+                                        </div>
                                         <div class="column-price">
                                             <span class="mobile-label">Price</span>
                                             <div class="input-group flex-nowrap">
