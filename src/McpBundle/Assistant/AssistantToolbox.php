@@ -24,6 +24,7 @@ use Augias\McpBundle\Mcp\Tool\ResourceWriteTools;
 use Augias\McpBundle\Security\McpOAuthAuthenticator;
 use Augias\McpBundle\Security\McpScope;
 use Augias\QuoteBundle\Mcp\QuoteWriteTools;
+use Augias\SettingsBundle\Mcp\CompanySetupTools;
 use Doctrine\ORM\EntityManagerInterface;
 use JsonException;
 use Mcp\Capability\Registry;
@@ -89,14 +90,18 @@ final class AssistantToolbox
         'create_resource', 'update_resource', 'add_contact', 'add_client_address', 'update_client_address', 'add_client_tax_identifier',
         'send_quote', 'send_invoice', 'send_invoice_reminder', 'record_payment',
         'create_bill', 'apply_bill_transition', 'record_bill_payment',
+        // Contact details, address, bank details, currency, default terms
+        // and markup (14/12/2026: « tu as corrigé la devise ? »).
+        'update_company_settings',
     ];
 
     /**
      * The writes that go out of Augias or into the books — an e-mail to a
      * client, a payment recorded, a purchase confirmed — and are confirmed each on their own, even within a request
-     * the person has already confirmed.
+     * the person has already confirmed. The company's settings too: an IBAN
+     * printed on every invoice is not changed on the way to something else.
      */
-    public const array CONFIRMED_EACH = ['send_quote', 'send_invoice', 'send_invoice_reminder', 'record_payment', 'apply_bill_transition', 'record_bill_payment'];
+    public const array CONFIRMED_EACH = ['send_quote', 'send_invoice', 'send_invoice_reminder', 'record_payment', 'apply_bill_transition', 'record_bill_payment', 'update_company_settings'];
 
     /** The quote transitions offered here. */
     private const array QUOTE_TRANSITIONS = ['cancel', 'reopen'];
@@ -141,6 +146,7 @@ final class AssistantToolbox
         private readonly QuoteWriteTools $quotes,
         private readonly InvoiceWriteTools $invoices,
         private readonly PurchaseTools $purchases,
+        private readonly CompanySetupTools $settings,
         private readonly EntityManagerInterface $entityManager,
     ) {
         $this->handler = new ReferenceHandler($tools);
@@ -168,6 +174,8 @@ final class AssistantToolbox
         'clients' => ['search_company_register', 'create_resource', 'update_resource', 'add_contact', 'add_client_address', 'update_client_address', 'add_client_tax_identifier', 'list_client_tax_identifiers', 'get_client_summary', 'get_client_statement'],
         'catalogue' => ['search_products', 'create_product', 'update_product', 'create_category', 'update_category', 'list_categories', 'list_tax_rates'],
         'finance' => ['get_sales_and_purchases'],
+        // « Vérifie que ma société est bien paramétrée » (14/12/2026).
+        'settings' => ['check_company_setup', 'update_company_settings'],
     ];
 
     /** The words that bring a family, lower-cased, matched within the words of the request. */
@@ -177,6 +185,7 @@ final class AssistantToolbox
         'purchases' => ['achat', 'achet', 'fournisseur', 'reçu', 'dépense', 'supplier', 'purchase', 'expense'],
         'clients' => ['client', 'contact', 'adresse', 'siret', 'siren', 'e-mail', 'email', 'customer', 'address', 'annuaire', 'registre', 'sirene', 'register', 'entreprise', 'société', 'societe', 'commune', 'mairie', 'association'],
         'catalogue' => ['produit', 'catalogue', 'article', 'prestation', 'tarif', 'catégorie', 'product', 'catalog', 'category'],
+        'settings' => ['paramètr', 'paramétr', 'paramet', 'réglage', 'reglage', 'configur', 'setting', 'setup', 'iban', 'bic', 'rib', 'logo', 'numérot', 'numerot', 'devise', 'currency', 'coordonnées', 'mention', 'conditions', 'ma société', 'mon entreprise', 'ma boîte', 'siret', 'siren', 'prêt à factur', 'pret a factur', 'facturation électronique', 'e-facture', 'plateforme'],
         'finance' => ['chiffre', 'compta', 'tva', 'déclar', 'urssaf', 'banque', 'bancaire', 'trésorerie', 'revenu', 'livre', 'journal', 'reporting', 'turnover', 'revenue', 'bank', 'vat', 'accounting', 'ledger', 'financ', 'bilan', 'cotis', 'argent', 'reste', 'gagn', 'bénéf', 'benef', 'marge', 'impôt', 'impot', 'charges', 'résultat', 'resultat', 'rentab', 'profit', 'earn', 'contribution', 'cash'],
     ];
 
@@ -276,7 +285,7 @@ final class AssistantToolbox
                 'type' => 'function',
                 'function' => [
                     'name' => self::MORE_TOOLS,
-                    'description' => 'Adds the tools of other families for this request: quotes, invoices (and payments, reminders), purchases (supplier invoices, received ones, their payments), clients (and contacts, addresses, the French companies register; new_client only creates one), catalogue (products, categories), finance (turnover, books, VAT, bank).',
+                    'description' => 'Adds the tools of other families for this request: quotes, invoices (and payments, reminders), purchases (supplier invoices, received ones, their payments), clients (and contacts, addresses, the French companies register; new_client only creates one), catalogue (products, categories), finance (turnover, books, VAT, bank), settings (check how the company is set up, change its contact and bank details, currency, default terms).',
                     'parameters' => [
                         'type' => 'object',
                         'properties' => ['families' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => $missing]]],
@@ -473,6 +482,10 @@ final class AssistantToolbox
 
         if ($name === 'record_bill_payment' && is_scalar($arguments['amount'] ?? null)) {
             return $this->purchases->paymentProblem((string) ($arguments['bill_id'] ?? ''), (string) $arguments['amount']);
+        }
+
+        if ($name === 'update_company_settings') {
+            return $this->settings->updateProblem($arguments);
         }
 
         if ($name === 'create_quote' || $name === 'create_invoice') {

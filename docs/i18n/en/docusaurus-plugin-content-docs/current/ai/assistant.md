@@ -50,6 +50,12 @@ For a selling price, it takes the product's own from the catalogue. For an item 
 The assistant is an AI model: it can be wrong. Check an important figure on the matching screen before relying on it.
 :::
 
+## Checking the setup
+
+Ask "Is my company set up properly?" or "Am I ready to invoice?". The assistant goes through your settings one by one: name, address, SIREN, SIRET, VAT number, contact details, logo, currency, IBAN, regime and VAT, numbering, default terms, payment methods and electronic invoicing. It says first what is missing, then what is advised, each with a link to the screen where it is set.
+
+When your SIREN or SIRET is set, it also compares your settings with the French [companies register](https://annuaire-entreprises.data.gouv.fr/): the establishment exists and is trading, the SIRET belongs to the SIREN, the name, postcode and town match, the VAT number is the one the SIREN gives, the activity start date is the same. For a sole trader in partial diffusion, the name and street are not public: the assistant says so rather than calling them wrong. It does not correct your identity itself: the **Electronic invoicing** screen takes it from the register.
+
 ## Making a change
 
 Ask for what you want done, for example "Add Consulting to the catalogue at €80 an hour" or "Create a quote for Dupont, 3 hours of consulting". Before creating anything, the assistant shows a card detailing what will be done: the client's name, every line, the amounts, the unit.
@@ -64,11 +70,12 @@ The assistant makes one change at a time. It can:
 - add or change a catalogue item or a category;
 - create or change a client or a contact, add an address or a tax identifier;
 - send a quote, an invoice or a reminder, record a payment;
-- enter a purchase as a draft, confirm it, record its payment to the supplier. For example: "Enter a €120 purchase from Papeterie Martin, invoice F-118 of 2 December".
+- enter a purchase as a draft, confirm it, record its payment to the supplier. For example: "Enter a €120 purchase from Papeterie Martin, invoice F-118 of 2 December";
+- change the company's contact details (e-mail, phone, address), its currency, IBAN, BIC and bank name, the default terms of invoices and quotes, the usual markup. The SIRET, VAT number, logo, regime, VAT, numbering and electronic invoicing are set on their own screens: the assistant gives you the link.
 
-One confirmation covers the whole request, except for sending, a payment or confirming a purchase: each is confirmed on its own. A purchase whose invoice is [already recorded](../accounting/supplier-invoices.md#an-invoice-already-recorded) is refused.
+One confirmation covers the whole request, except for sending, a payment, confirming a purchase or a change to the company's settings: each is confirmed on its own. A purchase whose invoice is [already recorded](../accounting/supplier-invoices.md#an-invoice-already-recorded) is refused.
 
-It deletes nothing, does not answer your suppliers, and does not touch credit notes, tax rates or the books. A member whose role does not allow changing documents, such as an accountant, cannot have the assistant change anything, even by confirming.
+It deletes nothing, does not answer your suppliers, and does not touch credit notes, tax rates or the books. A member whose role does not allow changing documents, such as an accountant, cannot have the assistant change anything, even by confirming. Only the owner and administrators can have it change the company's settings.
 
 :::tip
 Look at the amounts on the card above all: that is where a misunderstanding shows, such as €0.80 instead of €80.

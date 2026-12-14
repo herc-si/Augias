@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -19,6 +20,7 @@ use Augias\CoreBundle\Repository\CompanyRepository;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
 use Augias\McpBundle\Mcp\McpScopeGuard;
 use Augias\McpBundle\Security\McpScope;
+use Augias\SettingsBundle\SystemConfig;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Exception\ToolCallException;
 use Symfony\Component\Uid\Ulid;
@@ -29,6 +31,7 @@ final readonly class SettingsReadTools
         private CompanyRepository $companyRepository,
         private CompanySelector $companySelector,
         private McpScopeGuard $scopeGuard,
+        private SystemConfig $config,
     ) {
     }
 
@@ -37,7 +40,7 @@ final readonly class SettingsReadTools
      *
      * @return array{id: string, name: string, currency: string|null}
      */
-    #[McpTool(name: 'get_company_info', description: 'Return id, name, and default currency for the active company.')]
+    #[McpTool(name: 'get_company_info', description: 'Return id, name, and currency of the active company. To check its settings: check_company_setup.')]
     #[McpScopeRequired(McpScope::Read)]
     public function getCompanyInfo(): array
     {
@@ -58,7 +61,9 @@ final readonly class SettingsReadTools
         return [
             'id' => $company->getId()->toRfc4122(),
             'name' => $company->getName(),
-            'currency' => $company->currency,
+            // From the settings: Company::$currency is not mapped, and said
+            // « devise non renseignée » for a company in euros (14/12/2026).
+            'currency' => $this->config->get(SystemConfig::CURRENCY_CONFIG_PATH),
         ];
     }
 }
