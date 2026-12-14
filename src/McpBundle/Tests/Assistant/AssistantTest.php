@@ -626,6 +626,10 @@ final class AssistantTest extends KernelTestCase
         self::assertStringContainsString('ne suppose jamais une dimension qu\'elle n\'a pas donnée', $prompt);
         self::assertStringContainsString('même une correction', $prompt);
         self::assertStringContainsString('« sans chute ni recouvrement »', $prompt);
+        // A wall left out, steps taken 4 m wide (14/12/2026): the elements
+        // counted are agreed before any sum.
+        self::assertStringContainsString('demande à la personne si c\'est bien ça ; calcule seulement après son accord', $prompt);
+        self::assertStringContainsString('Ne redemande jamais une donnée qu\'elle a déjà donnée', $prompt);
     }
 
     public function testAFailedSumAddsNoWorking(): void
