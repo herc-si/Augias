@@ -20,6 +20,8 @@ Three limits apply under the French micro-entreprise regime:
 | `VAT threshold` | Pass it and you become liable for VAT. |
 | `VAT threshold (upper limit)` | The tolerance above the threshold. |
 
+If you sell goods as well as services, the limits of the sale of goods apply to your *total turnover, goods included* (for example €203,100 in 2026), and those of services to your services alone (€83,600): both must be met.
+
 A limit marked `pro rata` has been scaled down because you started trading part-way through the year — that only applies to the regime ceiling, never to the VAT thresholds.
 
 :::warning

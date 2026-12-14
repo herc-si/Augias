@@ -378,6 +378,7 @@ accounting:
         micro_ceiling: 'Plafond du régime'
         of: de
         prorated: proratisé
+        whole_turnover: "chiffre d'affaires total, marchandises comprises"
         vat_franchise_base: 'Seuil de TVA'
         vat_franchise_tolerance: 'Seuil de TVA (majoré)'
     turnover:

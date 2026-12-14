@@ -54,7 +54,7 @@ Rien de tout cela ne s'applique si vous n'êtes pas assujetti à la TVA (franchi
 | `Caisse de retraite` | `SSI` ou `CIPAV`. Les deux n'appliquent pas le même taux au même chiffre d'affaires BNC. |
 
 :::info
-L'`Activité principale` est une valeur par défaut, pas une contrainte. Une entreprise qui vend des marchandises *et* facture des prestations indique l'activité écriture par écriture, et chacune est comparée à son propre plafond.
+L'`Activité principale` est une valeur par défaut, pas une contrainte. Une entreprise qui vend des marchandises *et* facture des prestations indique l'activité écriture par écriture. Ses prestations sont comparées à leur propre plafond, et son chiffre d'affaires total à celui des ventes de marchandises.
 :::
 
 :::warning

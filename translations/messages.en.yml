@@ -378,6 +378,7 @@ accounting:
         micro_ceiling: 'Regime ceiling'
         of: of
         prorated: pro rata
+        whole_turnover: "total turnover, goods included"
         vat_franchise_base: 'VAT threshold'
         vat_franchise_tolerance: 'VAT threshold (upper limit)'
     turnover:

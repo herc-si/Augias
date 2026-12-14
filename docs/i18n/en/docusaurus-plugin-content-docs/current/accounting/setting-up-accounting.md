@@ -53,7 +53,7 @@ This does not apply if you are not liable for VAT (franchise en base), or if all
 | `Pension fund` | `SSI` or `CIPAV`. The two charge different rates on the same BNC turnover. |
 
 :::info
-`Main activity` is a default, not a constraint. A business that sells goods *and* bills for services records the activity per entry, and each is measured against its own ceiling.
+`Main activity` is a default, not a constraint. A business that sells goods *and* bills for services records the activity per entry. Its services are measured against their own ceiling, and its total turnover against that of the sale of goods.
 :::
 
 :::warning
