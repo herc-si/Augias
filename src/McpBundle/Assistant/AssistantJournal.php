@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -37,6 +38,26 @@ final readonly class AssistantJournal
 
     public function record(AssistantEventKind $kind, ?string $tool = null, bool $failed = false): void
     {
+        $this->write($kind, $tool, $failed);
+    }
+
+    /**
+     * What a call to the model used, as the service counted it: the tokens it
+     * read and wrote. The console multiplies them by the model's price.
+     */
+    public function recordCompletion(string $model, ?int $inputTokens, ?int $outputTokens, ?string $tool = null): void
+    {
+        $this->write(AssistantEventKind::Completion, $tool, false, $model, $inputTokens, $outputTokens);
+    }
+
+    /** A dictation turned into text, with its length when the service gave it. */
+    public function recordTranscription(string $model, ?int $audioSeconds): void
+    {
+        $this->write(AssistantEventKind::Transcription, null, false, $model, audioSeconds: $audioSeconds);
+    }
+
+    private function write(AssistantEventKind $kind, ?string $tool, bool $failed, ?string $model = null, ?int $inputTokens = null, ?int $outputTokens = null, ?int $audioSeconds = null): void
+    {
         $company = $this->currentCompany->get();
 
         // A tool the database refused closes the entity manager: the
@@ -47,7 +68,7 @@ final readonly class AssistantJournal
 
         $user = $this->security->getUser();
 
-        $this->entityManager->persist(new AssistantEvent($company, $user instanceof User ? $user : null, $kind, $tool, $failed, $this->clock->now()));
+        $this->entityManager->persist(new AssistantEvent($company, $user instanceof User ? $user : null, $kind, $tool, $failed, $this->clock->now(), $model, $inputTokens, $outputTokens, $audioSeconds));
         $this->entityManager->flush();
     }
 }
