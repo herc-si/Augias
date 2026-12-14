@@ -5,7 +5,7 @@ description: Quelles données Augias traite, à quel titre, avec qui, et pendant
 
 # Politique de confidentialité
 
-Dernière mise à jour : 8 décembre 2026
+Dernière mise à jour : 14 décembre 2026
 
 ## 1. Deux rôles qu'il faut distinguer
 
@@ -30,7 +30,7 @@ Concrètement : c'est à vous d'avoir une base légale pour traiter les données
 | Abonnement | plan, statut, dates, consommation des quotas | exécuter le contrat et facturer |
 | Invitations | adresse électronique des personnes que vous invitez dans votre équipe | leur ouvrir un accès |
 | Journaux techniques | adresse IP, date, page consultée, agent utilisateur, erreurs applicatives | sécurité, diagnostic de panne |
-| Journal de l'assistant intégré | qui l'a utilisé, quand, quel outil il a appelé, ce qui a été proposé, confirmé ou annulé ; ni les questions ni les réponses | rendre compte de l'usage de l'assistant et des quotas, retrouver l'origine d'une modification |
+| Journal de l'assistant intégré | qui l'a utilisé, quand, quel outil il a appelé, ce qui a été proposé, confirmé ou annulé, le modèle utilisé, le volume de texte traité et la durée des dictées ; ni les questions ni les réponses | rendre compte de l'usage de l'assistant, des quotas et de son coût, retrouver l'origine d'une modification |
 | Conversation avec l'assistant | les questions posées et les réponses, le temps de la session | permettre à l'assistant de suivre la conversation |
 | Question dictée | l'enregistrement de la voix | la transcrire en texte |
 | Journal de vos consultations | les dossiers que vous ouvrez — facture, devis, avoir, client, facture d'achat — avec leur nom et la date | vous permettre de retrouver ce que vous avez consulté ; ce journal est le vôtre et n'est visible que de vous |
