@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Créer une facture
 
-Pour créer une facture, ouvrez `Prestation` → `Factures de vente` dans le menu latéral et cliquez sur `Créer une facture`.
+Pour créer une facture, ouvrez `Facturation` → `Factures de vente` dans le menu latéral et cliquez sur `Créer une facture`.
 
 ![La liste des factures avec le bouton de création](/img/invoices/invoice-list.png)
 

@@ -3212,7 +3212,7 @@ mcp:
 menu:
     button:
         create: Create
-    prestation: Services
+    prestation: Billing
     top:
         access_log: 'Access log'
         api: 'API Tokens'

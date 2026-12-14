@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Creating an invoice
 
-To create a new invoice, go to `Services` → `Sales Invoices` in the sidebar and click `Create Invoice`.
+To create a new invoice, go to `Billing` → `Sales Invoices` in the sidebar and click `Create Invoice`.
 
 ![The invoice list with the Create Invoice button](/img/invoices/invoice-list.png)
 

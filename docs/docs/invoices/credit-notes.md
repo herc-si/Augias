@@ -33,7 +33,7 @@ Elle ne se saisit pas : le formulaire l'indique sur une ligne, `Remise de la fac
 
 Pour une ristourne ou un geste commercial qui ne se rapporte à aucune facture en particulier :
 
-1. Dans le menu latéral, ouvrez `Prestation` → `Avoirs`, puis cliquez sur `Créer un avoir`.
+1. Dans le menu latéral, ouvrez `Facturation` → `Avoirs`, puis cliquez sur `Créer un avoir`.
 2. Choisissez le client, puis le `Motif` : `Annulation`, `Retour`, `Ristourne`, `Geste commercial` ou `Correction d'erreur`.
 3. Laissez `Facture concernée` sur `Aucune facture précise`, ou choisissez une facture. Seules les factures émises du client sont proposées : en attente, en retard ou payées.
 
@@ -102,7 +102,7 @@ Si vous ne l'avez pas envoyé à l'émission, ouvrez l'avoir et cliquez sur `Env
 
 ## Retrouver les avoirs
 
-- `Prestation` → `Avoirs`, dans le menu latéral, liste tous les avoirs avec leur statut : `Brouillon`, `Émis` ou `Soldé`.
+- `Facturation` → `Avoirs`, dans le menu latéral, liste tous les avoirs avec leur statut : `Brouillon`, `Émis` ou `Soldé`.
 - L'onglet `Avoirs` de la fiche d'un client liste les siens.
 
 ## Voir aussi

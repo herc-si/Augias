@@ -3212,7 +3212,7 @@ mcp:
 menu:
     button:
         create: Créer
-    prestation: Prestation
+    prestation: Facturation
     top:
         access_log: "Journal d'accès"
         api: 'Jetons API'

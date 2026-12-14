@@ -10,7 +10,7 @@ A recurring invoice is a saved template tied to one client. Augias generates a r
 
 ## Open the create form
 
-Recurring invoices have no sidebar entry of their own. Open `Services` → `Sales Invoices`, click `Recurring` to the right of the list's tabs, then `Create Recurring Invoice` at the top right.
+Recurring invoices have no sidebar entry of their own. Open `Billing` → `Sales Invoices`, click `Recurring` to the right of the list's tabs, then `Create Recurring Invoice` at the top right.
 
 ![The Recurring Invoices list page with the Create Recurring Invoice button](/img/recurring-invoices/recurring-invoices-list-page.png)
 
