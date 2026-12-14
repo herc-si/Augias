@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -19,12 +20,19 @@ use Augias\SettingsBundle\Config\ProviderInterface;
 use Augias\SettingsBundle\DTO\Config;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class ConfigProvider implements ProviderInterface
 {
+    /** The usual markup: purchase price × this, a selling price. Empty, none. */
+    public const string DEFAULT_MARKUP = 'quote/default_markup';
+
+    /** @var array<string, mixed> */
+    public const array DEFAULT_MARKUP_OPTIONS = ['input' => 'string', 'scale' => 2, 'html5' => true, 'attr' => ['min' => 1, 'max' => 100, 'step' => '0.01', 'placeholder' => '1.4']];
+
     public function __construct(
         private readonly TranslatorInterface $translator,
     ) {
@@ -49,6 +57,9 @@ final class ConfigProvider implements ProviderInterface
             // What a new quote opens with, worded for a business or for a private
             // individual: suggested in the company's language, the company's to change.
             ...$this->defaultTerms(TermsDocument::Quote, $data['locale'] ?? null),
+            // The usual markup, a selling price from a purchase price: the
+            // assistant uses it rather than ask each time (13/12/2026).
+            new Config(self::DEFAULT_MARKUP, null, null, NumberType::class, self::DEFAULT_MARKUP_OPTIONS),
         ];
     }
 

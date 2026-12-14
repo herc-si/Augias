@@ -556,6 +556,24 @@
                     </div>
                 {% endif %}
 
+                {# The usual markup: what the assistant prices with when the catalogue gives no selling price. #}
+                {% if section == 'quote' and form.default_markup is defined %}
+                    <div class="mb-4 pb-4 border-bottom">
+                        <h3 class="d-flex align-items-center gap-2 mb-3" id="default-markup-title">
+                            {{ ux_icon('tabler:percentage', {width: 22, height: 22, class: 'text-primary', 'aria-hidden': 'true'}) }}
+                            {{ 'settings.page.default_markup.title'|trans }}
+                        </h3>
+                        <div class="row">
+                            <div class="col-sm-6 col-lg-4">
+                                {{ form_row(form.default_markup, {
+                                    label: 'settings.page.default_markup.label'|trans,
+                                    help: 'settings.page.default_markup.help'|trans
+                                }) }}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
                 {# Payment Reminders Section #}
                 {% if section == 'invoice' and form.reminder is defined %}
                     <div class="mt-4">

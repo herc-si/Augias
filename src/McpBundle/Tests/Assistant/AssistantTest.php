@@ -28,9 +28,11 @@ use Augias\McpBundle\Assistant\Assistant;
 use Augias\McpBundle\Assistant\AssistantClient;
 use Augias\McpBundle\Assistant\AssistantToolbox;
 use Augias\McpBundle\Tests\Functional\SignsInMember;
+use Augias\QuoteBundle\Config\ConfigProvider;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\QuoteBundle\Enum\QuoteStatus;
 use Augias\QuoteBundle\Test\Factory\QuoteFactory;
+use Augias\SettingsBundle\SystemConfig;
 use Augias\UserBundle\Enum\CompanyRole;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -590,6 +592,76 @@ final class AssistantTest extends KernelTestCase
         self::assertStringContainsString('Réponds à la dernière demande', $this->sent[0]['messages'][0]['content']);
         self::assertStringContainsString('recopie-les tels quels', $this->sent[0]['messages'][0]['content']);
         self::assertStringContainsString('services_bnc = « Prestations de services (BNC) »', $this->sent[0]['messages'][0]['content']);
+    }
+
+    /**
+     * Asked to work out a liner for a pool, the model was forbidden any sum
+     * and gave nothing (13/12/2026): it is given a calculator, whatever the
+     * request is about, and told to ask for what it lacks.
+     */
+    public function testTheModelWorksOutASumWithTheCalculator(): void
+    {
+        $assistant = $this->assistant([
+            ['tool_calls' => [['id' => 'call_1', 'type' => 'function', 'function' => ['name' => 'calculate', 'arguments' => '{"steps":[{"name":"surface","expression":"8 * 4 + 2 * (8 + 4) * 1.5"},{"name":"rouleaux","expression":"ceil(surface / (1.65 * 25))"}]}']]]],
+            ['content' => 'Il faut 2 rouleaux.'],
+        ]);
+
+        $answer = $assistant->ask('Combien de rouleaux pour une piscine de 8 sur 4, 1,50 m de profondeur, rouleaux de 1,65 × 25 m ?', 'Augias');
+
+        // The steps are shown under the answer, whatever the model wrote (14/12/2026).
+        self::assertSame("Il faut 2 rouleaux.\n\nDétail du calcul :\n- surface : 8 × 4 + 2 × (8 + 4) × 1,5 = 68\n- rouleaux : arrondi au-dessus(surface ÷ (1,65 × 25)) = 2", $answer->text);
+        self::assertSame(['calculate'], $answer->toolsUsed);
+
+        $names = array_column(array_column($this->sent[0]['tools'], 'function'), 'name');
+        self::assertContains('calculate', $names);
+
+        $second = $this->sent[1]['messages'];
+        self::assertSame("surface = 8 * 4 + 2 * (8 + 4) * 1.5 = 68\nrouleaux = ceil(surface / (1.65 * 25)) = 2", $second[array_key_last($second)]['content']);
+
+        $prompt = $this->sent[0]['messages'][0]['content'];
+        self::assertStringContainsString('utilise calculate, jamais de tête', $prompt);
+        self::assertStringContainsString('demande-les toutes en une seule question', $prompt);
+        self::assertStringContainsString('Augias affiche ces étapes sous ta réponse', $prompt);
+        self::assertStringContainsString('Si elle ne répond qu\'à une partie de tes questions, redemande le reste', $prompt);
+        self::assertStringContainsString('ne suppose jamais une dimension qu\'elle n\'a pas donnée', $prompt);
+        self::assertStringContainsString('même une correction', $prompt);
+        self::assertStringContainsString('« sans chute ni recouvrement »', $prompt);
+        // A wall left out, steps taken 4 m wide (14/12/2026): the elements
+        // counted are agreed before any sum.
+        self::assertStringContainsString('demande à la personne si c\'est bien ça ; calcule seulement après son accord', $prompt);
+        self::assertStringContainsString('Ne redemande jamais une donnée qu\'elle a déjà donnée', $prompt);
+    }
+
+    public function testAFailedSumAddsNoWorking(): void
+    {
+        $assistant = $this->assistant([
+            ['tool_calls' => [['id' => 'call_1', 'type' => 'function', 'function' => ['name' => 'calculate', 'arguments' => '{"steps":[{"name":"surface","expression":"8 *"}]}']]]],
+            ['content' => 'Je n\'ai pas pu faire le calcul.'],
+        ]);
+
+        self::assertSame('Je n\'ai pas pu faire le calcul.', $assistant->ask('Surface ?', 'Augias')->text);
+    }
+
+    /**
+     * A selling price from a purchase price: the catalogue's own when it
+     * has one, else the company's usual markup, asked for only when none is
+     * set (Rémi, 13/12/2026).
+     */
+    public function testTheUsualMarkupIsGivenToTheModel(): void
+    {
+        $assistant = $this->assistant([['content' => 'Pas de coefficient.'], ['content' => 'Coefficient 1,4.']]);
+
+        $assistant->ask('Quel prix pour 2 rouleaux à 600 € ?', 'Augias');
+        $prompt = $this->sent[0]['messages'][0]['content'];
+        self::assertStringContainsString('son sale_price : reprends-le', $prompt);
+        self::assertStringContainsString('demande le coefficient à la personne', $prompt);
+
+        $config = self::getContainer()->get(SystemConfig::class);
+        self::assertInstanceOf(SystemConfig::class, $config);
+        $config->set(ConfigProvider::DEFAULT_MARKUP, '1.40');
+
+        $assistant->ask('Quel prix pour 2 rouleaux à 600 € ?', 'Augias');
+        self::assertStringContainsString('le coefficient habituel de l\'entreprise est 1,4 : utilise-le', $this->sent[1]['messages'][0]['content']);
     }
 
     public function testAModelThatNeverAnswersIsGivenUpOn(): void
