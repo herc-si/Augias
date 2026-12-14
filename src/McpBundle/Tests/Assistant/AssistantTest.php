@@ -608,7 +608,8 @@ final class AssistantTest extends KernelTestCase
 
         $answer = $assistant->ask('Combien de rouleaux pour une piscine de 8 sur 4, 1,50 m de profondeur, rouleaux de 1,65 × 25 m ?', 'Augias');
 
-        self::assertSame('Il faut 2 rouleaux.', $answer->text);
+        // The steps are shown under the answer, whatever the model wrote (14/12/2026).
+        self::assertSame("Il faut 2 rouleaux.\n\nDétail du calcul :\n- surface : 8 × 4 + 2 × (8 + 4) × 1,5 = 68\n- rouleaux : ceil(surface ÷ (1,65 × 25)) = 2", $answer->text);
         self::assertSame(['calculate'], $answer->toolsUsed);
 
         $names = array_column(array_column($this->sent[0]['tools'], 'function'), 'name');
@@ -620,6 +621,18 @@ final class AssistantTest extends KernelTestCase
         $prompt = $this->sent[0]['messages'][0]['content'];
         self::assertStringContainsString('utilise calculate, jamais de tête', $prompt);
         self::assertStringContainsString('demande-les toutes en une seule question', $prompt);
+        self::assertStringContainsString('Augias affiche ces étapes sous ta réponse', $prompt);
+        self::assertStringContainsString('Si elle ne répond qu\'à une partie de tes questions, redemande le reste', $prompt);
+    }
+
+    public function testAFailedSumAddsNoWorking(): void
+    {
+        $assistant = $this->assistant([
+            ['tool_calls' => [['id' => 'call_1', 'type' => 'function', 'function' => ['name' => 'calculate', 'arguments' => '{"steps":[{"name":"surface","expression":"8 *"}]}']]]],
+            ['content' => 'Je n\'ai pas pu faire le calcul.'],
+        ]);
+
+        self::assertSame('Je n\'ai pas pu faire le calcul.', $assistant->ask('Surface ?', 'Augias')->text);
     }
 
     /**

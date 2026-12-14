@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -46,6 +47,22 @@ final class AssistantCalculatorTest extends TestCase
             . 'vente = round(achat * 1.4, 2) = 1680',
             $result,
         );
+    }
+
+    public function testTheStepsAreWrittenForThePerson(): void
+    {
+        $result = AssistantCalculator::run(['steps' => [
+            ['name' => 'largeur', 'expression' => '1.25'],
+            ['name' => 'parois_longues', 'expression' => '2 * 8 * 1.5'],
+            ['name' => 'rouleaux', 'expression' => 'ceil(parois_longues / (largeur * 60))'],
+        ]]);
+
+        self::assertSame([
+            'largeur : 1,25',
+            'parois longues : 2 × 8 × 1,5 = 24',
+            'rouleaux : ceil(parois longues ÷ (largeur × 60)) = 1',
+        ], AssistantCalculator::shown($result));
+        self::assertSame([], AssistantCalculator::shown(AssistantCalculator::run(['steps' => [['name' => 'a', 'expression' => '1 +']]])));
     }
 
     /**

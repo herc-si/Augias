@@ -42,7 +42,7 @@ It follows your role in the company: it reads nothing you could not open yoursel
 
 The assistant also works out the sums of a job or a quote: measurements, an area, how many rolls or tins to order, a selling price from a purchase price and a margin. For example: "Pool of 8 m by 4, 1.20 m to 1.80 m deep, rolls of 1.65 m by 25 m, 10 % waste: how many rolls? Purchase price €600 a roll, markup 1.4."
 
-It gives the result with every step, so you can check it. The figures come from you or from the catalogue: when it lacks a measurement or the size of a roll, it asks you rather than guessing.
+Under its answer, a **Détail du calcul** (working) lists every step ("fond : 8 × 4 = 32"), so you can check where each figure comes from. It also says what it counted or left out. The figures come from you or from the catalogue: when it lacks a measurement, the size of a roll or what you want counted (the water or the lining), it asks you rather than guessing. If you tell it to go on without, it takes a usual value and presents it as an assumption to confirm.
 
 For a selling price, it takes the product's own from the catalogue. For an item without one, it applies your **usual markup**: a coefficient (1.4 for 40 % more) set in **Settings → Quotes → Usual markup**. Without it, it asks you for the coefficient.
 

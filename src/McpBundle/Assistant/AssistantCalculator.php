@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -18,7 +19,10 @@ use Brick\Math\Exception\MathException;
 use Brick\Math\RoundingMode;
 use InvalidArgumentException;
 use function array_key_exists;
+use function array_pop;
+use function array_shift;
 use function count;
+use function explode;
 use function implode;
 use function in_array;
 use function is_array;
@@ -27,7 +31,9 @@ use function is_string;
 use function mb_strtolower;
 use function mb_substr;
 use function preg_match;
+use function preg_replace;
 use function sprintf;
+use function str_contains;
 use function str_replace;
 use function strlen;
 use function substr;
@@ -77,7 +83,7 @@ final class AssistantCalculator
             'type' => 'function',
             'function' => [
                 'name' => self::TOOL,
-                'description' => 'Works out sums exactly: measurements, areas, quantities, rolls or packs needed, prices from a purchase price and a margin. Give named steps; a step may use the names of the steps before it. Numbers with a dot (1.65), operators + - * / ^, brackets, pi, and ceil(x), floor(x), round(x, decimals), sqrt(x), min(a, b…), max(a, b…), abs(x). Example: [{"name": "fond", "expression": "8 * 4"}, {"name": "rouleaux", "expression": "ceil(fond / (1.65 * 25))"}]. Use it for every sum, never reckon in your head.',
+                'description' => 'Works out sums exactly: measurements, areas, quantities, rolls or packs needed, prices from a purchase price and a margin. Give named steps; a step may use the names of the steps before it. Numbers with a dot (1.65), operators + - * / ^, brackets, pi, and ceil(x), floor(x), round(x, decimals), sqrt(x), min(a, b…), max(a, b…), abs(x). Example: [{"name": "fond", "expression": "8 * 4"}, {"name": "rouleaux", "expression": "ceil(fond / (1.65 * 25))"}]. The steps are shown to the person under your answer: name them in French words they understand (fond, parois_longues, escalier, chutes). Use it for every sum, never reckon in your head.',
                 'parameters' => [
                     'type' => 'object',
                     'properties' => [
@@ -148,6 +154,47 @@ final class AssistantCalculator
         }
 
         return implode("\n", $lines);
+    }
+
+    /**
+     * The steps of a worked-out result as the person reads them, under the
+     * answer: « fond : 8 × 4 = 32 ». Asked to give them, the model gave a
+     * bare « 80 m² » that nobody could check (14/12/2026), so they are shown
+     * whatever it writes. Nothing for a result that failed.
+     *
+     * @return list<string>
+     */
+    public static function shown(string $result): array
+    {
+        if ($result === '' || str_contains($result, 'Error')) {
+            return [];
+        }
+
+        $lines = [];
+
+        foreach (explode("\n", $result) as $line) {
+            $parts = explode(' = ', $line);
+
+            if (count($parts) < 3) {
+                continue;
+            }
+
+            $label = str_replace('_', ' ', array_shift($parts));
+            $value = self::readable((string) array_pop($parts));
+            $expression = self::readable(implode(' = ', $parts));
+
+            $lines[] = $expression === $value ? sprintf('%s : %s', $label, $value) : sprintf('%s : %s = %s', $label, $expression, $value);
+        }
+
+        return $lines;
+    }
+
+    /** « surface_parois * 1.5 » written « surface parois × 1,5 ». */
+    private static function readable(string $text): string
+    {
+        $text = (string) preg_replace('/(\d)\.(\d)/', '$1,$2', $text);
+
+        return str_replace(['_', '*', '/'], [' ', '×', '÷'], $text);
     }
 
     private function evaluate(string $expression): BigDecimal
