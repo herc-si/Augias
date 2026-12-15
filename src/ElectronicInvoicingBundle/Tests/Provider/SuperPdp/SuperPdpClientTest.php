@@ -39,22 +39,55 @@ final class SuperPdpClientTest extends TestCase
 
     /**
      * SUPER PDP accepts calls from the European Union only, from 20/12/2026:
-     * a server elsewhere sends them through a relay there, and only them.
+     * a server elsewhere calls the reverse proxy it runs for that. JSON,
+     * documents, revocation and end of session each build their own request.
      */
-    public function testCallsGoThroughTheRelayWhenOneIsSet(): void
+    public function testEveryCallGoesToTheApiUrlWhenOneIsSet(): void
     {
-        $proxies = [];
-        $httpClient = new MockHttpClient(static function (string $method, string $url, array $options) use (&$proxies): MockResponse {
-            $proxies[] = $options['proxy'] ?? null;
+        $urls = [];
+        $httpClient = new MockHttpClient(static function (string $method, string $url) use (&$urls): MockResponse {
+            $urls[] = $url;
 
             return new MockResponse((string) json_encode(['access_token' => 'abc']));
         });
 
-        new SuperPdpClient($httpClient, 'http://relay:secret@relay.example:3128')->getAccessToken('id', 'secret');
+        $client = new SuperPdpClient($httpClient, 'https://euproxy.superpdp.tech/');
+        $client->getAccessToken('id', 'secret');
+        $client->downloadInvoiceDocument('a-token', '42');
+        $client->revokeToken('id', 'secret', 'refresh');
+        $client->deleteSession('a-token');
+
+        self::assertCount(4, $urls);
+
+        foreach ($urls as $url) {
+            self::assertStringStartsWith('https://euproxy.superpdp.tech/', $url);
+            self::assertStringNotContainsString('.tech//', $url);
+        }
+    }
+
+    public function testCallsGoToTheApiItselfByDefault(): void
+    {
+        $urls = [];
+        $httpClient = new MockHttpClient(static function (string $method, string $url) use (&$urls): MockResponse {
+            $urls[] = $url;
+
+            return new MockResponse((string) json_encode(['access_token' => 'abc']));
+        });
+
         new SuperPdpClient($httpClient)->getAccessToken('id', 'secret');
         new SuperPdpClient($httpClient, '')->getAccessToken('id', 'secret');
 
-        self::assertSame(['http://relay:secret@relay.example:3128', null, null], $proxies);
+        self::assertSame(['https://api.superpdp.tech/oauth2/token', 'https://api.superpdp.tech/oauth2/token'], $urls);
+    }
+
+    /**
+     * The user's browser goes there, not this server.
+     */
+    public function testTheAuthorizationUrlStaysOnSuperPdpWhateverTheApiUrl(): void
+    {
+        $url = new SuperPdpClient(new MockHttpClient(), 'https://euproxy.superpdp.tech')->authorizationUrl('app-id', 'https://augias.test/callback', 'the-state', 'the-challenge');
+
+        self::assertStringStartsWith('https://api.superpdp.tech/oauth2/authorize?', $url);
     }
 
     public function testGetAccessTokenThrowsWhenTokenIsMissing(): void
