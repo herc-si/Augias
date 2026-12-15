@@ -168,7 +168,7 @@ export default function Pricing(): ReactNode {
             {translate({id: 'pricing.title', message: 'Des tarifs simples, sans engagement'})}
           </Heading>
           <p className={styles.subtitle}>
-            {translate({id: 'pricing.subtitle', message: 'La version hébergée par HERC SI, en France. Commencez par 30 jours d’essai gratuit sur l’offre Découverte, sans carte bancaire, et changez d’offre quand vous voulez.'})}
+            {translate({id: 'pricing.subtitle', message: 'La version hébergée par HERC SI, entreprise française. Commencez par 30 jours d’essai gratuit sur l’offre Découverte, sans carte bancaire, et changez d’offre quand vous voulez.'})}
           </p>
         </div>
       </header>

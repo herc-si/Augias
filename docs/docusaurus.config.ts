@@ -68,28 +68,6 @@ const config: Config = {
         content: 'Augias Docs',
       },
     },
-    {
-      tagName: 'link',
-      attributes: {
-        rel: 'preconnect',
-        href: 'https://fonts.googleapis.com',
-      },
-    },
-    {
-      tagName: 'link',
-      attributes: {
-        rel: 'preconnect',
-        href: 'https://fonts.gstatic.com',
-        crossorigin: 'anonymous',
-      },
-    },
-    {
-      tagName: 'link',
-      attributes: {
-        rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap',
-      },
-    },
   ],
 
   // French is the default: pages keep their URLs, in French. English is the
@@ -120,7 +98,13 @@ const config: Config = {
         },
         blog: false,
         theme: {
-          customCss: './src/css/custom.css',
+          // The fonts are served by the site itself: from Google, every visit
+          // would hand the visitor's address over to it.
+          customCss: [
+            require.resolve('@fontsource-variable/inter/index.css'),
+            require.resolve('@fontsource-variable/jetbrains-mono/index.css'),
+            './src/css/custom.css',
+          ],
         },
         sitemap: {
           changefreq: 'weekly',
