@@ -32,6 +32,8 @@ jobs:
       # Known on 2026-12-08, all in build tooling. Drop a line once its
       # package is updated:
       # - cross-spawn (eslint, webpack-cli): Windows only
+      # - css-what (renderkid, svgo): since 2026-12-15, fixed in 8.1 only, which
+      #   neither accepts
       # - minimatch (eslint)
       # - serialize-javascript, uuid (webpack-encore)
       # - zod (codecov plugin)
@@ -47,3 +49,6 @@ jobs:
           --ignore=GHSA-m5mm-p8h7-m29v
           --ignore=GHSA-w5hq-g745-h8pq
           --ignore=GHSA-mrhx-c7xc-m3w5
+          --ignore=GHSA-4x64-245j-54h4
+          --ignore=GHSA-2xp8-p559-r942
+          --ignore=GHSA-9j36-46c5-8qff

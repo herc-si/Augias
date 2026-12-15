@@ -1,0 +1,33 @@
+name: Composer Audit
+
+# The Symfony Security Checker reads another database: on 2026-12-15 it passed
+# with seven advisories published on the locked packages, two of them high.
+on:
+  schedule:
+    # Every Monday at 06:45 UTC
+    - cron: '45 6 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/composer-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: PHP advisories
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Reads composer.lock only: nothing to install. Abandoned packages are
+      # not a vulnerability, and have no update to wait for.
+      - name: Audit composer.lock
+        run: composer audit --locked --abandoned=ignore --no-interaction
