@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Augias</title>
+<link rel="canonical" href="https://augias.herc-si.fr/docs/">
+<script>
+  // A redirect loses where the visitor came from: hand it over, unless the
+  // link already says it (?ref=plaquette).
+  var ref = new URLSearchParams(location.search).get('ref') || document.referrer;
+  location.replace('/docs/' + (ref ? '?ref=' + encodeURIComponent(ref) : ''));
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=/docs/"></noscript>
+<a href="/docs/">Documentation Augias</a>
+</html>

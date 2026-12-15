@@ -38,6 +38,10 @@ const config: Config = {
       email: process.env.AUGIAS_LEGAL_EMAIL ?? '',
       phone: outline(process.env.AUGIAS_LEGAL_PHONE ?? ''),
     },
+    // The visit counter of the published site, empty everywhere else: a copy of
+    // the site built by someone else does not report its visits to us.
+    // See src/clientModules/visit-counter.ts.
+    visitCounterUrl: process.env.AUGIAS_VISIT_COUNTER_URL ?? '',
   },
 
   onBrokenLinks: 'throw',
@@ -101,6 +105,7 @@ const config: Config = {
 
   clientModules: [
     require.resolve('./src/clientModules/external-link-tracker.ts'),
+    require.resolve('./src/clientModules/visit-counter.ts'),
   ],
 
   presets: [
