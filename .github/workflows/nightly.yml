@@ -172,7 +172,7 @@ jobs:
 
       - name: Build and push Docker image
         id: build
-        uses: docker/bake-action@3acf805d94d93a86cce4ca44798a76464a75b88c # v6.9.0
+        uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
         with:
           targets: package
           source: .
