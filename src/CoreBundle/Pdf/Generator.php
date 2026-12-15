@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Pdf;
 
-use Mpdf\Mpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use Psr\Log\LoggerInterface;
