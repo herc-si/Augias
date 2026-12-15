@@ -57,10 +57,10 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     // company brings its own.
     $parameters->set('env(AUGIAS_SUPER_PDP_CLIENT_ID)', '');
     $parameters->set('env(AUGIAS_SUPER_PDP_CLIENT_SECRET)', '');
-    // A relay for the calls to SUPER PDP (http://user:password@host:port),
-    // for a server outside the European Union: SUPER PDP filters the others
-    // out from 20/12/2026. Empty, the calls go out directly.
-    $parameters->set('env(AUGIAS_SUPER_PDP_PROXY)', '');
+    // Where the calls to SUPER PDP go. A server outside the European Union
+    // sets https://euproxy.superpdp.tech: SUPER PDP filters its address out
+    // of the API from 20/12/2026. Empty, the API itself.
+    $parameters->set('env(AUGIAS_SUPER_PDP_API_URL)', '');
     // The registration page's proof of work (RegistrationChallenge): what a
     // browser spends on it. Lowered in the test environment only.
     // Measured on 17/11/2026: about two seconds on a desktop, started as soon as
