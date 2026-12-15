@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -27,7 +28,7 @@ final class InvoiceMenu
         // Flat link rather than a dropdown of its own: the list page already
         // carries a primary "create" button, so a submenu only added a click to
         // reach the list, which is the far more frequent destination. It sits
-        // under Prestation alongside quotes and purchase invoices.
+        // under Facturation alongside quotes and purchase invoices.
         PrestationMenu::section($menu)->addChild(
             'invoice.menu.main',
             [

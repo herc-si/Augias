@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -29,6 +30,10 @@ use Symfony\Component\Uid\Ulid;
  * One thing the built-in assistant did: a question asked, a tool run, a
  * change proposed, confirmed or cancelled. Who, when and which tool; never
  * what was asked nor answered, which the assistant does not keep.
+ *
+ * A call to the model (Completion) also keeps the model and the tokens it
+ * read and wrote, a dictation (Transcription) its seconds of audio: what the
+ * service bills, which the operator's console prices.
  *
  * The questions of a month are what the plan's quota counts. Kept for a
  * year (AssistantJournalRetention), `CompanyAware` so they leave with the
@@ -63,6 +68,14 @@ class AssistantEvent
         private readonly bool $failed,
         #[ORM\Column(name: 'occurred_at', type: Types::DATETIME_IMMUTABLE)]
         private readonly DateTimeImmutable $occurredAt,
+        #[ORM\Column(name: 'model', type: Types::STRING, length: 64, nullable: true)]
+        private readonly ?string $model = null,
+        #[ORM\Column(name: 'input_tokens', type: Types::INTEGER, nullable: true)]
+        private readonly ?int $inputTokens = null,
+        #[ORM\Column(name: 'output_tokens', type: Types::INTEGER, nullable: true)]
+        private readonly ?int $outputTokens = null,
+        #[ORM\Column(name: 'audio_seconds', type: Types::INTEGER, nullable: true)]
+        private readonly ?int $audioSeconds = null,
     ) {
         $this->company = $company;
     }
@@ -95,5 +108,25 @@ class AssistantEvent
     public function getOccurredAt(): DateTimeImmutable
     {
         return $this->occurredAt;
+    }
+
+    public function getModel(): ?string
+    {
+        return $this->model;
+    }
+
+    public function getInputTokens(): ?int
+    {
+        return $this->inputTokens;
+    }
+
+    public function getOutputTokens(): ?int
+    {
+        return $this->outputTokens;
+    }
+
+    public function getAudioSeconds(): ?int
+    {
+        return $this->audioSeconds;
     }
 }

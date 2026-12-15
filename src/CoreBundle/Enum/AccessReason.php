@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -46,6 +47,12 @@ enum AccessReason: string
      * company's data even though the rows are about accounts.
      */
     case SignInList = 'sign_in_list';
+
+    /**
+     * What the built-in assistant used and cost, read across companies, by
+     * person: the people are the company's data, as for SignInList.
+     */
+    case AssistantUsage = 'assistant_usage';
 
     /**
      * A page opened inside the company during a visit it asked for — see

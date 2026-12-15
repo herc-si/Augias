@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -20,19 +21,23 @@ use function is_array;
 use function is_int;
 use function is_string;
 use function json_decode;
+use function mb_substr;
 use function rtrim;
 
 /**
  * The model behind the assistant, reached through an OpenAI-compatible chat
- * completions API: gpt-oss-120b on Scaleway's Generative APIs, in Paris,
- * by choice (Rémi, 26/11/2026, after a bench of seven models: Mistral
- * Small 4 at Infomaniak before), or any other such service by
- * configuration alone.
+ * completions API: qwen3.5-397b-a17b on Scaleway's Generative APIs, in
+ * Paris, by choice (Rémi, 14/12/2026, after the pool and actions bench:
+ * gpt-oss-120b from 26/11, Mistral Small 4 at Infomaniak before), or any
+ * other such service by configuration alone.
  *
  * AUGIAS_ASSISTANT_BASE_URL is the API's base, up to and without
  * `/chat/completions`; AUGIAS_ASSISTANT_API_KEY its key (from the vault);
  * AUGIAS_ASSISTANT_MODEL the model's name there. Without a base URL and a
  * key, the assistant is not offered at all.
+ *
+ * Each call that is answered goes into the journal with the tokens the
+ * service counted (AssistantJournal::recordCompletion): what it bills.
  */
 final readonly class AssistantClient
 {
@@ -44,6 +49,7 @@ final readonly class AssistantClient
         private string $apiKey,
         #[Autowire(env: 'AUGIAS_ASSISTANT_MODEL')]
         private string $model,
+        private ?AssistantJournal $journal = null,
     ) {
     }
 
@@ -93,7 +99,7 @@ final readonly class AssistantClient
             ],
             'response_format' => ['type' => 'json_schema', 'json_schema' => ['name' => $name, 'strict' => true, 'schema' => $schema]],
             'temperature' => 0,
-        ]);
+        ], mb_substr('read:' . $name, 0, 64));
 
         $values = is_string($message['content'] ?? null) ? json_decode($message['content'], true) : null;
 
@@ -111,7 +117,7 @@ final readonly class AssistantClient
      *
      * @throws AssistantUnavailable
      */
-    private function request(array $body): array
+    private function request(array $body, ?string $purpose = null): array
     {
         try {
             $response = $this->httpClient->request('POST', rtrim($this->baseUrl, '/') . '/chat/completions', [
@@ -134,6 +140,13 @@ final readonly class AssistantClient
 
         // What the turn cost, for the budget of a request (Assistant::MAX_TOKENS).
         $message['_tokens'] = is_int($data['usage']['total_tokens'] ?? null) ? $data['usage']['total_tokens'] : null;
+
+        $this->journal?->recordCompletion(
+            $this->model,
+            is_int($data['usage']['prompt_tokens'] ?? null) ? $data['usage']['prompt_tokens'] : null,
+            is_int($data['usage']['completion_tokens'] ?? null) ? $data['usage']['completion_tokens'] : null,
+            $purpose,
+        );
 
         return $message;
     }

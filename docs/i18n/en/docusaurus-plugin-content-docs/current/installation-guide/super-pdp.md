@@ -54,13 +54,13 @@ The tokens of connected companies are encrypted with the application secret (`AU
 
 ## A server outside the European Union
 
-From 20 December 2026, SUPER PDP only accepts calls from IP addresses located in the European Union. If your server is elsewhere, in Switzerland for instance, send those calls through a relay (HTTP proxy) inside the Union:
+From 20 December 2026, the SUPER PDP API only accepts calls from IP addresses located in the European Union. Switzerland and the United Kingdom are not part of it. If your server is outside the Union, send those calls through [EU PROXY](https://euproxy.superpdp.tech/), the service SUPER PDP runs for this case:
 
 ```ini title=".env"
-AUGIAS_SUPER_PDP_PROXY=http://user:password@relay.example.com:3128
+AUGIAS_SUPER_PDP_API_URL=https://euproxy.superpdp.tech
 ```
 
-Only the calls to SUPER PDP go through the relay; the rest of Augias's traffic goes out directly. The exchanges stay encrypted end to end: the relay only sees the name of the server contacted. Restrict it to the destination `api.superpdp.tech` and to your server's address. Leave the variable empty to use no relay.
+Only your server's calls to SUPER PDP change address. To connect an account, the user's browser still goes to `api.superpdp.tech`. Leave the variable empty if your server is in the Union.
 
 Check where your outgoing address is located with [MaxMind's tool](https://www.maxmind.com/en/geoip-demo), the one SUPER PDP points to.
 

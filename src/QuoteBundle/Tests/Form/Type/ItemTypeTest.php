@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -13,6 +14,8 @@ declare(strict_types=1);
 
 namespace Augias\QuoteBundle\Tests\Form\Type;
 
+use Augias\CoreBundle\Billing\DefaultSupplyType;
+use Augias\CoreBundle\Form\Type\SupplyTypeType;
 use Augias\CoreBundle\Tests\FormTestCase;
 use Augias\QuoteBundle\Entity\Line;
 use Augias\QuoteBundle\Form\Type\ItemType;
@@ -86,7 +89,7 @@ final class ItemTypeTest extends FormTestCase
 
         return [
             // register the type instances with the PreloadedExtension
-            new PreloadedExtension([$itemType], []),
+            new PreloadedExtension([$itemType, new SupplyTypeType(self::getContainer()->get(DefaultSupplyType::class))], []),
         ];
     }
 

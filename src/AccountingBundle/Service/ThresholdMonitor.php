@@ -122,12 +122,11 @@ final readonly class ThresholdMonitor
         DateTimeImmutable $on,
     ): ?ThresholdAlert {
         // A limit tied to an activity is measured against that activity's own
-        // turnover; one that spans every activity against the lot.
-        $amount = null === $threshold->nature
-            ? $turnover->total()
-            : $turnover->forNature($threshold->nature);
+        // turnover, or the whole of it for one bounding a mixed business; one
+        // that spans every activity against the lot.
+        $amount = $threshold->measuredTurnover($turnover);
 
-        if ($amount->isZero() || $threshold->amount->isZero()) {
+        if (! $threshold->appliesTo($turnover) || $threshold->amount->isZero()) {
             return null;
         }
 

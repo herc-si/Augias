@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -16,7 +17,7 @@ namespace Augias\CoreBundle\Enum\Menu;
 /**
  * Sidebar order, highest first:
  *
- *     Tableau de bord — Tiers — Prestation — Catalogue — Paiement — Comptabilité — Système
+ *     Tableau de bord — Tiers — Facturation (menu.prestation) — Catalogue — Paiement — Comptabilité — Système
  *
  * The value is a *builder* priority, not a position: it decides the order the
  * menu builders run in, and items land in the sidebar in the order they are

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -27,6 +28,10 @@ final readonly class RegistryCompany
      * @param bool        $headOffice        false for an establishment asked for by its SIRET
      * @param string|null $category          PME, ETI or GE: the size the State gives the company,
      *                                       which sets when e-reporting becomes compulsory for it
+     * @param bool        $withheld          an individual entrepreneur in partial diffusion:
+     *                                       name and street not public, the town is
+     * @param string|null $createdOn         when the establishment was created, Y-m-d
+     * @param string|null $activityCode      its main activity, the NAF code (62.09Z)
      */
     public function __construct(
         public ?string $name,
@@ -40,6 +45,9 @@ final readonly class RegistryCompany
         public ?string $establishmentCity = null,
         public bool $headOffice = true,
         public ?string $category = null,
+        public bool $withheld = false,
+        public ?string $createdOn = null,
+        public ?string $activityCode = null,
     ) {
     }
 

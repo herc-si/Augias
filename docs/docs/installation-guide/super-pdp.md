@@ -54,13 +54,13 @@ Les jetons des entreprises connectées sont chiffrés avec le secret de l'applic
 
 ## Serveur situé hors de l'Union européenne
 
-Depuis le 20 décembre 2026, SUPER PDP n'accepte plus que les appels venant d'adresses IP situées dans l'Union européenne. Si votre serveur est ailleurs, en Suisse par exemple, faites passer ces appels par un relais (proxy HTTP) situé dans l'Union :
+À partir du 20 décembre 2026, l'API de SUPER PDP n'accepte plus que les appels venant d'adresses IP situées dans l'Union européenne. La Suisse et le Royaume-Uni n'en font pas partie. Si votre serveur est hors de l'Union, faites passer ces appels par [EU PROXY](https://euproxy.superpdp.tech/), le service que SUPER PDP propose pour ce cas :
 
 ```ini title=".env"
-AUGIAS_SUPER_PDP_PROXY=http://utilisateur:mot-de-passe@relais.exemple.fr:3128
+AUGIAS_SUPER_PDP_API_URL=https://euproxy.superpdp.tech
 ```
 
-Seuls les appels à SUPER PDP passent par ce relais ; le reste du trafic d'Augias sort directement. Les échanges restent chiffrés de bout en bout : le relais ne voit que le nom du serveur contacté. Limitez-le à la destination `api.superpdp.tech` et à l'adresse de votre serveur. Laissez la variable vide pour ne pas utiliser de relais.
+Seuls les appels de votre serveur à SUPER PDP changent d'adresse. Pour connecter un compte, le navigateur de l'utilisateur va toujours sur `api.superpdp.tech`. Laissez la variable vide si votre serveur est dans l'Union.
 
 Vérifiez où se situe votre adresse sortante avec [l'outil de MaxMind](https://www.maxmind.com/en/geoip-demo), celui qu'indique SUPER PDP.
 

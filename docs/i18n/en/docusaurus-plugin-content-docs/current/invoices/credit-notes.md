@@ -33,7 +33,7 @@ It is not typed: the form shows it on one line, `Original invoice discount`. A p
 
 For a rebate or a commercial gesture that relates to no particular invoice:
 
-1. In the sidebar, open `Services` → `Credit Notes`, then click `Create Credit Note`.
+1. In the sidebar, open `Billing` → `Credit Notes`, then click `Create Credit Note`.
 2. Choose the client, then the `Reason`: `Cancellation`, `Return`, `Rebate`, `Commercial gesture` or `Error correction`.
 3. Leave `Invoice being credited` on `No specific invoice`, or choose an invoice. Only the client's issued invoices are offered: pending, overdue or paid.
 
@@ -102,7 +102,7 @@ If you did not send it when issuing, open the credit note and click `Send to the
 
 ## Find credit notes
 
-- `Services` → `Credit Notes`, in the sidebar, lists every credit note with its status: `Draft`, `Issued` or `Settled`.
+- `Billing` → `Credit Notes`, in the sidebar, lists every credit note with its status: `Draft`, `Issued` or `Settled`.
 - The `Credit Notes` tab on a client's page lists theirs.
 
 ## See also

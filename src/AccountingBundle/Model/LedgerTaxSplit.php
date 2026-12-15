@@ -74,6 +74,45 @@ final readonly class LedgerTaxSplit
     }
 
     /**
+     * The shares on goods and the rest, each with its own totals: a payment
+     * whose goods are booked under the sale of goods carries their tax on
+     * that entry, and the rest on the payment's own. Null on a side with no
+     * share.
+     *
+     * @return array{0: ?self, 1: ?self} goods, then the rest
+     */
+    public function partitionedByGoods(): array
+    {
+        $sides = [[], []];
+
+        foreach ($this->shares as $share) {
+            $sides[$share->goods ? 0 : 1][] = $share;
+        }
+
+        return [self::ofShares($sides[0]), self::ofShares($sides[1])];
+    }
+
+    /**
+     * @param list<TaxShare> $shares
+     */
+    private static function ofShares(array $shares): ?self
+    {
+        if ([] === $shares) {
+            return null;
+        }
+
+        $net = BigInteger::zero();
+        $tax = BigInteger::zero();
+
+        foreach ($shares as $share) {
+            $net = $net->plus($share->base);
+            $tax = $tax->plus($share->tax);
+        }
+
+        return new self($net, $tax, $shares);
+    }
+
+    /**
      * @return list<array{rate: string, category: string, base: string, tax: string, due?: string}>
      */
     public function toArray(): array

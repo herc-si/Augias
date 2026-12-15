@@ -28,7 +28,9 @@
     <div class="d-flex justify-content-between align-items-baseline">
         <span>
             {{ limit.threshold.labelKey|trans }}
-            {% if limit.threshold.nature is not null %}
+            {% if limit.threshold.wholeTurnover %}
+                <span class="text-muted">— {{ 'accounting.threshold.whole_turnover'|trans }}</span>
+            {% elseif limit.threshold.nature is not null %}
                 <span class="text-muted">— {{ limit.threshold.nature.translationKey|trans }}</span>
             {% endif %}
             {% if limit.threshold.prorated %}

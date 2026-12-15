@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -136,6 +137,33 @@ final readonly class CompanyRegistry
     {
         foreach ($this->search($siret) as $company) {
             if ($company->siret === $siret) {
+                return $company;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The establishment with this SIRET, or the company with this SIREN, asked
+     * of the register itself: null when it does not have it, an exception
+     * when it cannot be asked. For a check, where « not found » must not be
+     * said of a register that did not answer.
+     *
+     * @throws RegistryUnavailable
+     */
+    public function lookUp(string $number): ?RegistryCompany
+    {
+        $digits = (string) preg_replace('/\D/', '', $number);
+
+        if (preg_match('/^\d{9}(\d{5})?$/', $digits) !== 1) {
+            return null;
+        }
+
+        $siret = mb_strlen($digits) === 14 ? $digits : null;
+
+        foreach ($this->ask(['q' => $digits], siret: $siret) as $company) {
+            if ($siret !== null ? $company->siret === $siret : $company->siren === $digits) {
                 return $company;
             }
         }
@@ -293,9 +321,14 @@ final readonly class CompanyRegistry
             street2: self::text($seat['complement_adresse'] ?? null),
             zip: self::text($seat['code_postal'] ?? null),
             city: $city,
-            active: ($result['etat_administratif'] ?? 'A') === 'A',
+            // Asked for by its SIRET, the head office is that establishment:
+            // closed, it is, whatever the company.
+            active: ($result['etat_administratif'] ?? 'A') === 'A' && ($siret === null || ($seat['etat_administratif'] ?? 'A') === 'A'),
             establishmentCity: $placed && $foundIn !== $city ? $foundIn : null,
             category: self::text($result['categorie_entreprise'] ?? null),
+            withheld: ($result['statut_diffusion'] ?? 'O') === 'P',
+            createdOn: self::text($seat['date_creation'] ?? null),
+            activityCode: self::text($seat['activite_principale'] ?? null) ?? self::text($result['activite_principale'] ?? null),
         );
     }
 
@@ -330,6 +363,9 @@ final readonly class CompanyRegistry
                 active: ($establishment['etat_administratif'] ?? 'A') === 'A',
                 headOffice: false,
                 category: self::text($result['categorie_entreprise'] ?? null),
+                withheld: ($result['statut_diffusion'] ?? 'O') === 'P',
+                createdOn: self::text($establishment['date_creation'] ?? null),
+                activityCode: self::text($establishment['activite_principale'] ?? null) ?? self::text($result['activite_principale'] ?? null),
             );
         }
 

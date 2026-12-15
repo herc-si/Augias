@@ -24,6 +24,7 @@ use function http_build_query;
 use function is_array;
 use function is_int;
 use function is_string;
+use function rtrim;
 use function sprintf;
 
 /**
@@ -44,22 +45,22 @@ final readonly class SuperPdpClient
 {
     private const string BASE_URL = 'https://api.superpdp.tech';
 
-    private HttpClientInterface $httpClient;
+    private string $apiUrl;
 
     /**
-     * @param string $proxy Where the calls to SUPER PDP go out, when not
-     *                      straight from this server: SUPER PDP accepts only
-     *                      addresses in the European Union from 20/12/2026,
-     *                      and a server elsewhere (Switzerland included) goes
-     *                      through a relay there. Empty: no relay. Every other
-     *                      call this application makes goes out directly.
+     * @param string $apiUrl Where this server's calls go. SUPER PDP accepts
+     *                       only addresses in the European Union from
+     *                       20/12/2026; a server elsewhere (Switzerland
+     *                       included) calls https://euproxy.superpdp.tech,
+     *                       the reverse proxy SUPER PDP runs for that. Empty:
+     *                       the API itself.
      */
     public function __construct(
-        HttpClientInterface $httpClient,
-        #[Autowire(env: 'AUGIAS_SUPER_PDP_PROXY')]
-        string $proxy = '',
+        private HttpClientInterface $httpClient,
+        #[Autowire(env: 'AUGIAS_SUPER_PDP_API_URL')]
+        string $apiUrl = '',
     ) {
-        $this->httpClient = $proxy === '' ? $httpClient : $httpClient->withOptions(['proxy' => $proxy]);
+        $this->apiUrl = $apiUrl === '' ? self::BASE_URL : rtrim($apiUrl, '/');
     }
 
     /**
@@ -91,6 +92,9 @@ final readonly class SuperPdpClient
      * $redirectUri with a code.
      *
      * The e-mail and SIREN, when given, are filled in for them.
+     *
+     * Always on SUPER PDP itself, whatever the API URL: it is the user's
+     * browser that goes there, not this server.
      *
      * @param string $codeChallenge PKCE, S256 — OAuth 2.1 requires it
      */
@@ -166,7 +170,7 @@ final readonly class SuperPdpClient
     public function revokeToken(string $clientId, string $clientSecret, string $refreshToken): void
     {
         try {
-            $this->httpClient->request('POST', self::BASE_URL . '/oauth2/revoke', [
+            $this->httpClient->request('POST', $this->apiUrl . '/oauth2/revoke', [
                 'body' => [
                     'token' => $refreshToken,
                     'token_type_hint' => 'refresh_token',
@@ -396,7 +400,7 @@ final readonly class SuperPdpClient
     public function deleteSession(string $accessToken): void
     {
         try {
-            $this->httpClient->request('DELETE', self::BASE_URL . '/v1.beta/oauth2_sessions/me', [
+            $this->httpClient->request('DELETE', $this->apiUrl . '/v1.beta/oauth2_sessions/me', [
                 'auth_bearer' => $accessToken,
             ])->getContent();
         } catch (ExceptionInterface $e) {
@@ -554,7 +558,7 @@ final readonly class SuperPdpClient
     private function request(string $method, string $path, array $options): array
     {
         try {
-            $response = $this->httpClient->request($method, self::BASE_URL . $path, $options);
+            $response = $this->httpClient->request($method, $this->apiUrl . $path, $options);
 
             // Default $throw=true: a 4xx/5xx must raise HttpExceptionInterface here so
             // extractError() below can surface the API's http_ko message, instead of
@@ -582,7 +586,7 @@ final readonly class SuperPdpClient
     private function requestRaw(string $method, string $path, array $options): array
     {
         try {
-            $response = $this->httpClient->request($method, self::BASE_URL . $path, $options);
+            $response = $this->httpClient->request($method, $this->apiUrl . $path, $options);
 
             return [
                 'content' => $response->getContent(),

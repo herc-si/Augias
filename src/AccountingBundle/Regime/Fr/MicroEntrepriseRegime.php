@@ -148,12 +148,19 @@ final readonly class MicroEntrepriseRegime implements RegimeInterface
         $thresholds = [];
 
         foreach (ActivityNature::cases() as $nature) {
+            // A business that also sells goods keeps its whole turnover
+            // under the limits of the sale of goods, its services under their
+            // own (CGI art. 50-0 and 293 B): a BNC consultant reselling
+            // hardware is not under 203 100 € of goods alone (14/12/2026).
+            $wholeTurnover = ActivityNature::SaleOfGoods === $nature;
+
             $ceiling = new Threshold(
                 sprintf('micro_ceiling.%s', $nature->value),
                 'accounting.threshold.micro_ceiling',
                 $this->rates->microCeiling($nature, $on),
                 $currency,
                 $nature,
+                wholeTurnover: $wholeTurnover,
             );
 
             // Only the regime ceiling is scaled down for a partial first year;
@@ -166,6 +173,7 @@ final readonly class MicroEntrepriseRegime implements RegimeInterface
                 $this->rates->vatFranchiseBase($nature, $on),
                 $currency,
                 $nature,
+                wholeTurnover: $wholeTurnover,
             );
 
             $thresholds[] = new Threshold(
@@ -174,6 +182,7 @@ final readonly class MicroEntrepriseRegime implements RegimeInterface
                 $this->rates->vatFranchiseTolerance($nature, $on),
                 $currency,
                 $nature,
+                wholeTurnover: $wholeTurnover,
             );
         }
 

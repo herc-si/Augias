@@ -38,9 +38,23 @@ The assistant reads the open company's data to answer. A few examples:
 
 It follows your role in the company: it reads nothing you could not open yourself.
 
+## Working out a sum
+
+The assistant also works out the sums of a job or a quote: measurements, an area, how many rolls or tins to order, a selling price from a purchase price and a margin. For example: "Pool of 8 m by 4, 1.20 m to 1.80 m deep, rolls of 1.65 m by 25 m, 10 % waste: how many rolls? Purchase price €600 a roll, markup 1.4."
+
+Under its answer, a **Détail du calcul** (working) lists every step ("fond : 8 × 4 = 32"), so you can check where each figure comes from. It also says what it counted or left out. The figures come from you or from the catalogue: when it lacks a measurement, the size of a roll or what you want counted (the water or the lining), it asks you rather than guessing. If you tell it to go on without, it takes a usual value and presents it as an assumption to confirm.
+
+For a selling price, it takes the product's own from the catalogue. For an item without one, it applies your **usual markup**: a coefficient (1.4 for 40 % more) set in **Settings → Quotes → Usual markup**. Without it, it asks you for the coefficient.
+
 :::warning
 The assistant is an AI model: it can be wrong. Check an important figure on the matching screen before relying on it.
 :::
+
+## Checking the setup
+
+Ask "Is my company set up properly?" or "Am I ready to invoice?". The assistant goes through your settings one by one: name, address, SIREN, SIRET, VAT number, contact details, logo, currency, IBAN, regime and VAT, numbering, default terms, payment methods and electronic invoicing. It says first what is missing, then what is advised, each with a link to the screen where it is set.
+
+When your SIREN or SIRET is set, it also compares your settings with the French [companies register](https://annuaire-entreprises.data.gouv.fr/): the establishment exists and is trading, the SIRET belongs to the SIREN, the name, postcode and town match, the VAT number is the one the SIREN gives, the activity start date is the same. For a sole trader in partial diffusion, the name and street are not public: the assistant says so rather than calling them wrong. It does not correct your identity itself: the **Electronic invoicing** screen takes it from the register.
 
 ## Making a change
 
@@ -56,11 +70,12 @@ The assistant makes one change at a time. It can:
 - add or change a catalogue item or a category;
 - create or change a client or a contact, add an address or a tax identifier;
 - send a quote, an invoice or a reminder, record a payment;
-- enter a purchase as a draft, confirm it, record its payment to the supplier. For example: "Enter a €120 purchase from Papeterie Martin, invoice F-118 of 2 December".
+- enter a purchase as a draft, confirm it, record its payment to the supplier. For example: "Enter a €120 purchase from Papeterie Martin, invoice F-118 of 2 December";
+- change the company's contact details (e-mail, phone, address), its currency, IBAN, BIC and bank name, the default terms of invoices and quotes, the usual markup. The SIRET, VAT number, logo, regime, VAT, numbering and electronic invoicing are set on their own screens: the assistant gives you the link.
 
-One confirmation covers the whole request, except for sending, a payment or confirming a purchase: each is confirmed on its own. A purchase whose invoice is [already recorded](../accounting/supplier-invoices.md#an-invoice-already-recorded) is refused.
+One confirmation covers the whole request, except for sending, a payment, confirming a purchase or a change to the company's settings: each is confirmed on its own. A purchase whose invoice is [already recorded](../accounting/supplier-invoices.md#an-invoice-already-recorded) is refused.
 
-It deletes nothing, does not answer your suppliers, and does not touch credit notes, tax rates or the books. A member whose role does not allow changing documents, such as an accountant, cannot have the assistant change anything, even by confirming.
+It deletes nothing, does not answer your suppliers, and does not touch credit notes, tax rates or the books. A member whose role does not allow changing documents, such as an accountant, cannot have the assistant change anything, even by confirming. Only the owner and administrators can have it change the company's settings.
 
 :::tip
 Look at the amounts on the card above all: that is where a misunderstanding shows, such as €0.80 instead of €80.

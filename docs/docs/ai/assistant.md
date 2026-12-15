@@ -38,9 +38,23 @@ L'assistant lit les données de l'entreprise ouverte pour répondre. Quelques ex
 
 Il respecte votre rôle dans l'entreprise : il ne lit rien que vous ne pourriez pas ouvrir vous-même.
 
+## Faire un calcul
+
+L'assistant fait aussi les calculs d'un chantier ou d'un devis : un métré, une surface, le nombre de rouleaux ou de pots à commander, un prix de vente à partir d'un prix d'achat et d'une marge. Par exemple : « Piscine de 8 m sur 4, profondeur de 1,20 m à 1,80 m, rouleaux de 1,65 m sur 25 m, 10 % de chutes : combien de rouleaux ? Prix d'achat 600 € le rouleau, coefficient 1,4. »
+
+Sous sa réponse, un **Détail du calcul** reprend chaque étape (« fond : 8 × 4 = 32 »), pour que vous puissiez vérifier d'où vient chaque chiffre. Il dit aussi ce qu'il a compté ou laissé de côté. Les chiffres viennent de vous ou du catalogue : s'il lui manque une dimension, la taille d'un rouleau ou ce que vous voulez compter (l'eau ou le revêtement), il vous le demande au lieu de le deviner. Si vous lui dites de continuer sans, il prend une valeur courante et la présente comme une hypothèse à confirmer.
+
+Pour un prix de vente, il reprend celui du produit au catalogue. Pour un article qui n'en a pas, il applique votre **marge habituelle** : un coefficient (1,4 pour 40 % de plus) à régler dans **Réglages → Devis → Marge habituelle**. Sans ce réglage, il vous demande le coefficient.
+
 :::warning
 L'assistant est un modèle d'intelligence artificielle : il peut se tromper. Vérifiez un chiffre important dans l'écran correspondant avant de vous en servir.
 :::
+
+## Vérifier le paramétrage
+
+Demandez « Ma société est-elle bien paramétrée ? » ou « Suis-je prêt à facturer ? ». L'assistant relit vos réglages point par point : nom, adresse, SIREN, SIRET, numéro de TVA, coordonnées, logo, devise, IBAN, régime et TVA, numérotation, conditions par défaut, moyens de paiement et facturation électronique. Il dit d'abord ce qui manque, puis ce qui est conseillé, avec pour chacun le lien vers l'écran où le régler.
+
+Quand votre SIREN ou votre SIRET est renseigné, il compare aussi vos réglages avec l'[annuaire des entreprises](https://annuaire-entreprises.data.gouv.fr/) : l'établissement existe et est en activité, le SIRET appartient bien au SIREN, le nom, le code postal et la commune correspondent, le numéro de TVA est celui qui découle du SIREN, la date de début d'activité est la même. Pour un entrepreneur individuel en diffusion partielle, le nom et la rue ne sont pas publics : l'assistant le dit au lieu de les déclarer faux. Il ne corrige pas votre identité lui-même : l'écran **Facturation électronique** la reprend de l'annuaire.
 
 ## Faire une modification
 
@@ -56,11 +70,12 @@ L'assistant ne fait qu'une modification à la fois. Il peut :
 - ajouter ou modifier un article du catalogue, une catégorie ;
 - créer ou modifier un client ou un contact, ajouter une adresse ou un identifiant fiscal ;
 - envoyer un devis, une facture ou une relance, enregistrer un paiement ;
-- saisir un achat en brouillon, le valider, enregistrer son paiement au fournisseur. Par exemple : « Saisis un achat de 120 € chez Papeterie Martin, facture F-118 du 2 décembre ».
+- saisir un achat en brouillon, le valider, enregistrer son paiement au fournisseur. Par exemple : « Saisis un achat de 120 € chez Papeterie Martin, facture F-118 du 2 décembre » ;
+- modifier les coordonnées de l'entreprise (e-mail, téléphone, adresse), sa devise, son IBAN, son BIC et le nom de sa banque, les conditions par défaut des factures et des devis, la marge habituelle. Le SIRET, le numéro de TVA, le logo, le régime, la TVA, la numérotation et la facturation électronique se règlent dans leurs écrans : l'assistant vous en donne le lien.
 
-Une confirmation vaut pour toute la demande, sauf pour un envoi, un paiement ou la validation d'un achat : chacun se confirme à part. Un achat dont la facture est [déjà enregistrée](../accounting/supplier-invoices.md#une-facture-déjà-enregistrée) est refusé.
+Une confirmation vaut pour toute la demande, sauf pour un envoi, un paiement, la validation d'un achat ou un changement des réglages de l'entreprise : chacun se confirme à part. Un achat dont la facture est [déjà enregistrée](../accounting/supplier-invoices.md#une-facture-déjà-enregistrée) est refusé.
 
-Il ne supprime rien, ne répond pas à vos fournisseurs et ne touche ni aux avoirs, ni aux taux de taxe, ni aux livres comptables. Un membre dont le rôle ne permet pas de modifier les documents, comme un comptable, ne peut rien faire faire à l'assistant, même en confirmant.
+Il ne supprime rien, ne répond pas à vos fournisseurs et ne touche ni aux avoirs, ni aux taux de taxe, ni aux livres comptables. Un membre dont le rôle ne permet pas de modifier les documents, comme un comptable, ne peut rien faire faire à l'assistant, même en confirmant. Seuls le propriétaire et les administrateurs peuvent lui faire changer les réglages de l'entreprise.
 
 :::tip
 Regardez surtout les montants sur la carte : c'est là qu'une erreur de compréhension se voit, par exemple 0,80 € au lieu de 80 €.

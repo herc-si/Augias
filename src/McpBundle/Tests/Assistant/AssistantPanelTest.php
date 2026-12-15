@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -19,8 +20,10 @@ use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\McpBundle\Action\AssistantMessagesAction;
 use Augias\McpBundle\Action\AssistantTranscribeAction;
 use Augias\McpBundle\Assistant\AssistantClient;
+use Augias\McpBundle\Assistant\AssistantJournal;
 use Augias\McpBundle\Assistant\AssistantTranscriber;
 use Augias\McpBundle\Entity\AssistantEvent;
+use Augias\McpBundle\Enum\AssistantEventKind;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Enum\CompanyRole;
 use Augias\UserBundle\Test\Factory\UserFactory;
@@ -100,6 +103,64 @@ final class AssistantPanelTest extends WebTestCase
 
         $client->request('POST', '/assistant/messages', ['reset' => '1', '_token' => $token]);
         self::assertSame([], $this->state($client)['messages']);
+    }
+
+    public function testWhatAQuestionUsesIsKeptForTheOperator(): void
+    {
+        $client = $this->client();
+        $journal = self::getContainer()->get(AssistantJournal::class);
+        self::assertInstanceOf(AssistantJournal::class, $journal);
+        self::getContainer()->set(AssistantClient::class, new AssistantClient(
+            new MockHttpClient([new JsonMockResponse([
+                'choices' => [['message' => ['role' => 'assistant', 'content' => 'Aucune.']]],
+                'usage' => ['prompt_tokens' => 1200, 'completion_tokens' => 80, 'total_tokens' => 1280],
+            ])]),
+            'https://ai.example/v1',
+            'key',
+            'qwen3.5-397b-a17b',
+            $journal,
+        ));
+
+        $crawler = $client->request('GET', '/clients/');
+        $token = (string) $crawler->filter('#assistant-panel')->attr('data-assistant-panel-token-value');
+        $client->request('POST', '/assistant/messages', ['question' => 'Des factures en retard ?', '_token' => $token]);
+        self::assertResponseIsSuccessful();
+
+        $call = self::getContainer()->get('doctrine')->getManager()->getRepository(AssistantEvent::class)->findOneBy(['kind' => AssistantEventKind::Completion]);
+        self::assertInstanceOf(AssistantEvent::class, $call);
+        self::assertSame('qwen3.5-397b-a17b', $call->getModel());
+        self::assertSame(1200, $call->getInputTokens());
+        self::assertSame(80, $call->getOutputTokens());
+        self::assertNull($call->getTool());
+        self::assertNotNull($call->getUser());
+    }
+
+    public function testTheLengthOfADictationIsKeptForTheOperator(): void
+    {
+        $client = $this->client();
+        $this->configure([]);
+        $journal = self::getContainer()->get(AssistantJournal::class);
+        self::assertInstanceOf(AssistantJournal::class, $journal);
+        self::getContainer()->set(AssistantTranscriber::class, new AssistantTranscriber(
+            new MockHttpClient([new JsonMockResponse(['text' => 'Bonjour', 'usage' => ['type' => 'duration', 'seconds' => 7.2]])]),
+            new MockClock(),
+            'https://ai.example/v1/audio/transcriptions',
+            'key',
+            'whisper-large-v3',
+            $journal,
+        ));
+
+        $crawler = $client->request('GET', '/clients/');
+        $token = (string) $crawler->filter('#assistant-panel')->attr('data-assistant-panel-token-value');
+        $path = (string) tempnam(sys_get_temp_dir(), 'voice');
+        file_put_contents($path, 'not really opus');
+        $client->request('POST', '/assistant/transcribe', ['_token' => $token], ['audio' => new UploadedFile($path, 'voice', 'audio/webm;codecs=opus', null, true)]);
+        self::assertResponseIsSuccessful();
+
+        $dictation = self::getContainer()->get('doctrine')->getManager()->getRepository(AssistantEvent::class)->findOneBy(['kind' => AssistantEventKind::Transcription]);
+        self::assertInstanceOf(AssistantEvent::class, $dictation);
+        self::assertSame('whisper-large-v3', $dictation->getModel());
+        self::assertSame(8, $dictation->getAudioSeconds());
     }
 
     public function testAQuestionWithoutAValidTokenIsNotAsked(): void

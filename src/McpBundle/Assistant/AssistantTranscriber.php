@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -19,7 +20,10 @@ use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Component\Mime\Part\Multipart\FormDataPart;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use function ceil;
 use function is_array;
+use function is_float;
+use function is_int;
 use function is_string;
 use function json_decode;
 use function preg_replace;
@@ -58,6 +62,7 @@ final readonly class AssistantTranscriber
         private string $apiKey,
         #[Autowire(env: 'AUGIAS_ASSISTANT_TRANSCRIPTION_MODEL')]
         private string $model,
+        private ?AssistantJournal $journal = null,
     ) {
     }
 
@@ -96,6 +101,8 @@ final readonly class AssistantTranscriber
         }
 
         if (is_string($data['text'] ?? null)) {
+            $this->journal?->recordTranscription($this->model, self::seconds($data));
+
             return trim($data['text']);
         }
 
@@ -103,7 +110,25 @@ final readonly class AssistantTranscriber
             throw new AssistantUnavailable('The transcription service gave neither a text nor a batch.');
         }
 
-        return $this->fetch($data['batch_id']);
+        $text = $this->fetch($data['batch_id']);
+        $this->journal?->recordTranscription($this->model, null);
+
+        return $text;
+    }
+
+    /**
+     * The length of the audio, which the service bills by: in `usage` as the
+     * OpenAI API now gives it (`{"type": "duration", "seconds": …}`), or as
+     * `duration` in a verbose answer. Null when it says neither.
+     *
+     * @param array<mixed> $data
+     */
+    private static function seconds(array $data): ?int
+    {
+        $usage = is_array($data['usage'] ?? null) ? $data['usage'] : [];
+        $seconds = $usage['seconds'] ?? $data['duration'] ?? null;
+
+        return is_int($seconds) || is_float($seconds) ? (int) ceil($seconds) : null;
     }
 
     /**

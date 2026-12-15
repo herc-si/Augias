@@ -259,6 +259,28 @@ final readonly class LedgerTaxSplitter
     }
 
     /**
+     * The part of the document its goods lines make up, between 0 and 1:
+     * their net over the document's, discounts shared out as the tax reads
+     * them. Used where there is no tax to split by — a company in franchise
+     * en base still sells goods, and declares them apart.
+     *
+     * @throws MathException
+     */
+    public function goodsShare(BaseInvoice $document): BigDecimal
+    {
+        $result = $this->taxCalculator->calculate($document);
+
+        if (! $result->taxableTotal->isPositive()) {
+            return BigDecimal::zero();
+        }
+
+        return BigDecimal::min(
+            BigDecimal::one(),
+            $this->goodsSubtotal($result)->dividedBy($result->taxableTotal, 10, RoundingMode::HalfEven),
+        );
+    }
+
+    /**
      * The part of the document's taxable net its goods lines make up.
      *
      * Disbursements are already outside the subtotal and never come in here:

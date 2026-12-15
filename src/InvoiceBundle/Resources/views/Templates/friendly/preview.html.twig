@@ -70,7 +70,7 @@
                             </tr>
                         {% else %}
                             <tr style="border-bottom: 1px solid #f1eada;">
-                                <td class="doc-lines-description">{{ line.description|nl2br }}{% if line.disbursement %} <span class="badge bg-secondary-lt">{{ 'invoice.item.disbursement.badge'|trans }}</span>{% endif %}</td>
+                                <td class="doc-lines-description">{{ line.description|nl2br }}{% if line.disbursement %} <span class="badge bg-secondary-lt">{{ 'invoice.item.disbursement.badge'|trans }}</span>{% endif %}{{ include('@AugiasCore/Billing/_line_nature.html.twig', {line: line}) }}</td>
                                 <td class="text-end text-muted" data-label="{{ 'invoice.item.heading.qty'|trans }}">{{ line|line_quantity }}</td>
                                 <td class="text-end fw-bold" data-label="{{ 'invoice.item.heading.total'|trans }}">{{ line.total|formatCurrency(currency) }}</td>
                             </tr>

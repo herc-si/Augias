@@ -31,7 +31,7 @@ Cancelling, pausing, or archiving the recurring invoice does **not** affect alre
 
 ## Finding all recurring invoices
 
-The `Recurring Invoices` list page (`Services` → `Sales Invoices`, then the `Recurring` button) shows every recurring invoice grouped by tab:
+The `Recurring Invoices` list page (`Billing` → `Sales Invoices`, then the `Recurring` button) shows every recurring invoice grouped by tab:
 
 - **`Active`** — `Active`, `Draft`, and `Paused` recurring invoices.
 - **`Completed`** — recurring invoices that reached their end condition naturally.

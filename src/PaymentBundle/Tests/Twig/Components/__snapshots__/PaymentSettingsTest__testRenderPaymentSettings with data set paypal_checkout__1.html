@@ -1,5 +1,5 @@
 <html><body>
-<div id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="PaymentSettings" data-live-url-value="/_components/PaymentSettings" data-live-query-mapping-value='{"method":{"name":"method"}}' data-live-props-value='{"method":"paypal_checkout","showDeleteConfirmation":false,"formName":"payment_methods","payment_methods":{"name":"","enabled":null,"config":{"client_id":"","client_secret":"","sandbox":null},"_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
+<div id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="PaymentSettings" data-live-url-value="/_components/PaymentSettings" data-live-query-mapping-value='{"method":{"name":"method"}}' data-live-props-value='{"method":"paypal_checkout","showDeleteConfirmation":false,"connectionTestResult":null,"formName":"payment_methods","payment_methods":{"name":"","enabled":null,"config":{"client_id":"","client_secret":"","sandbox":null},"_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
     
 
 
@@ -102,7 +102,16 @@
 <div class="form-text text-muted mb-0" id="payment_methods_config_sandbox_help">Use the gateway's test environment with test credentials - no real money changes hands. Turn this off to accept live payments.</div>
 </div>
     </div>
-                </section>
+
+                                            <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                            <button type="button" class="btn btn-outline-primary" data-action="live#action" data-live-action-param="testConnection" data-loading="addAttribute(disabled)">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1-5-5zm10 0l-5-5l1.5-1.5a3.536 3.536 0 1 1 5 5zM3 21l2.5-2.5m13-13L21 3m-11 8l-2 2m5 1l-2 2"></path></svg>
+                                Test the connection
+                            </button>
+                            <span class="text-muted small" data-loading="hide">Checks the credentials typed, saved or not, without creating any payment.</span>
+                            <span class="text-muted small" data-loading="show">Checking&acirc;&#128;&brvbar;</span>
+                        </div>
+                                                            </section>
             
             <input type="hidden" id="payment_methods__token" name="payment_methods[_token]" data-controller="csrf-protection">
         </form>

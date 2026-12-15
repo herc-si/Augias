@@ -256,8 +256,10 @@ accounting:
             deposit_refunded: 'Deposit refunded: VAT due on delivery'
             invoice_issued: 'Invoice issued: VAT due'
             invoice_payment: 'Invoice payment'
+            invoice_payment_goods: 'Invoice payment: goods'
             invoice_payment_with_disbursement: 'Invoice payment, excluding %disbursed% of disbursements'
             invoice_refund: 'Refund to client'
+            invoice_refund_goods: 'Refund to client: goods'
             invoice_refund_with_disbursement: 'Refund to client, excluding %disbursed% of disbursements'
         source:
             bill_cancelled: 'Supplier bill cancelled'
@@ -271,6 +273,8 @@ accounting:
             invoice_payment: 'Invoice payment'
             invoice_refund: 'Refund to client'
             manual: 'Manual entry'
+            payment_goods: 'Invoice payment, goods'
+            refund_goods: 'Refund to client, goods'
     invoice:
         cancel_blocked: 'This invoice has been issued and can no longer be cancelled. Raise a credit note against it instead: More Actions, Raise a credit note.'
         edit_blocked: 'This invoice has been issued and can no longer be edited. Raise a credit note against it instead: More Actions, Raise a credit note.'
@@ -374,6 +378,7 @@ accounting:
         micro_ceiling: 'Regime ceiling'
         of: of
         prorated: pro rata
+        whole_turnover: "total turnover, goods included"
         vat_franchise_base: 'VAT threshold'
         vat_franchise_tolerance: 'VAT threshold (upper limit)'
     turnover:
@@ -428,6 +433,7 @@ assistant:
         send_quote: 'Send the quote'
         update_category: 'Change a category'
         update_client_address: 'Change an address'
+        update_company_settings: 'Change the company settings'
         update_invoice: 'Change an invoice'
         update_product: 'Change a catalogue item'
         update_quote: 'Change a quote'
@@ -456,6 +462,8 @@ assistant:
         address: 'Address'
         address_id: 'Address'
         amount: 'Amount'
+        bank_name: 'Bank'
+        bic: 'BIC'
         bill_id: 'Purchase'
         bill_number: 'Invoice number'
         category_id: 'Category'
@@ -467,6 +475,7 @@ assistant:
         currency: 'Currency'
         currency_code: 'Currency'
         data: 'Values'
+        default_markup: 'Usual markup'
         description: 'Description'
         discount_type: 'Discount type'
         discount_value: 'Discount'
@@ -474,9 +483,12 @@ assistant:
         due_date: 'Due date'
         email: 'Email'
         first_name: 'First name'
+        iban: 'IBAN'
         id: 'Record'
         invoice_date: 'Invoice date'
         invoice_id: 'Invoice'
+        invoice_terms_business: 'Invoice terms (businesses)'
+        invoice_terms_individual: 'Invoice terms (individuals)'
         is_client: 'Client'
         is_company: 'Company'
         is_supplier: 'Supplier'
@@ -490,12 +502,15 @@ assistant:
         notes: 'Notes'
         paid_date: 'Payment date'
         percentage: 'Percentage'
+        phone_number: 'Phone'
         price: 'Price'
         primary: 'Primary'
         product_id: 'Item'
         purchase_price: 'Purchase price'
         qty: 'Quantity'
         quote_id: 'Quote'
+        quote_terms_business: 'Quote terms (businesses)'
+        quote_terms_individual: 'Quote terms (individuals)'
         received_date: 'Received on'
         reference: 'Reference'
         resource: 'Record'
@@ -537,6 +552,55 @@ assistant:
     question: 'Your question'
     reset: 'New conversation'
     see_plans: 'See plans'
+    setup:
+        item:
+            activity_start_date: 'Activity start date'
+            address: 'Company address'
+            bic: 'BIC'
+            company_name: 'Company name'
+            currency: 'Currency'
+            default_markup: 'Usual quote markup'
+            einvoicing: 'Electronic invoicing'
+            email: 'Company e-mail'
+            iban: 'IBAN (shown on invoices)'
+            invoice_numbering: 'Invoice numbering'
+            invoice_terms: 'Default invoice terms'
+            logo: 'Logo'
+            payment_methods: 'Payment methods'
+            phone_number: 'Phone'
+            quote_numbering: 'Quote numbering'
+            quote_terms: 'Default quote terms'
+            regime: 'Accounting regime'
+            registry_address: 'Address (register)'
+            registry_establishment: 'Establishment (register)'
+            registry_name: 'Name (register)'
+            registry_start_date: 'Activity start date (register)'
+            registry_vat_number: 'VAT number (worked out from the SIREN)'
+            siren: 'SIREN'
+            siret: 'SIRET'
+            tax_rates: 'VAT rates'
+            vat: 'VAT'
+            vat_number: 'EU VAT number'
+        registry:
+            active: 'Active in the register: %number%, activity (NAF code) %activity%'
+            closed: 'Closed in the register: %number% is no longer trading'
+            differs: 'Register: %registry%; settings: %settings%'
+            not_found: '%number% is not in the companies register'
+            same: 'Same as the register: %value%'
+            same_town: 'Same town as the register (%value%); the street is not public'
+            siret_mismatch: 'SIRET %siret% does not belong to SIREN %siren%'
+            unavailable: 'The register does not answer: cannot check for now'
+            vat_differs: 'The number expected for this SIREN is %registry%, the settings have %settings%'
+            withheld: 'Not public (partial diffusion): cannot be compared'
+        value:
+            einvoicing_done: 'Platform connected and account verified'
+            einvoicing_identity: 'Company identity to complete (SIREN, SIRET, address)'
+            einvoicing_unconnected: 'No platform connected'
+            einvoicing_unverified: 'Platform connected, account awaiting verification'
+            none: 'none'
+            payment_methods: 'Online (card, PayPal): %online%. Offline, recorded by hand: %offline%'
+            vat_exempt: 'VAT franchise (not liable)'
+            vat_liable: 'Liable to VAT'
     speak: 'Speak'
     thinking: 'The assistant is thinking…'
     title: Assistant
@@ -812,13 +876,13 @@ catalog:
         section:
             identity: "Identification"
             pricing: "Pricing"
-        subtitle: "Save a product or service once and reuse it in one click on quotes and invoices."
+        subtitle: "Save goods or a service once and reuse them in one click on quotes and invoices."
         tax:
             help: "Applied to the line automatically, still editable case by case."
             label: "Default tax"
             placeholder: "No tax"
         type:
-            label: "Type"
+            label: "Supply"
         unit:
             label: "Sold by"
     grid:
@@ -830,18 +894,18 @@ catalog:
         sale_price: "Sale price"
         tax: "Tax"
         title: "Catalogue"
-        type: "Type"
+        type: "Supply"
         unit: "Unit"
     list:
         title: "Catalogue"
     menu:
-        list: "Services and products"
+        list: "Goods and services"
         main: "Catalogue"
     picker:
         label: "Add from the catalogue"
         placeholder: "From the catalogue…"
     type:
-        product: "Product"
+        product: "Goods"
         service: "Service"
     unit:
         day: "Day"
@@ -3207,7 +3271,7 @@ mcp:
 menu:
     button:
         create: Create
-    prestation: Services
+    prestation: Billing
     top:
         access_log: 'Access log'
         api: 'API Tokens'
@@ -3467,6 +3531,27 @@ payment:
         help: 'When enabled, you will be redirected to the payment gateway to complete the payment'
         label: 'Process payment online'
     client: Client
+    connection_test:
+        button: 'Test the connection'
+        help: 'Checks the credentials typed, saved or not, without creating any payment.'
+        missing: 'Enter the credentials first.'
+        paypal:
+            denied: 'PayPal accepts these credentials, but the app has no access to payments: tick "Accept payments" in its settings on developer.paypal.com.'
+            invalid_live: 'PayPal turns these credentials down in live mode. Check the Client ID and the secret; sandbox credentials only work with "Test (sandbox) mode" ticked.'
+            invalid_sandbox: 'PayPal turns these credentials down in the sandbox. Check the Client ID and the secret; live credentials only work with "Test (sandbox) mode" unticked.'
+            live: 'Connected: PayPal accepts these live credentials, your clients can pay.'
+            sandbox: 'Connected, but in the sandbox: no real payment will go through. Untick "Test (sandbox) mode" with your live credentials to take real payments.'
+        running: 'Checking…'
+        stripe:
+            denied: 'Stripe knows this key, but it may not create payments: for a restricted key, give it write access to "Checkout Sessions" in the Stripe dashboard.'
+            format: 'This is not a Stripe secret key: it starts with "sk_live_" (or "rk_live_" for a restricted key).'
+            invalid: 'Stripe turns this key down: it is wrong, incomplete, expired or deleted.'
+            live: 'Connected: this live key may create payments, your clients can pay by card.'
+            publishable: 'This is the publishable key (pk_…). The secret key (sk_…) or a restricted key (rk_…) is needed.'
+            test: 'Connected, but with a test key: no real payment will go through. Use an "sk_live_" or "rk_live_" key to take real payments.'
+        unexpected: 'Unexpected answer from %provider%: %detail%'
+        unreachable: '%provider% does not answer for now: try again in a few minutes.'
+        unsupported: 'This payment method cannot be tested.'
     create:
         credit_note_label: 'Credit note %number%'
         credit_notes_help: 'Sets the client''s open credit notes against this invoice; then record the payment of what is left below.'
@@ -3569,6 +3654,7 @@ payment:
             sandbox:
                 help: "Use the gateway's test environment with test credentials - no real money changes hands. Turn this off to accept live payments."
                 label: 'Test (sandbox) mode'
+            secret_saved: 'Saved: leave empty to keep it'
             stripe:
                 secret_key:
                     help: "Starts with \"sk_live_\" (or \"rk_live_\" for a restricted key, with write access to Checkout Sessions). Keep it private: it lets payments be taken on your account."
@@ -4688,6 +4774,10 @@ settings:
     numbering:
         description: 'Configure how %type% numbers are generated.'
     page:
+        default_markup:
+            title: 'Usual markup'
+            label: 'Markup coefficient'
+            help: "The selling price of an item with none of its own in the catalogue: purchase price × this coefficient (1.4 for 40 % more). The assistant uses it to work out a price rather than ask you. Leave it empty for it to ask."
         unsaved: 'Unsaved changes'
         default_terms:
             credit_note_help: 'How the amount of the credit note comes back to the client. One text, whether the client is a business or a private individual: no penalties or payment term on a credit note. Leave empty to put nothing.'

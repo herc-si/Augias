@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -18,6 +19,7 @@ use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Exception\InvalidGatewayException;
 use Augias\PaymentBundle\Factory\PaymentFactories;
 use Augias\PaymentBundle\Form\Type\PaymentMethodType;
+use Augias\PaymentBundle\Gateway\ConnectionTest;
 use Augias\PaymentBundle\Gateway\GatewayInfo;
 use Augias\PaymentBundle\Gateway\GatewayMetadataProvider;
 use Augias\PaymentBundle\Repository\PaymentMethodRepository;
@@ -39,6 +41,9 @@ use Symfony\UX\LiveComponent\ComponentWithFormTrait;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
 use function assert;
+use function is_array;
+use function is_scalar;
+use function trim;
 
 /**
  * @see \Augias\PaymentBundle\Tests\Twig\Components\PaymentSettingsTest
@@ -56,6 +61,7 @@ final class PaymentSettings extends AbstractController
         private readonly RequestStack $requestStack,
         private readonly GatewayMetadataProvider $metadata,
         private readonly FeatureGate $featureGate,
+        private readonly ConnectionTest $connectionTest,
     ) {
     }
 
@@ -64,6 +70,44 @@ final class PaymentSettings extends AbstractController
 
     #[LiveProp(writable: true)]
     public ?bool $showDeleteConfirmation = false;
+
+    /**
+     * What the last « Test the connection » found: level, message, parameters.
+     *
+     * @var array{level: string, message: string, parameters: array<string, string>}|null
+     */
+    #[LiveProp]
+    public ?array $connectionTestResult = null;
+
+    #[ExposeInTemplate]
+    public function canTestConnection(): bool
+    {
+        return $this->connectionTest->supports($this->paymentMethod()->getFactoryName());
+    }
+
+    /**
+     * Checks the keys as typed, saved or not, with the provider: nothing is
+     * saved, and nothing is created there (14/12/2026).
+     */
+    #[LiveAction]
+    public function testConnection(): void
+    {
+        if (! $this->featureGate->isEnabled(Feature::OnlinePayments->value)) {
+            throw $this->createAccessDeniedException('Online payments are not available on the current plan.');
+        }
+
+        $factory = (string) $this->paymentMethod()->getFactoryName();
+        $typed = is_array($this->formValues['config'] ?? null) ? $this->formValues['config'] : [];
+
+        // A secret left empty is the one saved, as on saving.
+        foreach (PaymentMethodType::savedSecrets($this->getForm()) as $name => $value) {
+            if (! is_scalar($typed[$name] ?? null) || trim((string) $typed[$name]) === '') {
+                $typed[$name] = $value;
+            }
+        }
+
+        $this->connectionTestResult = $this->connectionTest->run($factory, [...($this->paymentMethod()->getConfig() ?? []), ...$typed])->toArray();
+    }
 
     #[ExposeInTemplate]
     public function paymentMethod(): PaymentMethod

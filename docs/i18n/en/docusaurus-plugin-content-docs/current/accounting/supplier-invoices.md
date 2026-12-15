@@ -6,7 +6,7 @@ sidebar_position: 6
 
 # Recording supplier invoices
 
-Record the invoices your suppliers send you so that what you owe, and the VAT you can deduct, are known. In the sidebar, open `Services`, click `Purchase Invoices`, then `Add Bill`.
+Record the invoices your suppliers send you so that what you owe, and the VAT you can deduct, are known. In the sidebar, open `Billing`, click `Purchase Invoices`, then `Add Bill`.
 
 Invoices your suppliers send through the electronic invoicing platform arrive on their own and need no typing. For the others, import the supplier's file or type the invoice in.
 

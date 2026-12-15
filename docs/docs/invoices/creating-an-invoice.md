@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Créer une facture
 
-Pour créer une facture, ouvrez `Prestation` → `Factures de vente` dans le menu latéral et cliquez sur `Créer une facture`.
+Pour créer une facture, ouvrez `Facturation` → `Factures de vente` dans le menu latéral et cliquez sur `Créer une facture`.
 
 ![La liste des factures avec le bouton de création](/img/invoices/invoice-list.png)
 
@@ -39,21 +39,23 @@ La facture n'a pas encore de numéro : il lui est attribué à la finalisation, 
 
 Une facture compte au moins une ligne. Les lignes s'ouvrent une fois le client choisi, puisqu'elles se chiffrent dans sa devise ; cliquez sur `Ajouter un article` pour en ajouter. `Ajouter une note` insère une ligne de texte seul, sans montant, par exemple pour séparer deux parties de la facture.
 
-Pour reprendre une prestation enregistrée, choisissez-la dans `Depuis le catalogue…`, voir [Votre catalogue](../catalog/your-catalogue.md).
+Pour reprendre un bien ou un service enregistré, choisissez-la dans `Depuis le catalogue…`, voir [Votre catalogue](../catalog/your-catalogue.md).
 
 Chaque ligne comporte :
 
 | Champ | Description |
 | --- | --- |
-| **Description** | Le service ou le produit facturé. Plusieurs lignes de texte possibles. |
+| **Description** | Le bien ou le service facturé. Plusieurs lignes de texte possibles. |
 | **Prix** | Le prix unitaire. |
 | **Quantité** | `1` par défaut. Jusqu'à six décimales, pour facturer exactement des fractions d'heure, une consommation ou un poids. |
-| **Unité** | Ce que compte la quantité : `Unité`, `Heure`, `Jour`, `Mois`, `Kilogramme`, `Litre`, `Mètre` ou `Forfait`. Reprise du produit quand vous l'ajoutez depuis le catalogue. Le PDF l'affiche après la quantité, et la facture électronique la transmet. |
+| **Unité** | Ce que compte la quantité : `Unité`, `Heure`, `Jour`, `Mois`, `Kilogramme`, `Litre`, `Mètre` ou `Forfait`. Reprise de l'article quand vous l'ajoutez depuis le catalogue. Le PDF l'affiche après la quantité, et la facture électronique la transmet. |
 | **TVA** | Un taux de taxe facultatif pour cette ligne. Les taux se gèrent dans `Système` → `Taux de taxe`. |
-| **Nature** | `Bien` ou `Service`. Elle fixe quand la TVA est due ; le champ n'apparaît que si vous facturez la TVA. |
-| **Débours** | À cocher pour une somme avancée au nom du client et refacturée à l'euro près, sans taxe. Voir [Refacturer des débours](./disbursements.md). |
+| **Nature** | `Bien` ou `Service`, les deux boutons sous la description. Une nouvelle ligne prend celle de votre `Activité principale`, un article du catalogue la sienne. Elle fixe quand la TVA est due et, en micro-entreprise, à quel chiffre d'affaires la vente compte : voir [Vos livres](../accounting/your-books.md#ventes-et-prestations-sur-une-même-facture). |
+| **Débours** | L'interrupteur à côté de la nature, pour une somme avancée au nom du client et refacturée à l'euro près, sans taxe. Voir [Refacturer des débours](./disbursements.md). |
 
 La colonne **Total** et le cadre **Totaux** à droite se mettent à jour pendant la saisie.
+
+Une fois la facture enregistrée, sa page rappelle la nature de chaque ligne par une étiquette `Bien` ou `Service` à côté de la description. Le PDF et la page que voit le client ne la montrent pas.
 
 :::info
 La taxe s'applique ligne par ligne, et non à la facture entière. Chaque ligne peut avoir son propre taux.
