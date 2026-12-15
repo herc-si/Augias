@@ -71,6 +71,8 @@ Sous-traitants ultérieurs, au jour de cette mise à jour :
 
 **Transferts hors de l'Union.** Stripe transfère des données à Stripe, LLC, aux États-Unis, et peut en transférer à ses autres sociétés et à ses sous-traitants dans d'autres pays. Ces transferts reposent sur le cadre de protection des données UE–États-Unis (Data Privacy Framework), auquel Stripe, LLC est certifiée, et sur les clauses contractuelles types de la Commission européenne (décision d'exécution (UE) 2021/914), intégrées à l'[accord de traitement des données de Stripe](https://stripe.com/legal/dpa).
 
+**Site public.** Les pages de `augias.herc-si.fr` (accueil, tarifs et documentation) sont servies par GitHub Pages, un service de GitHub, Inc., aux États-Unis. Aucune donnée de votre compte ni de votre entreprise n'y figure. Quand vous consultez ces pages, GitHub enregistre votre adresse IP, [pour des raisons de sécurité selon GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages) ; HERC SI n'a pas accès à ces enregistrements, et GitHub n'en publie pas la durée. Pour les transferts hors de l'Union, GitHub s'appuie sur les clauses contractuelles types de la Commission européenne et déclare adhérer au cadre de protection des données UE–États-Unis : voir sa [déclaration de confidentialité](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
 Aucune donnée n'est vendue, louée ni cédée. La télémétrie que le logiciel libre peut émettre vers son éditeur amont **est désactivée sur le service hébergé**.
 
 ## 5. Durées de conservation
@@ -127,7 +129,7 @@ La page d'inscription demande au navigateur un court calcul anti-robot (ALTCHA, 
 
 Aucun cookie publicitaire ni de mesure d'audience n'est utilisé sur l'application.
 
-Le site public (`augias.herc-si.fr`, accueil, tarifs et documentation) ne dépose aucun cookie, n'enregistre aucun traceur de mesure dans votre navigateur et ne charge aucun script tiers ; sa recherche s'exécute dans votre navigateur.
+Le site public (`augias.herc-si.fr`, accueil, tarifs et documentation) ne dépose aucun cookie, n'enregistre aucun traceur de mesure dans votre navigateur et ne charge ni script, ni police de caractères, ni image depuis un autre site ; sa recherche s'exécute dans votre navigateur.
 
 **Mesure d'audience du site public.** HERC SI compte les visites de ce site, et seulement de ce site, avec GoatCounter, un logiciel libre installé sur son propre serveur, en Suisse. Pour chaque page vue, le compteur reçoit l'adresse et le titre de la page et, à l'arrivée sur le site, la page d'où vous venez ou l'étiquette du lien que vous avez suivi. Il en tire des statistiques anonymes : nombre de visites par page, provenance, pays, navigateur et système.
 

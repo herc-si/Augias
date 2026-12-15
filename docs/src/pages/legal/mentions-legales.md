@@ -7,7 +7,7 @@ import {LegalField, LegalIncompleteWarning} from '@site/src/components/LegalIden
 
 # Mentions légales
 
-Dernière mise à jour : 1er décembre 2026
+Dernière mise à jour : 15 décembre 2026
 
 <LegalIncompleteWarning title="À compléter avant publication">
   Les mentions signalées par **[À COMPLÉTER]** n'ont pas été fournies à la construction de ce site. Tant qu'elles manquent, cette page ne satisfait pas l'article 6-III de la loi pour la confiance dans l'économie numérique (LCEN), qui impose l'identification de l'éditeur.
@@ -32,7 +32,11 @@ Les données et l'application sont hébergées dans les centres de données suis
 
 **Infomaniak Network SA** — Rue Eugène-Marziano 25, 1227 Les Acacias (GE), Suisse — [infomaniak.com](https://www.infomaniak.com)
 
-La [politique de confidentialité](./politique-de-confidentialite.md) précise ce que cet hébergement implique pour vos données.
+Le site public (`augias.herc-si.fr` : accueil, tarifs et documentation) est hébergé à part, par le service GitHub Pages de :
+
+**GitHub, Inc.** — 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis — [github.com](https://github.com)
+
+La [politique de confidentialité](./politique-de-confidentialite.md) précise ce que ces hébergements impliquent pour vos données.
 
 ## Signalement de vulnérabilité
 
