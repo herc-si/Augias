@@ -3,8 +3,6 @@
 {% set primary = quote.users|first %}
 {% set greeting = primary is not empty and primary.firstName is not empty ? primary.firstName : quote.client.name %}
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&display=swap">
-
 <div class="quote-template quote-template-friendly" style="background: #fffaf3;">
     <div class="card border-0 shadow-sm" style="background: #fffaf3;">
         <div class="card-body p-5">

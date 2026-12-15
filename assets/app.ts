@@ -1,3 +1,11 @@
+// The type of the editorial, friendly and photographer document designs,
+// served by the instance: from Google, every reader of an invoice would hand
+// their address over to it. A browser only fetches the files a page uses.
+import '@fontsource/cormorant-garamond/400.css';
+import '@fontsource/cormorant-garamond/400-italic.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/600-italic.css';
+import '@fontsource/cormorant-garamond/700.css';
 import './scss/app.scss';
 import './webmcp';
 
