@@ -28496,16 +28496,16 @@
         },
         {
             "name": "zenstruck/browser",
-            "version": "v1.16.0",
+            "version": "v1.15.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/zenstruck/browser.git",
-                "reference": "978ffa85d2350b106896f18ba5688cad2301360a"
+                "reference": "f0a322b6edfd575ad713c4a41699488bfcf09896"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/zenstruck/browser/zipball/978ffa85d2350b106896f18ba5688cad2301360a",
-                "reference": "978ffa85d2350b106896f18ba5688cad2301360a",
+                "url": "https://api.github.com/repos/zenstruck/browser/zipball/f0a322b6edfd575ad713c4a41699488bfcf09896",
+                "reference": "f0a322b6edfd575ad713c4a41699488bfcf09896",
                 "shasum": ""
             },
             "require": {
@@ -28567,7 +28567,7 @@
             ],
             "support": {
                 "issues": "https://github.com/zenstruck/browser/issues",
-                "source": "https://github.com/zenstruck/browser/tree/v1.16.0"
+                "source": "https://github.com/zenstruck/browser/tree/v1.15.0"
             },
             "funding": [
                 {
@@ -28579,7 +28579,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-12T12:47:36+00:00"
+            "time": "2026-11-26T11:39:46+00:00"
         },
         {
             "name": "zenstruck/callback",
