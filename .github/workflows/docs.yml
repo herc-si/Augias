@@ -53,6 +53,7 @@ jobs:
           AUGIAS_LEGAL_ADDRESS: ${{ github.event_name == 'push' && vars.AUGIAS_LEGAL_ADDRESS || '' }}
           AUGIAS_LEGAL_EMAIL: ${{ github.event_name == 'push' && vars.AUGIAS_LEGAL_EMAIL || '' }}
           AUGIAS_LEGAL_PHONE: ${{ github.event_name == 'push' && vars.AUGIAS_LEGAL_PHONE || '' }}
+          AUGIAS_VISIT_COUNTER_URL: ${{ github.event_name == 'push' && vars.AUGIAS_VISIT_COUNTER_URL || '' }}
         run: bun run build
 
       - name: Upload build artifact
@@ -112,9 +113,10 @@ jobs:
           fi
 
           # The build artifact is docs/build: the site itself in its docs/
-          # folder (the base URL is /docs/), and a 404.html beside it for the
-          # domain's root. Copying the artifact whole published the site one
-          # level too deep, at /docs/docs/, where none of its links resolve.
+          # folder (the base URL is /docs/), and beside it a 404.html and an
+          # index.html for the domain's root. Copying the artifact whole
+          # published the site one level too deep, at /docs/docs/, where none
+          # of its links resolve.
           rm -rf docs
           cp -R /tmp/docs-build/docs docs
           cp /tmp/docs-build/404.html 404.html
@@ -124,9 +126,9 @@ jobs:
           touch .nojekyll
 
           # The bare domain leads to the documentation until a home page exists.
-          if [ ! -f index.html ]; then
-            printf '%s\n' '<!doctype html><meta charset="utf-8"><title>Augias</title><meta http-equiv="refresh" content="0; url=/docs/"><link rel="canonical" href="/docs/"><a href="/docs/">Augias documentation</a>' > index.html
-          fi
+          # It hands over where the visitor came from, which a redirect loses
+          # (docs/src/clientModules/visit-counter.ts).
+          cp /tmp/docs-build/index.html index.html
 
           git add -A docs CNAME .nojekyll index.html 404.html
           if git diff --cached --quiet; then
