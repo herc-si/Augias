@@ -41,6 +41,8 @@ const OPEN_KEY = 'augias.assistant.open';
 const DRAFT_KEY = 'augias.assistant.draft';
 /** How often a question asked from another page is looked at again. */
 const POLL_MS = 2000;
+/** Where the documentation is published. */
+const DOCUMENTATION_ORIGIN = 'https://augias.herc-si.fr';
 /** A recording is cut there: a question, not a dictation. */
 const MAX_RECORDING_MS = 30000;
 
@@ -533,7 +535,7 @@ export default class extends Controller<HTMLElement> {
 }
 
 /**
- * The little Markdown models write — **bold**, `code`, "- " lists — as
+ * The little Markdown models write — **bold**, `code`, "- " lists, links — as
  * nodes, never as HTML: the answer is built from the company's data.
  */
 function formatted(text: string): Node[] {
@@ -571,20 +573,61 @@ function formatted(text: string): Node[] {
 
 function inline(text: string): Node[] {
     const nodes: Node[] = [];
-    const pattern = /\*\*(.+?)\*\*|`([^`]+)`/g;
+    const pattern = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^\s)]+)\)|(https?:\/\/[^\s<>()[\]]*[^\s<>()[\].,;:!?»"'*`])/g;
     let last = 0;
 
     for (const match of text.matchAll(pattern)) {
         const index = match.index ?? 0;
         nodes.push(document.createTextNode(text.slice(last, index)));
 
-        const element = document.createElement(match[1] !== undefined ? 'strong' : 'code');
-        element.textContent = match[1] ?? match[2];
-        nodes.push(element);
+        if (match[1] !== undefined) {
+            const strong = document.createElement('strong');
+            strong.append(...inline(match[1]));
+            nodes.push(strong);
+        } else if (match[2] !== undefined) {
+            const code = document.createElement('code');
+            code.textContent = match[2];
+            nodes.push(code);
+        } else {
+            nodes.push(linked(match[3] ?? match[5], match[4] ?? match[5], match[0]));
+        }
+
         last = index + match[0].length;
     }
 
     nodes.push(document.createTextNode(text.slice(last)));
 
     return nodes;
+}
+
+/**
+ * A link, when it leads to this Augias or to its documentation; the text as
+ * written otherwise. The answer is built from data others wrote — a
+ * supplier's invoice, a client's name — and must not send anyone elsewhere.
+ */
+function linked(label: string, href: string, written: string): Node {
+    let url: URL;
+
+    try {
+        url = new URL(href, window.location.origin);
+    } catch {
+        return document.createTextNode(written);
+    }
+
+    const here = url.origin === window.location.origin;
+
+    if (!here && url.origin !== DOCUMENTATION_ORIGIN) {
+        return document.createTextNode(written);
+    }
+
+    const link = document.createElement('a');
+    link.href = url.href;
+    link.textContent = label;
+
+    if (!here) {
+        link.target = '_blank';
+        link.rel = 'noopener';
+    }
+
+    return link;
 }

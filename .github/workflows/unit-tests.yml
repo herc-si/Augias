@@ -1,9 +1,9 @@
 name: Unit Tests
 
 on:
+    # Documentation changes too: the assistant answers from docs/, and
+    # DocumentationSearchTest checks that each page is still found.
     pull_request:
-        paths-ignore:
-            - 'docs/**'
     push:
         branches:
             - 3.0.x

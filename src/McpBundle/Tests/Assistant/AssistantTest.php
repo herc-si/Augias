@@ -20,13 +20,16 @@ use Augias\CatalogBundle\Entity\Product;
 use Augias\ClientBundle\Registry\CompanyRegistry;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\ClientBundle\Tests\Registry\CompanyRegistryTest;
+use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
 use Augias\McpBundle\Assistant\ActionPreview;
 use Augias\McpBundle\Assistant\Assistant;
 use Augias\McpBundle\Assistant\AssistantClient;
 use Augias\McpBundle\Assistant\AssistantToolbox;
+use Augias\McpBundle\Mcp\Tool\PlanLimits;
 use Augias\McpBundle\Tests\Functional\SignsInMember;
 use Augias\QuoteBundle\Config\ConfigProvider;
 use Augias\QuoteBundle\Entity\Quote;
@@ -37,12 +40,15 @@ use Augias\UserBundle\Enum\CompanyRole;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Psr\Log\NullLogger;
+use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use function array_column;
 use function array_fill;
 use function array_filter;
@@ -81,6 +87,7 @@ final class AssistantTest extends KernelTestCase
         self::assertContains('create_product', $names);
         self::assertContains('record_payment', $names);
         self::assertContains('create_bill', $names);
+        self::assertContains('search_documentation', $names);
         // Out of reach: deleting, credit notes, answers to suppliers, the books.
         self::assertNotContains('delete_document', $names);
         self::assertNotContains('delete_product', $names);
@@ -104,6 +111,76 @@ final class AssistantTest extends KernelTestCase
     {
         self::assertNull($this->toolbox()->refusal('create_resource', ['resource' => 'client', 'data' => ['name' => 'Google France', 'currency_code' => 'EUR', 'is_company' => true, 'siret' => '44306184100047']]));
         self::assertNotNull($this->toolbox()->refusal('create_resource', ['resource' => 'tax', 'data' => []]));
+    }
+
+    /**
+     * Rémi's question of 17/12/2026: what it does for clients, suppliers
+     * and credit notes. The first two are created and changed; nothing is
+     * deleted, and credit notes are left to the screens.
+     */
+    public function testAClientAndASupplierAreCreatedAndChangedButNotDeleted(): void
+    {
+        $toolbox = $this->toolbox();
+        $repository = self::getContainer()->get('doctrine')->getManager()->getRepository(\Augias\ClientBundle\Entity\Client::class);
+
+        foreach (['Google France' => ['44306184100047', false], 'Papeterie Martin' => ['21380037800019', true]] as $name => [$siret, $supplier]) {
+            $data = ['name' => $name, 'currency_code' => 'EUR', 'siret' => $siret, 'is_supplier' => $supplier, 'is_client' => ! $supplier];
+            $arguments = $toolbox->prepared('create_resource', ['resource' => 'client', 'data' => $data]);
+            self::assertNull($toolbox->refusal('create_resource', $arguments));
+            self::assertStringNotContainsString('Error:', $toolbox->run('create_resource', $arguments));
+
+            $client = $repository->findOneBy(['name' => $name]);
+            self::assertInstanceOf(\Augias\ClientBundle\Entity\Client::class, $client);
+            self::assertSame($supplier, $client->isSupplier());
+            $id = (string) $client->getId()?->toRfc4122();
+
+            self::assertStringNotContainsString('Error:', $toolbox->run('update_resource', ['resource' => 'client', 'id' => $id, 'data' => ['name' => $name . ' SAS']]));
+            self::assertSame($name . ' SAS', $client->getName());
+
+            self::assertStringStartsWith('Error:', $toolbox->run('delete_resource', ['resource' => 'client', 'id' => $id]));
+            self::assertStringStartsWith('Error:', $toolbox->run('create_credit_note', ['reason' => 'rebate', 'client_id' => $id]));
+            self::assertNotNull($repository->find($id));
+        }
+    }
+
+    /**
+     * « Comment faire… ? » is answered from the documentation, with the
+     * page's address, as the pages say it: no note about amounts on top.
+     */
+    public function testTheModelReadsTheDocumentation(): void
+    {
+        $answer = $this->assistant([
+            ['tool_calls' => [['id' => 'call_1', 'type' => 'function', 'function' => ['name' => 'search_documentation', 'arguments' => '{"query":"annuler facture avoir"}']]]],
+            ['content' => 'Depuis la facture, établissez un avoir. [Avoirs](https://augias.herc-si.fr/docs/invoices/credit-notes/)'],
+        ])->ask('Comment j\'annule une facture ?', 'Augias');
+
+        self::assertContains('search_documentation', array_column(array_column($this->sent[0]['tools'], 'function'), 'name'));
+        self::assertSame(['search_documentation'], $answer->toolsUsed);
+        $read = (string) $this->sent[1]['messages'][array_key_last($this->sent[1]['messages'])]['content'];
+        self::assertStringContainsString('URL: https://augias.herc-si.fr/docs/invoices/credit-notes/', $read);
+        self::assertStringNotContainsString(AssistantToolbox::AMOUNTS_NOTE, $read);
+        self::assertStringNotContainsString('cut short', $read);
+        // Self-hosted: no plan to speak of.
+        self::assertStringNotContainsString('Voir les offres', $this->sent[0]['messages'][0]['content']);
+    }
+
+    /**
+     * Asked for what the plan leaves out, it says so and gives the plans
+     * (Rémi, 17/12/2026), rather than explaining a closed screen.
+     */
+    public function testTheModelKnowsWhatThePlanLeavesOut(): void
+    {
+        $gate = $this->createStub(FeatureGate::class);
+        $gate->method('isEnabled')->willReturnCallback(static fn (string $key): bool => $key !== 'automated_reminders');
+        $urls = $this->createStub(UrlGeneratorInterface::class);
+        $urls->method('generate')->willReturn('https://augias.example/subscription/plans');
+        self::getContainer()->set(PlanLimits::class, new PlanLimits($gate, $this->createStub(InvoiceRepository::class), new MockClock(), $this->createStub(EmailVerificationGateInterface::class), $urls));
+
+        $this->assistant([['content' => 'Votre offre ne comprend pas les relances automatiques.']])->ask('Active les relances automatiques', 'Augias');
+
+        $prompt = $this->sent[0]['messages'][0]['content'];
+        self::assertStringContainsString('ne comprend pas : Relances automatiques. ', $prompt);
+        self::assertStringContainsString('[Voir les offres](https://augias.example/subscription/plans)', $prompt);
     }
 
     public function testAChangeTheModelAsksForIsProposedThenMadeOnceConfirmed(): void
