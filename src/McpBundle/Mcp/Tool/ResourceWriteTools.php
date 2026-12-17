@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -16,6 +17,7 @@ namespace Augias\McpBundle\Mcp\Tool;
 use Augias\ClientBundle\Entity\Address;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Entity\Contact;
+use Augias\ClientBundle\Validator\Constraints\WithinPlanClientLimit;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Exception\DocumentMustBeKept;
@@ -96,6 +98,7 @@ final readonly class ResourceWriteTools
         private CompanyRepository $companyRepository,
         private McpScopeGuard $scopeGuard,
         private PropertyAccessorInterface $propertyAccessor,
+        private PlanLimits $planLimits,
     ) {
     }
 
@@ -246,6 +249,11 @@ final readonly class ResourceWriteTools
             $messages = [];
 
             foreach ($errors as $error) {
+                // Nothing to put right in the fields: the plan takes no more clients.
+                if ($error->getConstraint() instanceof WithinPlanClientLimit) {
+                    throw new ToolCallException($error->getMessage() . $this->planLimits->seePlans());
+                }
+
                 $messages[] = sprintf('%s: %s', $error->getPropertyPath(), $error->getMessage());
             }
 

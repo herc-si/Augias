@@ -38,6 +38,18 @@ L'assistant lit les données de l'entreprise ouverte pour répondre. Quelques ex
 
 Il respecte votre rôle dans l'entreprise : il ne lit rien que vous ne pourriez pas ouvrir vous-même.
 
+## Demander comment faire
+
+L'assistant cherche aussi dans cette documentation. Demandez-lui par exemple :
+
+- « Comment annuler une facture déjà envoyée ? »
+- « Où changer le logo sur mes factures ? »
+- « À quoi sert le statut En retard ? »
+
+Il répond d'après les pages trouvées et donne le lien de celle qu'il a utilisée. Si la documentation n'en parle pas, il le dit.
+
+Sur le service hébergé, si votre demande porte sur une fonction que votre offre ne comprend pas, ou si une limite est atteinte, il vous le dit et donne le lien vers les offres.
+
 ## Faire un calcul
 
 L'assistant fait aussi les calculs d'un chantier ou d'un devis : un métré, une surface, le nombre de rouleaux ou de pots à commander, un prix de vente à partir d'un prix d'achat et d'une marge. Par exemple : « Piscine de 8 m sur 4, profondeur de 1,20 m à 1,80 m, rouleaux de 1,65 m sur 25 m, 10 % de chutes : combien de rouleaux ? Prix d'achat 600 € le rouleau, coefficient 1,4. »
@@ -68,14 +80,14 @@ L'assistant ne fait qu'une modification à la fois. Il peut :
 
 - créer, modifier ou dupliquer un devis ou une facture, transformer un devis en facture, créer une facture d'acompte : les documents créés restent en brouillon ;
 - ajouter ou modifier un article du catalogue, une catégorie ;
-- créer ou modifier un client ou un contact, ajouter une adresse ou un identifiant fiscal ;
+- créer ou modifier un client, un fournisseur ou un contact, ajouter une adresse ou un identifiant fiscal ;
 - envoyer un devis, une facture ou une relance, enregistrer un paiement ;
 - saisir un achat en brouillon, le valider, enregistrer son paiement au fournisseur. Par exemple : « Saisis un achat de 120 € chez Papeterie Martin, facture F-118 du 2 décembre » ;
 - modifier les coordonnées de l'entreprise (e-mail, téléphone, adresse), sa devise, son IBAN, son BIC et le nom de sa banque, les conditions par défaut des factures et des devis, la marge habituelle. Le SIRET, le numéro de TVA, le logo, le régime, la TVA, la numérotation et la facturation électronique se règlent dans leurs écrans : l'assistant vous en donne le lien.
 
 Une confirmation vaut pour toute la demande, sauf pour un envoi, un paiement, la validation d'un achat ou un changement des réglages de l'entreprise : chacun se confirme à part. Un achat dont la facture est [déjà enregistrée](../accounting/supplier-invoices.md#une-facture-déjà-enregistrée) est refusé.
 
-Il ne supprime rien, ne répond pas à vos fournisseurs et ne touche ni aux avoirs, ni aux taux de taxe, ni aux livres comptables. Un membre dont le rôle ne permet pas de modifier les documents, comme un comptable, ne peut rien faire faire à l'assistant, même en confirmant. Seuls le propriétaire et les administrateurs peuvent lui faire changer les réglages de l'entreprise.
+Il ne supprime rien, ne répond pas à vos fournisseurs et ne touche ni aux avoirs, ni aux taux de taxe, ni aux livres comptables : il vous explique comment le faire dans Augias. Un membre dont le rôle ne permet pas de modifier les documents, comme un comptable, ne peut rien faire faire à l'assistant, même en confirmant. Seuls le propriétaire et les administrateurs peuvent lui faire changer les réglages de l'entreprise.
 
 :::tip
 Regardez surtout les montants sur la carte : c'est là qu'une erreur de compréhension se voit, par exemple 0,80 € au lieu de 80 €.

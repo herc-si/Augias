@@ -38,6 +38,18 @@ The assistant reads the open company's data to answer. A few examples:
 
 It follows your role in the company: it reads nothing you could not open yourself.
 
+## Asking how to do something
+
+The assistant also searches this documentation. Ask it for example:
+
+- "How do I cancel an invoice I have already sent?"
+- "Where do I change the logo on my invoices?"
+- "What does the Overdue status mean?"
+
+It answers from the pages it finds and gives the link to the one it used. If the documentation does not cover it, it says so.
+
+On the hosted service, if you ask for something your plan does not include, or a limit is reached, it tells you and gives the link to the plans.
+
 ## Working out a sum
 
 The assistant also works out the sums of a job or a quote: measurements, an area, how many rolls or tins to order, a selling price from a purchase price and a margin. For example: "Pool of 8 m by 4, 1.20 m to 1.80 m deep, rolls of 1.65 m by 25 m, 10 % waste: how many rolls? Purchase price €600 a roll, markup 1.4."
@@ -68,14 +80,14 @@ The assistant makes one change at a time. It can:
 
 - create, change or duplicate a quote or an invoice, turn a quote into an invoice, create a deposit invoice: documents it creates stay drafts;
 - add or change a catalogue item or a category;
-- create or change a client or a contact, add an address or a tax identifier;
+- create or change a client, a supplier or a contact, add an address or a tax identifier;
 - send a quote, an invoice or a reminder, record a payment;
 - enter a purchase as a draft, confirm it, record its payment to the supplier. For example: "Enter a €120 purchase from Papeterie Martin, invoice F-118 of 2 December";
 - change the company's contact details (e-mail, phone, address), its currency, IBAN, BIC and bank name, the default terms of invoices and quotes, the usual markup. The SIRET, VAT number, logo, regime, VAT, numbering and electronic invoicing are set on their own screens: the assistant gives you the link.
 
 One confirmation covers the whole request, except for sending, a payment, confirming a purchase or a change to the company's settings: each is confirmed on its own. A purchase whose invoice is [already recorded](../accounting/supplier-invoices.md#an-invoice-already-recorded) is refused.
 
-It deletes nothing, does not answer your suppliers, and does not touch credit notes, tax rates or the books. A member whose role does not allow changing documents, such as an accountant, cannot have the assistant change anything, even by confirming. Only the owner and administrators can have it change the company's settings.
+It deletes nothing, does not answer your suppliers, and does not touch credit notes, tax rates or the books: it explains how to do it in Augias. A member whose role does not allow changing documents, such as an accountant, cannot have the assistant change anything, even by confirming. Only the owner and administrators can have it change the company's settings.
 
 :::tip
 Look at the amounts on the card above all: that is where a misunderstanding shows, such as €0.80 instead of €80.

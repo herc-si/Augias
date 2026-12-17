@@ -162,7 +162,8 @@ final class AssistantToolbox
      * @var array<string, list<string>>
      */
     public const array FAMILIES = [
-        'core' => ['search', 'get_resource', 'list_resource', 'get_company_info', 'get_document_links', 'list_workflow_transitions'],
+        // « Comment faire… ? » is asked about anything.
+        'core' => ['search_documentation', 'search', 'get_resource', 'list_resource', 'get_company_info', 'get_document_links', 'list_workflow_transitions'],
         'quotes' => ['list_quotes_by_status', 'create_quote', 'update_quote', 'apply_quote_transition', 'clone_quote', 'convert_quote_to_invoice', 'create_deposit_invoice', 'send_quote', 'search_products', 'list_tax_rates'],
         'invoices' => ['list_invoices_by_status', 'list_overdue_invoices', 'list_recurring_invoices', 'create_invoice', 'update_invoice', 'clone_invoice', 'create_deposit_invoice', 'send_invoice', 'send_invoice_reminder', 'record_payment', 'list_payment_methods', 'search_products', 'list_tax_rates', 'record_bill_payment'],
         // With what is left after them: « l'argent qui me reste, tu retires
@@ -574,6 +575,11 @@ final class AssistantToolbox
 
             if ($result === [] || $result === null) {
                 return 'Nothing found. Try one distinctive word (a name, a number), or a list_* tool.';
+            }
+
+            // Pages of the documentation: no amount of the company's in them.
+            if ($name === 'search_documentation' && is_string($result)) {
+                return $result;
             }
 
             // The tools give amounts in the minor unit. Reminded to divide by
