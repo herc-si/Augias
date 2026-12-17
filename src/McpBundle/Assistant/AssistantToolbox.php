@@ -42,6 +42,7 @@ use ReflectionMethod;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Throwable;
 use function array_diff;
 use function array_diff_key;
@@ -57,6 +58,7 @@ use function is_scalar;
 use function is_string;
 use function json_decode;
 use function json_encode;
+use function mb_strlen;
 use function mb_strtolower;
 use function str_contains;
 use function str_ends_with;
@@ -151,6 +153,27 @@ final class AssistantToolbox
 
     private const string NOT_AMOUNT_FIELD = '/(_id|(?<!_to)_date|_on|_at|_number|_count|_rate|_percent|_percentage)$/';
 
+    /** The page of each list, see listPage(). */
+    private const array LIST_PAGES = [
+        'list_invoices_by_status' => '_invoices_index',
+        'list_overdue_invoices' => '_invoices_index',
+        'list_recurring_invoices' => '_invoices_index_recurring',
+        'list_quotes_by_status' => '_quotes_index',
+        'list_unpaid_bills' => '_bills_index',
+        'search_products' => '_catalog_index',
+    ];
+
+    private const array RESOURCE_PAGES = [
+        'invoice' => '_invoices_index',
+        'recurring_invoice' => '_invoices_index_recurring',
+        'quote' => '_quotes_index',
+        'credit_note' => '_credit_notes_index',
+        'client' => '_clients_index',
+        'payment' => '_payments_index',
+        'bill' => '_bills_index',
+        'product' => '_catalog_index',
+    ];
+
     private readonly ReferenceHandler $handler;
 
     private bool $built = false;
@@ -172,6 +195,7 @@ final class AssistantToolbox
         private readonly DocumentEditTools $documents,
         private readonly CompanySetupTools $settings,
         private readonly EntityManagerInterface $entityManager,
+        private readonly UrlGeneratorInterface $urls,
     ) {
         $this->handler = new ReferenceHandler($tools);
     }
@@ -608,6 +632,22 @@ final class AssistantToolbox
         return (int) ($match[1] . preg_replace('/\D/', '', $match[2]) . $match[3]);
     }
 
+    /**
+     * Where the person sees the whole of a list too long to be given.
+     *
+     * @param array<string, mixed> $arguments
+     */
+    private function listPage(string $tool, array $arguments): ?string
+    {
+        $route = self::LIST_PAGES[$tool] ?? null;
+
+        if ($tool === 'list_resource' && is_string($arguments['resource'] ?? null)) {
+            $route = self::RESOURCE_PAGES[$arguments['resource']] ?? null;
+        }
+
+        return $route === null ? null : $this->urls->generate($route, [], UrlGeneratorInterface::ABSOLUTE_URL);
+    }
+
     private static function isAmountField(string $key): bool
     {
         return preg_match(self::AMOUNT_FIELD, $key) === 1 && preg_match(self::NOT_AMOUNT_FIELD, $key) !== 1;
@@ -644,7 +684,12 @@ final class AssistantToolbox
             // The tools give amounts in the minor unit. Reminded to divide by
             // 100, the model still read "8997" as 8 997 € (24/11/2026), then
             // a 100 € invoice as 10 € (27/11/2026): it is given them written.
-            $encoded = is_string($result) ? $result : json_encode(self::readableAmounts($result, 'EUR'), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            $readable = self::readableAmounts($result, 'EUR');
+            $encoded = match (true) {
+                is_string($readable) => $readable,
+                is_array($readable) => ResultFitter::encode($readable, Assistant::MAX_RESULT - mb_strlen(self::AMOUNTS_NOTE) - 1, $this->listPage($name, $arguments)),
+                default => json_encode($readable, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            };
 
             return self::AMOUNTS_NOTE . "\n" . $encoded;
         } catch (ToolCallException $e) {

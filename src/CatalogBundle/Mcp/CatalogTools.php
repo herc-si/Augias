@@ -23,6 +23,7 @@ use Augias\CoreBundle\Repository\CategoryRepository;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
 use Augias\McpBundle\Mcp\McpScopeGuard;
 use Augias\McpBundle\Mcp\Tool\EntityNormalizer;
+use Augias\McpBundle\Mcp\Tool\ListTotals;
 use Augias\McpBundle\Mcp\Tool\UlidParser;
 use Augias\McpBundle\Security\McpScope;
 use Augias\TaxBundle\Entity\Tax;
@@ -57,7 +58,7 @@ final readonly class CatalogTools
      * @param bool        $include_inactive Also return entries no longer offered on new lines
      * @param int         $limit           Max rows (1..100)
      *
-     * @return array{results: list<array<string, mixed>>, count: int}
+     * @return array{total: int, count: int, results: list<array<string, mixed>>}
      */
     #[McpTool(name: 'search_products', description: 'Search the catalogue of products and services by name, reference or description. Pass a product id as product_id on a line of create_invoice or create_quote to fill it.')]
     #[McpScopeRequired(McpScope::Read)]
@@ -81,7 +82,7 @@ final readonly class CatalogTools
 
         $results = $this->normalizer->normalizeMany($qb->getQuery()->getResult());
 
-        return ['results' => $results, 'count' => \count($results)];
+        return ['total' => ListTotals::count($qb), 'count' => \count($results), 'results' => $results];
     }
 
     /**

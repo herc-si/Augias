@@ -151,7 +151,7 @@ final class FacturXImportTest extends WebTestCase
         $bill->setDocumentPath('var/bills/../../composer.json');
         self::assertNull($documents->path($bill), 'Nothing outside var/bills/.');
 
-        new Filesystem()->remove($projectDir . '/var/bills');
+        new Filesystem()->remove($projectDir . '/var/bills/' . $this->companyRef()->getId()->toBase58());
     }
 
     public function testTheXmlOnItsOwnIsReadToo(): void

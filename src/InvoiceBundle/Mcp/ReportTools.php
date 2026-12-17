@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -22,6 +23,7 @@ use Augias\InvoiceBundle\Report\ClientStatement;
 use Augias\InvoiceBundle\Report\RevenueByClient;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
 use Augias\McpBundle\Mcp\McpScopeGuard;
+use Augias\McpBundle\Mcp\Tool\ListTotals;
 use Augias\McpBundle\Mcp\Tool\UlidParser;
 use Augias\McpBundle\Security\McpScope;
 use Brick\Math\BigInteger;
@@ -180,7 +182,7 @@ final readonly class ReportTools
      * @param bool $failed_only Only those the platform did not take
      * @param int  $limit       Max rows (1..100)
      *
-     * @return array{results: list<array<string, mixed>>, count: int}
+     * @return array{total: int, count: int, results: list<array<string, mixed>>}
      */
     #[McpTool(name: 'list_einvoice_submissions', description: 'Invoices and credit notes sent on the electronic invoicing platform, newest first, with the platform\'s answer; failed_only keeps those not taken.')]
     #[McpScopeRequired(McpScope::Read)]
@@ -207,7 +209,7 @@ final readonly class ReportTools
             'sent_at' => $submission->getCreated()?->format(DateTimeInterface::ATOM),
         ], $qb->getQuery()->getResult());
 
-        return ['results' => $results, 'count' => \count($results)];
+        return ['total' => ListTotals::count($qb), 'count' => \count($results), 'results' => $results];
     }
 
     /**
