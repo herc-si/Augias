@@ -83,11 +83,14 @@ L'assistant ne fait qu'une modification à la fois. Il peut :
 - créer ou modifier un client, un fournisseur ou un contact, ajouter une adresse ou un identifiant fiscal ;
 - envoyer un devis, une facture ou une relance, enregistrer un paiement ;
 - saisir un achat en brouillon, le valider, enregistrer son paiement au fournisseur. Par exemple : « Saisis un achat de 120 € chez Papeterie Martin, facture F-118 du 2 décembre » ;
+- préparer ou modifier un [avoir](../invoices/credit-notes.md) en brouillon, total ou partiel, puis l'émettre ou l'envoyer. Un avoir ne dépasse jamais ce qui a été facturé ;
+- saisir l'[avoir d'un fournisseur](../accounting/supplier-invoices.md#les-avoirs-fournisseurs), et le modifier tant qu'il est en brouillon ;
+- supprimer un brouillon (facture, devis, avoir, achat), ou un client ou un fournisseur **sans aucun document** ;
 - modifier les coordonnées de l'entreprise (e-mail, téléphone, adresse), sa devise, son IBAN, son BIC et le nom de sa banque, les conditions par défaut des factures et des devis, la marge habituelle. Le SIRET, le numéro de TVA, le logo, le régime, la TVA, la numérotation et la facturation électronique se règlent dans leurs écrans : l'assistant vous en donne le lien.
 
-Une confirmation vaut pour toute la demande, sauf pour un envoi, un paiement, la validation d'un achat ou un changement des réglages de l'entreprise : chacun se confirme à part. Un achat dont la facture est [déjà enregistrée](../accounting/supplier-invoices.md#une-facture-déjà-enregistrée) est refusé.
+Une confirmation vaut pour toute la demande, sauf pour un envoi, un paiement, l'émission d'un avoir, la validation d'un achat, une suppression ou un changement des réglages de l'entreprise : chacun se confirme à part. Une suppression est définitive : la carte indique le document ou la fiche concernée. Un achat dont la facture est [déjà enregistrée](../accounting/supplier-invoices.md#une-facture-déjà-enregistrée) est refusé.
 
-Il ne supprime rien, ne répond pas à vos fournisseurs et ne touche ni aux avoirs, ni aux taux de taxe, ni aux livres comptables : il vous explique comment le faire dans Augias. Un membre dont le rôle ne permet pas de modifier les documents, comme un comptable, ne peut rien faire faire à l'assistant, même en confirmant. Seuls le propriétaire et les administrateurs peuvent lui faire changer les réglages de l'entreprise.
+Il ne supprime rien d'autre, n'impute et ne rembourse pas un avoir, ne répond pas à vos fournisseurs et ne touche ni aux taux de taxe, ni aux livres comptables : il vous explique comment le faire dans Augias. Un membre dont le rôle ne permet pas de modifier les documents, comme un comptable, ne peut rien faire faire à l'assistant, même en confirmant. Seuls le propriétaire et les administrateurs peuvent lui faire changer les réglages de l'entreprise.
 
 :::tip
 Regardez surtout les montants sur la carte : c'est là qu'une erreur de compréhension se voit, par exemple 0,80 € au lieu de 80 €.

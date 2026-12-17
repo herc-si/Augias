@@ -20,6 +20,7 @@ use Augias\ClientBundle\Entity\Address;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Entity\Contact;
 use Augias\CoreBundle\Entity\Category;
+use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\TaxBundle\Entity\Tax;
@@ -67,6 +68,8 @@ final readonly class ActionPreview
         'invoice_id' => Invoice::class,
         'supplier_id' => Client::class,
         'bill_id' => Bill::class,
+        'credited_bill_id' => Bill::class,
+        'credit_note_id' => CreditNote::class,
     ];
 
     /** Arguments holding a code, and where its label is translated. */
@@ -77,12 +80,21 @@ final readonly class ActionPreview
         'resource' => 'assistant.value.resource.',
         'transition' => 'assistant.value.transition.',
         'kind' => 'bill.kind.',
+        'reason' => 'credit_note.reason.',
         'supply_type' => 'assistant.value.supply_type.',
         'method' => 'accounting.settlement_method.',
     ];
 
     /** Arguments in the minor unit. */
     private const array AMOUNTS = ['price', 'amount', 'sale_price', 'purchase_price', 'total', 'total_amount', 'tax_amount'];
+
+    /** What delete_document deletes. */
+    private const array DOCUMENTS = [
+        'invoice' => Invoice::class,
+        'quote' => Quote::class,
+        'credit_note' => CreditNote::class,
+        'bill' => Bill::class,
+    ];
 
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -97,6 +109,15 @@ final readonly class ActionPreview
      */
     public function describe(string $tool, array $arguments): array
     {
+        // Which draft goes, or is issued: its number, when it has one, says little.
+        if ($tool === 'delete_document') {
+            return $this->withTotal($tool, self::DOCUMENTS[$arguments['kind'] ?? ''] ?? null, $arguments['id'] ?? null);
+        }
+
+        if ($tool === 'issue_credit_note' || $tool === 'send_credit_note') {
+            return $this->withTotal($tool, CreditNote::class, $arguments['credit_note_id'] ?? null);
+        }
+
         $currency = $this->currency($arguments);
         $details = [];
 
@@ -116,6 +137,42 @@ final readonly class ActionPreview
         }
 
         return ['title' => $this->translator->trans('assistant.action.' . $this->action($tool, $arguments)), 'details' => $details];
+    }
+
+    /**
+     * @param class-string|null $class
+     *
+     * @return array{title: string, details: list<array{label: string, value: string}>}
+     */
+    private function withTotal(string $tool, ?string $class, mixed $id): array
+    {
+        $ulid = $this->ulid($id);
+        $document = $class !== null && $ulid instanceof Ulid ? $this->entityManager->find($class, $ulid) : null;
+        $label = match ($class) {
+            Invoice::class => 'invoice_id',
+            Quote::class => 'quote_id',
+            CreditNote::class => 'credit_note_id',
+            default => 'bill_id',
+        };
+        $details = [['label' => $this->label($label), 'value' => $class === null ? $this->translator->trans('assistant.unknown') : $this->reference($class, $id)]];
+
+        $total = match (true) {
+            $document instanceof Bill => $this->money($document->getTotal()->getAmount(), $document->getCurrencyCode()),
+            $document instanceof Invoice, $document instanceof Quote, $document instanceof CreditNote => $this->money((string) $document->getTotal(), $document->getClient()?->getCurrencyCode()),
+            default => null,
+        };
+
+        if ($total !== null) {
+            $details[] = ['label' => $this->label('total_amount'), 'value' => $total];
+        }
+
+        $subject = $document instanceof Bill ? $document->getNotes() : $document?->getSubject();
+
+        if (is_string($subject) && $subject !== '') {
+            $details[] = ['label' => $this->label($document instanceof Bill ? 'notes' : 'subject'), 'value' => mb_strimwidth($subject, 0, 120, '…')];
+        }
+
+        return ['title' => $this->translator->trans('assistant.action.' . $tool), 'details' => $details];
     }
 
     /**
@@ -233,6 +290,7 @@ final readonly class ActionPreview
         return match (true) {
             $entity instanceof Quote => (string) ($entity->getQuoteId() ?: $this->translator->trans('assistant.draft_quote')) . ' — ' . $entity->getClient()?->getName(),
             $entity instanceof Invoice => (string) ($entity->getInvoiceId() ?: $this->translator->trans('assistant.draft_invoice')) . ' — ' . $entity->getClient()?->getName(),
+            $entity instanceof CreditNote => (string) ($entity->getCreditNoteId() ?: $this->translator->trans('assistant.draft_credit_note')) . ' — ' . $entity->getClient()->getName(),
             $entity instanceof Bill => ($entity->getBillNumber() ?: $this->translator->trans('assistant.unnumbered_purchase')) . ' — ' . $entity->getSupplier()->getName(),
             $entity instanceof Stringable => (string) $entity,
             default => $this->translator->trans('assistant.unknown'),
@@ -292,11 +350,11 @@ final readonly class ActionPreview
             return 'EUR';
         }
 
-        foreach ([Invoice::class => 'invoice_id', Quote::class => 'quote_id'] as $class => $key) {
+        foreach ([Invoice::class => 'invoice_id', Quote::class => 'quote_id', CreditNote::class => 'credit_note_id'] as $class => $key) {
             $documentId = $this->ulid($arguments[$key] ?? null);
             $document = $documentId instanceof Ulid ? $this->entityManager->find($class, $documentId) : null;
 
-            if ($document instanceof Invoice || $document instanceof Quote) {
+            if ($document instanceof Invoice || $document instanceof Quote || $document instanceof CreditNote) {
                 return $document->getClient()?->getCurrencyCode();
             }
         }

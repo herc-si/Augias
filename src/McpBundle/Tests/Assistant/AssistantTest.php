@@ -19,9 +19,12 @@ use Augias\BillBundle\Enum\BillStatus;
 use Augias\CatalogBundle\Entity\Product;
 use Augias\ClientBundle\Registry\CompanyRegistry;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
+use Augias\ClientBundle\Test\Factory\ContactFactory;
 use Augias\ClientBundle\Tests\Registry\CompanyRegistryTest;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
+use Augias\InvoiceBundle\Entity\CreditNote;
+use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
@@ -88,10 +91,11 @@ final class AssistantTest extends KernelTestCase
         self::assertContains('record_payment', $names);
         self::assertContains('create_bill', $names);
         self::assertContains('search_documentation', $names);
-        // Out of reach: deleting, credit notes, answers to suppliers, the books.
-        self::assertNotContains('delete_document', $names);
+        self::assertContains('create_credit_note', $names);
+        self::assertContains('delete_document', $names);
+        // Out of reach: using a credit note, answers to suppliers, the books.
         self::assertNotContains('delete_product', $names);
-        self::assertNotContains('create_credit_note', $names);
+        self::assertNotContains('allocate_credit_note', $names);
         self::assertNotContains('use_supplier_credit_note', $names);
         self::assertNotContains('respond_to_received_invoice', $names);
         self::assertNotContains('add_ledger_entry', $names);
@@ -103,8 +107,8 @@ final class AssistantTest extends KernelTestCase
     public function testAWriteToolIsNotRunAsTheModelAsks(): void
     {
         self::assertStringContainsString('only run once the person has confirmed it', $this->toolbox()->call('create_invoice', ['client_id' => 'x']));
-        self::assertStringStartsWith('Error: no read-only tool', $this->toolbox()->call('delete_document', ['id' => 'x']));
-        self::assertStringStartsWith('Error:', $this->toolbox()->run('delete_document', ['id' => 'x']));
+        self::assertStringStartsWith('Error: no read-only tool', $this->toolbox()->call('delete_product', ['id' => 'x']));
+        self::assertStringStartsWith('Error:', $this->toolbox()->run('delete_product', ['id' => 'x']));
     }
 
     public function testOnlyClientsAndContactsAreCreatedAsResources(): void
@@ -114,11 +118,10 @@ final class AssistantTest extends KernelTestCase
     }
 
     /**
-     * Rémi's question of 17/12/2026: what it does for clients, suppliers
-     * and credit notes. The first two are created and changed; nothing is
-     * deleted, and credit notes are left to the screens.
+     * Rémi's question of 17/12/2026: what it does for clients and
+     * suppliers. Deleted too, as long as nothing was made with them.
      */
-    public function testAClientAndASupplierAreCreatedAndChangedButNotDeleted(): void
+    public function testAClientAndASupplierAreCreatedChangedAndDeleted(): void
     {
         $toolbox = $this->toolbox();
         $repository = self::getContainer()->get('doctrine')->getManager()->getRepository(\Augias\ClientBundle\Entity\Client::class);
@@ -137,10 +140,168 @@ final class AssistantTest extends KernelTestCase
             self::assertStringNotContainsString('Error:', $toolbox->run('update_resource', ['resource' => 'client', 'id' => $id, 'data' => ['name' => $name . ' SAS']]));
             self::assertSame($name . ' SAS', $client->getName());
 
-            self::assertStringStartsWith('Error:', $toolbox->run('delete_resource', ['resource' => 'client', 'id' => $id]));
-            self::assertStringStartsWith('Error:', $toolbox->run('create_credit_note', ['reason' => 'rebate', 'client_id' => $id]));
-            self::assertNotNull($repository->find($id));
+            self::assertStringNotContainsString('Error:', $toolbox->run('delete_resource', ['resource' => 'client', 'id' => $id]));
+            self::assertNull($repository->findOneBy(['name' => $name . ' SAS']));
         }
+    }
+
+    /**
+     * A draft is enough to keep the client: the MCP tool would take it away
+     * with them. An archived document too, though the lists hide it.
+     */
+    public function testAClientWithAnyDocumentIsNotDeleted(): void
+    {
+        $toolbox = $this->toolbox();
+
+        foreach (['draft' => null, 'archived' => true] as $case => $archived) {
+            $client = ClientFactory::createOne(['company' => $this->company, 'name' => 'Client ' . $case]);
+            QuoteFactory::createOne(['company' => $this->company, 'client' => $client, 'status' => QuoteStatus::Draft, 'archived' => $archived]);
+            $arguments = ['resource' => 'client', 'id' => $client->getId()->toRfc4122()];
+
+            self::assertStringContainsString('has documents', (string) $toolbox->refusal('delete_resource', $arguments), $case);
+            self::assertStringStartsWith('Error:', $toolbox->run('delete_resource', $arguments));
+        }
+
+        $supplier = ClientFactory::createOne(['company' => $this->company, 'name' => 'Fournisseur', 'isSupplier' => true, 'currencyCode' => 'EUR']);
+        $id = $supplier->getId()->toRfc4122();
+        self::assertStringNotContainsString('Error:', $toolbox->run('create_bill', ['supplier_id' => $id, 'total_amount' => 1000]));
+        self::assertStringContainsString('has documents', (string) $toolbox->refusal('delete_resource', ['resource' => 'client', 'id' => $id]));
+
+        // Nothing else goes this way.
+        self::assertNotNull($toolbox->refusal('delete_resource', ['resource' => 'contact', 'id' => $id]));
+        self::assertNotNull($toolbox->refusal('delete_resource', ['resource' => 'tax', 'id' => $id]));
+    }
+
+    public function testOnlyADraftIsDeleted(): void
+    {
+        $toolbox = $this->toolbox();
+        $client = ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR']);
+        $draft = InvoiceFactory::createOne(['company' => $this->company, 'client' => $client, 'status' => InvoiceStatus::Draft])->getId()->toRfc4122();
+        $issued = InvoiceFactory::createOne(['company' => $this->company, 'client' => $client, 'status' => InvoiceStatus::Pending])->getId()->toRfc4122();
+
+        self::assertStringContainsString('has been issued', (string) $toolbox->refusal('delete_document', ['kind' => 'invoice', 'id' => $issued]));
+        self::assertNotNull($toolbox->refusal('delete_document', ['kind' => 'recurring_invoice', 'id' => $issued]));
+        self::assertNull($toolbox->refusal('delete_document', ['kind' => 'invoice', 'id' => $draft]));
+
+        // The card tells which one: its client and its total, not its id.
+        $preview = self::getContainer()->get(ActionPreview::class)->describe('delete_document', ['kind' => 'invoice', 'id' => $draft]);
+        self::assertSame('Delete this draft for good', $preview['title']);
+        self::assertStringContainsString((string) $client->getName(), $preview['details'][0]['value']);
+        self::assertStringContainsString('€', $preview['details'][1]['value']);
+
+        self::assertStringNotContainsString('Error:', $toolbox->run('delete_document', ['kind' => 'invoice', 'id' => $draft]));
+    }
+
+    /**
+     * Never on the strength of an earlier confirmation, the rest of the
+     * same request included: each deletion has its own card.
+     */
+    public function testEachDeletionHasItsOwnCard(): void
+    {
+        $this->asTheAssistant();
+        $ids = [];
+
+        foreach (['A', 'B'] as $name) {
+            $ids[] = ClientFactory::createOne(['company' => $this->company, 'name' => $name])->getId()->toRfc4122();
+        }
+
+        $delete = static fn (int $i): array => ['tool_calls' => [['id' => 'call_' . $i, 'type' => 'function', 'function' => ['name' => 'delete_resource', 'arguments' => (string) json_encode(['resource' => 'client', 'id' => $ids[$i]])]]]];
+        $assistant = $this->assistant([$delete(0), $delete(1)]);
+
+        $first = $assistant->ask('Supprime les clients A et B', 'Augias');
+        self::assertNotNull($first->proposal);
+        self::assertContains('delete_resource', array_column(array_column($this->sent[0]['tools'], 'function'), 'name'));
+
+        $second = $assistant->resume($first->proposal, $this->toolbox()->run('delete_resource', $first->proposal->arguments), 'Augias');
+        self::assertNotNull($second->proposal);
+        self::assertSame($ids[1], $second->proposal->arguments['id']);
+        self::assertNotNull(self::getContainer()->get('doctrine')->getManager()->getRepository(\Augias\ClientBundle\Entity\Client::class)->find($ids[1]));
+    }
+
+    public function testACreditNoteIsDraftedThenIssuedOnItsOwnConfirmation(): void
+    {
+        $toolbox = $this->toolbox();
+        $client = ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR', 'name' => 'Dupont SARL']);
+        self::assertStringNotContainsString('Error:', $toolbox->run('create_invoice', ['client_id' => $client->getId()->toRfc4122(), 'lines' => [['description' => 'Mission', 'price' => 12000, 'qty' => 1]]]));
+        $invoice = self::getContainer()->get('doctrine')->getManager()->getRepository(Invoice::class)->findOneBy(['client' => $client->getId()]);
+        self::assertInstanceOf(Invoice::class, $invoice);
+        self::getContainer()->get('state_machine.invoice')->apply($invoice, 'accept');
+        $invoiceId = (string) $invoice->getId()?->toRfc4122();
+        $arguments = ['reason' => 'rebate', 'invoice_id' => $invoiceId, 'lines' => [['description' => 'Remise', 'price' => 2000, 'qty' => 1]], 'contact_ids' => [ContactFactory::createOne(['company' => $this->company, 'client' => $client])->getId()->toRfc4122()]];
+        $manager = self::getContainer()->get('doctrine')->getManager();
+        $notes = $manager->getRepository(CreditNote::class);
+
+        // More than the invoice charged: the person is not even asked.
+        self::assertStringContainsString('more than what is left to credit', (string) $toolbox->refusal('create_credit_note', ['lines' => [['description' => 'Remise', 'price' => 20000, 'qty' => 1]]] + $arguments));
+        self::assertStringContainsString('Invalid reason', (string) $toolbox->refusal('create_credit_note', ['reason' => 'x'] + $arguments));
+        self::assertNull($toolbox->refusal('create_credit_note', $arguments));
+        // Checked, not made.
+        $manager->flush();
+        self::assertSame(0, $notes->count([]));
+
+        self::assertTrue($toolbox->runsOnceApproved('create_credit_note'));
+        self::assertStringNotContainsString('Error:', $toolbox->run('create_credit_note', $arguments));
+        $note = $notes->findOneBy([]);
+        self::assertInstanceOf(CreditNote::class, $note);
+        self::assertFalse($note->isIssued());
+        $id = ['credit_note_id' => (string) $note->getId()?->toRfc4122()];
+
+        self::assertNull($toolbox->refusal('update_credit_note', $id + ['changes' => ['subject' => 'Ristourne']]));
+        self::assertStringNotContainsString('Error:', $toolbox->run('update_credit_note', $id + ['changes' => ['subject' => 'Ristourne']]));
+
+        // Changed past what was invoiced: caught when it is issued.
+        self::assertStringNotContainsString('Error:', $toolbox->run('update_credit_note', $id + ['changes' => ['lines' => [['description' => 'Remise', 'price' => 20000, 'qty' => 1]]]]));
+        self::assertStringContainsString('more than what is left to credit', (string) $toolbox->refusal('issue_credit_note', $id));
+        self::assertStringNotContainsString('Error:', $toolbox->run('update_credit_note', $id + ['changes' => ['lines' => [['description' => 'Remise', 'price' => 2000, 'qty' => 1]]]]));
+
+        self::assertFalse($toolbox->runsOnceApproved('issue_credit_note'));
+        self::assertFalse($toolbox->runsOnceApproved('send_credit_note'));
+        $preview = self::getContainer()->get(ActionPreview::class)->describe('issue_credit_note', $id);
+        self::assertSame('Draft credit note — Dupont SARL', $preview['details'][0]['value']);
+        self::assertStringContainsString('20.00', $preview['details'][1]['value']);
+
+        self::assertStringNotContainsString('Error:', $toolbox->run('issue_credit_note', $id));
+        self::assertTrue($note->isIssued());
+        self::assertNotNull($toolbox->refusal('update_credit_note', $id + ['changes' => ['subject' => 'x']]));
+        self::assertNotNull($toolbox->refusal('issue_credit_note', $id));
+        self::assertStringContainsString('has been issued', (string) $toolbox->refusal('delete_document', ['kind' => 'credit_note', 'id' => $id['credit_note_id']]));
+    }
+
+    public function testASupplierCreditNoteIsEnteredAndChangedInDraft(): void
+    {
+        $toolbox = $this->toolbox();
+        $arguments = ['supplier_name' => 'Papeterie Martin', 'total_amount' => 3000, 'kind' => 'credit_note', 'bill_number' => 'AV-9'];
+        self::assertNull($toolbox->refusal('create_bill', $arguments));
+        self::assertStringNotContainsString('Error:', $toolbox->run('create_bill', $arguments));
+
+        $bills = self::getContainer()->get('doctrine')->getManager()->getRepository(Bill::class);
+        $note = $bills->findOneBy(['billNumber' => 'AV-9']);
+        self::assertInstanceOf(Bill::class, $note);
+        self::assertTrue($note->isCreditNote());
+        $id = (string) $note->getId()?->toRfc4122();
+
+        self::assertNull($toolbox->refusal('update_bill', ['bill_id' => $id, 'changes' => ['total_amount' => 3500]]));
+        self::assertStringNotContainsString('Error:', $toolbox->run('update_bill', ['bill_id' => $id, 'changes' => ['total_amount' => 3500]]));
+
+        // An ordinary purchase is changed on its page.
+        $toolbox->run('create_bill', ['supplier_name' => 'Papeterie Martin', 'total_amount' => 5000, 'bill_number' => 'F-1']);
+        $purchase = $bills->findOneBy(['billNumber' => 'F-1']);
+        self::assertInstanceOf(Bill::class, $purchase);
+        self::assertNotNull($toolbox->refusal('update_bill', ['bill_id' => (string) $purchase->getId()?->toRfc4122(), 'changes' => ['total_amount' => 1]]));
+
+        self::assertStringNotContainsString('Error:', $toolbox->run('delete_document', ['kind' => 'bill', 'id' => $id]));
+        self::assertNull($bills->findOneBy(['billNumber' => 'AV-9']));
+    }
+
+    /**
+     * « Avoir » is also a verb: it alone brings no tool to credit with.
+     */
+    public function testTheWordsThatBringCreditNotesAndDeletion(): void
+    {
+        self::assertContains('credit_notes', AssistantToolbox::familiesFor('Fais un avoir de 50 € sur la facture FACT-12'));
+        self::assertNotContains('credit_notes', AssistantToolbox::familiesFor('Je voudrais avoir la liste des devis'));
+        self::assertContains('deletion', AssistantToolbox::familiesFor('Supprime le devis brouillon de Dupont'));
+        self::assertNotContains('deletion', AssistantToolbox::familiesFor('Combien me reste-t-il si tu retires les achats ?'));
     }
 
     /**
@@ -391,7 +552,6 @@ final class AssistantTest extends KernelTestCase
         self::assertStringContainsString('already recorded', (string) $toolbox->refusal('create_bill', $answer->proposal->arguments));
         self::assertNotNull($toolbox->refusal('create_bill', ['allow_duplicate' => true] + $answer->proposal->arguments));
         self::assertStringContainsString('unknown arguments: number', (string) $toolbox->refusal('create_bill', ['supplier_name' => 'Papeterie Martin', 'total_amount' => 12000, 'number' => 'F-118']));
-        self::assertNotNull($toolbox->refusal('create_bill', ['supplier_name' => 'X', 'total_amount' => 100, 'kind' => 'credit_note']));
         self::assertNotNull($toolbox->refusal('apply_bill_transition', ['bill_id' => $id, 'transition' => 'cancel']));
         // A draft is paid as well: the card says it is confirmed on the way.
         self::assertNull($toolbox->refusal('record_bill_payment', ['bill_id' => $id, 'amount' => 12000]));

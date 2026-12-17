@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -280,6 +281,43 @@ final readonly class DocumentEditTools
     {
         $this->scopeGuard->require(McpScope::Write);
 
+        $document = $this->deletable($kind, $id);
+
+        if ($document instanceof Bill) {
+            $this->billDeletion->delete($document);
+
+            return ['deleted' => true, 'kind' => $kind, 'id' => $id];
+        }
+
+        try {
+            $this->entityManager->remove($document);
+            $this->entityManager->flush();
+        } catch (DocumentMustBeKept $exception) {
+            throw new ToolCallException($exception->getMessage(), 0, $exception);
+        }
+
+        return ['deleted' => true, 'kind' => $kind, 'id' => $id];
+    }
+
+    /**
+     * Why delete_document would refuse, if it would.
+     */
+    public function deletionProblem(string $kind, string $id): ?string
+    {
+        try {
+            $this->deletable($kind, $id);
+        } catch (ToolCallException $exception) {
+            return $exception->getMessage();
+        }
+
+        return null;
+    }
+
+    /**
+     * The document, when it was never handed over; refused otherwise.
+     */
+    private function deletable(string $kind, string $id): Invoice | Quote | CreditNote | Bill | RecurringInvoice
+    {
         $document = match ($kind) {
             'invoice' => $this->find(Invoice::class, $id, 'Invoice'),
             'quote' => $this->find(Quote::class, $id, 'Quote'),
@@ -303,20 +341,7 @@ final readonly class DocumentEditTools
                 : 'Only a draft can be deleted: this document has been issued and is kept. Cancel it instead.');
         }
 
-        if ($document instanceof Bill) {
-            $this->billDeletion->delete($document);
-
-            return ['deleted' => true, 'kind' => $kind, 'id' => $id];
-        }
-
-        try {
-            $this->entityManager->remove($document);
-            $this->entityManager->flush();
-        } catch (DocumentMustBeKept $exception) {
-            throw new ToolCallException($exception->getMessage(), 0, $exception);
-        }
-
-        return ['deleted' => true, 'kind' => $kind, 'id' => $id];
+        return $document;
     }
 
     /**

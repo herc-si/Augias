@@ -18,8 +18,10 @@ use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
 use Augias\BillBundle\Mcp\PurchaseTools;
+use Augias\InvoiceBundle\Mcp\CreditNoteTools;
 use Augias\InvoiceBundle\Mcp\InvoiceWriteTools;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
+use Augias\McpBundle\Mcp\Tool\DocumentEditTools;
 use Augias\McpBundle\Mcp\Tool\ResourceWriteTools;
 use Augias\McpBundle\Security\McpOAuthAuthenticator;
 use Augias\McpBundle\Security\McpScope;
@@ -80,8 +82,9 @@ final class AssistantToolbox
     /**
      * The tools that write and may be proposed (Rémi, 24/11/2026: drafts,
      * catalogue, clients and contacts, sending and payments; 08/12/2026:
-     * entering, confirming and paying a purchase). Deleting, credit notes,
-     * answers to suppliers, taxes and the books stay out of reach.
+     * entering, confirming and paying a purchase; 17/12/2026: credit notes,
+     * and deleting what nothing came of). Using a credit note, answers to
+     * suppliers, taxes and the books stay out of reach.
      */
     public const array WRITE_TOOLS = [
         'create_quote', 'update_quote', 'clone_quote', 'convert_quote_to_invoice', 'create_deposit_invoice', 'apply_quote_transition',
@@ -90,6 +93,10 @@ final class AssistantToolbox
         'create_resource', 'update_resource', 'add_contact', 'add_client_address', 'update_client_address', 'add_client_tax_identifier',
         'send_quote', 'send_invoice', 'send_invoice_reminder', 'record_payment',
         'create_bill', 'apply_bill_transition', 'record_bill_payment',
+        // update_bill: a supplier credit note in draft only, see refusal().
+        'create_credit_note', 'update_credit_note', 'issue_credit_note', 'send_credit_note', 'update_bill',
+        // Drafts, and clients or suppliers without any document, see refusal().
+        'delete_document', 'delete_resource',
         // Contact details, address, bank details, currency, default terms
         // and markup (14/12/2026: « tu as corrigé la devise ? »).
         'update_company_settings',
@@ -97,26 +104,41 @@ final class AssistantToolbox
 
     /**
      * The writes that go out of Augias or into the books — an e-mail to a
-     * client, a payment recorded, a purchase confirmed — and are confirmed each on their own, even within a request
+     * client, a payment recorded, a purchase confirmed, a credit note issued — or
+     * cannot be undone, and are confirmed each on their own, even within a request
      * the person has already confirmed. The company's settings too: an IBAN
      * printed on every invoice is not changed on the way to something else.
      */
-    public const array CONFIRMED_EACH = ['send_quote', 'send_invoice', 'send_invoice_reminder', 'record_payment', 'apply_bill_transition', 'record_bill_payment', 'update_company_settings'];
+    public const array CONFIRMED_EACH = ['send_quote', 'send_invoice', 'send_invoice_reminder', 'record_payment', 'apply_bill_transition', 'record_bill_payment', 'issue_credit_note', 'send_credit_note', 'delete_document', 'delete_resource', 'update_company_settings'];
+
+    /**
+     * Those of them shown to confirm straight after another change, rather
+     * than asked for in words first: nobody deletes on the way to something
+     * else, and « supprime ces trois brouillons » is three cards, not three
+     * questions and three cards.
+     */
+    public const array CARD_EACH = ['delete_document', 'delete_resource'];
 
     /** The quote transitions offered here. */
     private const array QUOTE_TRANSITIONS = ['cancel', 'reopen'];
 
     /** Parameters left out of what the model is shown: refused here anyway. */
-    private const array HIDDEN_PARAMETERS = ['create_bill' => ['kind', 'credited_bill_id', 'allow_duplicate']];
+    private const array HIDDEN_PARAMETERS = ['create_bill' => ['allow_duplicate']];
 
     /** Said otherwise here, where the tool does less. */
     private const array DESCRIPTIONS = [
-        'create_bill' => 'Enter a purchase (supplier invoice) as a draft: supplier_id or supplier_name, total incl. tax and VAT in the minor unit, the supplier\'s invoice number and dates. Not to confirm or pay one that is recorded: see apply_bill_transition and record_bill_payment.',
+        'create_bill' => 'Enter a purchase (supplier invoice) as a draft: supplier_id or supplier_name, total incl. tax and VAT in the minor unit, the supplier\'s invoice number and dates. kind "credit_note" for a credit note received from a supplier (amounts positive), with credited_bill_id for the purchase it corrects. Not to confirm or pay one that is recorded: see apply_bill_transition and record_bill_payment.',
+        'update_bill' => 'Change a supplier credit note (a purchase of kind "credit_note") still in draft: changes is an object with any of bill_number, issue_date, due_date, received_date, total_amount, tax_amount (minor unit), notes. Nothing else is changed with it.',
+        'delete_document' => 'Delete a draft: kind invoice, quote, credit_note or bill (a purchase), and its id. Anything issued is kept.',
+        'delete_resource' => 'Delete a client or a supplier (resource "client") without any document, given its id. One with documents is refused.',
         'apply_bill_transition' => 'Confirm a draft purchase (transition "confirm"), given its id, without paying it. Paid already: record_bill_payment instead, which confirms it too.',
     ];
 
     /** What create_resource and update_resource may touch here. */
     private const array RESOURCES = ['client', 'contact'];
+
+    /** The kinds of document deleted here, in draft. */
+    private const array DELETABLE = ['invoice', 'quote', 'credit_note', 'bill'];
 
     /** Put before every result, next to the figures it is about. */
     public const string AMOUNTS_NOTE = 'Montants déjà écrits en euros (ou dans leur devise) : recopie-les tels quels. Pour écrire, donne-les en centimes : 100,00 € = 10000.';
@@ -146,6 +168,8 @@ final class AssistantToolbox
         private readonly QuoteWriteTools $quotes,
         private readonly InvoiceWriteTools $invoices,
         private readonly PurchaseTools $purchases,
+        private readonly CreditNoteTools $creditNotes,
+        private readonly DocumentEditTools $documents,
         private readonly CompanySetupTools $settings,
         private readonly EntityManagerInterface $entityManager,
     ) {
@@ -170,6 +194,8 @@ final class AssistantToolbox
         // les achats » brought the purchases alone, and the unpaid bills
         // were taken for all of them (11/12/2026).
         'purchases' => ['create_bill', 'apply_bill_transition', 'record_bill_payment', 'list_unpaid_bills', 'list_received_invoices', 'list_categories', 'get_sales_and_purchases'],
+        'credit_notes' => ['create_credit_note', 'update_credit_note', 'issue_credit_note', 'send_credit_note', 'create_bill', 'update_bill', 'apply_bill_transition', 'list_invoices_by_status', 'list_tax_rates'],
+        'deletion' => ['delete_document', 'delete_resource'],
         // What a document for a client not yet there needs: the rest of « clients » only when asked.
         'new_client' => ['create_resource', 'add_contact', 'search_company_register'],
         'clients' => ['search_company_register', 'create_resource', 'update_resource', 'add_contact', 'add_client_address', 'update_client_address', 'add_client_tax_identifier', 'list_client_tax_identifiers', 'get_client_summary', 'get_client_statement'],
@@ -185,6 +211,9 @@ final class AssistantToolbox
         'invoices' => ['factur', 'invoice', 'acompte', 'relanc', 'paiement', 'payé', 'payée', 'paye', 'réglé', 'encaiss', 'impayé', 'retard', 'overdue', 'payment', 'paid', 'reminder'],
         'purchases' => ['achat', 'achet', 'fournisseur', 'reçu', 'dépense', 'supplier', 'purchase', 'expense'],
         'clients' => ['client', 'contact', 'adresse', 'siret', 'siren', 'e-mail', 'email', 'customer', 'address', 'annuaire', 'registre', 'sirene', 'register', 'entreprise', 'société', 'societe', 'commune', 'mairie', 'association'],
+        // Not « avoir » alone, the verb of half the requests.
+        'credit_notes' => ['un avoir', 'l\'avoir', 'l’avoir', 'd\'avoir', 'd’avoir', 'cet avoir', 'mon avoir', 'avoirs', 'avoir av', 'avoir de ', 'avoir sur', 'avoir pour', 'avoir fourn', 'avoir partiel', 'avoir total', 'annule la facture', 'annuler la facture', 'annuler une facture', 'annule facture', 'rembours', 'ristourne', 'credit note', 'refund'],
+        'deletion' => ['supprim', 'efface', 'corbeille', 'delete', 'remove', 'erase'],
         'catalogue' => ['produit', 'catalogue', 'article', 'prestation', 'tarif', 'catégorie', 'product', 'catalog', 'category'],
         'settings' => ['paramètr', 'paramétr', 'paramet', 'réglage', 'reglage', 'configur', 'setting', 'setup', 'iban', 'bic', 'rib', 'logo', 'numérot', 'numerot', 'devise', 'currency', 'coordonnées', 'mention', 'conditions', 'ma société', 'mon entreprise', 'ma boîte', 'siret', 'siren', 'prêt à factur', 'pret a factur', 'facturation électronique', 'e-facture', 'plateforme'],
         'finance' => ['chiffre', 'compta', 'tva', 'déclar', 'urssaf', 'banque', 'bancaire', 'trésorerie', 'revenu', 'livre', 'journal', 'reporting', 'turnover', 'revenue', 'bank', 'vat', 'accounting', 'ledger', 'financ', 'bilan', 'cotis', 'argent', 'reste', 'gagn', 'bénéf', 'benef', 'marge', 'impôt', 'impot', 'charges', 'résultat', 'resultat', 'rentab', 'profit', 'earn', 'contribution', 'cash'],
@@ -286,7 +315,7 @@ final class AssistantToolbox
                 'type' => 'function',
                 'function' => [
                     'name' => self::MORE_TOOLS,
-                    'description' => 'Adds the tools of other families for this request: quotes, invoices (and payments, reminders), purchases (supplier invoices, received ones, their payments), clients (and contacts, addresses, the French companies register; new_client only creates one), catalogue (products, categories), finance (turnover, books, VAT, bank), settings (check how the company is set up, change its contact and bank details, currency, default terms).',
+                    'description' => 'Adds the tools of other families for this request: quotes, invoices (and payments, reminders), purchases (supplier invoices, received ones, their payments), credit_notes (to clients, and received from suppliers), deletion (drafts, clients and suppliers without documents), clients (and contacts, addresses, the French companies register; new_client only creates one), catalogue (products, categories), finance (turnover, books, VAT, bank), settings (check how the company is set up, change its contact and bank details, currency, default terms).',
                     'parameters' => [
                         'type' => 'object',
                         'properties' => ['families' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => $missing]]],
@@ -466,9 +495,39 @@ final class AssistantToolbox
             return $this->invoices->sendingProblem($arguments['invoice_id']);
         }
 
+        $id = static fn (string $key): string => is_scalar($arguments[$key] ?? null) ? (string) $arguments[$key] : '';
+
+        if ($name === 'create_credit_note') {
+            return $this->creditNotes->creationProblem($this->decodedArguments(['properties' => ['lines' => ['type' => 'array'], 'contact_ids' => ['type' => 'array']]], $arguments));
+        }
+
+        if (in_array($name, ['update_credit_note', 'issue_credit_note', 'send_credit_note'], true)) {
+            return match ($name) {
+                'update_credit_note' => $this->creditNotes->changeProblem($id('credit_note_id')),
+                'issue_credit_note' => $this->creditNotes->issuingProblem($id('credit_note_id')),
+                'send_credit_note' => $this->creditNotes->sendingProblem($id('credit_note_id')),
+            };
+        }
+
+        if ($name === 'update_bill') {
+            return $this->purchases->creditNoteChangeProblem($id('bill_id'));
+        }
+
+        if ($name === 'delete_document') {
+            // A recurring invoice is deleted whatever its state: left to its screen.
+            return in_array($arguments['kind'] ?? null, self::DELETABLE, true)
+                ? $this->documents->deletionProblem($id('kind'), $id('id'))
+                : 'here the assistant only deletes drafts: kind is invoice, quote, credit_note or bill.';
+        }
+
+        if ($name === 'delete_resource') {
+            return ($arguments['resource'] ?? null) === 'client'
+                ? $this->resources->clientDeletionProblem($id('id'))
+                : 'here the assistant only deletes clients and suppliers (resource "client").';
+        }
+
         if ($name === 'create_bill') {
             return match (true) {
-                ($arguments['kind'] ?? 'invoice') !== 'invoice' => 'here the assistant only enters purchases, not supplier credit notes.',
                 // For the person to judge, on the screen.
                 ($arguments['allow_duplicate'] ?? false) !== false => 'here the assistant does not enter the same invoice twice: leave allow_duplicate out.',
                 default => $this->purchases->creationProblem($arguments),
