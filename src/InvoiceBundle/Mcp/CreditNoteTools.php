@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -107,6 +108,98 @@ final readonly class CreditNoteTools
     ): array {
         $this->scopeGuard->require(McpScope::Write);
 
+        $creditNote = $this->newCreditNote($reason, $invoice_id, $client_id, $lines, $contact_ids, $credit_note_date, $subject, $notes);
+
+        $this->entityManager->persist($creditNote);
+        $this->entityManager->flush();
+
+        return $this->normalizer->normalize($creditNote);
+    }
+
+    /**
+     * Why create_credit_note would refuse these arguments, if it would:
+     * nothing is saved.
+     *
+     * @param array<string, mixed> $arguments
+     */
+    public function creationProblem(array $arguments): ?string
+    {
+        $text = static fn (string $key): ?string => \is_scalar($arguments[$key] ?? null) ? (string) $arguments[$key] : null;
+
+        try {
+            $this->newCreditNote(
+                $text('reason') ?? '',
+                $text('invoice_id'),
+                $text('client_id'),
+                \is_array($arguments['lines'] ?? null) ? $arguments['lines'] : [],
+                \is_array($arguments['contact_ids'] ?? null) ? $arguments['contact_ids'] : [],
+                $text('credit_note_date'),
+                $text('subject'),
+                $text('notes'),
+            );
+        } catch (ToolCallException $exception) {
+            return $exception->getMessage();
+        }
+
+        return null;
+    }
+
+    /**
+     * Why update_credit_note would refuse this credit note, if it would.
+     */
+    public function changeProblem(string $credit_note_id): ?string
+    {
+        return $this->problem(fn () => $this->find($credit_note_id)->isIssued()
+            ? throw new ToolCallException('An issued credit note is as fixed as the invoice it corrects and cannot be changed.')
+            : null);
+    }
+
+    /**
+     * Why issue_credit_note would refuse, if it would.
+     */
+    public function issuingProblem(string $credit_note_id): ?string
+    {
+        return $this->problem(fn () => $this->assertIssuable($this->find($credit_note_id)));
+    }
+
+    /**
+     * Why send_credit_note would refuse, if it would.
+     */
+    public function sendingProblem(string $credit_note_id): ?string
+    {
+        return $this->problem(fn () => $this->assertSendable($this->find($credit_note_id)));
+    }
+
+    /**
+     * @param callable(): mixed $check
+     */
+    private function problem(callable $check): ?string
+    {
+        try {
+            $check();
+        } catch (ToolCallException $exception) {
+            return $exception->getMessage();
+        }
+
+        return null;
+    }
+
+    /**
+     * The credit note the arguments describe, checked and not saved.
+     *
+     * @param list<array<string, mixed>> $lines
+     * @param list<mixed>                $contact_ids
+     */
+    private function newCreditNote(
+        string $reason,
+        ?string $invoice_id,
+        ?string $client_id,
+        array $lines,
+        array $contact_ids,
+        ?string $credit_note_date,
+        ?string $subject,
+        ?string $notes,
+    ): CreditNote {
         $creditReason = CreditReason::tryFrom($reason) ?? throw new ToolCallException(sprintf(
             'Invalid reason "%s". Valid values: %s.',
             $reason,
@@ -191,10 +284,7 @@ final readonly class CreditNoteTools
             $this->assertWithinWhatWasInvoiced($invoice, $creditNote);
         }
 
-        $this->entityManager->persist($creditNote);
-        $this->entityManager->flush();
-
-        return $this->normalizer->normalize($creditNote);
+        return $creditNote;
     }
 
     /**
@@ -214,10 +304,7 @@ final readonly class CreditNoteTools
 
         $creditNote = $this->find($credit_note_id);
 
-        if (! $this->creditNoteWorkflow->can($creditNote, CreditNoteGraph::TRANSITION_ISSUE)) {
-            throw new ToolCallException(sprintf('A credit note in status "%s" cannot be issued.', $creditNote->getStatus()->value));
-        }
-
+        $this->assertIssuable($creditNote);
         $this->issue($creditNote);
 
         return $this->normalizer->normalize($creditNote);
@@ -236,13 +323,9 @@ final readonly class CreditNoteTools
     public function sendCreditNote(string $credit_note_id): array
     {
         $this->scopeGuard->require(McpScope::Write);
-        $this->planLimits->assertCanSend();
 
         $creditNote = $this->find($credit_note_id);
-
-        if ($creditNote->getUsers()->isEmpty()) {
-            throw new ToolCallException('The credit note has no contact to send it to.');
-        }
+        $this->assertSendable($creditNote);
 
         if ($this->creditNoteWorkflow->can($creditNote, CreditNoteGraph::TRANSITION_ISSUE)) {
             $this->issue($creditNote);
@@ -325,6 +408,35 @@ final readonly class CreditNoteTools
         }
 
         return $this->normalizer->normalize($creditNote);
+    }
+
+    private function assertIssuable(CreditNote $creditNote): void
+    {
+        if (! $this->creditNoteWorkflow->can($creditNote, CreditNoteGraph::TRANSITION_ISSUE)) {
+            throw new ToolCallException(sprintf('A credit note in status "%s" cannot be issued.', $creditNote->getStatus()->value));
+        }
+
+        // Checked when it was raised; it may have been changed since, or
+        // another one issued on the same invoice.
+        $invoice = $creditNote->getCreditedInvoice();
+
+        if ($invoice instanceof Invoice) {
+            $this->assertWithinWhatWasInvoiced($invoice, $creditNote);
+        }
+    }
+
+    private function assertSendable(CreditNote $creditNote): void
+    {
+        $this->planLimits->assertCanSend();
+
+        if ($creditNote->getUsers()->isEmpty()) {
+            throw new ToolCallException('The credit note has no contact to send it to.');
+        }
+
+        // Sending a draft issues it.
+        if (! $creditNote->isIssued()) {
+            $this->assertIssuable($creditNote);
+        }
     }
 
     private function issue(CreditNote $creditNote): void

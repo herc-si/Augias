@@ -83,11 +83,14 @@ The assistant makes one change at a time. It can:
 - create or change a client, a supplier or a contact, add an address or a tax identifier;
 - send a quote, an invoice or a reminder, record a payment;
 - enter a purchase as a draft, confirm it, record its payment to the supplier. For example: "Enter a €120 purchase from Papeterie Martin, invoice F-118 of 2 December";
+- prepare or change a draft [credit note](../invoices/credit-notes.md), full or partial, then issue or send it. A credit note never exceeds what was invoiced;
+- enter a [supplier's credit note](../accounting/supplier-invoices.md), and change it while it is a draft;
+- delete a draft (invoice, quote, credit note, purchase), or a client or supplier **with no document at all**;
 - change the company's contact details (e-mail, phone, address), its currency, IBAN, BIC and bank name, the default terms of invoices and quotes, the usual markup. The SIRET, VAT number, logo, regime, VAT, numbering and electronic invoicing are set on their own screens: the assistant gives you the link.
 
-One confirmation covers the whole request, except for sending, a payment, confirming a purchase or a change to the company's settings: each is confirmed on its own. A purchase whose invoice is [already recorded](../accounting/supplier-invoices.md#an-invoice-already-recorded) is refused.
+One confirmation covers the whole request, except for sending, a payment, issuing a credit note, confirming a purchase, a deletion or a change to the company's settings: each is confirmed on its own. A deletion is final: the card says which document or record it is. A purchase whose invoice is [already recorded](../accounting/supplier-invoices.md#an-invoice-already-recorded) is refused.
 
-It deletes nothing, does not answer your suppliers, and does not touch credit notes, tax rates or the books: it explains how to do it in Augias. A member whose role does not allow changing documents, such as an accountant, cannot have the assistant change anything, even by confirming. Only the owner and administrators can have it change the company's settings.
+It deletes nothing else, does not set off or refund a credit note, does not answer your suppliers, and does not touch tax rates or the books: it explains how to do it in Augias. A member whose role does not allow changing documents, such as an accountant, cannot have the assistant change anything, even by confirming. Only the owner and administrators can have it change the company's settings.
 
 :::tip
 Look at the amounts on the card above all: that is where a misunderstanding shows, such as €0.80 instead of €80.

@@ -17,6 +17,7 @@ namespace Augias\McpBundle\Mcp\Tool;
 use Augias\ClientBundle\Entity\Address;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Entity\Contact;
+use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\ClientBundle\Validator\Constraints\WithinPlanClientLimit;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
@@ -99,6 +100,7 @@ final readonly class ResourceWriteTools
         private McpScopeGuard $scopeGuard,
         private PropertyAccessorInterface $propertyAccessor,
         private PlanLimits $planLimits,
+        private ClientRepository $clientRepository,
     ) {
     }
 
@@ -239,6 +241,28 @@ final readonly class ResourceWriteTools
             'resource' => $resource,
             'id' => $id,
         ];
+    }
+
+    /**
+     * Why the built-in assistant does not delete this client or supplier, if
+     * it does not: one with any document stays, even where delete_resource
+     * would take its drafts away with it (Rémi, 17/12/2026).
+     */
+    public function clientDeletionProblem(string $id): ?string
+    {
+        try {
+            $client = $this->entityManager->getRepository(Client::class)->find(UlidParser::parse($id));
+        } catch (ToolCallException $e) {
+            return $e->getMessage();
+        }
+
+        if (! $client instanceof Client) {
+            return sprintf('client with id %s not found.', $id);
+        }
+
+        return $this->clientRepository->hasDocuments($client)
+            ? sprintf('"%s" has documents (a quote, invoice, credit note, purchase, payment or credit, drafts and archived ones included), so the assistant does not delete it. It can be archived in Augias, from the list of clients.', $client->getName())
+            : null;
     }
 
     private function assertValid(object $entity): void

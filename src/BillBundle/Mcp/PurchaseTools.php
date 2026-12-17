@@ -187,6 +187,23 @@ final readonly class PurchaseTools
     }
 
     /**
+     * Why the built-in assistant does not change this purchase, if it does
+     * not: it changes supplier credit notes still in draft, nothing else.
+     */
+    public function creditNoteChangeProblem(string $bill_id): ?string
+    {
+        try {
+            $bill = $this->bill($bill_id);
+        } catch (ToolCallException $exception) {
+            return $exception->getMessage();
+        }
+
+        return $bill->isCreditNote() && BillStatus::Draft === $bill->getStatus()
+            ? null
+            : 'here the assistant only changes a supplier credit note that is still a draft. Any other purchase is changed on its page in Augias.';
+    }
+
+    /**
      * Why record_bill_payment would refuse, if it would.
      */
     public function paymentProblem(string $bill_id, int | string $amount): ?string

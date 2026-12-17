@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -13,14 +14,19 @@ declare(strict_types=1);
 
 namespace Augias\ClientBundle\Repository;
 
+use Augias\AccountingBundle\Entity\LedgerEntry;
+use Augias\BillBundle\Entity\Bill;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Enum\ClientStatus;
 use Augias\CoreBundle\Exception\DocumentMustBeKept;
 use Augias\CoreBundle\Util\ArrayUtil;
 use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\Invoice;
+use Augias\InvoiceBundle\Entity\RecurringInvoice;
 use Augias\InvoiceBundle\Enum\CreditNoteStatus;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\PaymentBundle\Entity\Payment;
+use Augias\QuoteBundle\Entity\Quote;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\QueryBuilder;
@@ -291,6 +297,44 @@ class ClientRepository extends EntityRepository
 
         $this->getEntityManager()->remove($client);
         $this->getEntityManager()->flush();
+    }
+
+    /**
+     * Whether anything was ever made with this client or supplier, drafts
+     * and archived documents included: a quote, an invoice, a credit note,
+     * a payment, a purchase, an entry in the books, a credit.
+     */
+    public function hasDocuments(Client $client): bool
+    {
+        if (! $client->getCredit()->getValue()->isZero()) {
+            return true;
+        }
+
+        $em = $this->getEntityManager();
+        $filters = $em->getFilters();
+        $archivable = $filters->isEnabled('archivable');
+
+        if ($archivable) {
+            $filters->suspend('archivable');
+        }
+
+        try {
+            foreach ([Invoice::class => 'client', Quote::class => 'client', CreditNote::class => 'client', RecurringInvoice::class => 'client', Payment::class => 'client', Bill::class => 'supplier', LedgerEntry::class => 'counterparty'] as $class => $field) {
+                $count = (int) $em->createQuery(sprintf('SELECT COUNT(d.id) FROM %s d WHERE d.%s = :client', $class, $field))
+                    ->setParameter('client', $client->getId(), UlidType::NAME)
+                    ->getSingleScalarResult();
+
+                if ($count > 0) {
+                    return true;
+                }
+            }
+        } finally {
+            if ($archivable) {
+                $filters->restore('archivable');
+            }
+        }
+
+        return false;
     }
 
     /**
