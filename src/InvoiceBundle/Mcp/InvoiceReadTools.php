@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -20,6 +21,7 @@ use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
 use Augias\McpBundle\Mcp\McpScopeGuard;
 use Augias\McpBundle\Mcp\Tool\EntityNormalizer;
+use Augias\McpBundle\Mcp\Tool\ListTotals;
 use Augias\McpBundle\Mcp\Tool\UlidParser;
 use Augias\McpBundle\Security\McpScope;
 use Mcp\Capability\Attribute\McpTool;
@@ -42,9 +44,9 @@ final readonly class InvoiceReadTools
      * @param string|null $client_id Optional client ULID
      * @param int         $limit     Max rows (1..100)
      *
-     * @return array{results: list<array<string, mixed>>, count: int}
+     * @return array{total: int, totals: list<array<string, int|string>>, count: int, results: list<array<string, mixed>>}
      */
-    #[McpTool(name: 'list_overdue_invoices', description: 'List overdue invoices, optionally for a specific client.')]
+    #[McpTool(name: 'list_overdue_invoices', description: 'List overdue invoices, optionally for a specific client. "total" is how many there are in all and "totals" what they come to by currency, whatever the limit.')]
     #[McpScopeRequired(McpScope::Read)]
     public function listOverdueInvoices(?string $client_id = null, int $limit = 25): array
     {
@@ -69,7 +71,7 @@ final readonly class InvoiceReadTools
 
         $results = $this->normalizer->normalizeMany($qb->getQuery()->getResult());
 
-        return ['results' => $results, 'count' => count($results)];
+        return [...ListTotals::ofDocuments($qb, ['total', 'balance']), 'count' => count($results), 'results' => $results];
     }
 
     /**
@@ -79,9 +81,9 @@ final readonly class InvoiceReadTools
      * @param string|null $client_id Optional client ULID
      * @param int         $limit     Max rows (1..100)
      *
-     * @return array{results: list<array<string, mixed>>, count: int}
+     * @return array{total: int, totals: list<array<string, int|string>>, count: int, results: list<array<string, mixed>>}
      */
-    #[McpTool(name: 'list_invoices_by_status', description: 'List invoices filtered by status.')]
+    #[McpTool(name: 'list_invoices_by_status', description: 'List invoices filtered by status. "total" is how many there are in all and "totals" what they come to by currency, whatever the limit.')]
     #[McpScopeRequired(McpScope::Read)]
     public function listInvoicesByStatus(string $status, ?string $client_id = null, int $limit = 25): array
     {
@@ -116,6 +118,6 @@ final readonly class InvoiceReadTools
 
         $results = $this->normalizer->normalizeMany($qb->getQuery()->getResult());
 
-        return ['results' => $results, 'count' => count($results)];
+        return [...ListTotals::ofDocuments($qb, ['total', 'balance']), 'count' => count($results), 'results' => $results];
     }
 }

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -13,9 +14,12 @@ declare(strict_types=1);
 
 namespace Augias\McpBundle\Mcp\Tool;
 
+use Augias\InvoiceBundle\Entity\CreditNote;
+use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
 use Augias\McpBundle\Mcp\McpScopeGuard;
 use Augias\McpBundle\Security\McpScope;
+use Augias\QuoteBundle\Entity\Quote;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\QueryBuilder;
@@ -52,7 +56,7 @@ final readonly class ResourceQueryTools
      * @param string|null          $order_by       Field name to sort by (e.g. "created")
      * @param string               $order          "asc" or "desc"
      *
-     * @return array{results: list<array<string, mixed>>, page: int, items_per_page: int, total: int, resource: string}
+     * @return array{results: list<array<string, mixed>>, page: int, items_per_page: int, total: int, totals?: list<array<string, int|string>>, resource: string}
      */
     #[McpTool(name: 'list_resource', description: 'List records of an Augias resource (invoice, credit_note, recurring_invoice, quote, client, contact, payment, payment_method, tax, product, bill) with optional filters and pagination.')]
     #[McpScopeRequired(McpScope::Read)]
@@ -80,6 +84,11 @@ final readonly class ResourceQueryTools
 
         $countQb = (clone $qb)->select('COUNT(e)');
         $total = (int) $countQb->getQuery()->getSingleScalarResult();
+        $totals = match ($class) {
+            Invoice::class => ['totals' => ListTotals::ofDocuments($qb, ['total', 'balance'])['totals']],
+            Quote::class, CreditNote::class => ['totals' => ListTotals::ofDocuments($qb, ['total'])['totals']],
+            default => [],
+        };
 
         if ($order_by !== null) {
             $fieldNames = $metadata->getFieldNames();
@@ -103,6 +112,7 @@ final readonly class ResourceQueryTools
             'page' => $page,
             'items_per_page' => $items_per_page,
             'total' => $total,
+            ...$totals,
             'results' => $this->normalizer->normalizeMany($results),
         ];
     }

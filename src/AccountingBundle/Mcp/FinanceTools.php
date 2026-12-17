@@ -41,6 +41,7 @@ use Augias\AccountingBundle\Service\TurnoverCalculator;
 use Augias\CoreBundle\Entity\Company;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
 use Augias\McpBundle\Mcp\McpScopeGuard;
+use Augias\McpBundle\Mcp\Tool\ListTotals;
 use Augias\McpBundle\Mcp\Tool\UlidParser;
 use Augias\McpBundle\Security\McpScope;
 use DateTimeImmutable;
@@ -272,7 +273,7 @@ final readonly class FinanceTools
      * @param string|null $book  One of: revenue, sales, purchase, bills, expense
      * @param int         $limit Max rows (1..200)
      *
-     * @return array{results: list<array<string, mixed>>, count: int}
+     * @return array{total: int, count: int, results: list<array<string, mixed>>}
      */
     #[McpTool(name: 'list_ledger_entries', description: 'Entries of the books (livre des recettes, journal des ventes, achats, dépenses), newest first, optionally between two dates and for one book. Needs mcp:finance.')]
     #[McpScopeRequired(McpScope::Finance)]
@@ -303,7 +304,7 @@ final readonly class FinanceTools
 
         $results = array_map($this->entry(...), $qb->getQuery()->getResult());
 
-        return ['results' => $results, 'count' => \count($results)];
+        return ['total' => ListTotals::count($qb), 'count' => \count($results), 'results' => $results];
     }
 
     /**
@@ -341,7 +342,7 @@ final readonly class FinanceTools
      * @param string|null $status          One of: unmatched, matched, ignored
      * @param int         $limit           Max rows (1..200)
      *
-     * @return array{results: list<array<string, mixed>>, count: int}
+     * @return array{count: int, more: bool, results: list<array<string, mixed>>}
      */
     #[McpTool(name: 'list_bank_transactions', description: 'Lines of an imported bank statement, newest first, with the likely matches of each line not reconciled yet. Reconciling stays on the screen. Needs mcp:finance.')]
     #[McpScopeRequired(McpScope::Finance)]
@@ -361,12 +362,11 @@ final readonly class FinanceTools
             $statusEnum = BankTransactionStatus::tryFrom($status) ?? throw new ToolCallException('status must be "unmatched", "matched" or "ignored".');
         }
 
-        $results = array_map(
-            $this->bankLine(...),
-            $this->bankTransactionRepository->findForAccount($account, $statusEnum, max(1, min($limit, 200))),
-        );
+        $limit = max(1, min($limit, 200));
+        $lines = $this->bankTransactionRepository->findForAccount($account, $statusEnum, $limit + 1);
+        $results = array_map($this->bankLine(...), \array_slice($lines, 0, $limit));
 
-        return ['results' => $results, 'count' => \count($results)];
+        return ['count' => \count($results), 'more' => \count($lines) > $limit, 'results' => $results];
     }
 
     /**

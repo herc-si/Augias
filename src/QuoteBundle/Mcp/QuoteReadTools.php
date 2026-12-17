@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -18,6 +19,7 @@ use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
 use Augias\McpBundle\Mcp\McpScopeGuard;
 use Augias\McpBundle\Mcp\Tool\EntityNormalizer;
+use Augias\McpBundle\Mcp\Tool\ListTotals;
 use Augias\McpBundle\Mcp\Tool\UlidParser;
 use Augias\McpBundle\Security\McpScope;
 use Augias\QuoteBundle\Enum\QuoteStatus;
@@ -43,9 +45,9 @@ final readonly class QuoteReadTools
      * @param string|null $client_id Optional client ULID
      * @param int         $limit     Max rows (1..100)
      *
-     * @return array{results: list<array<string, mixed>>, count: int}
+     * @return array{total: int, totals: list<array<string, int|string>>, count: int, results: list<array<string, mixed>>}
      */
-    #[McpTool(name: 'list_quotes_by_status', description: 'List quotes filtered by status.')]
+    #[McpTool(name: 'list_quotes_by_status', description: 'List quotes filtered by status. "total" is how many there are in all and "totals" what they come to by currency, whatever the limit.')]
     #[McpScopeRequired(McpScope::Read)]
     public function listQuotesByStatus(string $status, ?string $client_id = null, int $limit = 25): array
     {
@@ -80,6 +82,6 @@ final readonly class QuoteReadTools
 
         $results = $this->normalizer->normalizeMany($qb->getQuery()->getResult());
 
-        return ['results' => $results, 'count' => count($results)];
+        return [...ListTotals::ofDocuments($qb, ['total']), 'count' => count($results), 'results' => $results];
     }
 }

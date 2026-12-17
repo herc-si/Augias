@@ -1014,6 +1014,26 @@ final class AssistantTest extends KernelTestCase
         self::assertStringContainsString('DEV-77', $this->toolbox()->call('search', ['query' => 'Essai piscine']));
     }
 
+    /**
+     * « Total : 9 devis en brouillon » where there were twelve (17/12/2026):
+     * the list was cut in its text, and its count with it.
+     */
+    public function testALongListGivesHowManyThereAreAndWhatTheyComeTo(): void
+    {
+        $client = ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR', 'archived' => null]);
+        QuoteFactory::createMany(30, fn (): array => ['company' => $this->company, 'client' => $client, 'status' => QuoteStatus::Draft, 'archived' => null, 'discount' => new \Augias\CoreBundle\Entity\Discount(), 'lines' => [new \Augias\QuoteBundle\Entity\Line()->setDescription('Mission')->setPrice(10000)->setQty(1)->updateTotal()], 'terms' => str_repeat('Conditions. ', 30)]);
+
+        $read = $this->toolbox()->call('list_quotes_by_status', ['status' => 'draft']);
+        self::assertLessThanOrEqual(Assistant::MAX_RESULT, mb_strlen($read));
+        $list = json_decode(substr($read, \strlen(AssistantToolbox::AMOUNTS_NOTE) + 1), true);
+
+        self::assertSame(30, $list['total']);
+        self::assertSame("3\u{202f}000,00 €", $list['totals'][0]['total']);
+        self::assertGreaterThan(12, \count($list['results']));
+        self::assertStringStartsWith('Only ' . \count($list['results']) . ' of 30 rows', $list['incomplete']);
+        self::assertStringContainsString('/quotes/', $list['incomplete']);
+    }
+
     public function testASearchThatFindsNothingSaysWhatToTryInstead(): void
     {
         self::assertStringStartsWith('Nothing found.', $this->toolbox()->call('search', ['query' => 'Zorglub']));

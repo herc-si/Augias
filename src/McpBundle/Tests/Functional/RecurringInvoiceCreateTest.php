@@ -145,7 +145,7 @@ final class RecurringInvoiceCreateTest extends KernelTestCase
 
         $result = $tool->listRecurringInvoices();
 
-        self::assertSame(['results' => [], 'count' => 0], $result);
+        self::assertSame(['total' => 0, 'totals' => [], 'count' => 0, 'results' => []], $result);
     }
 
     public function testCreateRecurringReadOnlyRejected(): void

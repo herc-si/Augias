@@ -499,7 +499,7 @@ final readonly class PurchaseTools
      *
      * @param int $limit Max rows (1..100); the totals cover them all
      *
-     * @return array{results: list<array<string, mixed>>, count: int, total_due: list<array{currency: string, balance: string}>}
+     * @return array{total: int, results: list<array<string, mixed>>, count: int, total_due: list<array{currency: string, balance: string}>}
      */
     #[McpTool(name: 'list_unpaid_bills', description: 'List the purchases still to pay (pending and overdue supplier invoices, without drafts and credit notes), oldest due date first, with what is left on each and the total due by currency. Only what is still to pay: for everything bought over a year, use get_sales_and_purchases.')]
     #[McpScopeRequired(McpScope::Read)]
@@ -515,6 +515,7 @@ final readonly class PurchaseTools
         }
 
         return [
+            'total' => \count($bills),
             'results' => array_map(static fn (Bill $bill): array => [
                 'id' => $bill->getId()?->toRfc4122(),
                 'supplier' => $bill->getSupplier()->getName(),
@@ -537,7 +538,7 @@ final readonly class PurchaseTools
      * @param bool $unanswered_only Only those not accepted or refused yet
      * @param int  $limit           Max rows (1..100)
      *
-     * @return array{results: list<array<string, mixed>>, count: int}
+     * @return array{total: int, count: int, results: list<array<string, mixed>>}
      */
     #[McpTool(name: 'list_received_invoices', description: 'List invoices received from suppliers on the electronic invoicing platform, with the answer given and the purchase each became.')]
     #[McpScopeRequired(McpScope::Read)]
@@ -548,25 +549,23 @@ final readonly class PurchaseTools
 
         $receipts = $this->receiptRepository->createQueryBuilder('r')
             ->orderBy('r.issueDate', 'DESC')
-            ->setMaxResults($unanswered_only ? 500 : $limit)
             ->getQuery()
             ->getResult();
 
         $results = [];
+        $total = 0;
 
         foreach ($receipts as $receipt) {
             if ($unanswered_only && true === $receipt->getResponse()?->isFinal()) {
                 continue;
             }
 
-            $results[] = $this->receipt($receipt);
-
-            if (\count($results) >= $limit) {
-                break;
+            if (++$total <= $limit) {
+                $results[] = $this->receipt($receipt);
             }
         }
 
-        return ['results' => $results, 'count' => \count($results)];
+        return ['total' => $total, 'count' => \count($results), 'results' => $results];
     }
 
     /**
