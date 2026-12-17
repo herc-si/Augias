@@ -112,6 +112,7 @@ final readonly class MiscellaneousTools
         $limit = max(1, min($limit, 25));
         $words = $this->words($text);
         $results = [];
+        $near = [];
 
         foreach (self::SEARCHABLE as $kind => $definition) {
             // How many of the words each record matches: a record that
@@ -155,11 +156,17 @@ final readonly class MiscellaneousTools
             $partial = $complete === [];
 
             foreach (\array_slice($partial ? $scores : $complete, 0, $limit, true) as $key => $hit) {
+                if ($partial) {
+                    $near[$kind] = true;
+                }
+
                 $results[$kind][] = ['id' => $key, 'label' => $this->label($hit['entity'], $definition['label'])] + ($partial ? ['partial' => true] : []);
             }
         }
 
-        return $results;
+        // The same across kinds: the client named being there, the invoices of
+        // another who shares a word with them were taken for theirs.
+        return \count($near) < \count($results) ? array_diff_key($results, $near) : $results;
     }
 
     /**

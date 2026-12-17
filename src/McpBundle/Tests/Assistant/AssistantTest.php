@@ -996,6 +996,24 @@ final class AssistantTest extends KernelTestCase
         self::assertSame(['Burger King'], array_column($both['client'], 'label'));
     }
 
+    /**
+     * Tried on 17/12/2026: « supprime le client Essai Zephyr » was refused on
+     * account of the invoices of « Essai liner ».
+     */
+    public function testTheDocumentsOfAnotherClientAreNotGivenWithTheOneNamed(): void
+    {
+        ClientFactory::createOne(['company' => $this->company, 'name' => 'Essai Zephyr']);
+        $other = ClientFactory::createOne(['company' => $this->company, 'name' => 'Essai liner']);
+        QuoteFactory::createOne(['company' => $this->company, 'client' => $other, 'quoteId' => 'DEV-77']);
+
+        $found = $this->toolbox()->call('search', ['query' => 'Essai Zephyr']);
+        self::assertStringContainsString('Essai Zephyr', $found);
+        self::assertStringNotContainsString('DEV-77', $found);
+
+        // Nothing named so: the near ones are still given.
+        self::assertStringContainsString('DEV-77', $this->toolbox()->call('search', ['query' => 'Essai piscine']));
+    }
+
     public function testASearchThatFindsNothingSaysWhatToTryInstead(): void
     {
         self::assertStringStartsWith('Nothing found.', $this->toolbox()->call('search', ['query' => 'Zorglub']));
