@@ -20,6 +20,8 @@
 
     {% if creditNote.creditedInvoice %}
         <p>{{ 'credit_note.email.credits_invoice'|trans({'%invoice%': invoice_number(creditNote.creditedInvoice)}) }}</p>
+    {% elseif creditNote.creditedPeriodStart and creditNote.creditedPeriodEnd %}
+        <p>{{ 'credit_note.email.credits_period'|trans({'%start%': creditNote.creditedPeriodStart|format_date('long'), '%end%': creditNote.creditedPeriodEnd|format_date('long')}) }}</p>
     {% endif %}
 
     <table role="presentation" width="100%">

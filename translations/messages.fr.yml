@@ -1375,6 +1375,7 @@ credit_note:
     client: 'Client'
     issued_at: 'Émis le'
     credits_invoice: 'Se rapporte à la facture'
+    credits_period: 'Se rapporte aux factures émises du %start% au %end%.'
     allocation:
         kind_label:
             offset: 'Imputé sur une facture'
@@ -1409,6 +1410,9 @@ credit_note:
         date: "Date de l'avoir"
         reason: 'Motif'
         credited_invoice: 'Facture concernée'
+        credited_invoices: 'Factures concernées'
+        period_start: 'Factures émises du'
+        period_end: 'au'
     client_choose: 'Choisir un client'
     reason:
         cancellation: 'Annulation'
@@ -1418,7 +1422,10 @@ credit_note:
         error_correction: "Correction d'erreur"
         choose: 'Choisir un motif'
     invoice:
-        none: 'Aucune facture précise'
+        none: 'Plusieurs factures (remise globale)'
+    period:
+        hint: 'Une remise globale porte sur plusieurs factures : indiquez la période où elles ont été émises. Elle figure sur l''avoir.'
+        missing: 'Cet avoir ne dit pas ce qu''il corrige. Modifiez-le pour choisir une facture, ou la période des factures concernées : il ne peut pas être émis avant.'
     items:
         empty:
             title: 'Rien à créditer pour le moment'
@@ -1469,9 +1476,12 @@ credit_note:
     email:
         intro: "Veuillez trouver ci-joint l'avoir %id%."
         credits_invoice: 'Cet avoir corrige la facture %invoice%.'
+        credits_period: 'Cet avoir se rapporte aux factures émises du %start% au %end%.'
     pdf:
         heading: 'AVOIR'
         credits_invoice: "Avoir se rapportant à la facture %invoice%."
+        credits_period: 'Avoir se rapportant aux factures émises du %start% au %end%.'
+        period: 'émises du %start% au %end%'
 custom_field:
     type:
         text: Texte

@@ -29,16 +29,28 @@ Un avoir n'accorde pas de remise : il reprend celle que la facture avait déjà,
 Elle ne se saisit pas : le formulaire l'indique sur une ligne, `Remise de la facture d'origine`. Un pourcentage s'applique tel quel aux lignes créditées ; un montant fixe est réparti au prorata des lignes créditées (créditer la moitié de la facture reprend la moitié de la remise). Les débours ne sont jamais remisés.
 :::
 
-## Établir un avoir sans facture d'origine
+## Établir un avoir depuis la liste des avoirs
 
-Pour une ristourne ou un geste commercial qui ne se rapporte à aucune facture en particulier :
+Un avoir dit toujours ce qu'il corrige : une facture, ou, pour une remise globale, l'ensemble des factures sur lesquelles elle porte.
 
 1. Dans le menu latéral, ouvrez `Facturation` → `Avoirs`, puis cliquez sur `Créer un avoir`.
 2. Choisissez le client, puis le `Motif` : `Annulation`, `Retour`, `Ristourne`, `Geste commercial` ou `Correction d'erreur`.
-3. Laissez `Facture concernée` sur `Aucune facture précise`, ou choisissez une facture. Seules les factures émises du client sont proposées : en attente, en retard ou payées.
+3. Dans `Facture concernée`, choisissez la facture corrigée. Seules les factures émises du client sont proposées : en attente, en retard ou payées.
 
    Une fois la facture choisie, un résumé l'affiche : numéro et statut, date, total, `Reste dû` et `Déjà crédité` par les avoirs émis, pour ne pas la créditer deux fois. Le bouton `Reprendre les lignes de la facture` recopie ses lignes telles qu'elles ont été facturées ; retirez ensuite ce que vous ne créditez pas.
 4. Ajoutez une ligne par élément crédité.
+
+### Une remise globale sur plusieurs factures
+
+Pour une ristourne de fin d'année ou une remise qui porte sur toutes les factures d'une période, choisissez `Plusieurs factures (remise globale)` dans `Facture concernée`. Renseignez alors `Factures émises du` et `au` : la période où les factures concernées ont été émises. Elle est obligatoire, et figure sur l'avoir et dans sa version électronique.
+
+:::info[Pourquoi la période est obligatoire]
+Un avoir modifie une facture : il doit y faire référence de façon précise. Seule une remise globale peut renvoyer à un ensemble de factures plutôt qu'à une seule, en indiquant la période où elles ont été émises.
+:::
+
+:::warning[Un geste sans vente n'est pas un avoir]
+Un geste commercial qui ne se rapporte à aucune vente, par exemple un dédommagement, ne diminue pas votre chiffre d'affaires et ne porte pas de TVA. Ce n'est pas un avoir : enregistrez-le comme une dépense.
+:::
 
 Les conditions de l'avoir sont préremplies avec le texte des avoirs, pas avec celui des factures. Voir [Conditions par défaut](./default-terms.md#avoirs).
 

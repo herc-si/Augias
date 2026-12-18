@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -119,6 +120,29 @@ final class CreateCreditNoteTest extends LiveComponentTest
 
         self::assertStringContainsString('credit-note-invoice-discount', $html);
         self::assertStringNotContainsString('credit_note[discount]', $html);
+    }
+
+    /**
+     * A credit note says what it corrects: with no invoice chosen, the form
+     * asks for the period of the invoices a global rebate covers; with one,
+     * it does not.
+     */
+    public function testAsksForThePeriodOnlyWithoutAnInvoice(): void
+    {
+        $client = ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR']);
+        $invoice = InvoiceFactory::createOne(['company' => $this->company, 'client' => $client, 'status' => InvoiceStatus::Pending]);
+
+        $dto = new CreditNoteFormDTO();
+        $dto->client = $client;
+
+        $html = $this->createLiveComponent(CreateCreditNote::class, ['dto' => $dto])->actingAs($this->getUser())->render()->toString();
+        self::assertStringContainsString('credit_note[creditedPeriodStart]', $html);
+        self::assertStringContainsString('credit_note[creditedPeriodEnd]', $html);
+
+        $dto->creditedInvoice = $invoice;
+
+        $html = $this->createLiveComponent(CreateCreditNote::class, ['dto' => $dto])->actingAs($this->getUser())->render()->toString();
+        self::assertStringNotContainsString('credit_note[creditedPeriodStart]', $html);
     }
 
     /**

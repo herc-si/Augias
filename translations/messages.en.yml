@@ -1375,6 +1375,7 @@ credit_note:
     client: 'Client'
     issued_at: 'Issued'
     credits_invoice: 'Credits invoice'
+    credits_period: 'Relates to the invoices issued from %start% to %end%.'
     allocation:
         kind_label:
             offset: 'Set against an invoice'
@@ -1409,6 +1410,9 @@ credit_note:
         date: 'Credit note date'
         reason: 'Reason'
         credited_invoice: 'Invoice being credited'
+        credited_invoices: 'Invoices concerned'
+        period_start: 'Invoices issued from'
+        period_end: 'to'
     client_choose: 'Choose a client'
     reason:
         cancellation: 'Cancellation'
@@ -1418,7 +1422,10 @@ credit_note:
         error_correction: 'Error correction'
         choose: 'Choose a reason'
     invoice:
-        none: 'No specific invoice'
+        none: 'Several invoices (global rebate)'
+    period:
+        hint: 'A global rebate covers several invoices: give the period they were issued in. It is printed on the credit note.'
+        missing: 'This credit note does not say what it corrects. Edit it to choose an invoice, or the period of the invoices concerned: it cannot be issued until then.'
     items:
         empty:
             title: 'Nothing credited yet'
@@ -1469,9 +1476,12 @@ credit_note:
     email:
         intro: 'Please find credit note %id% attached.'
         credits_invoice: 'This credit note corrects invoice %invoice%.'
+        credits_period: 'This credit note relates to the invoices issued from %start% to %end%.'
     pdf:
         heading: 'CREDIT NOTE'
         credits_invoice: 'Credit note relating to invoice %invoice%.'
+        credits_period: 'Credit note relating to the invoices issued from %start% to %end%.'
+        period: 'issued from %start% to %end%'
 custom_field:
     type:
         text: Text

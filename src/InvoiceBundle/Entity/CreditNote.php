@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -100,14 +101,27 @@ class CreditNote extends BaseInvoice implements Stringable, Journalled
     private Client $client;
 
     /**
-     * Null on purpose for a credit that answers to no single invoice — an
-     * end-of-year rebate, or a gesture. The invoice is kept on SET NULL rather
-     * than CASCADE: deleting an invoice must never quietly take the correction
-     * with it.
+     * Null for a credit that answers to several invoices at once, such as an
+     * end-of-year rebate: the period below then says which. The invoice is
+     * kept on SET NULL rather than CASCADE: deleting an invoice must never
+     * quietly take the correction with it.
      */
     #[ORM\ManyToOne(targetEntity: Invoice::class, inversedBy: 'creditNotes')]
     #[ORM\JoinColumn(name: 'credited_invoice_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?Invoice $creditedInvoice = null;
+
+    /**
+     * When no single invoice is credited, the dates between which the
+     * invoices it answers to were issued. A credit note must refer to what it
+     * corrects; a global rebate may name a set of invoices and the period
+     * they were issued in, not none at all (BOI-TVA-DECLA-30-20-20-20).
+     * Null when an invoice is named.
+     */
+    #[ORM\Column(name: 'credited_period_start', type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $creditedPeriodStart = null;
+
+    #[ORM\Column(name: 'credited_period_end', type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $creditedPeriodEnd = null;
 
     #[ORM\Column(name: 'credit_note_date', type: Types::DATE_IMMUTABLE, nullable: false)]
     #[Assert\Type(type: DateTimeInterface::class)]
@@ -297,6 +311,35 @@ class CreditNote extends BaseInvoice implements Stringable, Journalled
         $this->creditedInvoice = $invoice;
 
         return $this;
+    }
+
+    public function getCreditedPeriodStart(): ?DateTimeImmutable
+    {
+        return $this->creditedPeriodStart;
+    }
+
+    public function getCreditedPeriodEnd(): ?DateTimeImmutable
+    {
+        return $this->creditedPeriodEnd;
+    }
+
+    public function setCreditedPeriod(?DateTimeImmutable $start, ?DateTimeImmutable $end): self
+    {
+        $this->creditedPeriodStart = $start;
+        $this->creditedPeriodEnd = $end;
+
+        return $this;
+    }
+
+    /**
+     * Whether it says what it corrects: an invoice, or the period of the
+     * invoices a global rebate answers to. One that says neither cannot be
+     * issued.
+     */
+    public function refersToWhatItCorrects(): bool
+    {
+        return $this->creditedInvoice instanceof Invoice
+            || ($this->creditedPeriodStart instanceof DateTimeImmutable && $this->creditedPeriodEnd instanceof DateTimeImmutable);
     }
 
     public function getCreditNoteDate(): DateTimeImmutable

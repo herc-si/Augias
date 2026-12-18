@@ -172,6 +172,10 @@ final readonly class FacturXInvoiceBuilder
 
         if ($credited instanceof Invoice && $credited->isNumbered()) {
             $documentBuilder->addDocumentInvoiceReferencedDocument($credited->getInvoiceId(), null, $credited->getInvoiceDate());
+        } elseif ($isCreditNote && $invoice->getCreditedPeriodStart() !== null && $invoice->getCreditedPeriodEnd() !== null) {
+            // BG-14: a global rebate names the period of the invoices it
+            // answers to, in place of a single one.
+            $documentBuilder->setDocumentBillingPeriod($invoice->getCreditedPeriodStart(), $invoice->getCreditedPeriodEnd(), null);
         }
 
         // BT-23: mandatory "cadre de facturation" code, read off the lines. An

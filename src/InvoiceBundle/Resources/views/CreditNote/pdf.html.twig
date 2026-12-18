@@ -66,6 +66,8 @@
              #}
             {% if creditNote.creditedInvoice %}
                 {{ inv.meta_pair('credit_note.field.credited_invoice'|trans, invoice_number(creditNote.creditedInvoice)) }}
+            {% elseif creditNote.creditedPeriodStart and creditNote.creditedPeriodEnd %}
+                {{ inv.meta_pair('credit_note.field.credited_invoices'|trans, 'credit_note.pdf.period'|trans({'%start%': creditNote.creditedPeriodStart|format_date('long'), '%end%': creditNote.creditedPeriodEnd|format_date('long')})) }}
             {% endif %}
             {% if creditNote.reason %}
                 {{ inv.meta_pair('credit_note.field.reason'|trans, creditNote.reason.translationKey|trans) }}
@@ -76,6 +78,8 @@
 
 {% if creditNote.creditedInvoice %}
     <p style="font-size: 9pt; color: #475569; margin-bottom: 16px;">{{ 'credit_note.pdf.credits_invoice'|trans({'%invoice%': invoice_number(creditNote.creditedInvoice)}) }}</p>
+{% elseif creditNote.creditedPeriodStart and creditNote.creditedPeriodEnd %}
+    <p style="font-size: 9pt; color: #475569; margin-bottom: 16px;">{{ 'credit_note.pdf.credits_period'|trans({'%start%': creditNote.creditedPeriodStart|format_date('long'), '%end%': creditNote.creditedPeriodEnd|format_date('long')}) }}</p>
 {% endif %}
 
 {{ include('@AugiasCore/Billing/_subject.html.twig', {subject: creditNote.subject}) }}

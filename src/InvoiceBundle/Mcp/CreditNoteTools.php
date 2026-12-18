@@ -81,7 +81,9 @@ final readonly class CreditNoteTools
     /**
      * Raise a credit note as a draft. Give an invoice_id alone to cancel that
      * invoice in full (every line, with its taxes); give lines to credit only
-     * part of it, or to credit a client without an invoice.
+     * part of it. A global rebate over several invoices names no invoice_id
+     * but a client_id, lines and the period those invoices were issued in:
+     * a credit note must say what it corrects.
      *
      * @param string                     $reason           One of: cancellation, return, rebate, commercial_gesture
      * @param string|null                $invoice_id       ULID of the invoice being credited (its client is used)
@@ -89,12 +91,14 @@ final readonly class CreditNoteTools
      * @param list<array<string, mixed>> $lines            Lines, as on create_invoice (price in the minor unit, positive); omit with invoice_id to cancel it in full
      * @param list<string>               $contact_ids      Contacts the credit note is sent to; defaults to the invoice's contacts
      * @param string|null                $credit_note_date ISO-8601 date (defaults to today)
+     * @param string|null                $period_start     Without invoice_id, required: ISO-8601 date of the first invoice the rebate covers
+     * @param string|null                $period_end       Without invoice_id, required: ISO-8601 date of the last invoice the rebate covers
      * @param string|null                $subject          What the credit note is about
      * @param string|null                $notes            Notes printed on the credit note
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'create_credit_note', description: 'Raise a draft credit note (avoir): give invoice_id alone to cancel an invoice in full, or lines to credit part of it or a client. Issue it with issue_credit_note or send_credit_note.')]
+    #[McpTool(name: 'create_credit_note', description: 'Raise a draft credit note (avoir): give invoice_id alone to cancel an invoice in full, or with lines to credit part of it. A credit note always refers to what it corrects: without invoice_id (a global rebate over several invoices), give client_id, lines, period_start and period_end. Issue it with issue_credit_note or send_credit_note.')]
     #[McpScopeRequired(McpScope::Write)]
     public function createCreditNote(
         string $reason,
@@ -105,10 +109,12 @@ final readonly class CreditNoteTools
         ?string $credit_note_date = null,
         ?string $subject = null,
         ?string $notes = null,
+        ?string $period_start = null,
+        ?string $period_end = null,
     ): array {
         $this->scopeGuard->require(McpScope::Write);
 
-        $creditNote = $this->newCreditNote($reason, $invoice_id, $client_id, $lines, $contact_ids, $credit_note_date, $subject, $notes);
+        $creditNote = $this->newCreditNote($reason, $invoice_id, $client_id, $lines, $contact_ids, $credit_note_date, $subject, $notes, $period_start, $period_end);
 
         $this->entityManager->persist($creditNote);
         $this->entityManager->flush();
@@ -136,6 +142,8 @@ final readonly class CreditNoteTools
                 $text('credit_note_date'),
                 $text('subject'),
                 $text('notes'),
+                $text('period_start'),
+                $text('period_end'),
             );
         } catch (ToolCallException $exception) {
             return $exception->getMessage();
@@ -199,6 +207,8 @@ final readonly class CreditNoteTools
         ?string $credit_note_date,
         ?string $subject,
         ?string $notes,
+        ?string $period_start = null,
+        ?string $period_end = null,
     ): CreditNote {
         $creditReason = CreditReason::tryFrom($reason) ?? throw new ToolCallException(sprintf(
             'Invalid reason "%s". Valid values: %s.',
@@ -252,6 +262,11 @@ final readonly class CreditNoteTools
         }
 
         $dto->reason = $creditReason;
+
+        if (! $invoice instanceof Invoice) {
+            $dto->creditedPeriodStart = $period_start !== null ? $this->parseDate($period_start) : null;
+            $dto->creditedPeriodEnd = $period_end !== null ? $this->parseDate($period_end) : null;
+        }
 
         if ($credit_note_date !== null) {
             $dto->creditNoteDate = $this->parseDate($credit_note_date);
@@ -412,6 +427,10 @@ final readonly class CreditNoteTools
 
     private function assertIssuable(CreditNote $creditNote): void
     {
+        if (! $creditNote->refersToWhatItCorrects()) {
+            throw new ToolCallException('This credit note does not say what it corrects: set period_start and period_end with update_credit_note (the invoices a global rebate covers) before issuing it.');
+        }
+
         if (! $this->creditNoteWorkflow->can($creditNote, CreditNoteGraph::TRANSITION_ISSUE)) {
             throw new ToolCallException(sprintf('A credit note in status "%s" cannot be issued.', $creditNote->getStatus()->value));
         }
@@ -498,7 +517,12 @@ final readonly class CreditNoteTools
         $messages = [];
 
         foreach ($errors as $error) {
-            $path = $error->getPropertyPath() === 'users' ? 'contact_ids' : $error->getPropertyPath();
+            $path = match ($error->getPropertyPath()) {
+                'users' => 'contact_ids',
+                'creditedPeriodStart' => 'period_start',
+                'creditedPeriodEnd' => 'period_end',
+                default => $error->getPropertyPath(),
+            };
             $messages[] = sprintf('%s: %s', $path, $error->getMessage());
         }
 

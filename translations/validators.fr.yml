@@ -30,6 +30,9 @@ core:
 credit_note:
     lines:
         min: 'Un avoir doit avoir au moins une ligne.'
+    period:
+        order: 'La fin de la période doit suivre son début.'
+        required: 'Sans facture précise, indiquez la période des factures concernées.'
     users:
         min: 'Choisissez au moins un contact à qui envoyer l''avoir.'
 einvoicing:

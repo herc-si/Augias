@@ -146,11 +146,12 @@ final readonly class DocumentEditTools
      * replaces every line.
      *
      * @param string               $credit_note_id Credit note ULID
-     * @param array<string, mixed> $changes        Any of: credit_note_date (ISO-8601), reason, subject, terms, notes, lines, contact_ids
+     * @param array<string, mixed> $changes        Any of: credit_note_date (ISO-8601), reason, subject, terms, notes, lines, contact_ids,
+     *                                             period_start and period_end (ISO-8601, the invoices a global rebate covers, when no invoice is credited)
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'update_credit_note', description: 'Change a draft credit note: changes is an object with any of credit_note_date, reason, subject, terms, notes, lines (replaces all lines), contact_ids. An issued credit note cannot be changed.')]
+    #[McpTool(name: 'update_credit_note', description: 'Change a draft credit note: changes is an object with any of credit_note_date, reason, subject, terms, notes, lines (replaces all lines), contact_ids, period_start and period_end (when no invoice is credited: the period of the invoices a global rebate covers). An issued credit note cannot be changed.')]
     #[McpScopeRequired(McpScope::Write)]
     public function updateCreditNote(string $credit_note_id, #[Schema(type: 'object', additionalProperties: true)] array $changes): array
     {
@@ -166,7 +167,7 @@ final readonly class DocumentEditTools
             throw new ToolCallException('A credit note takes the discount of the invoice it credits; discount and invoice_taxes cannot be set on it.');
         }
 
-        $this->editor->apply($creditNote, $changes, ['credit_note_date', 'reason']);
+        $this->editor->apply($creditNote, $changes, ['credit_note_date', 'reason', 'period_start', 'period_end']);
 
         if (\array_key_exists('credit_note_date', $changes)) {
             $creditNote->setCreditNoteDate($this->editor->date($changes['credit_note_date'], 'credit_note_date') ?? throw new ToolCallException('credit_note_date cannot be empty.'));
@@ -179,9 +180,35 @@ final readonly class DocumentEditTools
             )));
         }
 
+        if (\array_key_exists('period_start', $changes) || \array_key_exists('period_end', $changes)) {
+            $this->changeCreditedPeriod($creditNote, $changes);
+        }
+
         $this->editor->recalculate($creditNote);
 
         return $this->normalizer->normalize($creditNote);
+    }
+
+    /**
+     * The period of the invoices a global rebate covers. Only for a credit
+     * note that names no invoice: one that does already says what it corrects.
+     *
+     * @param array<string, mixed> $changes
+     */
+    private function changeCreditedPeriod(CreditNote $creditNote, array $changes): void
+    {
+        if ($creditNote->getCreditedInvoice() !== null) {
+            throw new ToolCallException('This credit note corrects an invoice: it takes no period.');
+        }
+
+        $start = \array_key_exists('period_start', $changes) ? $this->editor->date($changes['period_start'], 'period_start') : $creditNote->getCreditedPeriodStart();
+        $end = \array_key_exists('period_end', $changes) ? $this->editor->date($changes['period_end'], 'period_end') : $creditNote->getCreditedPeriodEnd();
+
+        if ($start !== null && $end !== null && $end < $start) {
+            throw new ToolCallException('period_end must come after period_start.');
+        }
+
+        $creditNote->setCreditedPeriod($start, $end);
     }
 
     /**

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -88,6 +89,8 @@ final readonly class CreditNoteFormManager
         $dto = new CreditNoteFormDTO();
         $dto->client = $creditNote->getClient();
         $dto->creditedInvoice = $creditNote->getCreditedInvoice();
+        $dto->creditedPeriodStart = $creditNote->getCreditedPeriodStart();
+        $dto->creditedPeriodEnd = $creditNote->getCreditedPeriodEnd();
         $dto->reason = $creditNote->getReason();
         $dto->creditNoteId = $creditNote->getCreditNoteId();
         $dto->creditNoteDate = $creditNote->getCreditNoteDate();
@@ -179,6 +182,12 @@ final readonly class CreditNoteFormManager
         $creditNote->setCreditNoteId($dto->creditNoteId);
         $creditNote->setCreditNoteDate($dto->creditNoteDate ?? CarbonImmutable::now());
         $creditNote->setCreditedInvoice($dto->creditedInvoice);
+        // An invoice named says it all: a period left over from before it
+        // was chosen would contradict it on the document.
+        $creditNote->setCreditedPeriod(
+            $dto->creditedInvoice instanceof Invoice ? null : $dto->creditedPeriodStart,
+            $dto->creditedInvoice instanceof Invoice ? null : $dto->creditedPeriodEnd,
+        );
         $creditNote->setSubject($dto->subject);
         $creditNote->setTerms($dto->terms);
         $creditNote->setNotes($dto->notes);
