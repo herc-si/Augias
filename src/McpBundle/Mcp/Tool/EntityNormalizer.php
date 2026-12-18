@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -214,6 +215,8 @@ final class EntityNormalizer
                 'id' => $creditNote->getCreditedInvoice()->getId()?->toRfc4122(),
                 'invoice_number' => $creditNote->getCreditedInvoice()->getInvoiceId(),
             ] : null,
+            'period_start' => $creditNote->getCreditedPeriodStart()?->format('Y-m-d'),
+            'period_end' => $creditNote->getCreditedPeriodEnd()?->format('Y-m-d'),
             'total' => $this->bigNumber($creditNote->getTotal()),
             'base_total' => $this->bigNumber($creditNote->getBaseTotal()),
             'tax' => $this->bigNumber($creditNote->getTax()),

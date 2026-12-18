@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -230,8 +231,18 @@ final class SalesToolsTest extends KernelTestCase
             self::assertStringContainsString('more than what is left', $exception->getMessage());
         }
 
-        // A gesture with no invoice behind it is paid back.
-        $gesture = $this->creditNotes()->createCreditNote('commercial_gesture', client_id: $clientId, lines: [['description' => 'Geste commercial', 'price' => 5000]], contact_ids: [$contactId]);
+        // A rebate over several invoices names no invoice, but must say which
+        // ones it covers: the period they were issued in.
+        try {
+            $this->creditNotes()->createCreditNote('rebate', client_id: $clientId, lines: [['description' => 'Ristourne', 'price' => 5000]], contact_ids: [$contactId]);
+            self::fail('A credit note that says nothing of what it corrects was raised.');
+        } catch (ToolCallException $exception) {
+            self::assertStringContainsString('period_start', $exception->getMessage());
+        }
+
+        $gesture = $this->creditNotes()->createCreditNote('rebate', client_id: $clientId, lines: [['description' => 'Ristourne', 'price' => 5000]], contact_ids: [$contactId], period_start: '2026-01-01', period_end: '2026-12-31');
+        self::assertSame('2026-01-01', $gesture['period_start']);
+        self::assertSame('2026-12-31', $gesture['period_end']);
 
         try {
             $this->creditNotes()->allocateCreditNote($gesture['id'], 'refund', 5000);

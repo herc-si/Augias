@@ -56,8 +56,20 @@
                     {{ form_row(form.reason) }}
 
                     {% if form.creditedInvoice is defined %}
-                        {# Optional: a rebate or a gesture credits no single invoice. #}
+                        {# Optional: a global rebate credits several invoices,
+                           named by the period they were issued in. #}
                         {{ form_row(form.creditedInvoice) }}
+                    {% endif %}
+
+                    {% if form.creditedInvoice is not defined or form.creditedInvoice.vars.value is empty %}
+                        <div class="row g-2">
+                            <div class="col">{{ form_row(form.creditedPeriodStart) }}</div>
+                            <div class="col">{{ form_row(form.creditedPeriodEnd) }}</div>
+                        </div>
+                        <p class="form-hint mb-3">{{ 'credit_note.period.hint'|trans }}</p>
+                    {% else %}
+                        {% do form.creditedPeriodStart.setRendered %}
+                        {% do form.creditedPeriodEnd.setRendered %}
                     {% endif %}
 
                     {{ form_row(form.creditNoteDate) }}

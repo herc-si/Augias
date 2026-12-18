@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -52,6 +53,12 @@ final class Send
 
         if ($this->emailVerificationGate->isGated()) {
             return $this->flash($route, FlashResponse::FLASH_ERROR, 'email_verification.flash.send_invoice');
+        }
+
+        // Sending issues a draft first; one that cannot be issued would leave
+        // unnumbered.
+        if (! $creditNote->refersToWhatItCorrects() && ! $creditNote->isNumbered()) {
+            return $this->flash($route, FlashResponse::FLASH_ERROR, 'credit_note.period.missing');
         }
 
         if ($this->creditNoteStateMachine->can($creditNote, CreditNoteGraph::TRANSITION_ISSUE)) {

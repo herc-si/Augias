@@ -108,6 +108,16 @@
                             </a>
                         </span>
                     </div>
+                {% elseif creditNote.creditedPeriodStart and creditNote.creditedPeriodEnd %}
+                    <div class="alert alert-info d-flex align-items-center gap-2" role="note">
+                        {{ ux_icon('tabler:calendar', {width: 18, height: 18}) }}
+                        <span>{{ 'credit_note.credits_period'|trans({'%start%': creditNote.creditedPeriodStart|format_date('long'), '%end%': creditNote.creditedPeriodEnd|format_date('long')}) }}</span>
+                    </div>
+                {% elseif not creditNote.refersToWhatItCorrects and creditNote.status.value == 'draft' %}
+                    <div class="alert alert-warning d-flex align-items-center gap-2" role="note">
+                        {{ ux_icon('tabler:alert-triangle', {width: 18, height: 18}) }}
+                        <span>{{ 'credit_note.period.missing'|trans }}</span>
+                    </div>
                 {% endif %}
 
                 <table class="table">

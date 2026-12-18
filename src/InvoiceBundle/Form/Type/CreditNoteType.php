@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -74,8 +75,8 @@ class CreditNoteType extends AbstractType
             'choice_label' => static fn (CreditReason $reason): string => $reason->getTranslationKey(),
         ]);
 
-        // Only the chosen client's invoices, and the field stays optional: a
-        // rebate or a gesture credits no single invoice.
+        // Only the chosen client's invoices. Optional: a global rebate
+        // credits several invoices, named by their period below instead.
         //
         // Only issued ones, paid or not. An issued invoice cannot be withdrawn,
         // so a credit note is how it gets corrected, and an unpaid one is the
@@ -143,6 +144,17 @@ class CreditNoteType extends AbstractType
 
         // No number field: a credit note is numbered when it is issued
         // (NumberOnFinaliseListener), as an invoice when it is finalised.
+
+        // Shown, and required, only when no single invoice is chosen: see
+        // CreditNoteFormDTO::validateWhatItCorrects().
+        foreach (['creditedPeriodStart' => 'start', 'creditedPeriodEnd' => 'end'] as $field => $label) {
+            $builder->add($field, DateType::class, [
+                'widget' => 'single_text',
+                'input' => 'datetime_immutable',
+                'required' => false,
+                'label' => 'credit_note.field.period_' . $label,
+            ]);
+        }
 
         $builder->add('creditNoteDate', DateType::class, [
             'widget' => 'single_text',

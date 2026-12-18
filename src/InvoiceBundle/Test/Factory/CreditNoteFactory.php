@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -69,6 +70,20 @@ final class CreditNoteFactory extends PersistentObjectFactory
      * @return array<string, mixed>
      * @throws MathException
      */
+    /**
+     * One that names no invoice gets the period of the invoices it covers, as
+     * a global rebate must: without either, it could not be issued.
+     */
+    #[\Override]
+    protected function initialize(): static
+    {
+        return $this->afterInstantiate(static function (CreditNote $creditNote): void {
+            if (! $creditNote->refersToWhatItCorrects()) {
+                $creditNote->setCreditedPeriod(new CarbonImmutable('first day of january this year'), new CarbonImmutable('last day of december this year'));
+            }
+        });
+    }
+
     protected function defaults(): array
     {
         return [

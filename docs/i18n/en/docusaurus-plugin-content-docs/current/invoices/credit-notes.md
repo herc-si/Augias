@@ -29,16 +29,28 @@ A credit note grants no discount: it carries over the one the invoice already ha
 It is not typed: the form shows it on one line, `Original invoice discount`. A percentage applies as it is to the lines credited; a fixed amount is shared out over the lines credited (crediting half the invoice takes half the discount). Disbursements are never discounted.
 :::
 
-## Raise a credit note with no original invoice
+## Raise a credit note from the credit notes list
 
-For a rebate or a commercial gesture that relates to no particular invoice:
+A credit note always says what it corrects: an invoice or, for a global rebate, the set of invoices it covers.
 
 1. In the sidebar, open `Billing` → `Credit Notes`, then click `Create Credit Note`.
 2. Choose the client, then the `Reason`: `Cancellation`, `Return`, `Rebate`, `Commercial gesture` or `Error correction`.
-3. Leave `Invoice being credited` on `No specific invoice`, or choose an invoice. Only the client's issued invoices are offered: pending, overdue or paid.
+3. In `Invoice being credited`, choose the invoice being corrected. Only the client's issued invoices are offered: pending, overdue or paid.
 
    Once the invoice is chosen, a summary shows it: number and status, date, total, `Still owed` and `Already credited` by issued credit notes, so it is not credited twice. The `Copy the invoice lines` button copies its lines as invoiced; then remove what you do not credit.
 4. Add one line per item credited.
+
+### A global rebate over several invoices
+
+For an end-of-year rebate, or a discount on every invoice of a period, choose `Several invoices (global rebate)` in `Invoice being credited`. Then fill in `Invoices issued from` and `to`: the period the invoices concerned were issued in. It is required, and is shown on the credit note and in its electronic version.
+
+:::info[Why the period is required]
+A credit note changes an invoice: it must refer to it precisely. Only a global rebate may refer to a set of invoices rather than a single one, by giving the period they were issued in.
+:::
+
+:::warning[A gesture with no sale is not a credit note]
+A commercial gesture that relates to no sale, such as compensation, does not reduce your turnover and carries no VAT. It is not a credit note: record it as an expense.
+:::
 
 The credit note's terms are filled in with the credit notes' text, not the invoices'. See [Default terms](./default-terms.md#credit-notes).
 

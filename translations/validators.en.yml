@@ -30,6 +30,9 @@ core:
 credit_note:
     lines:
         min: 'A credit note needs at least one line.'
+    period:
+        order: 'The end of the period must come after its start.'
+        required: 'Without a specific invoice, give the period of the invoices concerned.'
     users:
         min: 'Choose at least one contact to send the credit note to.'
 einvoicing:

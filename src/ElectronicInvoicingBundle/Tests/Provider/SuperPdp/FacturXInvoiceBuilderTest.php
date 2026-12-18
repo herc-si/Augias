@@ -572,6 +572,35 @@ final class FacturXInvoiceBuilderTest extends KernelTestCase
     }
 
     /**
+     * A global rebate names no single invoice: it gives the period of the
+     * invoices it covers instead (BG-14), so it still says what it corrects.
+     */
+    public function testAGlobalRebateGivesThePeriodOfTheInvoicesItCovers(): void
+    {
+        TaxIdentifierFactory::createOne(['company' => $this->company, 'client' => null, 'label' => 'SIRET', 'value' => '11111111100011']);
+        $client = ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR']);
+        TaxIdentifierFactory::createOne(['company' => $this->company, 'client' => $client, 'label' => 'SIRET', 'value' => '22222222200022']);
+
+        $creditNote = new CreditNote();
+        $creditNote->setCompany($this->company);
+        $creditNote->setClient($client);
+        $creditNote->setCreditNoteId('AV-0008');
+        $creditNote->setCreditedPeriod(new DateTimeImmutable('2026-01-01'), new DateTimeImmutable('2026-12-31'));
+        $creditNote->setStatus(CreditNoteStatus::Issued);
+        $creditNote->setDiscount(new Discount());
+        $creditNote->addLine(new CreditNoteLine()->setDescription('Ristourne de fin d\'année')->setPrice(20000)->setQty(1)->updateTotal());
+
+        $entityManager = self::getContainer()->get('doctrine')->getManager();
+        $entityManager->persist($creditNote);
+        $entityManager->flush();
+
+        $xml = self::getContainer()->get(FacturXInvoiceBuilder::class)->buildDocument($creditNote)->getContent();
+
+        self::assertStringNotContainsString('<ram:InvoiceReferencedDocument>', $xml);
+        self::assertMatchesRegularExpression('~<ram:BillingSpecifiedPeriod>.*20260101.*20261231.*</ram:BillingSpecifiedPeriod>~s', $xml);
+    }
+
+    /**
      * The company register fills in both SIRET and SIREN. They name the same
      * company: one global ID each side, or the platform refuses the document
      * (FX-SCH-A-000164, BR-FR-CO-10).
