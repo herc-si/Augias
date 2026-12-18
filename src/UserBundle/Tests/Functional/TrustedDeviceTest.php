@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -61,7 +62,7 @@ final class TrustedDeviceTest extends WebTestCase
         $this->account();
 
         $browser = $this->signIn($this->browser())->assertOn('/2fa')
-            ->assertSee('Trust this device for 30 days')
+            ->assertSee('Don\'t ask for the code on this device for 30 days')
             ->assertSee('Enter one of your backup codes instead');
         $browser
             ->fillField('_auth_code', $this->code())

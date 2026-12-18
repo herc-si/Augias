@@ -81,7 +81,7 @@ A request sent from any address other than the account's is refused, even if you
 
 ## Trusted devices
 
-If you ticked `Trust this device` during login, the **Trusted Device** section appears in your 2FA settings. Click `Revoke Trust` to require 2FA on this device again immediately.
+If you ticked `Don't ask for the code on this device for 30 days` during login, the **Trusted Device** section appears in your 2FA settings. Click `Revoke Trust` to require 2FA on this device again immediately.
 
 ## Disabling 2FA
 
