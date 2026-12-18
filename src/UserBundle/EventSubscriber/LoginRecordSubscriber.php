@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -31,6 +32,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
+use Symfony\Component\Security\Http\Authenticator\RememberMeAuthenticator;
 use Symfony\Component\Security\Http\Event\LoginFailureEvent;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
@@ -126,6 +128,15 @@ final readonly class LoginRecordSubscriber implements EventSubscriberInterface
     public function onLoginFailure(LoginFailureEvent $event): void
     {
         if (in_array($event->getFirewallName(), self::TOKEN_FIREWALLS, true)) {
+            return;
+        }
+
+        if ($event->getAuthenticator() instanceof RememberMeAuthenticator) {
+            // A "stay signed in" cookie that no longer holds: it ran out, the
+            // password changed, or Symfony changed how it signs them (8.1.15,
+            // 17/12/2026, wrote one off on every device). Nobody typed
+            // anything wrong; the person just lands on the sign-in form. As a
+            // failure, it showed in front of every sign-in that followed.
             return;
         }
 
