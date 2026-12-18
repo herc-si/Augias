@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -32,9 +33,13 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Http\Authenticator\AuthenticatorInterface;
+use Symfony\Component\Security\Http\Authenticator\FormLoginAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
+use Symfony\Component\Security\Http\Authenticator\RememberMeAuthenticator;
 use Symfony\Component\Security\Http\Event\LoginFailureEvent;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 
@@ -159,6 +164,7 @@ final class LoginRecordSubscriberTest extends TestCase
 
         $event = M::mock(LoginFailureEvent::class);
         $event->shouldReceive('getFirewallName')->andReturn('main');
+        $event->shouldReceive('getAuthenticator')->andReturn($this->createStub(FormLoginAuthenticator::class));
         $event->shouldReceive('getPassport')->andReturn(
             new Passport(new UserBadge('nobody@example.com'), M::mock(
                 \Symfony\Component\Security\Http\Authenticator\Passport\Credentials\CredentialsInterface::class
@@ -192,6 +198,43 @@ final class LoginRecordSubscriberTest extends TestCase
             $failure->shouldReceive('getFirewallName')->andReturn($firewall);
             $this->subscriber($entityManager)->onLoginFailure($failure);
         }
+    }
+
+    /**
+     * A "stay signed in" cookie the server no longer accepts is not a failed
+     * sign-in: nobody typed anything. It put a failure in front of every
+     * sign-in after Symfony 8.1.15 re-signed the cookies (preprod, 18/12).
+     */
+    public function testARejectedStaySignedInCookieIsNotAFailure(): void
+    {
+        $entityManager = M::mock(EntityManagerInterface::class);
+        $entityManager->shouldNotReceive('persist');
+
+        $this->subscriber($entityManager)->onLoginFailure($this->failure($this->createStub(RememberMeAuthenticator::class)));
+    }
+
+    public function testAPasswordTypedWrongIsStillAFailure(): void
+    {
+        $entityManager = M::mock(EntityManagerInterface::class);
+        $entityManager->shouldReceive('persist')->once();
+        $entityManager->shouldReceive('flush')->once();
+
+        $users = M::mock(UserRepository::class);
+        $users->shouldReceive('findOneBy')->andReturnNull();
+
+        $this->subscriber($entityManager, $users)->onLoginFailure($this->failure($this->createStub(FormLoginAuthenticator::class)));
+    }
+
+    private function failure(AuthenticatorInterface $authenticator): LoginFailureEvent
+    {
+        return new LoginFailureEvent(
+            new AuthenticationException(),
+            $authenticator,
+            Request::create('/'),
+            null,
+            'main',
+            new SelfValidatingPassport(new UserBadge('someone@example.com')),
+        );
     }
 
     private function subscriber(
