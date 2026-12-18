@@ -53,7 +53,9 @@ Chaque code de secours ne sert qu'une fois. Régénérer les codes invalide déf
 
 Après le mot de passe, une page de vérification s'affiche. Saisissez le code à 6 chiffres reçu par e-mail ou affiché par votre application.
 
-Cochez `Faire confiance à cet appareil pendant 30 jours` sur un ordinateur personnel que vous utilisez souvent : aucun code ne vous sera demandé sur cet appareil pendant 30 jours.
+Cochez `Ne plus demander le code sur cet appareil pendant 30 jours` sur un ordinateur personnel que vous utilisez souvent : votre mot de passe vous sera toujours demandé, mais plus le code, pendant 30 jours.
+
+La case `Rester connecté 7 jours (ni mot de passe ni code)` de la page de connexion va plus loin : pendant 7 jours, vous revenez dans Augias sans rien saisir. Ne la cochez que sur un appareil qui n'est qu'à vous.
 
 ### Avec un code de secours
 

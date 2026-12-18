@@ -4200,6 +4200,7 @@ quote:
 quote_status_update: 'Quote Status Update'
 quotes: Quotes
 rate: Rate
+'Remember me on this device': 'Stay signed in for 7 days (no password or code)'
 required: Required
 saas:
     cancel:
@@ -4690,7 +4691,7 @@ security:
         lost_authenticator: 'Lost your phone? Enter one of your backup codes instead (they look like A1B2C3-D4E5F6).'
         lost_everything: 'No phone and no backup codes? Write to %email% from your account''s email address, giving your company''s SIREN and the number and total including tax of your last issued invoice. Once checked, your two-factor authentication is reset: you sign in with your password, then set it up again from your profile.'
         recommended:
-            message: 'Your IBAN is on your invoices: protect your Augias account the way you would your bank''s. Once the app is set up, you are asked at every sign-in for a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…). Tick “Trust this device” when you enter it: you will only be asked again every 30 days on that computer or phone. A code by email is not offered, as a hacked mailbox would hold both the reset link and the code. Click “Set Up” next to “Authenticator App” below.'
+            message: 'Your IBAN is on your invoices: protect your Augias account the way you would your bank''s. Once the app is set up, you are asked at every sign-in for a 6-digit code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…). Tick “Don''t ask for the code on this device for 30 days” when you enter it: you will only be asked again every 30 days on that computer or phone. A code by email is not offered, as a hacked mailbox would hold both the reset link and the code. Click “Set Up” next to “Authenticator App” below.'
             resume: 'Carry on'
             resume_saved: 'I have saved my codes, carry on'
             resume_text: 'Your authenticator app is set up. Pick up where you were: your company, your plan, electronic invoicing.'
@@ -4735,12 +4736,12 @@ security:
                 title: 'Authenticator App'
             trusted:
                 added: 'Added on %date%, trusted until %until%'
-                description: 'Devices where you ticked “Trust this device” only ask for the code every 30 days.'
+                description: 'Devices where you ticked “Don''t ask for the code on this device” only ask for the code every 30 days.'
                 forget_all: 'Forget all devices'
                 forget_all_note: 'Lost a computer, ticked the box on a shared one? The code will be asked again at the next sign-in on each of your devices, this one included.'
                 forgotten: 'All your devices have been forgotten: the code will be asked again at the next sign-in on each of them.'
                 last_used: 'Last used on %date% from %ip%'
-                none: 'No trusted device yet. Tick “Trust this device” when entering the code to add one.'
+                none: 'No trusted device yet. Tick “Don''t ask for the code on this device” when entering the code to add one.'
                 revoke: 'Remove'
                 this_device: 'This device'
                 title: 'Trusted devices'
@@ -4749,7 +4750,7 @@ security:
         title: 'Two-Factor Authentication'
         totp:
             description: 'Enter the verification code from your authenticator app'
-        trust_device: 'Trust this device for 30 days'
+        trust_device: 'Don''t ask for the code on this device for 30 days'
         try_another_method: 'Try another verification method'
         verification_code: 'Verification Code'
         verify_continue: 'Verify & Continue'

@@ -4690,7 +4690,7 @@ security:
         lost_authenticator: 'Vous avez perdu votre téléphone ? Saisissez à la place l''un de vos codes de secours (de la forme A1B2C3-D4E5F6).'
         lost_everything: 'Plus de téléphone ni de codes de secours ? Écrivez à %email% depuis l''adresse e-mail de votre compte, en donnant le SIREN de votre entreprise ainsi que le numéro et le montant TTC de votre dernière facture émise. Après vérification, votre double authentification est réinitialisée : vous vous connectez avec votre mot de passe, puis vous la configurez de nouveau depuis votre profil.'
         recommended:
-            message: 'Votre IBAN figure sur vos factures : protégez votre compte Augias comme celui de votre banque. Une fois l''application configurée, un code à 6 chiffres vous est demandé à chaque connexion, donné par une application d''authentification sur votre téléphone (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…). Cochez « Faire confiance à cet appareil » en le saisissant : il ne vous sera redemandé que tous les 30 jours sur cet ordinateur ou ce téléphone. Le code par e-mail n''est pas proposé, car une boîte mail piratée donnerait à la fois le lien de réinitialisation et le code. Cliquez sur « Configurer » à côté d''« Application d''authentification » ci-dessous.'
+            message: 'Votre IBAN figure sur vos factures : protégez votre compte Augias comme celui de votre banque. Une fois l''application configurée, un code à 6 chiffres vous est demandé à chaque connexion, donné par une application d''authentification sur votre téléphone (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…). Cochez « Ne plus demander le code sur cet appareil pendant 30 jours » en le saisissant : il ne vous sera redemandé que tous les 30 jours sur cet ordinateur ou ce téléphone. Le code par e-mail n''est pas proposé, car une boîte mail piratée donnerait à la fois le lien de réinitialisation et le code. Cliquez sur « Configurer » à côté d''« Application d''authentification » ci-dessous.'
             resume: 'Continuer'
             resume_saved: 'J''ai noté mes codes, continuer'
             resume_text: 'Votre application d''authentification est configurée. Reprenez où vous en étiez : votre entreprise, votre offre, la facturation électronique.'
@@ -4735,12 +4735,12 @@ security:
                 title: 'Application d''authentification'
             trusted:
                 added: 'Ajouté le %date%, de confiance jusqu''au %until%'
-                description: 'Les appareils sur lesquels vous avez coché « Faire confiance à cet appareil » ne vous demandent le code que tous les 30 jours.'
+                description: 'Les appareils sur lesquels vous avez coché « Ne plus demander le code sur cet appareil » ne vous demandent le code que tous les 30 jours.'
                 forget_all: 'Oublier tous les appareils'
                 forget_all_note: 'Ordinateur perdu, case cochée sur un poste partagé ? Le code sera redemandé à la prochaine connexion sur chacun de vos appareils, y compris celui-ci.'
                 forgotten: 'Tous vos appareils ont été oubliés : le code sera redemandé à la prochaine connexion sur chacun d''eux.'
                 last_used: 'Dernière utilisation le %date% depuis %ip%'
-                none: 'Aucun appareil de confiance pour l''instant. Cochez « Faire confiance à cet appareil » en saisissant le code pour en ajouter un.'
+                none: 'Aucun appareil de confiance pour l''instant. Cochez « Ne plus demander le code sur cet appareil » en saisissant le code pour en ajouter un.'
                 revoke: 'Retirer'
                 this_device: 'Cet appareil'
                 title: 'Appareils de confiance'
@@ -4749,7 +4749,7 @@ security:
         title: 'Authentification à deux facteurs'
         totp:
             description: 'Saisissez le code de vérification depuis votre application d''authentification'
-        trust_device: 'Faire confiance à cet appareil pendant 30 jours'
+        trust_device: 'Ne plus demander le code sur cet appareil pendant 30 jours'
         try_another_method: 'Essayer une autre méthode de vérification'
         verification_code: 'Code de vérification'
         verify_continue: 'Vérifier et continuer'
@@ -5480,7 +5480,7 @@ Reactivate: Réactiver
 'Recovery Options': 'Options de récupération'
 Refunded: Remboursé
 Regenerate: 'Régénérer'
-'Remember me on this device': 'Se souvenir de moi sur cet appareil'
+'Remember me on this device': 'Rester connecté 7 jours (ni mot de passe ni code)'
 'Resend code': 'Renvoyer le code'
 'Resend Invitation': "Renvoyer l'invitation"
 'Reverse Charge': Autoliquidation

@@ -53,7 +53,9 @@ Each backup code can only be used once. Regenerating codes permanently invalidat
 
 After entering your password on the login page, you are redirected to a verification screen. Enter the 6-digit code from your email or authenticator app.
 
-Check `Trust this device for 30 days` if you're on a personal computer you use regularly — you won't be asked for a code on that device for 30 days.
+Check `Don't ask for the code on this device for 30 days` if you're on a personal computer you use regularly: you'll still be asked for your password, but not for the code, for 30 days.
+
+The `Stay signed in for 7 days (no password or code)` box on the login page goes further: for 7 days, you come back to Augias without typing anything. Only check it on a device that's yours alone.
 
 ### Using a backup code
 
@@ -79,7 +81,7 @@ A request sent from any address other than the account's is refused, even if you
 
 ## Trusted devices
 
-If you ticked `Trust this device` during login, the **Trusted Device** section appears in your 2FA settings. Click `Revoke Trust` to require 2FA on this device again immediately.
+If you ticked `Don't ask for the code on this device for 30 days` during login, the **Trusted Device** section appears in your 2FA settings. Click `Revoke Trust` to require 2FA on this device again immediately.
 
 ## Disabling 2FA
 
