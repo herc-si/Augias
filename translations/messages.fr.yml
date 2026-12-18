@@ -4749,7 +4749,7 @@ security:
         title: 'Authentification à deux facteurs'
         totp:
             description: 'Saisissez le code de vérification depuis votre application d''authentification'
-        trust_device: 'Faire confiance à cet appareil pendant 30 jours'
+        trust_device: 'Ne plus demander le code sur cet appareil pendant 30 jours'
         try_another_method: 'Essayer une autre méthode de vérification'
         verification_code: 'Code de vérification'
         verify_continue: 'Vérifier et continuer'
@@ -5480,7 +5480,7 @@ Reactivate: Réactiver
 'Recovery Options': 'Options de récupération'
 Refunded: Remboursé
 Regenerate: 'Régénérer'
-'Remember me on this device': 'Se souvenir de moi sur cet appareil'
+'Remember me on this device': 'Rester connecté 7 jours (ni mot de passe ni code)'
 'Resend code': 'Renvoyer le code'
 'Resend Invitation': "Renvoyer l'invitation"
 'Reverse Charge': Autoliquidation

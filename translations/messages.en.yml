@@ -4200,6 +4200,7 @@ quote:
 quote_status_update: 'Quote Status Update'
 quotes: Quotes
 rate: Rate
+'Remember me on this device': 'Stay signed in for 7 days (no password or code)'
 required: Required
 saas:
     cancel:
@@ -4749,7 +4750,7 @@ security:
         title: 'Two-Factor Authentication'
         totp:
             description: 'Enter the verification code from your authenticator app'
-        trust_device: 'Trust this device for 30 days'
+        trust_device: 'Don''t ask for the code on this device for 30 days'
         try_another_method: 'Try another verification method'
         verification_code: 'Verification Code'
         verify_continue: 'Verify & Continue'
