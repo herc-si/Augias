@@ -74,6 +74,12 @@
             </table>
 
             {{ q.closing_block(quote, currency, {totalBg: ink, totalColor: inkText, totalLabelColor: inkText}, {labelColor: ink}) }}
+            {# The PDF prints it at the foot of each page; the page in the browser,
+             # here, under the totals (loi n° 96-603, art. 22-2). #}
+            {% set insurance = insurance_mention() %}
+            {% if insurance %}
+                <p class="text-muted small mt-3 mb-0">{{ insurance }}</p>
+            {% endif %}
         </div>
     </div>
 </div>

@@ -106,6 +106,8 @@ final class ProfessionalInsuranceTest extends WebTestCase
 
         self::assertStringContainsString(self::MENTION, $this->render('@AugiasInvoice/invoice_template.html.twig', 'invoice'));
         self::assertStringContainsString(self::MENTION, $this->render('@AugiasQuote/quote_template.html.twig', 'quote'));
+        self::assertStringContainsString(self::MENTION, $this->render('@AugiasInvoice/Templates/augias/preview.html.twig', 'invoice'));
+        self::assertStringContainsString(self::MENTION, $this->render('@AugiasQuote/Templates/augias/preview.html.twig', 'quote'));
     }
 
     public function testWithTheInsurerAloneTheKindIsNamedPlainly(): void
