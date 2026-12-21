@@ -2028,6 +2028,8 @@ einvoicing:
             vat_liable: 'Je facture la TVA'
             vat_number: 'Numéro de TVA intracommunautaire'
             vat_number_help: 'Calculé depuis votre SIREN ; facultatif en franchise.'
+            revenue_book: 'Je suis micro-entrepreneur : tenir mon livre des recettes dans Augias'
+            revenue_book_help: 'Obligatoire en micro-entreprise. Chaque paiement reçu s''y inscrit tout seul, prêt pour vos déclarations à l''URSSAF. Modifiable plus tard dans Paramètres › Comptabilité.'
             street: 'Adresse'
             street2: 'Complément d''adresse'
             zip: 'Code postal'

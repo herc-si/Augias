@@ -2,6 +2,7 @@
 # This file is part of Augias package.
 #
 # (c) Pierre du Plessis <open-source@solidworx.co>
+# (c) HERC SI <opensource@herc-si.fr>
 #
 # This source file is subject to the MIT license that is bundled
 # with this source code in the file LICENSE.
@@ -38,6 +39,9 @@
             <div class="col-sm-4">{{ form_row(form.zip, {attr: {'data-controller': 'postcode-city', 'data-postcode-city-url-value': path('_clients_towns', {postcode: '00000'}), 'data-postcode-city-choose-value': 'postcode_city.choose'|trans, 'data-postcode-city-unknown-value': 'postcode_city.unknown'|trans, autocomplete: 'postal-code', inputmode: 'numeric'}}) }}</div>
             <div class="col-sm-8">{{ form_row(form.city) }}</div>
         </div>
+        {% if form.revenueBook is defined %}
+            <div class="mt-3">{{ form_row(form.revenueBook) }}</div>
+        {% endif %}
         {{ form_row(form.registryName) }}
         <div class="d-grid gap-2 mt-3">
             {{ form_widget(form.save, {label: 'onboarding.navigation.continue', attr: {class: 'btn btn-primary btn-lg w-100'}}) }}

@@ -2028,6 +2028,8 @@ einvoicing:
             vat_liable: 'I charge VAT'
             vat_number: 'Intra-community VAT number'
             vat_number_help: 'Worked out from your SIREN; optional under the franchise.'
+            revenue_book: 'I am a micro-entrepreneur: keep my revenue book in Augias'
+            revenue_book_help: 'Compulsory for a micro-entrepreneur. Every payment received is entered in it on its own, ready for your URSSAF returns. You can change this afterwards under Settings › Accounting.'
             street: 'Address'
             street2: 'Address line 2'
             zip: 'Postcode'
