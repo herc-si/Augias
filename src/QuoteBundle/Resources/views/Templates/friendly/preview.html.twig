@@ -91,6 +91,8 @@
             <div class="mt-4" style="font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; color: #475569;">
                 {{ 'quote.template.friendly.signoff'|trans }}
             </div>
+
+            {{ include('@AugiasCore/Billing/_mentions.html.twig', {invoice: null}) }}
         </div>
     </div>
 </div>

@@ -1,0 +1,31 @@
+{#
+# This file is part of Augias package.
+#
+# (c) HERC SI <opensource@herc-si.fr>
+#
+# This source file is subject to the MIT license that is bundled
+# with this source code in the file LICENSE.
+#}
+
+{# The legal mentions of a quote or an invoice, on the page the client opens.
+   The PDFs carry them in totals_block, under the totals; the designs' pages
+   in the browser, other than augias, which calls that block, had none (TVA
+   non applicable, livraison, débits, assurance). Inline styles, readable on a
+   light or a coloured card alike: the opacity follows the design's text.
+
+   `invoice`: the invoice, or null on a quote. #}
+{% set mentions = [vat_exempt_mention()] %}
+{% if invoice is not null %}
+    {% if invoice.hasDistinctDeliveryDate %}
+        {% set mentions = mentions|merge(['invoice.delivery_date_mention'|trans({'%date%': invoice.deliveryDate|format_date('long')})]) %}
+    {% endif %}
+    {% set mentions = mentions|merge([vat_on_debits_mention(invoice)]) %}
+{% endif %}
+{% set mentions = mentions|merge([insurance_mention()])|filter(m => m is not empty) %}
+{% if mentions is not empty %}
+    <div class="doc-mentions" style="margin-top: 24px; font-size: 0.8125rem; opacity: 0.75; line-height: 1.5;">
+        {% for mention in mentions %}
+            <p style="margin: 0 0 4px;">{{ mention }}</p>
+        {% endfor %}
+    </div>
+{% endif %}
