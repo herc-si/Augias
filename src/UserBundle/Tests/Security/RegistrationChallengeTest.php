@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -14,8 +15,10 @@ declare(strict_types=1);
 namespace Augias\UserBundle\Tests\Security;
 
 use AltchaOrg\Altcha\Algorithm\Pbkdf2;
+use AltchaOrg\Altcha\Algorithm\Sha;
 use AltchaOrg\Altcha\Altcha;
 use AltchaOrg\Altcha\Challenge;
+use AltchaOrg\Altcha\CreateChallengeOptions;
 use AltchaOrg\Altcha\Payload;
 use AltchaOrg\Altcha\Solution;
 use AltchaOrg\Altcha\SolveChallengeOptions;
@@ -65,6 +68,28 @@ final class RegistrationChallengeTest extends TestCase
         $old = $this->service('secret', new MockClock('-1 hour'));
 
         self::assertFalse($old->verify($this->solve($old->create())));
+    }
+
+    /**
+     * Signed with this server's secret, but for SHA-256, which costs a bot a
+     * fraction of PBKDF2: altcha before 2.5.0 accepted it all the same.
+     */
+    public function testAChallengeSignedForACheaperAlgorithmIsRefused(): void
+    {
+        $altcha = new Altcha(
+            hmacSignatureSecret: hash_hmac('sha256', 'augias-registration-challenge', 'secret'),
+            hmacKeySignatureSecret: hash_hmac('sha256', 'augias-registration-challenge-key', 'secret'),
+        );
+        $challenge = $altcha->createChallenge(new CreateChallengeOptions(
+            algorithm: new Sha(),
+            cost: 1,
+            counter: 5,
+            expiresAt: time() + 600,
+        ));
+        $solution = $altcha->solveChallenge(new SolveChallengeOptions(algorithm: new Sha(), challenge: $challenge));
+        self::assertNotNull($solution);
+
+        self::assertFalse($this->service()->verify(new Payload($challenge, $solution)->toBase64()));
     }
 
     private function service(string $secret = 'secret', ?MockClock $clock = null): RegistrationChallenge
