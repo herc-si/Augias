@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -21,6 +22,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
+use function array_column;
 
 /**
  * @extends EntityRepository<Membership>
@@ -87,6 +89,29 @@ class MembershipRepository extends EntityRepository
             ->setParameter('owner', CompanyRole::Owner->value)
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * The addresses of the company's owners, for a reply to reach someone
+     * when the company has not given an address of its own.
+     *
+     * @return list<string>
+     */
+    public function ownerEmails(Ulid $company): array
+    {
+        /** @var list<array{email: string}> $rows */
+        $rows = $this->createQueryBuilder('m')
+            ->select('u.email')
+            ->innerJoin('m.user', 'u')
+            ->andWhere('m.company = :company')
+            ->andWhere('m.role = :owner')
+            ->setParameter('company', $company, UlidType::NAME)
+            ->setParameter('owner', CompanyRole::Owner->value)
+            ->orderBy('u.email')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_column($rows, 'email');
     }
 
     /**

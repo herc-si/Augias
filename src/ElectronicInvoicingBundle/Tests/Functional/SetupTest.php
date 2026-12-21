@@ -133,6 +133,27 @@ final class SetupTest extends WebTestCase
         self::assertSame('GE', $company?->getSizeCategory());
     }
 
+    /**
+     * Another SIREN typed after a look-up is another company: the size and
+     * name found for the first are not saved on it. La Poste's GE made a
+     * sole trader report from 2026 (recette du 21/12/2026).
+     */
+    public function testAnotherSirenTypedAfterTheLookUpDoesNotKeepTheSizeFound(): void
+    {
+        $crawler = $this->client->request('GET', self::URL);
+        $crawler = $this->client->submit($crawler->selectButton('Look up')->form(['company_identity[siren]' => '306138900']));
+
+        $this->client->submit($crawler->selectButton('Save')->form([
+            'company_identity[siren]' => '732829320',
+            'company_identity[siret]' => '73282932000074',
+            'company_identity[vatExempt]' => '1',
+        ]));
+
+        self::assertResponseRedirects(self::URL);
+        $company = self::getContainer()->get('doctrine.orm.entity_manager')->find(Company::class, $this->company->getId());
+        self::assertNull($company?->getSizeCategory());
+    }
+
     public function testSavingWritesTheCompanyWhereTheSettingsKeepItAndSwitchesElectronicInvoicingOn(): void
     {
         $crawler = $this->client->request('GET', self::URL);
