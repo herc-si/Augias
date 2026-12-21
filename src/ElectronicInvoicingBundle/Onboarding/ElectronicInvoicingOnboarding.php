@@ -26,6 +26,7 @@ use Augias\SettingsBundle\SystemConfig;
 use Augias\TaxBundle\Entity\TaxIdentifier;
 use Augias\TaxBundle\Form\Type\TaxIdentifierType;
 use Augias\TaxBundle\Repository\TaxIdentifierRepository;
+use Augias\TaxBundle\Service\StandardVatRates;
 use Doctrine\ORM\EntityManagerInterface;
 use JsonException;
 use Symfony\Component\Uid\Ulid;
@@ -64,6 +65,7 @@ final readonly class ElectronicInvoicingOnboarding implements OnboardingProgress
         private ElectronicInvoiceProviderSettingRepository $settings,
         private SuperPdpConnector $superPdp,
         private EntityManagerInterface $entityManager,
+        private StandardVatRates $vatRates,
     ) {
     }
 
@@ -164,6 +166,11 @@ final readonly class ElectronicInvoicingOnboarding implements OnboardingProgress
 
         $this->systemConfig->set(self::ADDRESS_CONFIG_PATH, json_encode($address, JSON_THROW_ON_ERROR));
         $this->systemConfig->set(SystemConfig::VAT_EXEMPT_CONFIG_PATH, $identity->vatExempt ? '1' : '0');
+
+        // Charging VAT without a rate sent invoices out without it (21/12/2026).
+        if (! $identity->vatExempt) {
+            $this->vatRates->provideIfNone();
+        }
         $this->systemConfig->set(SystemConfig::ELECTRONIC_INVOICING_CONFIG_PATH, '1');
 
         // Kept on the company: when its e-reporting becomes compulsory depends on it.

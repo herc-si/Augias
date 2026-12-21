@@ -2,5 +2,6 @@
 {% extends "@AugiasCore/Layout/default.html.twig" %}
 
 {% block content %}
-    <twig:CreateQuote :form="form" :dto="dto" :isEdit="isEdit" :quote="quote|default(null)" />
+    {# The form is handed over only when it comes back with errors: see the invoice's create.html.twig. #}
+    <twig:CreateQuote :form="form.vars.submitted ? form : null" :dto="dto" :isEdit="isEdit" :quote="quote|default(null)" />
 {% endblock content %}

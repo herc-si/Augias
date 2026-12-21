@@ -1,6 +1,18 @@
 <html><body>
 <div class="billing-form-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="CreateInvoice" data-live-url-value="/_components/CreateInvoice" data-live-props-value='{"isEdit":false,"invoiceEntity":null,"fromQuote":null,"depositForQuote":null,"previousClientId":"01JBYEQCR7DJ2YW4EXP6FYJZCR","catalogProductId":null,"liveCollectionRemovedKeys":[],"formName":"invoice","invoice":{"clientMode":"existing","discount":{"type":"percentage","value":"0"},"lines":[{"description":"","price":"100.00","qty":"1","unit":"unit","note":"0","position":"0","disbursement":null,"supplyType":"services"}],"subject":"","terms":"Payment due within 30 days of the invoice date.\nNo discount for early payment.\nLate payment penalties are due without reminder, at three times the legal interest rate in force.\nFixed compensation for recovery costs: \u20ac40 (French Commercial Code, art. L441-10 and D441-5).","notes":"","total":0,"baseTotal":0,"tax":0,"invoiceDate":"2021-01-01","deliveryDate":"","due":"","customFields":[],"__dynamic_error":"","client":"01JBYEQCR7DJ2YW4EXP6FYJZCR","users":["01JBYEQCR7DJ2YW4EXP6FYJZCR","01JBYEQCR7DJ2YW4EXP6FYJZCR"],"_token":""},"isValidated":false,"validatedFields":[],"appliedTerms":"Payment due within 30 days of the invoice date.\nNo discount for early payment.\nLate payment penalties are due without reminder, at three times the legal interest rate in force.\nFixed compensation for recovery costs: \u20ac40 (French Commercial Code, art. L441-10 and D441-5).","@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
     
+    
+    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-3" role="alert" id="vat-rates-missing">
+        <div class="flex-fill">
+            <strong class="d-block">No VAT rate saved</strong>
+            You charge VAT, but no rate is saved: this document would leave without VAT.
+        </div>
+                    <form method="post" action="/tax/rates/standard" class="m-0">
+                <input type="hidden" name="_token" value="">
+                <button type="submit" class="btn btn-warning">Add the French rates</button>
+            </form>
+            </div>
+
     <form name="invoice" method="post" data-model="on(change)|*">
 
     <div class="billing-form-container">

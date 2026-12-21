@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -15,10 +16,13 @@
     {% if recurring %}
         <twig:CreateRecurringInvoice :form="form" :invoice="invoice" :isEdit="isEdit" />
     {% else %}
+        {# The form is handed over only when it comes back with errors. Built
+           here, it would be kept as it was before the component put in its
+           defaults (terms, contacts), and they never showed (21/12/2026). #}
         {# "??", not "|default": a draft has no number yet, its string is empty, and
            Twig takes an object whose string is empty for an empty value — the
            edit form lost its invoice and every save failed (08/10/2026). #}
-        <twig:CreateInvoice :form="form" :dto="dto" :isEdit="isEdit" :invoice="invoice ?? null" :fromQuote="fromQuote ?? null" :depositForQuote="depositForQuote ?? null" />
+        <twig:CreateInvoice :form="form.vars.submitted ? form : null" :dto="dto" :isEdit="isEdit" :invoice="invoice ?? null" :fromQuote="fromQuote ?? null" :depositForQuote="depositForQuote ?? null" />
     {% endif %}
 {% endblock content %}
 

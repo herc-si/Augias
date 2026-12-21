@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -54,5 +55,20 @@ final readonly class TaxAvailability
         $repository = $this->registry->getManager()->getRepository(Tax::class);
 
         return $repository instanceof TaxRepository && $repository->taxRatesConfigured();
+    }
+
+    /**
+     * Charging VAT without a single rate: a document made now would leave
+     * without VAT, the tax field being hidden (21/12/2026).
+     */
+    public function isMissing(): bool
+    {
+        if ($this->systemConfig->isVatExempt()) {
+            return false;
+        }
+
+        $repository = $this->registry->getManager()->getRepository(Tax::class);
+
+        return $repository instanceof TaxRepository && ! $repository->taxRatesConfigured();
     }
 }
