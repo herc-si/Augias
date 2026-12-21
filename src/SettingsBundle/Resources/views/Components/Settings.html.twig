@@ -2,6 +2,7 @@
 # This file is part of Augias package.
 #
 # (c) Pierre du Plessis <open-source@solidworx.co>
+# (c) HERC SI <opensource@herc-si.fr>
 #
 # This source file is subject to the MIT license that is bundled
 # with this source code in the file LICENSE.
@@ -185,6 +186,59 @@
                                             {{ form_row(form.company.bank_details.bic, {
                                                 label: 'BIC',
                                                 help: 'settings.page.company.bank_details.bic_help'|trans
+                                            }) }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </section>
+                    {% endif %}
+
+                    {# Professional insurance: printed on each quote and each invoice,
+                     # compulsory for a craftsman whose insurance is (loi n° 96-603,
+                     # art. 22-2), as the decennial insurance of the building trades. #}
+                    {% if form.company.insurance is defined %}
+                        <section class="card mb-4" aria-labelledby="insurance-title">
+                            <div class="card-header">
+                                <h3 class="card-title d-flex align-items-center gap-2" id="insurance-title">
+                                    {{ ux_icon('tabler:shield-check', {width: 22, height: 22, class: 'text-primary', 'aria-hidden': 'true'}) }}
+                                    {{ 'settings.page.company.insurance.title'|trans }}
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted small mb-3">
+                                    {{ 'settings.page.company.insurance.help'|trans }}
+                                </p>
+                                <div class="row g-3">
+                                    {% if form.company.insurance.kind is defined %}
+                                        <div class="col-md-6">
+                                            {{ form_row(form.company.insurance.kind, {
+                                                label: 'settings.page.company.insurance.kind'|trans,
+                                                attr: {placeholder: 'settings.page.company.insurance.kind_placeholder'|trans}
+                                            }) }}
+                                        </div>
+                                    {% endif %}
+                                    {% if form.company.insurance.policy_number is defined %}
+                                        <div class="col-md-6">
+                                            {{ form_row(form.company.insurance.policy_number, {
+                                                label: 'settings.page.company.insurance.policy_number'|trans
+                                            }) }}
+                                        </div>
+                                    {% endif %}
+                                    {% if form.company.insurance.insurer is defined %}
+                                        <div class="col-12">
+                                            {{ form_row(form.company.insurance.insurer, {
+                                                label: 'settings.page.company.insurance.insurer'|trans,
+                                                help: 'settings.page.company.insurance.insurer_help'|trans,
+                                                attr: {placeholder: 'settings.page.company.insurance.insurer_placeholder'|trans}
+                                            }) }}
+                                        </div>
+                                    {% endif %}
+                                    {% if form.company.insurance.coverage is defined %}
+                                        <div class="col-12">
+                                            {{ form_row(form.company.insurance.coverage, {
+                                                label: 'settings.page.company.insurance.coverage'|trans,
+                                                attr: {placeholder: 'settings.page.company.insurance.coverage_placeholder'|trans}
                                             }) }}
                                         </div>
                                     {% endif %}

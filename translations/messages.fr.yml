@@ -3857,6 +3857,11 @@ payment:
 payment_made: 'Un paiement a été reçu'
 pdf:
     additional_information: 'Informations complémentaires'
+    insurance:
+        coverage: 'couverture géographique : %coverage%'
+        default_kind: 'Assurance professionnelle'
+        mention: '%kind% : %insurer%'
+        policy: 'contrat n° %number%'
     'no': Non
     of: sur
     page: Page
@@ -4833,6 +4838,17 @@ settings:
             contact_help: 'Ces informations apparaîtront sur vos factures et devis.'
             currency: 'Devise par défaut'
             currency_help: 'La devise par défaut utilisée pour les nouvelles factures et devis.'
+            insurance:
+                coverage: 'Couverture géographique'
+                coverage_placeholder: 'Ex. : France métropolitaine'
+                help: 'Obligatoire sur chaque devis et chaque facture quand votre assurance l''est, comme l''assurance décennale des métiers du bâtiment (loi n° 96-603, art. 22-2) : l''assurance souscrite, les coordonnées de l''assureur ou du garant et la couverture géographique du contrat. Imprimée en bas de vos devis et factures ; laissez l''assureur vide pour ne rien afficher.'
+                insurer: 'Assureur ou garant, et ses coordonnées'
+                insurer_help: 'Tels qu''ils figurent sur votre attestation d''assurance.'
+                insurer_placeholder: 'Ex. : AXA France IARD, 313 Terrasses de l''Arche, 92727 Nanterre'
+                kind: 'Assurance souscrite'
+                kind_placeholder: 'Ex. : Responsabilité civile décennale'
+                policy_number: 'Numéro de contrat'
+                title: 'Assurance professionnelle'
             locale: 'Langue par défaut'
             locale_help: 'La langue par défaut pour les nouveaux utilisateurs et le portail client, sauf si un utilisateur choisit sa propre langue.'
             logo: 'Logo de la société'

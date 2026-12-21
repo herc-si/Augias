@@ -1,5 +1,5 @@
 <html><body>
-<div class="settings-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="Settings" data-live-url-value="/_components/Settings" data-live-query-mapping-value='{"section":{"name":"section"}}' data-live-props-value='{"section":"system","formName":"settings","settings":{"company":{"logo":"","company_name":"Augias","contact_details":{"address":{"street1":"","street2":"","city":"","state":"","zip":"","country":""},"email":"","phone_number":""},"currency":"USD","locale":"en","bank_details":{"bank_name":"","iban":"","bic":""}},"_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
+<div class="settings-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="Settings" data-live-url-value="/_components/Settings" data-live-query-mapping-value='{"section":{"name":"section"}}' data-live-props-value='{"section":"system","formName":"settings","settings":{"company":{"logo":"","company_name":"Augias","contact_details":{"address":{"street1":"","street2":"","city":"","state":"","zip":"","country":""},"email":"","phone_number":""},"currency":"USD","locale":"en","bank_details":{"bank_name":"","iban":"","bic":""},"insurance":{"kind":"","insurer":"","policy_number":"","coverage":""}},"_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
         <ul class="nav nav-underline mb-4" role="tablist">
                                 <li class="nav-item">
                 <a href="/settings?section=system" class="nav-link active" aria-current="page">
@@ -663,6 +663,46 @@
                                                                                                                 <div class="col-md-4">
                                                             <div class="mb-3">    
             <label class="control-label form-label" for="settings_company_bank_details_bic">BIC</label><input type="text" id="settings_company_bank_details_bic" name="settings[company][bank_details][bic]" placeholder="AGRIFRPP" maxlength="11" autocomplete="off" spellcheck="false" aria-describedby="settings_company_bank_details_bic_help" class="form-control"><div class="form-text text-muted mb-0" id="settings_company_bank_details_bic_help">Recommended for transfers from abroad.</div>
+</div>
+    
+                                        </div>
+                                                                    </div>
+                            </div>
+                        </section>
+                    
+                                                                <section class="card mb-4" aria-labelledby="insurance-title">
+                            <div class="card-header">
+                                <h3 class="card-title d-flex align-items-center gap-2" id="insurance-title">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="22" height="22" class="text-primary" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.46 20.846A12 12 0 0 1 3.5 6A12 12 0 0 0 12 3a12 12 0 0 0 8.5 3a12 12 0 0 1-.09 7.06M15 19l2 2l4-4"></path></svg>
+                                    Professional insurance
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted small mb-3">
+                                    Compulsory on each quote and each invoice when your insurance is, as the decennial insurance of the building trades (French law no. 96-603, art. 22-2): the insurance taken out, the insurer's or guarantor's details and the geographic coverage of the contract. Printed at the foot of your quotes and invoices; leave the insurer blank to print nothing.
+                                </p>
+                                <div class="row g-3">
+                                                                            <div class="col-md-6">
+                                                            <div class="mb-3">    
+            <label class="control-label form-label" for="settings_company_insurance_kind">Insurance taken out</label><input type="text" id="settings_company_insurance_kind" name="settings[company][insurance][kind]" maxlength="100" placeholder="E.g. Decennial civil liability" class="form-control">
+</div>
+    
+                                        </div>
+                                                                                                                <div class="col-md-6">
+                                                            <div class="mb-3">    
+            <label class="control-label form-label" for="settings_company_insurance_policy_number">Policy number</label><input type="text" id="settings_company_insurance_policy_number" name="settings[company][insurance][policy_number]" maxlength="60" class="form-control">
+</div>
+    
+                                        </div>
+                                                                                                                <div class="col-12">
+                                                            <div class="mb-3">    
+            <label class="control-label form-label" for="settings_company_insurance_insurer">Insurer or guarantor, and their details</label><input type="text" id="settings_company_insurance_insurer" name="settings[company][insurance][insurer]" maxlength="200" placeholder="E.g. AXA France IARD, 313 Terrasses de l'Arche, 92727 Nanterre" aria-describedby="settings_company_insurance_insurer_help" class="form-control"><div class="form-text text-muted mb-0" id="settings_company_insurance_insurer_help">As they appear on your certificate of insurance.</div>
+</div>
+    
+                                        </div>
+                                                                                                                <div class="col-12">
+                                                            <div class="mb-3">    
+            <label class="control-label form-label" for="settings_company_insurance_coverage">Geographic coverage</label><input type="text" id="settings_company_insurance_coverage" name="settings[company][insurance][coverage]" maxlength="100" placeholder="E.g. Metropolitan France" class="form-control">
 </div>
     
                                         </div>

@@ -290,6 +290,10 @@
                 {% if vatMention %}
                     <p class="text-muted">{{ vatMention }}</p>
                 {% endif %}
+                {% set insurance = insurance_mention() %}
+                {% if insurance %}
+                    <p class="text-muted">{{ insurance }}</p>
+                {% endif %}
                 {% if invoice.hasDistinctDeliveryDate %}
                     <p class="text-muted">{{ 'invoice.delivery_date_mention'|trans({'%date%': invoice.deliveryDate|format_date('long')}) }}</p>
                 {% endif %}
