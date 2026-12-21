@@ -3859,6 +3859,11 @@ payment:
 payment_made: 'Payment has been received'
 pdf:
     additional_information: 'Additional information'
+    insurance:
+        coverage: 'geographic coverage: %coverage%'
+        default_kind: 'Professional insurance'
+        mention: '%kind%: %insurer%'
+        policy: 'policy no. %number%'
     'no': 'No'
     of: of
     page: Page
@@ -4836,6 +4841,17 @@ settings:
             contact_help: 'This information will appear on your invoices and quotes.'
             currency: 'Default Currency'
             currency_help: 'The default currency used for new invoices and quotes.'
+            insurance:
+                coverage: 'Geographic coverage'
+                coverage_placeholder: 'E.g. Metropolitan France'
+                help: 'Compulsory on each quote and each invoice when your insurance is, as the decennial insurance of the building trades (French law no. 96-603, art. 22-2): the insurance taken out, the insurer''s or guarantor''s details and the geographic coverage of the contract. Printed at the foot of your quotes and invoices; leave the insurer blank to print nothing.'
+                insurer: 'Insurer or guarantor, and their details'
+                insurer_help: 'As they appear on your certificate of insurance.'
+                insurer_placeholder: 'E.g. AXA France IARD, 313 Terrasses de l''Arche, 92727 Nanterre'
+                kind: 'Insurance taken out'
+                kind_placeholder: 'E.g. Decennial civil liability'
+                policy_number: 'Policy number'
+                title: 'Professional insurance'
             locale: 'Default Language'
             locale_help: 'The default language for new users and the client portal, unless a user picks their own.'
             logo: 'Company Logo'

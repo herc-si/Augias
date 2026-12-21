@@ -266,6 +266,10 @@
                         {% if vatMention %}
                             <div class="mb-3 text-muted">{{ vatMention }}</div>
                         {% endif %}
+                        {% set insurance = insurance_mention() %}
+                        {% if insurance %}
+                            <div class="mb-3 text-muted">{{ insurance }}</div>
+                        {% endif %}
 
                         {# Terms #}
                         {% if quote.terms is not empty %}

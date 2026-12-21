@@ -74,6 +74,12 @@
             </table>
 
             {{ inv.closing_block(invoice, currency, {totalBg: ink, totalColor: inkText, totalLabelColor: inkText, balanceBg: '#fbeee7', balanceColor: '#75351a', paymentColor: '#1e4976'}, {labelColor: ink}) }}
+            {# The PDF prints it at the foot of each page; the page in the browser,
+             # here, under the totals (loi n° 96-603, art. 22-2). #}
+            {% set insurance = insurance_mention() %}
+            {% if insurance %}
+                <p class="text-muted small mt-3 mb-0">{{ insurance }}</p>
+            {% endif %}
 
             {# On the page, as the built-in one showed it: what disbursements are,
                and whether their receipts are attached or on request. #}

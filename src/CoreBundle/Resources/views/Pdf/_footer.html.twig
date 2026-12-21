@@ -10,7 +10,9 @@
 {#
  # The foot of every PDF page — invoices, quotes, credit notes, disbursement
  # notes, whatever the design: the company's own text, then "Powered by" and
- # the page number. The bank details are not here: they go on the invoices
+ # the page number. A professional insurance entered under Settings › Company
+ # comes first: a craftsman must print it on each quote and each invoice
+ # (loi n° 96-603, art. 22-2). The bank details are not here: they go on the invoices
  # clients pay, next to the totals (payment_details_block). mPDF repeats it on each page; the @page
  # rule of the including template names it (footer: html_footer) and reserves
  # its height with pdf_footer_margin().
@@ -19,9 +21,13 @@
  # on the hosted service, gated on custom_branding.
  #}
 {% set footer = document_footer() %}
+{% set insurance = insurance_mention() %}
 {% set hide_powered_by = hide_powered_by() %}
 <htmlpagefooter name="footer">
     <div style="border-top: 1px solid #e2e8f0; padding-top: 6px; font-size: 7.5pt; color: #64748b;">
+        {% if insurance %}
+            <div style="text-align: center; margin-bottom: 3px;">{{ insurance }}</div>
+        {% endif %}
         {% if footer.text %}
             <div style="text-align: center; margin-bottom: 3px;">{{ footer.text|nl2br }}</div>
         {% endif %}

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -15,11 +16,15 @@ namespace Augias\CoreBundle\Twig\Extension;
 
 use Augias\CoreBundle\Company\BankDetails;
 use Augias\CoreBundle\Company\CompanyBankDetails;
+use Augias\CoreBundle\Company\CompanyProfessionalInsurance;
+use Augias\CoreBundle\Company\ProfessionalInsurance;
 use Augias\CoreBundle\Config\DesignConfigProvider;
 use Augias\SaasBundle\Feature\Feature;
 use Augias\SettingsBundle\SystemConfig;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFunction;
+use function ceil;
 use function hexdec;
 use function max;
 use function mb_substr;
@@ -31,7 +36,8 @@ use function trim;
 
 /**
  * What a company's documents carry of its own: a brand colour, a page footer
- * with free text, and on an invoice the bank details clients pay to.
+ * with free text and the professional insurance, and on an invoice the bank
+ * details clients pay to.
  *
  * Everything is read defensively: a colour that is not one, or an empty
  * field, leaves the template exactly as it was.
@@ -52,6 +58,8 @@ final readonly class BrandExtension
         private SystemConfig $systemConfig,
         private FeatureGate $featureGate,
         private CompanyBankDetails $bankDetails,
+        private CompanyProfessionalInsurance $insurance,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -142,6 +150,35 @@ final readonly class BrandExtension
     }
 
     /**
+     * `insurance_mention()`: the professional insurance, as one line printed
+     * on each quote and each invoice, or null when none was entered.
+     */
+    #[AsTwigFunction('insurance_mention')]
+    public function insuranceMention(): ?string
+    {
+        $insurance = $this->insurance->get();
+
+        if (! $insurance instanceof ProfessionalInsurance) {
+            return null;
+        }
+
+        $mention = $this->translator->trans('pdf.insurance.mention', [
+            '%kind%' => $insurance->kind ?? $this->translator->trans('pdf.insurance.default_kind'),
+            '%insurer%' => $insurance->insurer,
+        ]);
+
+        if (null !== $insurance->policyNumber) {
+            $mention .= ' — ' . $this->translator->trans('pdf.insurance.policy', ['%number%' => $insurance->policyNumber]);
+        }
+
+        if (null !== $insurance->coverage) {
+            $mention .= ' — ' . $this->translator->trans('pdf.insurance.coverage', ['%coverage%' => $insurance->coverage]);
+        }
+
+        return $mention;
+    }
+
+    /**
      * `pdf_footer_margin()`: the page's bottom margin, grown by the lines
      * the footer holds, so the body never runs under it.
      */
@@ -154,6 +191,12 @@ final readonly class BrandExtension
         if (null !== $footer['text']) {
             // A line break, or roughly every 130 characters at this size.
             $lines += max(substr_count($footer['text'], "\n") + 1, (int) ceil(mb_strlen($footer['text']) / 130));
+        }
+
+        $insurance = $this->insuranceMention();
+
+        if (null !== $insurance) {
+            $lines += (int) ceil(mb_strlen($insurance) / 130);
         }
 
         return sprintf('%dmm', self::BASE_FOOTER_MM + $lines * self::MM_PER_LINE);

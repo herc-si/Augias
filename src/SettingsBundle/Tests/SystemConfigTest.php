@@ -112,6 +112,10 @@ final class SystemConfigTest extends KernelTestCase
             'system/company/contact_details/email' => null,
             'system/company/contact_details/phone_number' => null,
             'system/company/currency' => 'USD',
+            'system/company/insurance/coverage' => null,
+            'system/company/insurance/insurer' => null,
+            'system/company/insurance/kind' => null,
+            'system/company/insurance/policy_number' => null,
             'system/company/locale' => 'en',
             'system/company/logo' => null,
         ], $config->getAll());

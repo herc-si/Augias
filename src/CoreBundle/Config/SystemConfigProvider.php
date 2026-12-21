@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -14,6 +15,7 @@ declare(strict_types=1);
 namespace Augias\CoreBundle\Config;
 
 use Augias\CoreBundle\Company\CompanyBankDetails;
+use Augias\CoreBundle\Company\CompanyProfessionalInsurance;
 use Augias\CoreBundle\Form\Type\BicType;
 use Augias\CoreBundle\Form\Type\IbanType;
 use Augias\CoreBundle\Form\Type\ImageUploadType;
@@ -43,6 +45,10 @@ final class SystemConfigProvider implements ProviderInterface
             new Config(CompanyBankDetails::BANK_NAME, null, null, TextType::class, ['attr' => ['maxlength' => 100]]),
             new Config(CompanyBankDetails::IBAN, null, null, IbanType::class),
             new Config(CompanyBankDetails::BIC, null, null, BicType::class),
+            new Config(CompanyProfessionalInsurance::KIND, null, null, TextType::class, ['attr' => ['maxlength' => 100]]),
+            new Config(CompanyProfessionalInsurance::INSURER, null, null, TextType::class, ['attr' => ['maxlength' => 200]]),
+            new Config(CompanyProfessionalInsurance::POLICY_NUMBER, null, null, TextType::class, ['attr' => ['maxlength' => 60]]),
+            new Config(CompanyProfessionalInsurance::COVERAGE, null, null, TextType::class, ['attr' => ['maxlength' => 100]]),
         ];
     }
 }
