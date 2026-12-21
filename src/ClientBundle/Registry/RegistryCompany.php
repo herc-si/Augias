@@ -57,8 +57,16 @@ final readonly class RegistryCompany
      */
     public function vatNumber(): string
     {
-        $key = (12 + 3 * ((int) $this->siren % 97)) % 97;
+        return self::vatNumberOf($this->siren);
+    }
 
-        return sprintf('FR%02d%s', $key, $this->siren);
+    /**
+     * The intra-community VAT number this SIREN decides.
+     */
+    public static function vatNumberOf(string $siren): string
+    {
+        $key = (12 + 3 * ((int) $siren % 97)) % 97;
+
+        return sprintf('FR%02d%s', $key, $siren);
     }
 }

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -61,6 +62,19 @@ final class ClientAndSupplierListsTest extends WebTestCase
         self::assertStringContainsString('Seulement client', $html);
         self::assertStringContainsString('Les deux à la fois', $html);
         self::assertStringNotContainsString('Seulement fournisseur', $html);
+    }
+
+    /**
+     * The tab is titled after the page's header: lists and forms had none
+     * (recette du 21/12/2026).
+     */
+    public function testTheTabIsTitledAfterThePage(): void
+    {
+        $this->client->request('GET', '/clients/');
+        self::assertPageTitleSame('Clients');
+
+        $this->client->request('GET', '/suppliers/');
+        self::assertPageTitleContains('Suppliers');
     }
 
     public function testTheSupplierListShowsSuppliersOnly(): void

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -280,13 +281,14 @@ class Address implements Stringable
             $countries = Countries::getNames();
         }
 
+        // The postcode before the town, on one line, as French mail reads
+        // it: « 69003 Lyon », not « Lyon, 69003 » (recette du 21/12/2026).
         $info = array_filter(
             [
                 $this->street1,
                 $this->street2,
-                $this->city,
+                trim(($this->zip ?? '') . ' ' . ($this->city ?? '')),
                 $this->state,
-                $this->zip,
                 $countries[$this->country] ?? null,
             ]
         );

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\ElectronicInvoicingBundle\Form\Type;
 
 use Augias\ClientBundle\Form\CityOfPostcode;
+use Augias\ClientBundle\Registry\RegistryCompany;
 use Augias\ClientBundle\Registry\Towns;
 use Augias\ElectronicInvoicingBundle\Onboarding\CompanyIdentity;
 use Override;
@@ -23,11 +24,14 @@ use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
+use function is_array;
 use function is_string;
 use function preg_match;
 use function preg_replace;
@@ -134,6 +138,24 @@ final class CompanyIdentityType extends AbstractType
                 'label' => 'einvoicing.setup.identity.save',
                 'attr' => ['class' => 'btn btn-primary'],
             ]);
+
+        // « Calculé depuis votre SIREN », says the field: it was, only after
+        // « Rechercher » (recette du 21/12/2026). Left blank by a company that
+        // charges VAT, it is now worked out from the SIREN.
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event) use ($digits): void {
+            $data = $event->getData();
+
+            if (! is_array($data) || '1' === ($data['vatExempt'] ?? null) || '' !== trim((string) ($data['vatNumber'] ?? ''))) {
+                return;
+            }
+
+            $siren = $digits(is_string($data['siren'] ?? null) ? $data['siren'] : '');
+
+            if (preg_match('/^\d{9}$/', $siren) === 1) {
+                $data['vatNumber'] = RegistryCompany::vatNumberOf($siren);
+                $event->setData($data);
+            }
+        });
     }
 
     #[Override]

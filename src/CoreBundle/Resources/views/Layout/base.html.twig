@@ -10,6 +10,15 @@
 
 {% extends '@Ui/Layout/base.html.twig' %}
 
+{# The tab's title: the page's own when it gives one, else its header without
+   the icons. Lists and forms only fill the header, and their tab had no title
+   (recette du 21/12/2026). #}
+{% block page_title -%}
+    {%- if block('title') is defined -%}
+        {{- block('title')|striptags|replace({'&nbsp;': ' '})|split("\n")|map(line => line|trim)|filter(line => line is not empty)|join(' ') -}}
+    {%- endif -%}
+{%- endblock page_title %}
+
 {% block stylesheets %}
     {{ parent() }}
     {# In the head, where this block sits: what makes the app installable.
