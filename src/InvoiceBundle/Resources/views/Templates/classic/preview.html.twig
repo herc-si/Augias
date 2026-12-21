@@ -75,6 +75,8 @@
                 <hr class="my-4">
                 <div><strong class="text-uppercase small">{{ 'invoice.terms'|trans }}</strong><div class="text-muted">{{ invoice.terms|nl2br }}</div></div>
             {% endif %}
+
+            {{ include('@AugiasCore/Billing/_mentions.html.twig', {invoice: invoice}) }}
         </div>
     </div>
 </div>

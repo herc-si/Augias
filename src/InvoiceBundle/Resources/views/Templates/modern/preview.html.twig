@@ -79,6 +79,8 @@
             </div>
 
             {% if invoice.terms is not empty %}<div class="mt-5 text-muted small">{{ invoice.terms|nl2br }}</div>{% endif %}
+
+            {{ include('@AugiasCore/Billing/_mentions.html.twig', {invoice: invoice}) }}
         </div>
     </div>
 </div>

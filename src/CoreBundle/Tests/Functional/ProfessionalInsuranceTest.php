@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Tests\Functional;
 
+use Augias\AccountingBundle\AccountingSettings;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Company\CompanyProfessionalInsurance;
@@ -108,6 +109,33 @@ final class ProfessionalInsuranceTest extends WebTestCase
         self::assertStringContainsString(self::MENTION, $this->render('@AugiasQuote/quote_template.html.twig', 'quote'));
         self::assertStringContainsString(self::MENTION, $this->render('@AugiasInvoice/Templates/augias/preview.html.twig', 'invoice'));
         self::assertStringContainsString(self::MENTION, $this->render('@AugiasQuote/Templates/augias/preview.html.twig', 'quote'));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function onlinePages(): iterable
+    {
+        foreach (['augias', 'classic', 'compact', 'editorial', 'friendly', 'modern', 'monochrome', 'photographer', 'studio'] as $slug) {
+            yield $slug . ' invoice' => ['invoice', '@AugiasInvoice/Templates/' . $slug . '/preview.html.twig'];
+            yield $slug . ' quote' => ['quote', '@AugiasQuote/Templates/' . $slug . '/preview.html.twig'];
+        }
+    }
+
+    /**
+     * The page the client opens, in whatever design: only augias's carried
+     * the VAT exemption, and none the insurance (21/12/2026).
+     */
+    #[DataProvider('onlinePages')]
+    public function testEveryDesignsOnlinePageCarriesTheMentions(string $kind, string $template): void
+    {
+        $this->insured();
+        $this->config()->set(AccountingSettings::VAT_EXEMPT, '1');
+
+        $html = $this->render($template, $kind);
+
+        self::assertSame(1, substr_count($html, self::MENTION));
+        self::assertSame(1, substr_count($html, 'TVA non applicable, article 293 B du CGI'));
     }
 
     public function testWithTheInsurerAloneTheKindIsNamedPlainly(): void

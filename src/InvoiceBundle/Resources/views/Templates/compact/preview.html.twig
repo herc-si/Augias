@@ -81,6 +81,11 @@
                     </div>
                 </div>
             </div>
+
+            {# The card body has no padding here: the block gets the rows' own. #}
+            <div class="px-3 pb-3">
+                {{ include('@AugiasCore/Billing/_mentions.html.twig', {invoice: invoice}) }}
+            </div>
         </div>
     </div>
 </div>
