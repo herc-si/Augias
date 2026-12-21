@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -53,6 +54,7 @@ return App::config([
             ['name' => 'custom', 'factory' => 'offline'],
             ['name' => 'cash', 'factory' => 'offline'],
             ['name' => 'bank_transfer', 'factory' => 'offline'],
+            ['name' => 'check', 'factory' => 'offline'],
             // Checkout Sessions (StripeGatewayFactory): payum/stripe's
             // checkout.js and Stripe.js gateways had no 3-D Secure.
             ['name' => 'stripe_checkout', 'factory' => StripeGatewayFactory::NAME, 'form' => StripeCheckout::class],

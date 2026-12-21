@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -16,6 +17,7 @@ namespace Augias\CoreBundle\Tests\Templates;
 use Augias\CoreBundle\Templates\PreviewInvoiceFactory;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\SettingsBundle\SystemConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Finder\Finder;
@@ -64,6 +66,9 @@ final class DocumentWatermarkTest extends KernelTestCase
         self::assertInstanceOf(LocaleAwareInterface::class, $translator);
         $translator->setLocale('fr');
 
+        // Off by default since the recette du 21/12/2026: the company turns it on.
+        self::getContainer()->get(SystemConfig::class)->set('invoice/watermark', '1');
+
         $invoice = self::getContainer()->get(PreviewInvoiceFactory::class)->create();
         $invoice->setStatus(InvoiceStatus::Pending);
 
@@ -71,5 +76,19 @@ final class DocumentWatermarkTest extends KernelTestCase
 
         self::assertStringContainsString('<watermarktext content="EN ATTENTE"', $html);
         self::assertStringNotContainsString('content="PENDING"', $html);
+    }
+
+    /**
+     * A client read « EN ATTENTE » across the invoice sent to them: a new
+     * company's documents carry no watermark (recette du 21/12/2026).
+     */
+    public function testANewCompanysInvoiceHasNoWatermark(): void
+    {
+        $invoice = self::getContainer()->get(PreviewInvoiceFactory::class)->create();
+        $invoice->setStatus(InvoiceStatus::Pending);
+
+        $html = self::getContainer()->get(Environment::class)->render('@AugiasInvoice/Pdf/invoice.html.twig', ['invoice' => $invoice]);
+
+        self::assertStringNotContainsString('<watermarktext', $html);
     }
 }

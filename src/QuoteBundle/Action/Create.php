@@ -38,6 +38,7 @@ use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Workflow\WorkflowInterface;
 use function assert;
+use function in_array;
 
 final class Create extends AbstractController
 {
@@ -85,6 +86,7 @@ final class Create extends AbstractController
         // Contact auto-selection is handled by the LiveComponent's initializeContacts() hook
 
         $formOptions = $client instanceof Client ? ['currency' => $client->getCurrency()] : [];
+        $formOptions['draft'] = ! in_array($request->request->get('save'), ['send', 'publish'], true);
         $form = $this->createForm(QuoteType::class, $dto, $formOptions);
         $form->handleRequest($request);
 

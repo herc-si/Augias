@@ -79,7 +79,6 @@ class ElectronicInvoiceRejectedNotification extends NotificationMessage
             $email->textTemplate(self::TEXT_TEMPLATE);
             $email->htmlTemplate(self::HTML_TEMPLATE);
             $email->context($this->getParameters());
-            $email->importance(NotificationEmail::IMPORTANCE_HIGH);
         }
 
         return $message;

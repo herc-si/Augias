@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -33,6 +34,7 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Workflow\WorkflowInterface;
 use function assert;
+use function in_array;
 
 final readonly class Edit
 {
@@ -62,6 +64,7 @@ final readonly class Edit
         // Convert Quote entity to DTO for editing
         $dto = $this->formManager->createDTOFromQuote($quote);
 
+        $formOptions['draft'] = ! in_array($request->request->get('save'), ['send', 'publish'], true);
         $form = $this->formFactory->create(QuoteType::class, $dto, $formOptions);
         $form->handleRequest($request);
 

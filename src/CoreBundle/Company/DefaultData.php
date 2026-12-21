@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -152,6 +153,16 @@ final readonly class DefaultData
             [
                 'name' => 'payment.method.default.bank_transfer',
                 'gateway_name' => 'bank_transfer',
+                'config' => [],
+                'internal' => true,
+                'enabled' => true,
+                'factory' => 'offline',
+            ],
+            // Still the usual way a private customer pays a tradesman
+            // (recette du 21/12/2026).
+            [
+                'name' => 'payment.method.default.check',
+                'gateway_name' => 'check',
                 'config' => [],
                 'internal' => true,
                 'enabled' => true,

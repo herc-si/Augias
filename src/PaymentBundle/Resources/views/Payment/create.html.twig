@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -21,8 +22,9 @@
                         {{ ux_icon('tabler:credit-card', {width: 28, height: 28}) }}
                     </div>
                     <div>
-                        <h1 class="payment-header-title">{{ 'payment.create.title'|trans({"%id%" : invoice_number(invoice)}) }}</h1>
-                        <p class="payment-header-subtitle">{{ 'payment.create.subtitle'|trans }}</p>
+                        {# Signed in, it is the company recording what it received, not a client paying (recette du 21/12/2026). #}
+                        <h1 class="payment-header-title">{{ (app.user ? 'payment.create.title_record' : 'payment.create.title')|trans({"%id%" : invoice_number(invoice)}) }}</h1>
+                        <p class="payment-header-subtitle">{{ (app.user ? 'payment.create.subtitle_record' : 'payment.create.subtitle')|trans }}</p>
                     </div>
                 </div>
             </div>
@@ -373,8 +375,8 @@
                                 {{ 'action.cancel'|trans }}
                             </a>
                             <button type="submit" class="btn btn-primary btn-pay">
-                                {{ ux_icon('tabler:credit-card', {width: 18, height: 18}) }}
-                                {{ 'payment.action.pay'|trans }}
+                                {{ ux_icon(app.user ? 'tabler:check' : 'tabler:credit-card', {width: 18, height: 18}) }}
+                                {{ (app.user ? 'payment.action.record' : 'payment.action.pay')|trans }}
                             </button>
                         </div>
                     </div>

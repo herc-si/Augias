@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -36,6 +37,7 @@ use Override;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormExtensionInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\PreloadedExtension;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\Autocomplete\Checksum\ChecksumCalculator;
@@ -138,6 +140,29 @@ final class InvoiceTypeTest extends FormTestCase
         $dto->invoiceDate = CarbonImmutable::parse('2021-01-01');
 
         $this->assertFormData($this->factory->create(InvoiceType::class, new InvoiceFormDTO()), $formData, $dto);
+    }
+
+    /**
+     * A draft saved before its contact is ticked: the recipients are asked
+     * for when the invoice is finalised or sent (recette du 21/12/2026).
+     */
+    public function testADraftCanWaitForItsRecipients(): void
+    {
+        $groups = static function (FormInterface $form): array {
+            $resolve = $form->getConfig()->getOption('validation_groups');
+            self::assertIsCallable($resolve);
+
+            return $resolve($form);
+        };
+
+        $dto = new InvoiceFormDTO();
+        $dto->clientMode = InvoiceClientMode::Existing;
+
+        self::assertNotContains('recipients', $groups($this->factory->create(InvoiceType::class, $dto, ['draft' => true])));
+        self::assertContains('recipients', $groups($this->factory->create(InvoiceType::class, $dto)));
+
+        $dto->clientMode = InvoiceClientMode::NewClient;
+        self::assertNotContains('recipients', $groups($this->factory->create(InvoiceType::class, $dto)), 'The new contact is the recipient.');
     }
 
     /**

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -38,6 +39,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Mailer\Event\MessageEvent;
 use function array_filter;
 use function array_values;
+use function sprintf;
 
 /**
  * The client answering a quote from their link, without an account.
@@ -127,8 +129,12 @@ final class ClientAnswerTest extends WebTestCase
         ));
         self::assertCount(1, $told);
         self::assertSame('owner@example.org', $told[0]->getTo()[0]->getAddress());
-        self::assertStringContainsString('accepted by', (string) $told[0]->getSubject());
-        self::assertStringContainsString((string) $quote->getQuoteId(), (string) $told[0]->getSubject());
+        // As sent: Symfony puts « [HIGH] » before the subject of an important
+        // notification, and %client% was left as it was (recette du 21/12/2026).
+        self::assertSame(
+            sprintf('Quote %s accepted by %s', $quote->getQuoteId(), $quote->getClient()?->getName()),
+            $told[0]->getPreparedHeaders()->getHeaderBody('Subject'),
+        );
     }
 
     /**

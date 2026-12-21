@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -120,9 +121,13 @@ final class InvoiceFormDTO implements InlineClient
     public Collection $lines;
 
     /**
+     * Asked for when the invoice is finalised or sent, not for a draft: a
+     * draft saved before its contact was ticked was refused (recette du
+     * 21/12/2026). See the form's `draft` option.
+     *
      * @var Collection<int, Contact>
      */
-    #[Assert\Count(min: 1, groups: ['existing_client'])]
+    #[Assert\Count(min: 1, minMessage: 'invoice.users.min', groups: ['recipients'])]
     public Collection $users;
 
     /**

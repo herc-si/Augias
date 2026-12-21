@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -51,7 +52,7 @@ final class RecordedPaymentDateTest extends WebTestCase
             ->selectFieldOption('payment[payment_method]', $methodId)
             ->fillField('payment[amount]', '10')
             ->fillField('payment[paid_date]', $lastWeek->format('Y-m-d'))
-            ->click('Pay Now')
+            ->click('Record the payment')
             ->assertSuccessful();
 
         $this->em->clear();
@@ -69,7 +70,7 @@ final class RecordedPaymentDateTest extends WebTestCase
             ->selectFieldOption('payment[payment_method]', $methodId)
             ->fillField('payment[amount]', '10')
             ->fillField('payment[paid_date]', new DateTimeImmutable('tomorrow')->format('Y-m-d'))
-            ->click('Pay Now')
+            ->click('Record the payment')
             ->assertSee('The payment date cannot be in the future.');
 
         self::assertSame([], $this->em->getRepository(Payment::class)->findBy(['invoice' => $invoiceId]));

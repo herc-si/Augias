@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -37,6 +38,7 @@ use Override;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormExtensionInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\PreloadedExtension;
 use Symfony\UX\Autocomplete\Checksum\ChecksumCalculator;
 use Symfony\UX\Autocomplete\Form\AutocompleteChoiceTypeExtension;
@@ -140,6 +142,29 @@ final class QuoteTypeTest extends FormTestCase
         $dto->tax = '0';
 
         $this->assertFormData($this->factory->create(QuoteType::class, new QuoteFormDTO()), $formData, $dto);
+    }
+
+    /**
+     * A draft saved before its contact is ticked: the recipients are asked
+     * for when the quote is finalised or sent (recette du 21/12/2026).
+     */
+    public function testADraftCanWaitForItsRecipients(): void
+    {
+        $groups = static function (FormInterface $form): array {
+            $resolve = $form->getConfig()->getOption('validation_groups');
+            self::assertIsCallable($resolve);
+
+            return $resolve($form);
+        };
+
+        $dto = new QuoteFormDTO();
+        $dto->clientMode = QuoteClientMode::Existing;
+
+        self::assertNotContains('recipients', $groups($this->factory->create(QuoteType::class, $dto, ['draft' => true])));
+        self::assertContains('recipients', $groups($this->factory->create(QuoteType::class, $dto)));
+
+        $dto->clientMode = QuoteClientMode::NewClient;
+        self::assertNotContains('recipients', $groups($this->factory->create(QuoteType::class, $dto)), 'The new contact is the recipient.');
     }
 
     /**
