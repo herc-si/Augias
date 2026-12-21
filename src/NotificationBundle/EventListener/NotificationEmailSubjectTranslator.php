@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -64,7 +65,8 @@ final readonly class NotificationEmailSubjectTranslator
 
     /**
      * The document the email is about, for a subject that names it by its
-     * number (`%id%`).
+     * number (`%id%`) and its client (`%client%`): « Devis DEV-0001 accepté
+     * par %client% » reached the company (recette du 21/12/2026).
      *
      * @return array<string, string>
      */
@@ -73,8 +75,14 @@ final readonly class NotificationEmailSubjectTranslator
         $context = $email->getContext();
 
         return match (true) {
-            ($context['invoice'] ?? null) instanceof Invoice => ['%id%' => (string) $context['invoice']->getInvoiceId()],
-            ($context['quote'] ?? null) instanceof Quote => ['%id%' => (string) $context['quote']->getQuoteId()],
+            ($context['invoice'] ?? null) instanceof Invoice => [
+                '%id%' => (string) $context['invoice']->getInvoiceId(),
+                '%client%' => (string) $context['invoice']->getClient()?->getName(),
+            ],
+            ($context['quote'] ?? null) instanceof Quote => [
+                '%id%' => (string) $context['quote']->getQuoteId(),
+                '%client%' => (string) $context['quote']->getClient()?->getName(),
+            ],
             default => [],
         };
     }

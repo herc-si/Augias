@@ -44,7 +44,9 @@ final class ConfigProvider implements ProviderInterface
     public function provide(array $data): array
     {
         return [
-            new Config('quote/watermark', '1', 'quote.settings.watermark.description', CheckboxType::class),
+            // Off: a client read « EN ATTENTE » across the invoice sent to them
+            // (recette du 21/12/2026). See Version40000_85.
+            new Config('quote/watermark', '0', 'quote.settings.watermark.description', CheckboxType::class),
             new Config('quote/bcc_address', null, 'quote.settings.bcc_address.description', EmailType::class),
             new Config('quote/email_subject', null, 'quote.settings.email_subject.description', TextType::class),
             // Given a prefix and the year like invoices and credit notes, so

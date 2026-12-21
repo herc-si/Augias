@@ -3195,7 +3195,7 @@ invoice:
             edit: Edit
             mark_paid: 'Mark Paid'
             more_actions: 'More Actions'
-            pay_now: 'Pay Now'
+            pay_now: 'Record a payment'
             publish_and_send: 'Send to the client'
             reopen: Re-Open
             send: 'Send to the client'
@@ -3545,6 +3545,7 @@ optional: Optional
 payment:
     action:
         pay: 'Pay Now'
+        record: 'Record the payment'
     amount:
         help: 'Enter the amount you wish to pay'
         label: 'Payment Amount'
@@ -3593,8 +3594,10 @@ payment:
         invoice_date: 'Invoice Date'
         payment_label: Payment
         subtitle: 'Complete your payment securely'
+        subtitle_record: 'Note a payment received: bank transfer, cheque, cash…'
         tite: 'Payment for invoice #%id%'
         title: 'Pay Invoice #%id%'
+        title_record: 'Record a payment for invoice #%id%'
         total: Total
     details: 'Payment Details'
     flash:
@@ -3637,6 +3640,10 @@ payment:
             display_name: Cash
             overview: 'Record cash you receive from clients. Nothing is charged online - you mark the invoice as paid once the cash is in hand.'
             tagline: 'Record cash payments received in person.'
+        check:
+            display_name: 'Cheque'
+            overview: 'Record the cheques your clients hand or post to you. Nothing is charged online: you mark the invoice as paid once the cheque is received.'
+            tagline: 'Record payments made by cheque.'
         compare:
             title: 'Not sure which one to choose?'
         custom:
@@ -3802,6 +3809,7 @@ payment:
         default:
             bank_transfer: 'Bank Transfer'
             cash: Cash
+            check: Cheque
             credit: Credit
         label: 'Payment Method'
         none: 'Not recorded'

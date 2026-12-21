@@ -75,7 +75,7 @@ invoice:
     lines:
         min: 'You need to add at least 1 line to the Invoice'
     users:
-        min: 'You need to select at least 1 user to attach to the Invoice'
+        min: 'Tick at least one contact to send the invoice to.'
 money:
     constraint:
         unsupported_currency: '{{ value }} is not a currency this application can work with.'
@@ -92,7 +92,7 @@ quote:
     lines:
         min: 'You need to add at least 1 line to the Quote'
     users:
-        min: 'You need to select at least 1 user to attach to the Quote'
+        min: 'Tick at least one contact to send the quote to.'
 recurring_invoice:
     end_date:
         future: 'End date must be in the future'

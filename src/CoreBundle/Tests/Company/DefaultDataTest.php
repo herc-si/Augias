@@ -59,7 +59,7 @@ final class DefaultDataTest extends TestCase
 
         $entityManager->expects('persist')
             ->with(M::type(PaymentMethod::class))
-            ->times(3);
+            ->times(4);
 
         $entityManager
             ->expects('flush')
@@ -84,7 +84,7 @@ final class DefaultDataTest extends TestCase
         $french = $this->seed(['currency' => 'EUR', 'locale' => 'fr']);
 
         self::assertSame(
-            ['Espèces', 'Virement bancaire', 'Crédit'],
+            ['Espèces', 'Virement bancaire', 'Chèque', 'Crédit'],
             $this->names($french, PaymentMethod::class),
         );
         self::assertSame(
@@ -100,14 +100,14 @@ final class DefaultDataTest extends TestCase
         $none = $this->seed(['currency' => 'EUR']);
 
         self::assertSame(
-            ['Cash', 'Bank Transfer', 'Credit'],
+            ['Cash', 'Bank Transfer', 'Cheque', 'Credit'],
             $this->names($none, PaymentMethod::class),
         );
 
         $english = $this->seed(['currency' => 'EUR', 'locale' => 'en']);
 
         self::assertSame(
-            ['Cash', 'Bank Transfer', 'Credit'],
+            ['Cash', 'Bank Transfer', 'Cheque', 'Credit'],
             $this->names($english, PaymentMethod::class),
         );
     }
@@ -123,7 +123,7 @@ final class DefaultDataTest extends TestCase
         $persisted = $this->seed(['currency' => 'EUR', 'locale' => '']);
 
         self::assertSame(
-            ['Cash', 'Bank Transfer', 'Credit'],
+            ['Cash', 'Bank Transfer', 'Cheque', 'Credit'],
             $this->names($persisted, PaymentMethod::class),
         );
 
@@ -212,6 +212,7 @@ final class DefaultDataTest extends TestCase
         $translator->addResource('array', [
             'payment.method.default.cash' => 'Cash',
             'payment.method.default.bank_transfer' => 'Bank Transfer',
+            'payment.method.default.check' => 'Cheque',
             'payment.method.default.credit' => 'Credit',
             'custom_field.default.additional_email' => 'Additional Email',
             'custom_field.default.phone' => 'Phone',
@@ -221,6 +222,7 @@ final class DefaultDataTest extends TestCase
         $translator->addResource('array', [
             'payment.method.default.cash' => 'Espèces',
             'payment.method.default.bank_transfer' => 'Virement bancaire',
+            'payment.method.default.check' => 'Chèque',
             'payment.method.default.credit' => 'Crédit',
             'custom_field.default.additional_email' => 'E-mail secondaire',
             'custom_field.default.phone' => 'Téléphone',

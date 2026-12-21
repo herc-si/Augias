@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -290,6 +291,9 @@ class QuoteType extends AbstractType
                 'data_class' => QuoteFormDTO::class,
                 'currency' => $this->systemConfig->getCurrency(),
                 'existing_target_id' => null,
+                // Saved as a draft: the recipients can wait until it is
+                // finalised or sent.
+                'draft' => false,
                 'validation_groups' => function (FormInterface $form) {
                     $data = $form->getData();
                     $groups = ['Default'];
@@ -298,6 +302,10 @@ class QuoteType extends AbstractType
                             $groups[] = 'new_client';
                         } else {
                             $groups[] = 'existing_client';
+
+                            if (! $form->getConfig()->getOption('draft')) {
+                                $groups[] = 'recipients';
+                            }
                         }
                     }
 
@@ -306,6 +314,7 @@ class QuoteType extends AbstractType
             ]
         )
             ->setAllowedTypes('currency', [Currency::class])
+            ->setAllowedTypes('draft', 'bool')
             ->setAllowedTypes('existing_target_id', [Ulid::class, 'null']);
     }
 

@@ -3195,7 +3195,7 @@ invoice:
             edit: Modifier
             mark_paid: 'Marquer comme payée'
             more_actions: 'Plus d''actions'
-            pay_now: 'Payer maintenant'
+            pay_now: 'Enregistrer un paiement'
             publish_and_send: 'Envoyer au client'
             reopen: Rouvrir
             send: 'Envoyer au client'
@@ -3545,6 +3545,7 @@ optional: Facultatif
 payment:
     action:
         pay: 'Payer maintenant'
+        record: 'Enregistrer le paiement'
     amount:
         help: 'Saisissez le montant que vous souhaitez payer'
         label: 'Montant du paiement'
@@ -3593,8 +3594,10 @@ payment:
         invoice_date: 'Date de facture'
         payment_label: Paiement
         subtitle: 'Finalisez votre paiement en toute sécurité'
+        subtitle_record: 'Notez un règlement reçu : virement, chèque, espèces…'
         tite: 'Paiement pour la facture n°%id%'
         title: 'Payer la facture n°%id%'
+        title_record: 'Enregistrer un paiement pour la facture n°%id%'
         total: Total
     details: 'Détails du paiement'
     flash:
@@ -3637,6 +3640,10 @@ payment:
             display_name: Espèces
             overview: 'Enregistrez les espèces reçues de vos clients. Rien n''est facturé en ligne - vous marquez la facture comme payée une fois les espèces en main.'
             tagline: 'Enregistrez les paiements en espèces reçus en personne.'
+        check:
+            display_name: Chèque
+            overview: 'Enregistrez les chèques que vos clients vous remettent ou vous envoient. Rien n''est débité en ligne : vous marquez la facture comme payée une fois le chèque reçu.'
+            tagline: 'Enregistrez les paiements par chèque.'
         compare:
             title: 'Vous ne savez pas lequel choisir ?'
         custom:
@@ -3802,6 +3809,7 @@ payment:
         default:
             bank_transfer: 'Virement bancaire'
             cash: Espèces
+            check: Chèque
             credit: Crédit
         label: 'Moyen de paiement'
         none: 'Non précisé'

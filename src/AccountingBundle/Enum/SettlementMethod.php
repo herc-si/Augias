@@ -81,6 +81,7 @@ enum SettlementMethod: string
             null, '' => self::Other,
             'cash' => self::Cash,
             'bank_transfer', 'banktransfer' => self::BankTransfer,
+            'check', 'cheque' => self::Check,
             'credit' => self::Other,
             default => self::Online,
         };

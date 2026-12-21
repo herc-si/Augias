@@ -70,7 +70,6 @@ class ElectronicInvoicingProblemNotification extends NotificationMessage
             $email->textTemplate(self::TEXT_TEMPLATE);
             $email->htmlTemplate(self::HTML_TEMPLATE);
             $email->context($this->context());
-            $email->importance(NotificationEmail::IMPORTANCE_HIGH);
         }
 
         return $message;

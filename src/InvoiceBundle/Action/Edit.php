@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -36,6 +37,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Workflow\WorkflowInterface;
 use function assert;
+use function in_array;
 use function iterator_to_array;
 
 final readonly class Edit
@@ -96,6 +98,7 @@ final readonly class Edit
 
         $form = $this->formFactory->create(InvoiceType::class, $dto, [
             'currency' => $client->getCurrency(),
+            'draft' => ! in_array($request->request->get('save'), ['send', 'publish'], true),
         ]);
         $form->handleRequest($request);
 
