@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -59,6 +60,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\LiveComponent\LiveCollectionTrait;
 use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
+use Throwable;
 
 /**
  * @see \Augias\QuoteBundle\Tests\Twig\Components\CreateQuoteTest
@@ -389,6 +391,30 @@ final class CreateQuote extends AbstractController
         /** @var QuoteFormDTO $dto */
         $dto = $form->getData();
 
+        // Saved and sent together, or not at all. The workflow saves the quote
+        // as sent before its email is built: a PDF that failed left it saved,
+        // the user tried again, and the client had two quotes (recette,
+        // 21/12/2026). What the email puts on the queue goes back with it.
+        $connection = $this->entityManager->getConnection();
+        $connection->beginTransaction();
+
+        try {
+            $response = $this->persistQuote($form, $dto, $action);
+            $connection->commit();
+        } catch (Throwable $exception) {
+            $connection->rollBack();
+
+            throw $exception;
+        }
+
+        return $response;
+    }
+
+    /**
+     * @param FormInterface<QuoteFormDTO> $form
+     */
+    private function persistQuote(FormInterface $form, QuoteFormDTO $dto, string $action): Response
+    {
         // Convert DTO to Quote entity
         // If clientMode=New, manager creates unpersisted client
         // Client will be persisted via cascade when quote is saved

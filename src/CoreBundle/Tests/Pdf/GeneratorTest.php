@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -132,6 +133,36 @@ final class GeneratorTest extends TestCase
         } finally {
             new Filesystem()->remove($cacheDir);
         }
+    }
+
+    /**
+     * A page longer than pcre.backtrack_limit: a large logo in base64 was
+     * enough, and every document of the company failed (21/12/2026).
+     */
+    public function testAPageLongerThanThePcreLimitIsPrinted(): void
+    {
+        $limit = ini_get('pcre.backtrack_limit');
+
+        // Noise does not compress: 700 x 700 pixels make a PNG of over 1 MB.
+        $image = imagecreatetruecolor(700, 700);
+        self::assertNotFalse($image);
+        mt_srand(21);
+        for ($x = 0; $x < 700; ++$x) {
+            for ($y = 0; $y < 700; ++$y) {
+                imagesetpixel($image, $x, $y, mt_rand(0, 0xFFFFFF));
+            }
+        }
+        ob_start();
+        imagepng($image);
+        $logo = base64_encode((string) ob_get_clean());
+        self::assertGreaterThan(1_000_000, strlen($logo));
+
+        $html = '<body><img src="data:image/png;base64,' . $logo . '" width="120"><p>Facture</p></body>';
+
+        $pdf = new Generator(sys_get_temp_dir(), new NullLogger())->generate($html);
+
+        self::assertStringStartsWith('%PDF', $pdf);
+        self::assertSame($limit, ini_get('pcre.backtrack_limit'));
     }
 
     public function testCanPrintPdf(): void
