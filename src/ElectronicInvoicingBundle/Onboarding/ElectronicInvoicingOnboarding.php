@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace Augias\ElectronicInvoicingBundle\Onboarding;
 
 use const JSON_THROW_ON_ERROR;
+use Augias\AccountingBundle\AccountingSettings;
+use Augias\AccountingBundle\Regime\Fr\MicroEntrepriseRegime;
 use Augias\ClientBundle\Registry\CompanyRegistry;
 use Augias\ClientBundle\Registry\RegistryCompany;
 use Augias\CoreBundle\Company\CompanySelector;
@@ -86,6 +88,7 @@ final readonly class ElectronicInvoicingOnboarding implements OnboardingProgress
             zip: $address['zip'] ?? null,
             city: $address['city'] ?? null,
             vatExempt: $this->systemConfig->isVatExempt(),
+            revenueBook: $this->regimeSet() ? null : false,
         );
     }
 
@@ -121,6 +124,7 @@ final readonly class ElectronicInvoicingOnboarding implements OnboardingProgress
             registryName: $found->name,
             registryCategory: $found->category,
             registrySiren: $found->siren,
+            revenueBook: $typed->revenueBook,
         );
     }
 
@@ -187,9 +191,21 @@ final readonly class ElectronicInvoicingOnboarding implements OnboardingProgress
             $this->entityManager->flush();
         }
 
+        // The revenue book was never offered on the way in (recette du
+        // 21/12/2026): ticked, the books are kept as a micro-entrepreneur's.
+        // Never over a regime already chosen.
+        if ($identity->revenueBook === true && ! $this->regimeSet()) {
+            $this->systemConfig->set(AccountingSettings::REGIME, MicroEntrepriseRegime::CODE);
+        }
+
         if ($registryFound && $identity->registryName !== null && trim((string) $this->systemConfig->get(self::COMPANY_NAME_CONFIG_PATH)) === '') {
             $this->systemConfig->set(self::COMPANY_NAME_CONFIG_PATH, $identity->registryName);
         }
+    }
+
+    private function regimeSet(): bool
+    {
+        return trim((string) $this->systemConfig->get(AccountingSettings::REGIME)) !== '';
     }
 
     /**

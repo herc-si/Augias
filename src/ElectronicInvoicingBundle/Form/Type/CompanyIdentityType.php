@@ -19,6 +19,7 @@ use Augias\ClientBundle\Registry\Towns;
 use Augias\ElectronicInvoicingBundle\Onboarding\CompanyIdentity;
 use Override;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -138,6 +139,20 @@ final class CompanyIdentityType extends AbstractType
                 'label' => 'einvoicing.setup.identity.save',
                 'attr' => ['class' => 'btn btn-primary'],
             ]);
+
+        // Offered while no regime is set: once one is, the books are the
+        // accounting settings' business.
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event): void {
+            $identity = $event->getData();
+
+            if ($identity instanceof CompanyIdentity && $identity->revenueBook !== null) {
+                $event->getForm()->add('revenueBook', CheckboxType::class, [
+                    'label' => 'einvoicing.setup.identity.revenue_book',
+                    'help' => 'einvoicing.setup.identity.revenue_book_help',
+                    'required' => false,
+                ]);
+            }
+        });
 
         // « Calculé depuis votre SIREN », says the field: it was, only after
         // « Rechercher » (recette du 21/12/2026). Left blank by a company that

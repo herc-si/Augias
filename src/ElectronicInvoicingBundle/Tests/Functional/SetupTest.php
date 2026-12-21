@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Tests\Functional;
 
+use Augias\AccountingBundle\AccountingSettings;
+use Augias\AccountingBundle\Regime\Fr\MicroEntrepriseRegime;
+use Augias\AccountingBundle\Regime\Fr\ReelNormalRegime;
 use Augias\ClientBundle\Registry\CompanyRegistry;
 use Augias\ClientBundle\Tests\Registry\CompanyRegistryTest;
 use Augias\CoreBundle\Entity\Company;
@@ -30,12 +33,14 @@ use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use function date;
 use function json_decode;
 use function ksort;
 use function str_contains;
+use function trim;
 use function urlencode;
 
 #[CoversClass(Index::class)]
@@ -207,6 +212,79 @@ final class SetupTest extends WebTestCase
 
         $this->client->followRedirect();
         self::assertSelectorTextContains('#identity', 'are saved');
+    }
+
+    /**
+     * The revenue book, compulsory for a micro-entrepreneur, was never offered
+     * on the way in (recette du 21/12/2026). Ticked, it survives a look-up,
+     * and the books are kept as a micro-entrepreneur's.
+     */
+    public function testTickingTheRevenueBookKeepsTheBooksAsAMicroEntrepreneurs(): void
+    {
+        $crawler = $this->client->request('GET', self::URL);
+        self::assertCount(1, $crawler->filter('#company_identity_revenueBook'));
+        self::assertNull($crawler->filter('#company_identity_revenueBook')->attr('checked'), 'Asked, never assumed.');
+
+        $form = $crawler->selectButton('Look up')->form(['company_identity[siren]' => '306 138 900']);
+        $revenueBook = $form['company_identity[revenueBook]'];
+        self::assertInstanceOf(ChoiceFormField::class, $revenueBook);
+        $revenueBook->tick();
+        $crawler = $this->client->submit($form);
+        self::assertSame('checked', $crawler->filter('#company_identity_revenueBook')->attr('checked'));
+
+        $this->client->submit($crawler->selectButton('Save')->form(['company_identity[vatExempt]' => '1']));
+
+        self::assertResponseRedirects(self::URL);
+        self::assertSame(MicroEntrepriseRegime::CODE, $this->config()->get(AccountingSettings::REGIME));
+
+        $crawler = $this->client->request('GET', self::URL);
+        self::assertCount(0, $crawler->filter('#company_identity_revenueBook'), 'Once the books are kept, they are the settings\' business.');
+    }
+
+    public function testLeftUntickedTheBooksAreNotKept(): void
+    {
+        $crawler = $this->client->request('GET', self::URL);
+        $this->client->submit($crawler->selectButton('Save')->form($this->decathlon()));
+
+        self::assertResponseRedirects(self::URL);
+        self::assertSame('', trim((string) $this->config()->get(AccountingSettings::REGIME)));
+    }
+
+    public function testARegimeAlreadyChosenIsNeitherAskedNorChanged(): void
+    {
+        $this->config()->set(AccountingSettings::REGIME, ReelNormalRegime::CODE);
+
+        $crawler = $this->client->request('GET', self::URL);
+        self::assertCount(0, $crawler->filter('#company_identity_revenueBook'));
+
+        $this->client->submit($crawler->selectButton('Save')->form($this->decathlon()));
+
+        self::assertResponseRedirects(self::URL);
+        self::assertSame(ReelNormalRegime::CODE, $this->config()->get(AccountingSettings::REGIME));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function decathlon(): array
+    {
+        return [
+            'company_identity[siren]' => '306138900',
+            'company_identity[siret]' => '30613890001294',
+            'company_identity[vatExempt]' => '1',
+            'company_identity[vatNumber]' => '',
+            'company_identity[street1]' => '4 boulevard de Mons',
+            'company_identity[zip]' => '59650',
+            'company_identity[city]' => "Villeneuve-d'Ascq",
+        ];
+    }
+
+    private function config(): SystemConfig
+    {
+        $config = self::getContainer()->get(SystemConfig::class);
+        self::assertInstanceOf(SystemConfig::class, $config);
+
+        return $config;
     }
 
     public function testASiretThatIsNotTheSirensIsRefused(): void

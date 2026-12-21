@@ -38,6 +38,11 @@ final class CompanyIdentity
          * only describe the company saved when this is its SIREN.
          */
         public ?string $registrySiren = null,
+        /**
+         * Whether Augias keeps the revenue book, compulsory for a
+         * micro-entrepreneur: asked while no regime is set, null once one is.
+         */
+        public ?bool $revenueBook = null,
     ) {
     }
 }
