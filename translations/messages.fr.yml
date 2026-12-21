@@ -2416,7 +2416,7 @@ email_verification:
     gate:
         reason: 'Veuillez vérifier votre adresse e-mail avant %action%.'
     required:
-        check_spam: 'Pensez à regarder dans les indésirables. Le lien reste valable une heure ; au-delà, demandez-en un nouveau.'
+        check_spam: 'Pensez à regarder dans les indésirables. Le lien reste valable trois jours ; au-delà, demandez-en un nouveau.'
         invalid_token: 'La demande a expiré. Réessayez.'
         logout: 'Se déconnecter'
         message: 'Nous avons envoyé un lien de vérification à %email%. Augias s''ouvrira dès que vous aurez cliqué dessus.'

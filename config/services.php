@@ -15,7 +15,9 @@ declare(strict_types=1);
 use Augias\AppRequirements;
 use Augias\CoreBundle\AugiasCoreBundle;
 use Augias\CoreBundle\Search\DoctrineEventSubscriberDecorator;
+use Augias\MailerBundle\Mime\PlainTextConverter;
 use SolidWorx\Toggler\ToggleInterface;
+use Symfony\Bridge\Twig\Mime\BodyRenderer;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\UX\StimulusBundle\Helper\StimulusHelper;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
@@ -139,4 +141,9 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         ->tag('doctrine.event_listener', ['event' => 'postPersist'])
         ->tag('doctrine.event_listener', ['event' => 'postUpdate'])
         ->tag('doctrine.event_listener', ['event' => 'preRemove']);
+
+    // The plain-text part of an email without a text template, made from its
+    // HTML: see PlainTextConverter.
+    $services->set('twig.mime_body_renderer', BodyRenderer::class)
+        ->args([service('twig'), [], service(PlainTextConverter::class)]);
 };

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -26,7 +27,9 @@ use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Snapshots\MatchesSnapshots;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Mime\BodyRendererInterface;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Uid\Uuid;
 use Twig\Environment;
@@ -89,6 +92,30 @@ final class TemplateEmailSnapshotTest extends KernelTestCase
         $this->assertMatchesHtmlSnapshot(
             str_replace(AugiasCoreBundle::VERSION, self::VERSION_PLACEHOLDER, $rendered)
         );
+    }
+
+    /**
+     * The plain-text part, made from the HTML when an email has no text
+     * template of its own: it was the HTML stripped of its tags, styles
+     * included (recette du 21/12/2026). Converted to Markdown now, it reads.
+     */
+    public function testThePlainTextPartReads(): void
+    {
+        $email = new TemplatedEmail()
+            ->to('jane@example.com')
+            ->htmlTemplate('@AugiasInvoice/Templates/augias/email.html.twig')
+            ->context(['invoice' => $this->createFixtureInvoice()]);
+
+        $renderer = self::getContainer()->get('twig.mime_body_renderer');
+        self::assertInstanceOf(BodyRendererInterface::class, $renderer);
+        $renderer->render($email);
+
+        $text = (string) $email->getTextBody();
+        self::assertStringContainsString('INV-2024-001', $text);
+        self::assertStringContainsString('Terms & Conditions', $text);
+        self::assertStringNotContainsString('font-family', $text, 'No style sheet in the text.');
+        self::assertDoesNotMatchRegularExpression('#<(?!https?://)[a-z/!]#i', $text, 'No markup in the text, only <links>.');
+        self::assertDoesNotMatchRegularExpression('/\n{4,}/', $text, 'No runs of blank lines.');
     }
 
     private function createFixtureInvoice(): Invoice

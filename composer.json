@@ -52,6 +52,7 @@
         "knplabs/knp-menu-bundle": "^3.7",
         "knpuniversity/oauth2-client-bundle": "^2.20",
         "league/commonmark": "^2.8",
+        "league/html-to-markdown": "^5.2.4",
         "league/oauth2-google": "^5.0",
         "league/oauth2-server": "^9.4",
         "league/uri": "^7.8",

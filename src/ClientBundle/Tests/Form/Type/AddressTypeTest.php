@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -48,5 +49,21 @@ final class AddressTypeTest extends FormTestCase
             ->setCountry($countryCode);
 
         $this->assertFormData(AddressType::class, $formData, $entity);
+    }
+
+    /**
+     * A new address starts in France; one that names its country keeps it
+     * (recette du 21/12/2026).
+     */
+    public function testANewAddressStartsInFrance(): void
+    {
+        $form = $this->factory->create(AddressType::class, new Address(), ['data_class' => Address::class]);
+        self::assertSame('FR', $form->get('country')->getViewData());
+
+        $added = $this->factory->create(AddressType::class, null, ['data_class' => Address::class]);
+        self::assertSame('FR', $added->get('country')->getViewData());
+
+        $belgian = $this->factory->create(AddressType::class, new Address()->setCountry('BE'), ['data_class' => Address::class]);
+        self::assertSame('BE', $belgian->get('country')->getViewData());
     }
 }

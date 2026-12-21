@@ -21,6 +21,7 @@ use Augias\ElectronicInvoicingBundle\Onboarding\ElectronicInvoicingOnboarding;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\SettingsBundle\SystemConfig;
 use Augias\TaxBundle\Entity\TaxIdentifier;
+use Augias\TaxBundle\Form\Type\TaxIdentifierType;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Test\Factory\UserFactory;
 use Doctrine\ORM\EntityManagerInterface;
@@ -152,6 +153,28 @@ final class SetupTest extends WebTestCase
         self::assertResponseRedirects(self::URL);
         $company = self::getContainer()->get('doctrine.orm.entity_manager')->find(Company::class, $this->company->getId());
         self::assertNull($company?->getSizeCategory());
+    }
+
+    /**
+     * « Calculé depuis votre SIREN », says the field: left blank by a company
+     * that charges VAT, it is, without « Rechercher » (recette du 21/12/2026).
+     */
+    public function testAVatNumberLeftBlankIsWorkedOutFromTheSiren(): void
+    {
+        $crawler = $this->client->request('GET', self::URL);
+
+        $this->client->submit($crawler->selectButton('Save')->form([
+            'company_identity[siren]' => '306 138 900',
+            'company_identity[siret]' => '30613890001294',
+            'company_identity[vatExempt]' => '0',
+            'company_identity[vatNumber]' => '',
+            'company_identity[street1]' => '4 boulevard de Mons',
+            'company_identity[zip]' => '59650',
+            'company_identity[city]' => "Villeneuve-d'Ascq",
+        ]));
+
+        self::assertResponseRedirects(self::URL);
+        self::assertSame('FR51306138900', $this->identifiers()[TaxIdentifierType::VAT_NUMBER] ?? null);
     }
 
     public function testSavingWritesTheCompanyWhereTheSettingsKeepItAndSwitchesElectronicInvoicingOn(): void

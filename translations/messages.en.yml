@@ -2416,7 +2416,7 @@ email_verification:
     gate:
         reason: 'Please verify your email address before %action%.'
     required:
-        check_spam: 'Have a look in your spam folder too. The link is valid for an hour; after that, ask for a new one.'
+        check_spam: 'Have a look in your spam folder too. The link is valid for three days; after that, ask for a new one.'
         invalid_token: 'The request expired. Please try again.'
         logout: 'Sign out'
         message: 'We sent a verification link to %email%. Augias opens as soon as you click it.'
