@@ -2,6 +2,8 @@ accounting:
     entry:
         attachment_unsupported_type: 'A supporting document has to be a PDF or an image.'
         document_reference_required_for_tax: 'Deducting VAT requires holding the invoice that carries it, so name the supporting document.'
+    lock_date:
+        after_last_period: 'Only a period that has ended can be shut to corrections: %date% at the latest. The current period can be once it ends.'
 bill:
     constraint:
         tax_amount_required: 'Enter the VAT shown on the invoice, or answer « No » to the question above.'

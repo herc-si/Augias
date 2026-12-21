@@ -96,6 +96,21 @@ final class AccountingPagesTest extends WebTestCase
         );
     }
 
+    /**
+     * Amid the settings filled in once, under « L'exercice ouvre en », the
+     * lock date read as the end of the year (21/12/2026): it stands apart,
+     * folded while it holds no date.
+     */
+    public function testTheLockDateStandsApartFromTheSettingsFilledInOnce(): void
+    {
+        $crawler = $this->client->request('GET', '/settings?section=accounting');
+
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertCount(1, $crawler->filter('details.settings-advanced input[name="settings[lock_date]"]'));
+        self::assertNull($crawler->filter('details.settings-advanced')->attr('open'));
+        self::assertCount(1, $crawler->filter('input[name="settings[lock_date]"]'), 'Once, not also among the others.');
+    }
+
     public function testTheHomePageShowsTheYearsTurnoverOnceThereIsSome(): void
     {
         $this->configureRegime();
@@ -310,7 +325,7 @@ final class AccountingPagesTest extends WebTestCase
         // The suite runs in en_US, where a long date reads "March 31, 2026". The
         // page used to hardcode a day-first English format, which was right in
         // no locale at all.
-        self::assertStringContainsString('Books shut up to March 31, 2026', $text);
+        self::assertStringContainsString('No corrections up to March 31, 2026', $text);
     }
 
     /**

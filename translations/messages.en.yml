@@ -288,7 +288,7 @@ accounting:
         cipav: CIPAV
         ssi: SSI
     period:
-        books_shut_until: 'Books shut up to %date%.'
+        books_shut_until: "No corrections up to %date%."
         close: 'Close %period%'
         close_help: 'Closing numbers the entries, seals them and freezes the totals. It cannot be undone.'
         closed_on: 'Closed on %date%.'
@@ -333,12 +333,13 @@ accounting:
         activity_start_date:
             description: 'Used to scale a first, partial year''s limits down pro rata, and to work out how long ACRE runs.'
             label: 'Start of activity'
+        advanced: 'Advanced'
         declaration_periodicity:
             description: 'How often you declare turnover. Your books are closed on the same rhythm.'
             label: 'Declaration frequency'
         lock_date:
-            description: 'Entries in periods that ended by this date can no longer be changed or removed. Move it forward once you have declared a period; you can move it back, but never before a period you have already closed.'
-            label: 'Books shut up to'
+            description: "Optional. Payments and entries in periods ended by this date can no longer be corrected or deleted; new ones are still recorded. Not needed if you close each period once declared: closing already protects what was declared. Mostly of use to an accountant who wants to freeze figures without closing."
+            label: "No corrections up to"
         income_tax_option:
             description: 'Pay income tax as a percentage of turnover alongside your contributions, instead of on your annual return.'
             label: 'Flat-rate income tax option'

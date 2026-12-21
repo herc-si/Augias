@@ -2,6 +2,8 @@ accounting:
     entry:
         attachment_unsupported_type: 'Une pièce justificative doit être un PDF ou une image.'
         document_reference_required_for_tax: 'La déduction de la TVA suppose de détenir la facture qui la porte : indiquez la pièce justificative.'
+    lock_date:
+        after_last_period: 'Seule une période terminée peut être fermée aux corrections : au plus tard le %date%. La période en cours le sera après sa fin.'
 bill:
     constraint:
         tax_amount_required: 'Indiquez le montant de la TVA figurant sur la facture, ou répondez « Non » à la question ci-dessus.'
