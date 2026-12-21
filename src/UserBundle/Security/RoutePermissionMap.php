@@ -224,6 +224,7 @@ final class RoutePermissionMap
         '_settings_custom_fields_reorder' => CompanyPermission::Settings,
         '_tax_rates' => CompanyPermission::Settings,
         '_tax_rates_add' => CompanyPermission::Settings,
+        '_tax_rates_standard' => CompanyPermission::Settings,
         '_tax_rates_edit' => CompanyPermission::Settings,
 
         // Its people.

@@ -5110,6 +5110,12 @@ status:
     unknown: Unknown
 success: Success
 tax:
+    standard_rates:
+        added: 'The French VAT rates were added: 20%, 10%, 5.5% and 2.1%.'
+        missing:
+            title: 'No VAT rate saved'
+            text: 'You charge VAT, but no rate is saved: this document would leave without VAT.'
+            button: 'Add the French rates'
     category:
         Standard: Standard
         ZeroRated: Zero-rated

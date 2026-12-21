@@ -1,0 +1,25 @@
+{#
+ # This file is part of Augias project.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{# A company that charges VAT with no rate: what it makes now leaves without
+   VAT (21/12/2026). Outside the document's form, a form cannot hold another. #}
+{% if vat_rates_missing() %}
+    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-3" role="alert" id="vat-rates-missing">
+        <div class="flex-fill">
+            <strong class="d-block">{{ 'tax.standard_rates.missing.title'|trans }}</strong>
+            {{ 'tax.standard_rates.missing.text'|trans }}
+        </div>
+        {% if route_allowed('_tax_rates_standard') %}
+            <form method="post" action="{{ path('_tax_rates_standard') }}" class="m-0">
+                <input type="hidden" name="_token" value="{{ csrf_token('standard_vat_rates') }}">
+                <button type="submit" class="btn btn-warning">{{ 'tax.standard_rates.missing.button'|trans }}</button>
+            </form>
+        {% endif %}
+    </div>
+{% endif %}

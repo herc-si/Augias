@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -23,6 +24,7 @@ use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\SettingsBundle\Entity\Setting;
 use Augias\SettingsBundle\SystemConfig;
+use Augias\TaxBundle\Entity\Tax;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Onboarding\Journey\SetupJourney;
 use Augias\UserBundle\Test\Factory\UserFactory;
@@ -189,6 +191,38 @@ final class SetupJourneyTest extends WebTestCase
             ->assertNotSeeElement('#einvoicing-not-connected');
     }
 
+    /**
+     * "I charge VAT" left the company without a single rate: the tax field
+     * never showed, and its invoices went out without VAT (21/12/2026).
+     */
+    public function testACompanyThatChargesVatGetsTheFrenchRates(): void
+    {
+        $browser = $this->browser()->actingAs($this->createUser('vat@journey.test'));
+
+        $this->startWithCompany($browser)
+            ->assertOn('/onboarding/identity')
+            ->fillField('company_identity[siren]', '306138900')
+            ->fillField('company_identity[siret]', '30613890001294')
+            ->selectFieldOption('company_identity[vatExempt]', '0')
+            ->fillField('company_identity[vatNumber]', 'FR51306138900')
+            ->fillField('company_identity[street1]', '4 boulevard de Mons')
+            ->fillField('company_identity[zip]', '59650')
+            ->fillField('company_identity[city]', "Villeneuve-d'Ascq")
+            ->click('Continue')
+            ->assertOn('/onboarding/einvoicing');
+
+        self::assertSame(['TVA 20 %' => 20.0, 'TVA 10 %' => 10.0, 'TVA 5,5 %' => 5.5, 'TVA 2,1 %' => 2.1], $this->ratesOf('vat@journey.test'));
+    }
+
+    public function testACompanyUnderTheFranchiseGetsNoRate(): void
+    {
+        $browser = $this->browser()->actingAs($this->createUser('franchise@journey.test'));
+
+        $this->saveIdentity($this->startWithCompany($browser))->assertOn('/onboarding/einvoicing');
+
+        self::assertSame([], $this->ratesOf('franchise@journey.test'));
+    }
+
     public function testWhoTheCompanyIsCannotBeLeftForLater(): void
     {
         $browser = $this->browser()->actingAs($this->createUser('jo@journey.test'));
@@ -264,6 +298,24 @@ final class SetupJourneyTest extends WebTestCase
             ->fillField('company_identity[zip]', '59650')
             ->fillField('company_identity[city]', "Villeneuve-d'Ascq")
             ->click('Continue');
+    }
+
+    /**
+     * @return array<string, float>
+     */
+    private function ratesOf(string $email): array
+    {
+        $user = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
+        self::assertInstanceOf(User::class, $user);
+        $company = $user->getCompanies()->first();
+        self::assertInstanceOf(Company::class, $company);
+
+        $rates = [];
+        foreach ($this->em->getRepository(Tax::class)->findBy(['company' => $company], ['rate' => 'DESC']) as $tax) {
+            $rates[(string) $tax->getName()] = (float) $tax->getRate();
+        }
+
+        return $rates;
     }
 
     private function createUser(string $email, #[SensitiveParameter] string $password = 'password'): User

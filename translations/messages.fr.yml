@@ -5109,6 +5109,12 @@ status:
     unknown: Inconnu
 success: Succès
 tax:
+    standard_rates:
+        added: 'Les taux de TVA français ont été ajoutés : 20 %, 10 %, 5,5 % et 2,1 %.'
+        missing:
+            title: 'Aucun taux de TVA enregistré'
+            text: 'Vous facturez la TVA, mais aucun taux n''est enregistré : ce document partirait sans TVA.'
+            button: 'Ajouter les taux français'
     category:
         Standard: Normale
         ZeroRated: 'Taux zéro'
