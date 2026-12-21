@@ -18,6 +18,7 @@ use Augias\CoreBundle\Listener\EmailFromListener;
 use Augias\MailerBundle\Factory\MailerConfigFactory;
 use Augias\SaasBundle\EventSubscriber\PlatformSenderListener;
 use Augias\SettingsBundle\SystemConfig;
+use Augias\UserBundle\Repository\MembershipRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\Envelope;
@@ -61,6 +62,39 @@ final class PlatformSenderListenerTest extends TestCase
             self::assertSame([], $message->getReplyTo(), $address);
             self::assertSame(self::PLATFORM, $message->getFrom()[0]->getAddress());
         }
+    }
+
+    /**
+     * The sign-up does not ask for the company's sender: with the
+     * placeholder, a client's reply went to the platform (recette du
+     * 21/12/2026). Its contact address is answered instead.
+     */
+    public function testWithThePlaceholderTheReplyGoesToTheContactAddress(): void
+    {
+        $message = new Email()->from(new Address('no-reply@augias.example', 'Plomberie Martin'))->to('client@example.org');
+        $this->send($message, contact: 'contact@plomberie-martin.fr', owners: ['jean@martin.fr']);
+
+        self::assertEquals([new Address('contact@plomberie-martin.fr', 'Plomberie Martin')], $message->getReplyTo());
+        self::assertEquals([new Address(self::PLATFORM, 'Plomberie Martin via Augias')], $message->getFrom());
+    }
+
+    public function testWithoutAContactAddressTheReplyGoesToTheOwners(): void
+    {
+        $message = new Email()->from(new Address('no-reply@augias.example', 'Plomberie Martin'))->to('client@example.org');
+        $this->send($message, owners: ['jean@martin.fr', 'marie@martin.fr']);
+
+        self::assertEquals(
+            [new Address('jean@martin.fr', 'Plomberie Martin'), new Address('marie@martin.fr', 'Plomberie Martin')],
+            $message->getReplyTo(),
+        );
+    }
+
+    public function testOutsideACompanyNoOwnerIsAnswered(): void
+    {
+        $message = new Email()->from('no-reply@augias.example')->to('someone@example.org');
+        $this->send($message, inCompany: false, owners: ['jean@martin.fr']);
+
+        self::assertSame([], $message->getReplyTo());
     }
 
     public function testAMessageWithoutFromStillLeavesFromThePlatform(): void
@@ -136,24 +170,37 @@ final class PlatformSenderListenerTest extends TestCase
         );
     }
 
-    private function send(Email $message, ?string $provider = null, bool $inCompany = true): Envelope
+    /**
+     * @param list<string> $owners
+     */
+    private function send(Email $message, ?string $provider = null, bool $inCompany = true, ?string $contact = null, array $owners = []): Envelope
     {
         $envelope = Envelope::create($message);
-        $this->listener($provider, $inCompany)(new MessageEvent($message, $envelope, 'smtp'));
+        $this->listener($provider, $inCompany, $contact, $owners)(new MessageEvent($message, $envelope, 'smtp'));
 
         return $envelope;
     }
 
-    private function listener(?string $provider, bool $inCompany = true): PlatformSenderListener
+    /**
+     * @param list<string> $owners
+     */
+    private function listener(?string $provider, bool $inCompany = true, ?string $contact = null, array $owners = []): PlatformSenderListener
     {
         $config = $this->createStub(SystemConfig::class);
         $config->method('get')->willReturnCallback(
-            static fn (string $key): ?string => $key === MailerConfigFactory::CONFIG_KEY ? $provider : null,
+            static fn (string $key): ?string => match ($key) {
+                MailerConfigFactory::CONFIG_KEY => $provider,
+                'system/company/contact_details/email' => $contact,
+                default => null,
+            },
         );
 
         $companySelector = $this->createStub(CompanySelectorInterface::class);
         $companySelector->method('getCompany')->willReturn($inCompany ? new Ulid() : null);
 
-        return new PlatformSenderListener($config, $companySelector, self::PLATFORM, self::PLATFORM_NAME);
+        $memberships = $this->createStub(MembershipRepository::class);
+        $memberships->method('ownerEmails')->willReturn($owners);
+
+        return new PlatformSenderListener($config, $companySelector, $memberships, self::PLATFORM, self::PLATFORM_NAME);
     }
 }

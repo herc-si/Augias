@@ -32,6 +32,12 @@ final class CompanyIdentity
         public ?string $registryName = null,
         /** PME, ETI or GE, as the register gives it, when it was asked. */
         public ?string $registryCategory = null,
+        /**
+         * The SIREN the register was asked about. The two fields above travel
+         * in the form, and survive another SIREN typed after the look-up: they
+         * only describe the company saved when this is its SIREN.
+         */
+        public ?string $registrySiren = null,
     ) {
     }
 }

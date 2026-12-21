@@ -120,6 +120,7 @@ final readonly class ElectronicInvoicingOnboarding implements OnboardingProgress
             vatExempt: $typed->vatExempt,
             registryName: $found->name,
             registryCategory: $found->category,
+            registrySiren: $found->siren,
         );
     }
 
@@ -173,15 +174,20 @@ final readonly class ElectronicInvoicingOnboarding implements OnboardingProgress
         }
         $this->systemConfig->set(SystemConfig::ELECTRONIC_INVOICING_CONFIG_PATH, '1');
 
+        // What the register said of another SIREN, looked up before this one
+        // was typed, is not this company's: La Poste's GE made a sole trader
+        // report from 2026 (21/12/2026).
+        $registryFound = $identity->registrySiren !== null && $identity->registrySiren === self::digits($identity->siren);
+
         // Kept on the company: when its e-reporting becomes compulsory depends on it.
         $company = $this->companySelector->getCompany();
 
-        if ($identity->registryCategory !== null && $company instanceof Ulid) {
+        if ($registryFound && $identity->registryCategory !== null && $company instanceof Ulid) {
             $this->entityManager->find(Company::class, $company)?->setSizeCategory($identity->registryCategory);
             $this->entityManager->flush();
         }
 
-        if ($identity->registryName !== null && trim((string) $this->systemConfig->get(self::COMPANY_NAME_CONFIG_PATH)) === '') {
+        if ($registryFound && $identity->registryName !== null && trim((string) $this->systemConfig->get(self::COMPANY_NAME_CONFIG_PATH)) === '') {
             $this->systemConfig->set(self::COMPANY_NAME_CONFIG_PATH, $identity->registryName);
         }
     }

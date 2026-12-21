@@ -129,6 +129,7 @@ final class CompanyIdentityType extends AbstractType
             ])
             ->add('registryName', HiddenType::class, ['required' => false])
             ->add('registryCategory', HiddenType::class, ['required' => false])
+            ->add('registrySiren', HiddenType::class, ['required' => false])
             ->add('save', SubmitType::class, [
                 'label' => 'einvoicing.setup.identity.save',
                 'attr' => ['class' => 'btn btn-primary'],
