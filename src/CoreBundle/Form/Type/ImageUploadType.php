@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -45,9 +46,65 @@ class ImageUploadType extends AbstractType
         'image/webp',
     ];
 
+    /**
+     * A logo prints a few centimetres wide: 800 pixels are plenty. A larger
+     * one is scaled down, keeping its proportions. Kept whole, a photo or a
+     * print-quality PNG made every document of the company too large for mPDF
+     * (recette, 21/12/2026), and it weighs on every page that shows it.
+     */
+    public const int MAX_WIDTH = 800;
+
+    public const int MAX_HEIGHT = 400;
+
     public function __construct(
         private readonly ValidatorInterface $validator
     ) {
+    }
+
+    /**
+     * "extension|base64", scaled down first if larger than MAX_WIDTH x MAX_HEIGHT.
+     */
+    public static function encode(string $path, string $extension): string
+    {
+        $content = (string) file_get_contents($path);
+        $size = @getimagesize($path);
+
+        if (false === $size || ! extension_loaded('gd')) {
+            return $extension . '|' . base64_encode($content);
+        }
+
+        [$width, $height] = $size;
+        $ratio = min(self::MAX_WIDTH / max(1, $width), self::MAX_HEIGHT / max(1, $height));
+
+        if ($ratio >= 1) {
+            return $extension . '|' . base64_encode($content);
+        }
+
+        $source = @imagecreatefromstring($content);
+
+        if (false === $source) {
+            return $extension . '|' . base64_encode($content);
+        }
+
+        $scaled = imagecreatetruecolor(max(1, (int) round($width * $ratio)), max(1, (int) round($height * $ratio)));
+        // Transparency kept, for a PNG, GIF or WebP logo on a coloured header.
+        imagealphablending($scaled, false);
+        imagesavealpha($scaled, true);
+        imagefill($scaled, 0, 0, (int) imagecolorallocatealpha($scaled, 255, 255, 255, 127));
+        imagecopyresampled($scaled, $source, 0, 0, 0, 0, imagesx($scaled), imagesy($scaled), $width, $height);
+
+        ob_start();
+
+        if ('jpg' === $extension || 'jpeg' === $extension) {
+            imagejpeg($scaled, null, 88);
+            $extension = 'jpg';
+        } else {
+            // A scaled GIF or WebP becomes a PNG, which everything prints.
+            imagepng($scaled, null, 9);
+            $extension = 'png';
+        }
+
+        return $extension . '|' . base64_encode((string) ob_get_clean());
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -112,7 +169,7 @@ class ImageUploadType extends AbstractType
                     throw $exception;
                 }
 
-                return $value->guessExtension() . '|' . base64_encode(file_get_contents($value->getPathname()));
+                return ImageUploadType::encode($value->getPathname(), (string) $value->guessExtension());
             }
         });
     }

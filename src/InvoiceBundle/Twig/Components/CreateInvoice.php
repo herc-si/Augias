@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -53,7 +54,6 @@ use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\RouterInterface;
@@ -67,6 +67,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\LiveComponent\LiveCollectionTrait;
 use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
+use Throwable;
 
 /**
  * @see \Augias\InvoiceBundle\Tests\Twig\Components\CreateInvoiceTest
@@ -523,8 +524,11 @@ final class CreateInvoice extends AbstractController
             } else {
                 try {
                     $this->mailer->send(new InvoiceEmail($invoice));
-                } catch (TransportExceptionInterface $e) {
-                    // The invoice is issued and on the platform either way.
+                } catch (Throwable $e) {
+                    // The invoice is issued and on the platform either way: its
+                    // number is given and stays. Not only a transport failure:
+                    // a PDF that could not be made ended in an error page, and
+                    // saving again issued a second invoice (recette, 21/12/2026).
                     $this->logger->error('Failed to send invoice email: ' . $e->getMessage(), ['exception' => $e]);
                     $this->addFlash('error', 'invoice.email.send_failed');
                 }

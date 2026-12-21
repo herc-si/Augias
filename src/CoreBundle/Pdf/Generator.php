@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -73,7 +74,25 @@ class Generator
         }
 
         $mpdf->setLogger($this->logger);
-        $mpdf->WriteHTML($html);
+
+        // mPDF refuses a page longer than pcre.backtrack_limit (1,000,000 by
+        // default): a logo of 750 KB, kept in base64, was enough, and every
+        // document of the company failed to print or send (recette,
+        // 21/12/2026). Raised to the page's size for the time it is written.
+        $backtrackLimit = ini_get('pcre.backtrack_limit');
+        $needed = 2 * strlen($html);
+
+        if (false !== $backtrackLimit && $needed > (int) $backtrackLimit) {
+            ini_set('pcre.backtrack_limit', (string) $needed);
+        }
+
+        try {
+            $mpdf->WriteHTML($html);
+        } finally {
+            if (false !== $backtrackLimit) {
+                ini_set('pcre.backtrack_limit', $backtrackLimit);
+            }
+        }
 
         return $mpdf->Output(null, Destination::STRING_RETURN);
     }

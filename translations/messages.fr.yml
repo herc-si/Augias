@@ -2858,7 +2858,7 @@ invoice:
         success: 'Facture mise à jour avec succès'
         title: 'Modifier la facture'
     email:
-        send_failed: "Échec de l'envoi de l'e-mail de facture. Veuillez vérifier votre configuration e-mail dans les Paramètres."
+        send_failed: "La facture est émise, mais l'e-mail n'est pas parti. Renvoyez-la avec « Envoyer au client » ; si cela recommence, contactez l'assistance."
     external:
         footer:
             description: 'Logiciel de facturation open source pour freelances et petites entreprises'
