@@ -19,6 +19,7 @@ use Augias\AccountingBundle\Enum\PeriodType;
 use Augias\AccountingBundle\Form\Type\ActivityNatureChoiceType;
 use Augias\AccountingBundle\Form\Type\DeclarationPeriodicityChoiceType;
 use Augias\AccountingBundle\Form\Type\FiscalYearStartMonthChoiceType;
+use Augias\AccountingBundle\Form\Type\LockDateType;
 use Augias\AccountingBundle\Form\Type\PensionFundChoiceType;
 use Augias\AccountingBundle\Form\Type\RegimeChoiceType;
 use Augias\AccountingBundle\Form\Type\VatPeriodicityChoiceType;
@@ -103,14 +104,8 @@ final class AccountingConfigProvider implements ProviderInterface
                 AccountingSettings::LOCK_DATE,
                 null,
                 'accounting.settings.lock_date.description',
-                DateType::class,
-                [
-                    'label' => 'accounting.settings.lock_date.label',
-                    // Settings round-trip as plain strings, so the field has to
-                    // read and write one rather than a DateTime object.
-                    'input' => 'string',
-                    'widget' => 'single_text',
-                ],
+                LockDateType::class,
+                ['label' => 'accounting.settings.lock_date.label'],
             ),
             new Config(
                 AccountingSettings::VAT_EXEMPT,
