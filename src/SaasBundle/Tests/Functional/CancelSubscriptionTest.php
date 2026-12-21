@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -125,8 +126,10 @@ final class CancelSubscriptionTest extends WebTestCase
 
         self::assertResponseRedirects('/billing/');
         self::assertSame('false', $this->body(4)['cancel_at_period_end']);
-        self::assertEmailCount(1);
-        $resumed = self::getMailerMessage();
+        // Since Symfony 8.2 the count covers the client's earlier requests too:
+        // the acknowledgement of the cancellation, then this one.
+        self::assertEmailCount(2);
+        $resumed = self::getMailerMessage(1);
         self::assertNotNull($resumed);
         self::assertEmailHeaderSame($resumed, 'Subject', 'Subscription of Paying Co resumed');
         self::assertSame(SubscriptionStatus::ACTIVE, $this->reload()->getStatus());

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -39,12 +40,16 @@ final class ConsoleLocaleListener implements EventSubscriberInterface
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, string|array{string, int}>
      */
     public static function getSubscribedEvents(): array
     {
         return [
-            ConsoleEvents::COMMAND => 'onCommand',
+            // Ahead of FrameworkBundle's own console locale listener (250),
+            // which since Symfony 8.2 sets PHP's default locale as the command
+            // starts: after it, the locale noted here would already be the
+            // configured one, and the command would leave it behind.
+            ConsoleEvents::COMMAND => ['onCommand', 300],
             ConsoleEvents::TERMINATE => 'onTerminate',
         ];
     }

@@ -70,6 +70,8 @@
     <!-- Forced: the dev containers point the mailer at Mailpit, and tests run
          inside them. Tests inspect what would be sent; they send nothing. -->
     <env name="AUGIAS_MAILER_DSN" value="null://null" force="true"/>
+    <!-- The locale CI runs in, whatever the local vault says: since Symfony 8.2 every kernel shutdown sets PHP's default locale to it -->
+    <env name="AUGIAS_LOCALE" value="en"/>
     <env name="AUGIAS_DATABASE_URL" value="sqlite:///%kernel.cache_dir%/augias_%app_mode%_%env(default:app_mode:TEST_TOKEN)%.db"/>
     <!-- At least 32 bytes: the trusted-device cookie is a JWT signed with it. -->
     <server name="AUGIAS_APP_SECRET" value="$ecretf0rt3st-at-least-32-bytes-long"/>
