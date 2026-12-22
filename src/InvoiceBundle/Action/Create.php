@@ -16,6 +16,7 @@ namespace Augias\InvoiceBundle\Action;
 
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Repository\ClientRepository;
+use Augias\CoreBundle\Billing\DefaultLineTax;
 use Augias\CoreBundle\Billing\DefaultSupplyType;
 use Augias\CoreBundle\Billing\TotalCalculator;
 use Augias\InvoiceBundle\DTO\InvoiceFormDTO;
@@ -50,6 +51,7 @@ final class Create extends AbstractController
 {
     public function __construct(
         private readonly DefaultSupplyType $defaultSupplyType,
+        private readonly DefaultLineTax $defaultLineTax,
         private readonly ClientRepository $clientRepository,
         private readonly WorkflowInterface $invoiceStateMachine,
         private readonly RouterInterface $router,
@@ -96,7 +98,7 @@ final class Create extends AbstractController
         // One empty line to start with, once the client is known: before, the
         // form asks for it first. See ManagesNoteLines::openTheFirstLineOnceTheClientIsKnown().
         if ($client instanceof Client) {
-            $dto->lines->add(new Line()->setSupplyType(($this->defaultSupplyType)()));
+            $dto->lines->add($this->defaultLineTax->open(new Line()->setSupplyType(($this->defaultSupplyType)()), $client));
         }
 
         // Contact auto-selection is handled by the LiveComponent's initializeContacts() hook

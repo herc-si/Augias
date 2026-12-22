@@ -8,6 +8,7 @@
  # emails     list<string>|null  the contacts it is emailed to; null when it is
  #                               issued without being emailed
  # prefix     string             translation keys (invoice.modal.send_confirm by default)
+ # untaxed    int                lines leaving without VAT though the company charges it
  # issue      bool               issued only, not emailed (credit notes)
  #}
 {% set prefix = prefix|default('invoice.modal.send_confirm') %}
@@ -20,6 +21,13 @@
 
     {% if validates %}
         <p class="text-muted">{{ (prefix ~ '.validated')|trans }}</p>
+    {% endif %}
+
+    {%- if validates and untaxed|default(0) > 0 %}
+        <div class="alert alert-warning text-start" role="alert" data-untaxed-lines="{{ untaxed }}">
+            {{ ux_icon('tabler:alert-triangle', {width: 20, height: 20, class: 'flex-shrink-0 me-2'}) }}
+            {{ (prefix ~ '.untaxed')|trans({'%count%': untaxed}) }}
+        </div>
     {% endif %}
 
     {% if electronic or emails is not null %}

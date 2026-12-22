@@ -34,7 +34,9 @@ use Augias\TaxBundle\Entity\Tax;
 use Brick\Math\BigInteger;
 use Brick\Math\Exception\MathException;
 use Carbon\CarbonImmutable;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Workflow\WorkflowInterface;
 
 final class CreateInvoiceTest extends LiveComponentTest
@@ -65,6 +67,34 @@ final class CreateInvoiceTest extends LiveComponentTest
         )->actingAs($this->getUser());
 
         $this->assertMatchesHtmlSnapshot($this->replaceChecksum($component->render()->toString()));
+    }
+
+    /**
+     * The draft button goes through the component, which still asked for a
+     * contact (recette, 22/12/2026); issuing does ask for one.
+     */
+    #[TestWith(['saveDraft', true])]
+    #[TestWith(['savePublish', false])]
+    public function testOnlyADraftIsSavedWithoutAContact(string $action, bool $saved): void
+    {
+        $dto = new InvoiceFormDTO();
+        $dto->client = ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR', 'contacts' => []]);
+        $dto->invoiceDate = CarbonImmutable::parse('2026-12-22');
+        $dto->lines->add(new Line()->setDescription('Pose')->setPrice(10000)->setQty(1));
+
+        $component = $this->createLiveComponent(name: CreateInvoice::class, data: ['dto' => $dto])->actingAs($this->getUser());
+
+        if (! $saved) {
+            $this->expectException(UnprocessableEntityHttpException::class);
+            $this->expectExceptionMessage('Tick at least one contact');
+        }
+
+        // A first round trip, as in the browser: the token comes with the page.
+        $component->render();
+        $component->set('invoice.subject', 'Chantier');
+        $component->call($action);
+
+        self::assertInstanceOf(RedirectResponse::class, $component->response());
     }
 
     /**

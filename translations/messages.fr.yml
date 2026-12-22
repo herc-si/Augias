@@ -2968,6 +2968,7 @@ invoice:
             not_sent: 'Elle n''est envoyée à personne pour l''instant : vous pourrez l''envoyer par e-mail ensuite.'
             title: 'Envoyer la facture'
             title_issue: 'Émettre la facture'
+            untaxed: '{1} Une ligne n''a pas de TVA. Si ce n''est pas voulu, annulez et choisissez un taux : une fois émise, la facture ne pourra plus être corrigée.|]1,Inf[ %count% lignes n''ont pas de TVA. Si ce n''est pas voulu, annulez et choisissez un taux : une fois émise, la facture ne pourra plus être corrigée.'
             validated: 'La facture sera émise : elle reçoit son numéro définitif et ne pourra plus être modifiée.'
         send_paid:
             confirm: 'Envoyer la facture'

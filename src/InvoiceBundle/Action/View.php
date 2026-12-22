@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -14,6 +15,7 @@ declare(strict_types=1);
 namespace Augias\InvoiceBundle\Action;
 
 use Augias\ClientBundle\Entity\Client;
+use Augias\CoreBundle\Billing\DefaultLineTax;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Response\PdfResponse;
 use Augias\CoreBundle\Templates\BillingTemplateChannel;
@@ -43,6 +45,7 @@ final readonly class View
         private BillingTemplateResolver $templateResolver,
         private ElectronicInvoiceManagerInterface $electronicInvoiceManager,
         private ?CreditNoteApplier $creditNoteApplier = null,
+        private ?DefaultLineTax $defaultLineTax = null,
     ) {
     }
 
@@ -70,6 +73,7 @@ final readonly class View
             // What the issue and send confirmations announce: an invoice the
             // platform does not have yet goes there when issued or sent.
             'electronicPending' => $this->electronicInvoiceManager->isEligible($invoice) && ! $this->electronicInvoiceManager->wasAccepted($invoice),
+            'untaxedLines' => $this->defaultLineTax?->countUntaxed($invoice->getLines(), $client) ?? 0,
             // What the client's open credit notes could still take off it.
             'availableCredit' => $client instanceof Client && $this->creditNoteApplier instanceof CreditNoteApplier ? (string) $this->creditNoteApplier->available($client) : '0',
         ];

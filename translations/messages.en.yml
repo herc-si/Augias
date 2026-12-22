@@ -2968,6 +2968,7 @@ invoice:
             not_sent: 'It is not sent to anyone yet: you can email it afterwards.'
             title: 'Send the invoice'
             title_issue: 'Issue the invoice'
+            untaxed: '{1} One line carries no VAT. If that is not intended, cancel and choose a rate: the invoice can no longer be corrected once issued.|]1,Inf[ %count% lines carry no VAT. If that is not intended, cancel and choose a rate: the invoice can no longer be corrected once issued.'
             validated: 'The invoice will be issued: it gets its final number and can no longer be edited.'
         send_paid:
             confirm: 'Send Invoice'

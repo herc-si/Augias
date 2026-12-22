@@ -24,6 +24,8 @@ use Augias\TaxBundle\Entity\Tax;
 use Augias\TaxBundle\Model\TaxChoiceLabel;
 use Augias\TaxBundle\Repository\TaxRepository;
 use Brick\Math\BigDecimal;
+use Brick\Math\BigNumber;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Money\Currency;
@@ -43,7 +45,10 @@ use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraints\All;
+use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Constraints\File;
+use Symfony\Component\Validator\Constraints\NotNull;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use function array_keys;
 use function trim;
@@ -85,14 +90,24 @@ final class LedgerEntryType extends AbstractType
                 'help' => 'accounting.entry.form.entry_date_help',
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
+                // The entity has no empty date: an emptied field is refused
+                // by the constraint, and never handed to it.
+                'setter' => static function (LedgerEntry $entry, ?DateTimeImmutable $date): void {
+                    if ($date instanceof DateTimeImmutable) {
+                        $entry->setEntryDate($date);
+                    }
+                },
+                'constraints' => $mirrorsAPayment ? [] : [new NotNull(message: 'accounting.entry.date_required')],
                 'disabled' => $mirrorsAPayment,
             ])
             ->add('label', TextType::class, [
                 'label' => 'accounting.entry.form.label',
+                'empty_data' => '',
                 'disabled' => $mirrorsAPayment,
             ])
             ->add('counterpartyName', TextType::class, [
                 'label' => 'accounting.entry.form.counterparty',
+                'empty_data' => '',
                 'disabled' => $mirrorsAPayment,
             ])
             ->add('documentReference', TextType::class, [
@@ -104,6 +119,13 @@ final class LedgerEntryType extends AbstractType
             ->add('amount', MoneyType::class, [
                 'label' => 'accounting.entry.form.amount',
                 'currency' => $options['currency'],
+                // An empty amount reads as zero (ViewTransformer), and an
+                // entry at zero records nothing.
+                'constraints' => $mirrorsAPayment ? [] : [new Callback(static function (mixed $amount, ExecutionContextInterface $context): void {
+                    if (! $amount instanceof BigNumber || $amount->isZero()) {
+                        $context->addViolation('accounting.entry.amount_required');
+                    }
+                })],
                 'disabled' => $mirrorsAPayment,
             ])
             ->add('settlementMethod', EnumType::class, [

@@ -27,7 +27,7 @@ Le client choisi, renseignez l'en-tête :
 | --- | --- | --- |
 | **Objet** | Non | En quelques mots, ce sur quoi porte la facture. Il s'affiche au-dessus des lignes. Repris du devis ou de la facture récurrente d'origine. |
 | **Date de facture** | Oui | La date d'émission. Aujourd'hui par défaut. |
-| **Date d'échéance** | Non | La date limite de paiement. Laissez vide s'il n'y en a pas. |
+| **Date d'échéance** | Non | La date limite de paiement, remplie d'office : 30 jours après la date de facture, ou le délai écrit dans vos conditions (« Paiement à 45 jours »). Changez-la ou videz-la si besoin. |
 | **Date de livraison** | Non | Si les biens sont livrés, ou le service rendu, à une autre date que celle de la facture. Laissez vide sinon : la facture l'imprime quand elle est remplie. |
 | **Remise** | Non | Une remise sur toute la facture : saisissez une valeur et choisissez `%` pour un pourcentage, ou le symbole de la devise pour un montant. |
 
@@ -49,7 +49,7 @@ Chaque ligne comporte :
 | **Prix** | Le prix unitaire. |
 | **Quantité** | `1` par défaut. Jusqu'à six décimales, pour facturer exactement des fractions d'heure, une consommation ou un poids. |
 | **Unité** | Ce que compte la quantité : `Unité`, `Heure`, `Jour`, `Mois`, `Kilogramme`, `Litre`, `Mètre` ou `Forfait`. Reprise de l'article quand vous l'ajoutez depuis le catalogue. Le PDF l'affiche après la quantité, et la facture électronique la transmet. |
-| **TVA** | Un taux de taxe facultatif pour cette ligne. Les taux se gèrent dans `Système` → `Taux de taxe`. |
+| **TVA** | Le taux de la ligne. Si vous facturez la TVA, une nouvelle ligne s'ouvre avec votre taux normal ; choisissez-en un autre si besoin. Aucun taux n'est mis d'office pour un professionnel établi à l'étranger. Les taux se gèrent dans `Système` → `Taux de taxe`. |
 | **Nature** | `Bien` ou `Service`, les deux boutons sous la description. Une nouvelle ligne prend celle de votre `Activité principale`, un article du catalogue la sienne. Elle fixe quand la TVA est due et, en micro-entreprise, à quel chiffre d'affaires la vente compte : voir [Vos livres](../accounting/your-books.md#ventes-et-prestations-sur-une-même-facture). |
 | **Débours** | L'interrupteur à côté de la nature, pour une somme avancée au nom du client et refacturée à l'euro près, sans taxe. Voir [Refacturer des débours](./disbursements.md). |
 
@@ -58,7 +58,7 @@ La colonne **Total** et le cadre **Totaux** à droite se mettent à jour pendant
 Une fois la facture enregistrée, sa page rappelle la nature de chaque ligne par une étiquette `Bien` ou `Service` à côté de la description. Le PDF et la page que voit le client ne la montrent pas.
 
 :::info
-La taxe s'applique ligne par ligne, et non à la facture entière. Chaque ligne peut avoir son propre taux.
+La taxe s'applique ligne par ligne, et non à la facture entière. Chaque ligne peut avoir son propre taux. Si une ligne n'a pas de TVA alors que vous la facturez, Augias vous le signale avant d'émettre la facture.
 :::
 
 ## Conditions et notes

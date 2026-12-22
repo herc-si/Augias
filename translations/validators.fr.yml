@@ -1,6 +1,8 @@
 accounting:
     entry:
+        amount_required: 'Indiquez un montant : une écriture à zéro n’enregistre rien.'
         attachment_unsupported_type: 'Une pièce justificative doit être un PDF ou une image.'
+        date_required: 'Indiquez la date de l’écriture.'
         document_reference_required_for_tax: 'La déduction de la TVA suppose de détenir la facture qui la porte : indiquez la pièce justificative.'
     lock_date:
         after_last_period: 'Seule une période terminée peut être fermée aux corrections : au plus tard le %date%. La période en cours le sera après sa fin.'

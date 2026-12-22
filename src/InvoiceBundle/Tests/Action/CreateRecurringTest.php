@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\InvoiceBundle\Tests\Action;
 
 use Augias\ClientBundle\Repository\ClientRepository;
+use Augias\CoreBundle\Billing\DefaultLineTax;
 use Augias\CoreBundle\Billing\TotalCalculator;
 use Augias\InvoiceBundle\Action\CreateRecurring;
 use Augias\InvoiceBundle\Model\Graph;
@@ -24,6 +25,7 @@ use Doctrine\Persistence\ObjectManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use Psr\Container\ContainerInterface;
+use ReflectionClass;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -75,6 +77,8 @@ final class CreateRecurringTest extends TestCase
             $featureGate,
             $invoiceRepository,
             $clock,
+            // Never asked: no client is given.
+            new ReflectionClass(DefaultLineTax::class)->newInstanceWithoutConstructor(),
         );
         $action->setContainer($container);
 

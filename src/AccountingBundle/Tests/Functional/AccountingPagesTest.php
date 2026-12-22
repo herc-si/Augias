@@ -41,6 +41,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -238,6 +239,34 @@ final class AccountingPagesTest extends WebTestCase
         // Filed into the period its date falls in, which this entry brought
         // into existence.
         self::assertSame('2026-Q1', $entries[0]->getPeriod()?->getLabel());
+    }
+
+    /**
+     * An emptied label, name or date ended in an error page, and an empty
+     * amount was recorded as zero (recette, 22/12/2026).
+     */
+    #[TestWith(['label'])]
+    #[TestWith(['counterpartyName'])]
+    #[TestWith(['entryDate'])]
+    #[TestWith(['amount'])]
+    public function testAnIncompleteEntryIsRefusedWithAReason(string $emptied): void
+    {
+        $this->configureRegime();
+
+        $crawler = $this->client->request('GET', '/accounting/book/revenue/entry/add');
+        $crawler = $this->client->submit($crawler->selectButton('Save')->form([
+            'ledger_entry[entryDate]' => '2026-02-10',
+            'ledger_entry[label]' => 'Cash payment',
+            'ledger_entry[counterpartyName]' => 'A passer-by',
+            'ledger_entry[amount]' => '250.00',
+            'ledger_entry[settlementMethod]' => 'cash',
+            'ledger_entry[activityNature]' => 'services_bnc',
+            'ledger_entry[' . $emptied . ']' => '',
+        ]));
+
+        self::assertContains($this->client->getResponse()->getStatusCode(), [200, 422]);
+        self::assertCount(1, $crawler->filter('.invalid-feedback'));
+        self::assertSame([], $this->entries());
     }
 
     /**

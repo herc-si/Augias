@@ -19,13 +19,16 @@ use Augias\CatalogBundle\Repository\ProductRepository;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\CoreBundle\Billing\AppliesDefaultTerms;
+use Augias\CoreBundle\Billing\DefaultLineTax;
 use Augias\CoreBundle\Billing\DefaultTerms;
+use Augias\CoreBundle\Billing\PaymentTerm;
 use Augias\CoreBundle\Billing\TermsDocument;
 use Augias\CoreBundle\Billing\TotalCalculator;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Enum\CustomFieldTarget;
 use Augias\CoreBundle\Service\CustomField\CustomFieldFormWriter;
+use Augias\CoreBundle\Twig\Components\AppliesDefaultLineTax;
 use Augias\CoreBundle\Twig\Components\ManagesNoteLines;
 use Augias\InvoiceBundle\DTO\InvoiceFormDTO;
 use Augias\InvoiceBundle\Email\InvoiceEmail;
@@ -46,6 +49,7 @@ use Augias\TaxBundle\Entity\Tax;
 use Augias\TaxBundle\Service\TaxAvailability;
 use Brick\Math\BigInteger;
 use Brick\Math\Exception\MathException;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Money\Currency;
@@ -68,6 +72,7 @@ use Symfony\UX\LiveComponent\LiveCollectionTrait;
 use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Throwable;
+use function in_array;
 
 /**
  * @see \Augias\InvoiceBundle\Tests\Twig\Components\CreateInvoiceTest
@@ -78,6 +83,7 @@ final class CreateInvoice extends AbstractController
     use DefaultActionTrait;
     use LiveCollectionTrait;
     use ManagesNoteLines;
+    use AppliesDefaultLineTax;
     use AppliesDefaultTerms;
 
     public InvoiceFormDTO $dto;
@@ -112,6 +118,18 @@ final class CreateInvoice extends AbstractController
     #[LiveProp(writable: true)]
     public ?string $catalogProductId = null;
 
+    /**
+     * The due date last worked out from the terms: one that still reads the
+     * same was left alone, and follows the terms and the invoice date.
+     */
+    #[LiveProp]
+    public ?string $appliedDue = null;
+
+    /**
+     * Saved as a draft: the form does not ask for the recipients yet.
+     */
+    private bool $savesDraft = false;
+
     public function __construct(
         private readonly TaxAvailability $taxAvailability,
         private readonly ClientRepository $clientRepository,
@@ -129,6 +147,7 @@ final class CreateInvoice extends AbstractController
         private readonly CurrencyScale $currencyScale,
         private readonly SystemConfig $systemConfig,
         private readonly DefaultTerms $defaultTerms,
+        private readonly DefaultLineTax $defaultLineTax,
         private readonly ElectronicInvoiceDelivery $electronicInvoiceDelivery,
         private readonly LoggerInterface $logger,
     ) {
@@ -164,6 +183,43 @@ final class CreateInvoice extends AbstractController
     public function initializeTerms(): void
     {
         $this->openWithDefaultTerms($this->defaultTerms, TermsDocument::Invoice);
+    }
+
+    /**
+     * After the terms (priority 5), which say when the invoice is due.
+     */
+    #[PostMount(priority: 4)]
+    public function initializeDue(): void
+    {
+        if ($this->isEdit) {
+            return;
+        }
+
+        $due = PaymentTerm::dueDate($this->dto->terms, $this->dto->invoiceDate);
+        $this->dto->due ??= $due;
+
+        // One brought along, from a quote, follows only if it is the default.
+        if ($this->dto->due?->format('Y-m-d') === $due?->format('Y-m-d')) {
+            $this->appliedDue = $due?->format('Y-m-d');
+        }
+    }
+
+    /**
+     * Untouched, the due date follows the terms and the invoice date. One
+     * that was changed, or emptied, is kept.
+     */
+    #[PreReRender(priority: 8)]
+    public function followTermsWithDue(): void
+    {
+        if ($this->isEdit || (string) ($this->formValues['due'] ?? '') !== (string) $this->appliedDue) {
+            return;
+        }
+
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', (string) ($this->formValues['invoiceDate'] ?? ''));
+        $due = PaymentTerm::dueDate((string) ($this->formValues['terms'] ?? ''), $date === false ? null : $date);
+
+        $this->appliedDue = $due?->format('Y-m-d');
+        $this->formValues['due'] = (string) $this->appliedDue;
     }
 
     /**
@@ -235,6 +291,8 @@ final class CreateInvoice extends AbstractController
         if ($this->isEdit && $this->invoice instanceof Invoice && $this->invoice->getId() instanceof Ulid) {
             $options['existing_target_id'] = $this->invoice->getId();
         }
+
+        $options['draft'] = $this->savesDraft;
 
         return $this->createForm(InvoiceType::class, $this->dto, $options);
     }
@@ -308,6 +366,9 @@ final class CreateInvoice extends AbstractController
 
         if ($tax instanceof Tax) {
             $line['taxes'] = [['tax' => (string) $tax->getId()]];
+        } elseif ($blank === null) {
+            // Without a rate of its own, the one any new line opens with.
+            $line += $this->defaultTaxValues();
         }
 
         if ($blank !== null && is_array($lines[$blank])) {
@@ -405,6 +466,9 @@ final class CreateInvoice extends AbstractController
 
     private function saveInvoice(string $action): ?Response
     {
+        $this->savesDraft = ! in_array($action, ['send', 'publish'], true);
+        // The form may have been built already, asking for them.
+        $this->resetForm(true);
         $this->submitForm();
 
         $form = $this->getForm();
@@ -546,7 +610,7 @@ final class CreateInvoice extends AbstractController
      * editable), and the ways it leaves — the electronic invoicing platform
      * when it is not there yet, email to the contacts when sent.
      *
-     * @return array{validates: bool, electronic: bool, emails: list<string>}
+     * @return array{validates: bool, electronic: bool, emails: list<string>, untaxed: int}
      */
     #[ExposeInTemplate]
     public function sendSummary(): array
@@ -597,7 +661,10 @@ final class CreateInvoice extends AbstractController
             $electronic = $this->electronicInvoiceDelivery->isEligible($probe);
         }
 
-        return ['validates' => $validates, 'electronic' => $electronic, 'emails' => $emails];
+        // An issued invoice is final: a line left without VAT is said now or never.
+        $untaxed = $validates ? $this->defaultLineTax->countUntaxed($this->dto->lines, $client) : 0;
+
+        return ['validates' => $validates, 'electronic' => $electronic, 'emails' => $emails, 'untaxed' => $untaxed];
     }
 
     #[ExposeInTemplate]

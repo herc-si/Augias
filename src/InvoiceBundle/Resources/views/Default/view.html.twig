@@ -828,6 +828,7 @@
             {{ include('@AugiasInvoice/_send_confirmation.html.twig', {
                 validates: true,
                 electronic: electronicPending|default(false),
+                untaxed: untaxedLines|default(0),
                 emails: null,
                 issue: true,
             }) }}
@@ -850,6 +851,7 @@
             {{ include('@AugiasInvoice/_send_confirmation.html.twig', {
                 validates: validates,
                 electronic: electronicPending|default(false),
+                untaxed: untaxedLines|default(0),
                 emails: recipients|map(user => user.email)|filter(email => email is not empty),
             }) }}
 

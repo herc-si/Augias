@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -14,6 +15,7 @@ declare(strict_types=1);
 namespace Augias\InvoiceBundle\Manager;
 
 use Augias\CoreBundle\Billing\DefaultTerms;
+use Augias\CoreBundle\Billing\PaymentTerm;
 use Augias\CoreBundle\Billing\TermsDocument;
 use Augias\CoreBundle\Enum\CustomFieldTarget;
 use Augias\CoreBundle\Service\CustomField\CustomFieldValueCopier;
@@ -143,6 +145,13 @@ class InvoiceManager
         $invoice->setNotes($object->getNotes());
         $invoice->setTotal($object->getTotal());
         $invoice->setTerms($this->termsFrom($object));
+
+        // Not on a schedule's invoices: nobody reads them before they leave,
+        // and a due date starts reminders its client never had.
+        if ($object instanceof Quote) {
+            $invoice->setDue(PaymentTerm::dueDate($invoice->getTerms(), $now));
+        }
+
         $invoice->setBalance($invoice->getTotal());
         $invoice->setCompany($object->getCompany());
         // No number: the invoice takes one when it is finalised
