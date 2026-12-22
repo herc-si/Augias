@@ -241,8 +241,9 @@ final class CompanyHandoverTest extends WebTestCase
         $browser->submitForm('Take over this company');
         self::assertResponseRedirects('/billing/subscription/plans');
 
-        self::assertSame(['cabinet@example.test', 'associe@example.test'], $this->recipients());
-        $told = self::getMailerMessage(1);
+        // The new owner hears until when it stays open, as after any handover.
+        self::assertSame(['patron@example.test', 'cabinet@example.test', 'associe@example.test'], $this->recipients());
+        $told = self::getMailerMessage(2);
         self::assertInstanceOf(Email::class, $told);
         self::assertStringContainsString('taken over by patron@example.test', (string) $told->getTextBody());
         self::assertStringContainsString('speak to the new owner', (string) $told->getTextBody());
