@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -222,6 +223,30 @@ final class CompanyHandoverTest extends WebTestCase
 
         $browser->followRedirect();
         self::assertResponseIsSuccessful();
+    }
+
+    /**
+     * The first to click becomes the owner: the others hear of it, and those
+     * who do not run the company do not.
+     */
+    public function testTheOtherAdministratorsAreToldWhoTookItOver(): void
+    {
+        $this->user('associe@example.test')->addCompany($this->managed, CompanyRole::Admin);
+        $this->user('facturation@example.test')->addCompany($this->managed, CompanyRole::Billing);
+        $this->em->flush();
+        $this->agencyStopped('-5 days');
+
+        $browser = $this->open($this->manager);
+        $browser->request('GET', '/billing/');
+        $browser->submitForm('Take over this company');
+        self::assertResponseRedirects('/billing/subscription/plans');
+
+        // The new owner hears until when it stays open, as after any handover.
+        self::assertSame(['patron@example.test', 'cabinet@example.test', 'associe@example.test'], $this->recipients());
+        $told = self::getMailerMessage(2);
+        self::assertInstanceOf(Email::class, $told);
+        self::assertStringContainsString('taken over by patron@example.test', (string) $told->getTextBody());
+        self::assertStringContainsString('speak to the new owner', (string) $told->getTextBody());
     }
 
     public function testLaterItIsStillTheirsToTakeOver(): void

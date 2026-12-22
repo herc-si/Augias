@@ -524,6 +524,12 @@ saas:
             lede: 'L''abonnement qui la couvrait s''est arrêté : l''un de ses administrateurs en est devenu propriétaire.'
             body: 'Vous y restez administrateur. Son abonnement ne dépend plus de vous.'
             cta: 'Ouvrir Augias'
+        taken_over_by_another:
+            subject: '%company% a changé de propriétaire'
+            heading: '%company% a été reprise par %owner%.'
+            lede: 'L''abonnement qui la couvrait s''est arrêté : l''un de ses administrateurs en est devenu propriétaire.'
+            body: 'Vous y restez administrateur. Si cette reprise vous surprend, parlez-en au nouveau propriétaire : il peut transmettre l''entreprise à un autre membre.'
+            cta: 'Ouvrir Augias'
     cancellation:
         cancelled:
             body: "Ensuite, Augias n'est plus accessible pour %company%, mais ses données restent disponibles à l'export pendant quatre-vingt-dix jours. Avant leur suppression, nous vous remettons une archive complète : factures et avoirs en PDF, justificatifs et écritures comptables."
