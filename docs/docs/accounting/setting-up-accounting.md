@@ -19,7 +19,7 @@ Au départ, seul le `Régime fiscal` compte. Deux régimes sont proposés :
 - `France — Micro-entreprise` : comptabilité de trésorerie, avec un livre des recettes, un registre des achats pour les activités de revente, et le chiffre d'affaires déclaré à l'URSSAF.
 - `France — Réel normal` : comptabilité de trésorerie avec TVA, avec un livre des recettes, un registre des achats, la TVA collectée sur les ventes et déduite sur les achats, déclarée sur la CA3. Les cotisations de ce régime portent sur le résultat, qu'Augias ne calcule pas : seule la TVA y est établie.
 
-En micro-entreprise, vérifiez aussi l'`Activité principale` : elle fixe le taux de cotisations et vaut `Prestations de services (BNC)` par défaut. Un artisan relève de `Prestations de services (BIC)`, un commerçant de `Vente de marchandises`.
+En micro-entreprise, vérifiez aussi l'`Activité principale` : vos cotisations en dépendent, et le champ est rempli d'avance avec `Prestations de services (BNC)`. Un artisan relève de `Prestations de services (BIC)`, un commerçant de `Vente de marchandises`.
 
 Les autres champs ont des valeurs par défaut qui fonctionnent : vous pouvez enregistrer et y revenir plus tard.
 
