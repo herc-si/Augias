@@ -16,6 +16,10 @@
  * see it. The built assets are not versioned by name either, so a cached copy
  * would be served stale after an update. Without the network, a page that
  * cannot load shows the offline page instead of the browser's error.
+ *
+ * A form being sent is left to the browser. When its answer is lost, Augias may
+ * already have recorded it, and "Try again" on the offline page can send it a
+ * second time.
  */
 const CACHE = 'augias-offline-v1';
 const OFFLINE = '/offline.html';
@@ -34,7 +38,7 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-    if (event.request.mode !== 'navigate') {
+    if (event.request.mode !== 'navigate' || event.request.method !== 'GET') {
         return;
     }
 

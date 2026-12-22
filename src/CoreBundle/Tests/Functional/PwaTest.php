@@ -110,6 +110,17 @@ final class PwaTest extends WebTestCase
     }
 
     /**
+     * A form whose answer is lost may have been recorded: the offline page and
+     * its "Try again" would send it once more.
+     */
+    public function testTheWorkerLeavesFormsToTheBrowser(): void
+    {
+        $worker = (string) file_get_contents(self::getContainer()->getParameter('kernel.project_dir') . '/public/sw.js');
+
+        self::assertStringContainsString("event.request.mode !== 'navigate' || event.request.method !== 'GET'", $worker);
+    }
+
+    /**
      * Asked without signing in, as a phone does.
      *
      * @return array<string, mixed>
