@@ -18,7 +18,9 @@ In the sidebar, expand `System`, click `Settings`, and open the `Accounting` tab
 
 - `France — Micro-entreprise` — cash-basis bookkeeping: a revenue book, a purchase register for resale activities, and turnover declared to URSSAF.
 
-The remaining fields have working defaults, so you can save after picking a regime and come back to the rest.
+As a micro-entrepreneur, check the `Main activity` too: it sets the contribution rate and defaults to `Services (BNC)`. A craftsman comes under `Services (BIC)`, a shopkeeper under `Sale of goods`.
+
+The remaining fields have working defaults, so you can save and come back to them later.
 
 ## When a regime is required
 

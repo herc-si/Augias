@@ -92,7 +92,7 @@
                                         {% for rate, amount in row.byRate %}
                                             <tr>
                                                 <td class="table-date">{{ row.date|date('d/m/Y') }}</td>
-                                                <td>{{ rate }} %</td>
+                                                <td>{{ rate|percentage }}</td>
                                                 <td class="table-amount text-end">{{ amount|format_currency('EUR') }}</td>
                                             </tr>
                                         {% endfor %}

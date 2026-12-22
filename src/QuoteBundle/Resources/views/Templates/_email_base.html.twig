@@ -82,11 +82,11 @@
         {{ email.info_row('quote.tax'|trans({}, 'email'), quote.tax|formatCurrency(quote.client.currency)) }}
         {% for row in _tb.lineTaxRows %}
             {{ email.spacer('xs') }}
-            {{ email.info_row(row.name ~ ' (' ~ row.rate ~ '%)', row.amount|formatCurrency(quote.client.currency)) }}
+            {{ email.info_row(row.name ~ ' (' ~ row.rate|percentage ~ ')', row.amount|formatCurrency(quote.client.currency)) }}
         {% endfor %}
         {% for row in _tb.additiveRows %}
             {{ email.spacer('xs') }}
-            {{ email.info_row(row.name ~ ' (' ~ row.rate ~ '%)', row.amount|formatCurrency(quote.client.currency)) }}
+            {{ email.info_row(row.name ~ ' (' ~ row.rate|percentage ~ ')', row.amount|formatCurrency(quote.client.currency)) }}
         {% endfor %}
     {% endif %}
 

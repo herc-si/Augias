@@ -16,6 +16,7 @@ namespace Augias\AccountingBundle\Action\Declaration;
 use Augias\AccountingBundle\Entity\AccountingPeriod;
 use Augias\AccountingBundle\Entity\Declaration;
 use Augias\AccountingBundle\Model\DeclarationLine;
+use Augias\AccountingBundle\Regime\Fr\FrenchRateTable;
 use Augias\AccountingBundle\Regime\RegimeInterface;
 use Augias\AccountingBundle\Regime\RegimeRegistry;
 use Augias\AccountingBundle\Service\AccountingProfileProvider;
@@ -30,8 +31,8 @@ use function array_map;
  * The figures are shown the way they have to be typed into the collecting
  * body's form — one line per charge, each with the base it was applied to and
  * the rate that produced it — rather than as a single amount due. A user who
- * cannot see which rate was used cannot check it, and these rates are not
- * verified against any official source.
+ * cannot see which rate was used cannot check it. A rate not checked yet
+ * against an official source is said to be so, see FrenchRateTable.
  */
 final readonly class View
 {
@@ -39,6 +40,7 @@ final readonly class View
         private DeclarationBuilder $builder,
         private AccountingProfileProvider $profileProvider,
         private RegimeRegistry $registry,
+        private FrenchRateTable $rates,
     ) {
     }
 
@@ -47,7 +49,8 @@ final readonly class View
      *     period: AccountingPeriod,
      *     returns: list<array{declaration: Declaration, lines: list<DeclarationLine>}>,
      *     regime: RegimeInterface|null,
-     *     periodHasEnded: bool
+     *     periodHasEnded: bool,
+     *     ratesVerified: bool
      * }
      */
     #[Template('@AugiasAccounting/Declaration/view.html.twig')]
@@ -75,6 +78,8 @@ final readonly class View
             'period' => $period,
             'returns' => $returns,
             'regime' => $this->registry->forProfile($profile),
+            // At the period's end, the date its rates are read at.
+            'ratesVerified' => $this->rates->isVerified($period->getEndDate()),
             // Closing lives on this page rather than the home page: the home
             // page only ever shows the period today falls in, which by the rule
             // in AccountingPeriodManager::close() can never be sealed yet. This

@@ -178,7 +178,7 @@
                                                 <td class="text-center" data-label="{{ 'quote.item.heading.qty'|trans }}">{{ item|line_quantity }}</td>
                                                 {% if quote.tax.positive %}
                                                     <td class="text-end item-amount" data-label="{{ 'quote.item.heading.tax'|trans }}">
-                                                        {% for lineTax in item.taxes %}{{ lineTax.nameSnapshot }} ({{ lineTax.rateSnapshot }}%){% if not loop.last %}, {% endif %}{% endfor %}
+                                                        {% for lineTax in item.taxes %}{{ lineTax.nameSnapshot }} ({{ lineTax.rateSnapshot|percentage }}){% if not loop.last %}, {% endif %}{% endfor %}
                                                     </td>
                                                 {% endif %}
                                                 <td class="text-end fw-bold item-amount" data-label="{{ 'quote.item.heading.total'|trans }}">{{ item.total|formatCurrency(currency) }}</td>
@@ -222,20 +222,20 @@
                                             </div>
                                             {% for row in _tb.lineTaxRows %}
                                                 <div class="ext-doc-totals-row ext-doc-totals-row-sub">
-                                                    <div class="ext-doc-totals-label small opacity-75">{{ row.name }} ({{ row.rate }}%)</div>
+                                                    <div class="ext-doc-totals-label small opacity-75">{{ row.name }} ({{ row.rate|percentage }})</div>
                                                     <div class="ext-doc-totals-value">{{ row.amount|formatCurrency(currency) }}</div>
                                                 </div>
                                             {% endfor %}
                                         {% endif %}
                                         {% for row in _tb.additiveRows %}
                                             <div class="ext-doc-totals-row">
-                                                <div class="ext-doc-totals-label">{{ row.name }} ({{ row.rate }}%)</div>
+                                                <div class="ext-doc-totals-label">{{ row.name }} ({{ row.rate|percentage }})</div>
                                                 <div class="ext-doc-totals-value">{{ row.amount|formatCurrency(currency) }}</div>
                                             </div>
                                         {% endfor %}
                                         {% for row in _tb.informationalRows %}
                                             <div class="ext-doc-totals-row ext-doc-totals-row-sub">
-                                                <div class="ext-doc-totals-label small opacity-75">{{ row.name }} ({{ row.rate }}%){% if row.note %} — {{ row.note }}{% endif %}</div>
+                                                <div class="ext-doc-totals-label small opacity-75">{{ row.name }} ({{ row.rate|percentage }}){% if row.note %} — {{ row.note }}{% endif %}</div>
                                                 <div class="ext-doc-totals-value text-muted">{{ 'quote.invoice_taxes.informational'|trans }}</div>
                                             </div>
                                         {% endfor %}

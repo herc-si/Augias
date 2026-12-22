@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\ElectronicInvoicingBundle\Tests\Functional;
 
 use Augias\AccountingBundle\AccountingSettings;
+use Augias\AccountingBundle\Enum\ActivityNature;
 use Augias\AccountingBundle\Regime\Fr\MicroEntrepriseRegime;
 use Augias\AccountingBundle\Regime\Fr\ReelNormalRegime;
 use Augias\ClientBundle\Registry\CompanyRegistry;
@@ -232,10 +233,16 @@ final class SetupTest extends WebTestCase
         $crawler = $this->client->submit($form);
         self::assertSame('checked', $crawler->filter('#company_identity_revenueBook')->attr('checked'));
 
-        $this->client->submit($crawler->selectButton('Save')->form(['company_identity[vatExempt]' => '1']));
+        // The contribution rate depends on the activity: asked, never assumed.
+        $crawler = $this->client->submit($crawler->selectButton('Save')->form(['company_identity[vatExempt]' => '1']));
+        self::assertSelectorTextContains('form[name="company_identity"]', 'Choose your activity');
+        self::assertSame('', trim((string) $this->config()->get(AccountingSettings::REGIME)));
+
+        $this->client->submit($crawler->selectButton('Save')->form(['company_identity[activity]' => ActivityNature::ServicesBic->value]));
 
         self::assertResponseRedirects(self::URL);
         self::assertSame(MicroEntrepriseRegime::CODE, $this->config()->get(AccountingSettings::REGIME));
+        self::assertSame(ActivityNature::ServicesBic->value, $this->config()->get(AccountingSettings::PRIMARY_ACTIVITY));
 
         $crawler = $this->client->request('GET', self::URL);
         self::assertCount(0, $crawler->filter('#company_identity_revenueBook'), 'Once the books are kept, they are the settings\' business.');

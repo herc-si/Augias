@@ -15,7 +15,9 @@ namespace Augias\SaasBundle\Feature;
 
 use Augias\CoreBundle\Feature\UpgradePromptProvider;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
+use SolidWorx\Platform\PlatformBundle\Feature\FeatureType;
 use SolidWorx\Platform\SaasBundle\Entity\Plan;
+use SolidWorx\Platform\SaasBundle\Feature\PlanFeatureManager;
 use SolidWorx\Platform\SaasBundle\Repository\PlanRepositoryInterface;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -40,6 +42,7 @@ final readonly class UpgradePromptRenderer implements RequiredPlanLabelProvider,
         private Environment $twig,
         private TranslatorInterface $translator,
         private FeatureUsage $usage,
+        private PlanFeatureManager $planFeatures,
     ) {
     }
 
@@ -83,6 +86,37 @@ final readonly class UpgradePromptRenderer implements RequiredPlanLabelProvider,
     }
 
     /**
+     * The cheapest plan with a higher quota than the one in force; null when
+     * there is none. {@see lowestPlanFor()} does not do for a quota: every plan
+     * "has" the feature, the one just run out first (recette, 22/12/2026: one
+     * seat, taken, and the page said that no plan included inviting anyone).
+     */
+    public function nextQuotaPlan(string $featureKey): ?Plan
+    {
+        $current = $this->gate->resolve($featureKey);
+
+        if ($current->isUnlimited()) {
+            return null;
+        }
+
+        $next = null;
+
+        foreach ($this->planRepository->findAllOrdered() as $plan) {
+            $offered = $this->planFeatures->getFeature($plan, $featureKey);
+
+            if ($plan->isFree() || (! $offered->isUnlimited() && $offered->asInt() <= $current->asInt())) {
+                continue;
+            }
+
+            if (! $next instanceof Plan || $plan->getPrice() < $next->getPrice()) {
+                $next = $plan;
+            }
+        }
+
+        return $next;
+    }
+
+    /**
      * Renders an upgrade prompt banner. Returns an empty string when no upgrade
      * path exists (self-hosted, all-plans-have-it, or unknown plan reference).
      */
@@ -112,7 +146,9 @@ final readonly class UpgradePromptRenderer implements RequiredPlanLabelProvider,
      */
     public function menuLabel(string $featureKey): ?string
     {
-        $plan = $this->lowestPlanFor($featureKey);
+        $plan = FeatureType::INTEGER === $this->gate->resolve($featureKey)->type
+            ? $this->nextQuotaPlan($featureKey)
+            : $this->lowestPlanFor($featureKey);
 
         return $plan instanceof Plan ? $plan->getName() : null;
     }
@@ -137,7 +173,7 @@ final readonly class UpgradePromptRenderer implements RequiredPlanLabelProvider,
             return '';
         }
 
-        $plan = $this->lowestPlanFor($featureKey);
+        $plan = $this->nextQuotaPlan($featureKey);
 
         return $this->twig->render(self::BANNER_TEMPLATE, [
             'title' => $this->translator->trans('saas.feature.approaching_limit'),

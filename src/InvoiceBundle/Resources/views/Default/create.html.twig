@@ -12,6 +12,8 @@
 
 {% extends "@AugiasCore/Layout/default.html.twig" %}
 
+{% block page_title %}{{ ((recurring ? 'invoice.recurring.' : 'invoice.') ~ (isEdit|default(false) ? 'edit' : 'create') ~ '.title')|trans }}{% endblock page_title %}
+
 {% block content %}
     {% if recurring %}
         <twig:CreateRecurringInvoice :form="form" :invoice="invoice" :isEdit="isEdit" />

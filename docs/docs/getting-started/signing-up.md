@@ -42,6 +42,8 @@ Saisissez votre `SIREN` et cliquez sur `Rechercher` : Augias complète le reste 
 - la `TVA` : `Franchise en base (pas de TVA facturée)` ou `Je facture la TVA`, avec votre `Numéro de TVA intracommunautaire`, calculé depuis le SIREN ;
 - l'adresse.
 
+Si vous êtes micro-entrepreneur, cochez aussi la tenue du livre des recettes et choisissez `Votre activité principale` : le taux de cotisations en dépend.
+
 Ces informations figurent sur vos factures et servent à la facturation électronique. Elles ne suffisent pas à l'activer : c'est l'étape suivante.
 
 :::tip

@@ -10,6 +10,8 @@
 
 {% extends '@AugiasCore/Layout/' ~ (app.user is not empty ? 'default' : 'default_no_nav') ~ '.html.twig' %}
 
+{% block page_title %}{{ (app.user ? 'payment.create.title_record' : 'payment.create.title')|trans({'%id%': invoice_number(invoice)}) }}{% endblock page_title %}
+
 {% block content %}
     <div class="payment-page">
         {{ form_start(form) }}

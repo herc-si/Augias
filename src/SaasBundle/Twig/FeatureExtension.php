@@ -17,6 +17,7 @@ use Augias\SaasBundle\Feature\FeatureCopy;
 use Augias\SaasBundle\Feature\FeatureCopyRegistry;
 use Augias\SaasBundle\Feature\UpgradePromptRenderer;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
+use SolidWorx\Platform\PlatformBundle\Feature\FeatureType;
 use Twig\Attribute\AsTwigFunction;
 
 /**
@@ -52,7 +53,10 @@ final readonly class FeatureExtension
     #[AsTwigFunction(name: 'feature_required_plan_label')]
     public function requiredPlanLabel(string $featureKey): ?string
     {
-        if ($this->gate->isEnabled($featureKey)) {
+        $value = $this->gate->resolve($featureKey);
+
+        // A quota run out is still "enabled": what is asked for is a higher one.
+        if ($value->isUnlimited() || ($value->isEnabled() && FeatureType::INTEGER !== $value->type)) {
             return null;
         }
 

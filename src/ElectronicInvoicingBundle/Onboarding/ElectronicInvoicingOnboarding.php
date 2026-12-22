@@ -125,6 +125,7 @@ final readonly class ElectronicInvoicingOnboarding implements OnboardingProgress
             registryCategory: $found->category,
             registrySiren: $found->siren,
             revenueBook: $typed->revenueBook,
+            activity: $typed->activity,
         );
     }
 
@@ -196,6 +197,12 @@ final readonly class ElectronicInvoicingOnboarding implements OnboardingProgress
         // Never over a regime already chosen.
         if ($identity->revenueBook === true && ! $this->regimeSet()) {
             $this->systemConfig->set(AccountingSettings::REGIME, MicroEntrepriseRegime::CODE);
+
+            // Left at the default, a craftsman's contributions were worked out
+            // at the rate of a liberal profession (recette, 22/12/2026).
+            if ($identity->activity !== null) {
+                $this->systemConfig->set(AccountingSettings::PRIMARY_ACTIVITY, $identity->activity);
+            }
         }
 
         if ($registryFound && $identity->registryName !== null && trim((string) $this->systemConfig->get(self::COMPANY_NAME_CONFIG_PATH)) === '') {

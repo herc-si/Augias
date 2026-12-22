@@ -9,6 +9,8 @@
 
 {% extends "@AugiasCore/Layout/default.html.twig" %}
 
+{% block page_title %}{{ (entry.id is null ? book.addTranslationKey : 'accounting.entry.form.edit_title')|trans }}{% endblock page_title %}
+
 {% block content %}
     <div class="form-page">
         {{ form_start(form) }}

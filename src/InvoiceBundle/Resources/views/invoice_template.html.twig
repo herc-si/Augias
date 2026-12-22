@@ -143,7 +143,7 @@
                                         </td>
                                         {% if invoice.tax.positive %}
                                             <td class="column-tax">
-                                                {% for lineTax in item.taxes %}{{ lineTax.nameSnapshot }} ({{ lineTax.rateSnapshot }}%){% if not loop.last %}, {% endif %}{% endfor %}
+                                                {% for lineTax in item.taxes %}{{ lineTax.nameSnapshot }} ({{ lineTax.rateSnapshot|percentage }}){% if not loop.last %}, {% endif %}{% endfor %}
                                             </td>
                                         {% endif %}
                                         <td class="column-total text-right">
@@ -192,7 +192,7 @@
                                 {% for row in _tb.lineTaxRows %}
                                     <tr>
                                         <td colspan="{{ footerSpan }}" class="no-line text-right text-muted">
-                                            {{ row.name }} ({{ row.rate }}%)
+                                            {{ row.name }} ({{ row.rate|percentage }})
                                         </td>
                                         <td class="no-line text-right text-muted">
                                             {{ row.amount|formatCurrency(invoice.client.currency) }}
@@ -203,7 +203,7 @@
                             {% for row in _tb.additiveRows %}
                                 <tr>
                                     <td colspan="{{ footerSpan }}" class="no-line text-right">
-                                        <strong>{{ row.name }} ({{ row.rate }}%)</strong>
+                                        <strong>{{ row.name }} ({{ row.rate|percentage }})</strong>
                                     </td>
                                     <td class="no-line text-right">
                                         {{ row.amount|formatCurrency(invoice.client.currency) }}
@@ -213,7 +213,7 @@
                             {% for row in _tb.informationalRows %}
                                 <tr>
                                     <td colspan="{{ footerSpan }}" class="no-line text-right text-muted">
-                                        {{ row.name }} ({{ row.rate }}%){% if row.note %} — {{ row.note }}{% endif %}
+                                        {{ row.name }} ({{ row.rate|percentage }}){% if row.note %} — {{ row.note }}{% endif %}
                                     </td>
                                     <td class="no-line text-right text-muted">
                                         {{ 'invoice.invoice_taxes.informational'|trans }}

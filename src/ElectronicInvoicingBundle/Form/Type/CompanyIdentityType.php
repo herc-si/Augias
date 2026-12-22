@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\ElectronicInvoicingBundle\Form\Type;
 
+use Augias\AccountingBundle\Form\Type\ActivityNatureChoiceType;
 use Augias\ClientBundle\Form\CityOfPostcode;
 use Augias\ClientBundle\Registry\RegistryCompany;
 use Augias\ClientBundle\Registry\Towns;
@@ -150,6 +151,19 @@ final class CompanyIdentityType extends AbstractType
                     'label' => 'einvoicing.setup.identity.revenue_book',
                     'help' => 'einvoicing.setup.identity.revenue_book_help',
                     'required' => false,
+                ]);
+                $event->getForm()->add('activity', ActivityNatureChoiceType::class, [
+                    'label' => 'einvoicing.setup.identity.activity',
+                    'help' => 'einvoicing.setup.identity.activity_help',
+                    'placeholder' => 'einvoicing.setup.identity.activity_choose',
+                    'required' => false,
+                    'constraints' => [
+                        new Callback(static function (?string $value, ExecutionContextInterface $context): void {
+                            if ($value === null && (bool) $context->getRoot()->get('revenueBook')->getData()) {
+                                $context->addViolation('einvoicing.setup.identity.activity_required');
+                            }
+                        }),
+                    ],
                 ]);
             }
         });
