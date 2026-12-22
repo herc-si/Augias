@@ -164,6 +164,10 @@ No invoice can be sent. [Ask for help](../using-augias/asking-for-help.md).
 
 Access was withdrawn on SUPER PDP, or the account went unused for a year. In `Electronic Invoicing`, open SUPER PDP, click `Connect the account`, then send the failed invoices again. To switch to another account, click `Connect again`.
 
+### SUPER PDP did not open the connection
+
+The message repeats SUPER PDP's answer. If it refused the company's SIREN, Augias has already tried again without it. You can use Augias right away and connect SUPER PDP later, from the dashboard. Until then, your invoices are not sent electronically. If it keeps happening, contact support.
+
 ### This SUPER PDP connection has expired or was already used
 
 You came back from SUPER PDP more than an hour after leaving Augias, came back in another browser, or reloaded the return page. Start again from `Electronic Invoicing`.

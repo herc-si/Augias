@@ -164,6 +164,10 @@ Aucune facture ne peut partir. [Demandez de l'aide](../using-augias/asking-for-h
 
 L'accès a été retiré sur SUPER PDP, ou le compte est resté inutilisé un an. Dans `Facturation électronique`, ouvrez SUPER PDP, cliquez sur `Connecter le compte`, puis renvoyez les factures en échec. Pour passer à un autre compte, cliquez sur `Reconnecter`.
 
+### SUPER PDP n'a pas ouvert la connexion
+
+Le message reprend la réponse de SUPER PDP. S'il a refusé le SIREN de l'entreprise, Augias a déjà réessayé sans lui. Vous pouvez utiliser Augias dès maintenant et connecter SUPER PDP plus tard, depuis le tableau de bord. D'ici là, vos factures ne partent pas par facturation électronique. Si cela persiste, écrivez à l'assistance.
+
 ### Cette connexion à SUPER PDP a expiré ou a déjà servi
 
 Vous êtes revenu de SUPER PDP plus d'une heure après avoir quitté Augias, dans un autre navigateur, ou vous avez rechargé la page de retour. Recommencez depuis `Facturation électronique`.

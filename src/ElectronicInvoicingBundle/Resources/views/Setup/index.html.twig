@@ -180,6 +180,11 @@
             <div class="d-flex justify-content-end">
                 <a href="{{ path('_dashboard') }}" class="btn btn-primary">{{ ux_icon('tabler:layout-dashboard', {width: 18, height: 18}) }} {{ 'einvoicing.setup.done.dashboard'|trans }}</a>
             </div>
+        {% elseif not progress.connected and not next %}
+            {# Nothing here holds the company back: the dashboard keeps reminding of it. #}
+            <div class="d-flex justify-content-end">
+                <a href="{{ path('_dashboard') }}" class="btn btn-ghost">{{ 'einvoicing.setup.later'|trans }}</a>
+            </div>
         {% endif %}
     </div>
 {% endblock %}

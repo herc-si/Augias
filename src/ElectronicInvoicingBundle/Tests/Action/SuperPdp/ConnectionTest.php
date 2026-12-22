@@ -123,6 +123,64 @@ final class ConnectionTest extends WebTestCase
     }
 
     /**
+     * SUPER PDP refuses a SIREN it does not know before showing its page, and
+     * would each time: the user is sent again without it, and sees no error.
+     * Refused once more, they read why and are told they can go on.
+     */
+    public function testARefusedSirenIsLeftOutThenTheReasonIsShown(): void
+    {
+        $this->deploymentHasAnApplication();
+        $setting = $this->setting();
+        $this->entityManager->persist(new TaxIdentifier()->setCompany($setting->getCompany())->setLabel('SIREN')->setValue('732829320'));
+        $this->entityManager->flush();
+
+        $this->client->request('GET', '/electronic-invoicing/super-pdp/connect/' . $setting->getId());
+        $first = $this->authorizationQuery();
+        self::assertSame('732829320', $first['superpdp_company_number']);
+
+        $refusal = ['error' => 'invalid_request', 'error_description' => 'No company <b>found</b>.'];
+        $this->client->request('GET', '/electronic-invoicing/super-pdp/callback', [...$refusal, 'state' => $first['state']]);
+        $second = $this->authorizationQuery();
+        self::assertArrayNotHasKey('superpdp_company_number', $second);
+        self::assertArrayNotHasKey('superpdp_company_number_scheme', $second);
+        self::assertSame('owner@example.com', $second['login_hint']);
+        self::assertNotSame($first['state'], $second['state']);
+
+        $this->client->request('GET', '/electronic-invoicing/super-pdp/callback', [...$refusal, 'state' => $second['state']]);
+        self::assertResponseRedirects('/electronic-invoicing/providers');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.alert-warning', 'Its answer: "No company <b>found</b>."');
+        self::assertSelectorTextContains('.alert-warning', 'You can use Augias right away');
+    }
+
+    /**
+     * The words of a link nobody here asked for are not repeated.
+     */
+    public function testTheReasonOfAConnectionNobodyStartedIsNotShown(): void
+    {
+        $this->deploymentHasAnApplication();
+
+        $this->client->request('GET', '/electronic-invoicing/super-pdp/callback', ['error' => 'server_error', 'error_description' => 'Call this number', 'state' => 'forged']);
+
+        self::assertResponseRedirects('/electronic-invoicing/providers');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.alert-warning', 'SUPER PDP did not confirm the connection.');
+        self::assertSelectorTextNotContains('body', 'Call this number');
+    }
+
+    /**
+     * @return array<array-key, mixed>
+     */
+    private function authorizationQuery(): array
+    {
+        $location = (string) $this->client->getResponse()->headers->get('Location');
+        self::assertStringStartsWith('https://api.superpdp.tech/oauth2/authorize?', $location);
+        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+
+        return $query;
+    }
+
+    /**
      * A code that comes back without the session that asked for it — a link
      * sent to someone else, say — is not taken.
      */

@@ -21,16 +21,22 @@ use Augias\ElectronicInvoicingBundle\Provider\SuperPdp\SuperPdpApiException;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdp\SuperPdpConnectionFailed;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdp\SuperPdpConnector;
 use Augias\ElectronicInvoicingBundle\Repository\ElectronicInvoiceProviderSettingRepository;
+use Augias\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use function assert;
+use function mb_substr;
 
 /**
  * Where SUPER PDP sends the user back, with a code to trade for the company's
- * tokens — or with `error=access_denied` when they declined.
+ * tokens — or with `error=access_denied` when they declined, or another error
+ * when it could not open the connection.
  *
  * The address of this route is the redirect URL registered on SUPER PDP's
  * side for the application, and must not change.
@@ -47,10 +53,12 @@ final readonly class Callback
         private ElectronicInvoiceProviderSettingRepository $settings,
         private EntityManagerInterface $entityManager,
         private RouterInterface $router,
+        private TranslatorInterface $translator,
+        private LoggerInterface $logger,
     ) {
     }
 
-    public function __invoke(Request $request): RedirectResponse
+    public function __invoke(Request $request, #[CurrentUser] ?User $user = null): RedirectResponse
     {
         $session = $request->getSession();
         assert($session instanceof Session);
@@ -67,7 +75,36 @@ final readonly class Callback
         $code = $request->query->getString('code');
 
         if ('' === $code) {
-            $flashes->add('warning', 'access_denied' === $request->query->getString('error') ? 'einvoicing.super_pdp.connect.denied' : 'einvoicing.super_pdp.connect.failed');
+            if ('access_denied' === $request->query->getString('error')) {
+                $flashes->add('warning', 'einvoicing.super_pdp.connect.denied');
+
+                return $redirect;
+            }
+
+            $state = $request->query->getString('state');
+
+            // Its words are only repeated for a connection started here: a
+            // link could otherwise have Augias say anything.
+            if (! $this->connector->isStarted($session, $state)) {
+                $flashes->add('warning', 'einvoicing.super_pdp.connect.failed');
+
+                return $redirect;
+            }
+
+            $reason = mb_substr($request->query->getString('error_description') ?: $request->query->getString('error'), 0, 200);
+            $again = $this->connector->retryWithoutSiren($session, $state, $user?->getEmail());
+
+            $this->logger->error('SUPER PDP did not open the connection: ' . $reason, ['retried_without_siren' => null !== $again]);
+
+            if (null !== $again) {
+                if (null !== $from) {
+                    $session->set(SetupConnect::SESSION_KEY, $from);
+                }
+
+                return new RedirectResponse($again);
+            }
+
+            $flashes->add('warning', $reason === '' ? 'einvoicing.super_pdp.connect.failed' : $this->translator->trans('einvoicing.super_pdp.connect.failed_because', ['%reason%' => $reason]));
 
             return $redirect;
         }
