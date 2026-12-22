@@ -2008,6 +2008,7 @@ einvoicing:
         credit_note: 'Credit note'
         invoice: 'Invoice'
     setup:
+        later: 'Later: go to the dashboard'
         title: 'Set up electronic invoicing'
         intro: 'Since %receive% every company must be able to receive electronic invoices, and you will have to issue them by %issue% at the latest. Three steps are enough: we guide you through them.'
         step_done: 'Done'
@@ -2380,7 +2381,8 @@ einvoicing:
             connected: 'SUPER PDP account connected.'
             denied: 'Connecting to SUPER PDP was cancelled: nothing changed.'
             expired: 'This SUPER PDP connection has expired or was already used. Start again from the providers page.'
-            failed: 'SUPER PDP did not confirm the connection. Try again in a moment; if it keeps happening, contact support.'
+            failed: 'SUPER PDP did not confirm the connection. You can use Augias right away and connect SUPER PDP later, from the dashboard: until then, your invoices are not sent electronically. If it keeps happening, contact support.'
+            failed_because: 'SUPER PDP did not open the connection. Its answer: "%reason%" You can use Augias right away and connect SUPER PDP later, from the dashboard: until then, your invoices are not sent electronically. If it keeps happening, contact support.'
         connection:
             connect: 'Connect the account'
             connected: 'Connected'

@@ -93,9 +93,13 @@ final readonly class SuperPdpConnector
 
     /**
      * Where to send the user to connect $setting's account.
+     *
+     * @param bool $withSiren false once SUPER PDP has refused the company's:
+     *                        the user then gives it there themselves
      */
-    public function start(ElectronicInvoiceProviderSetting $setting, SessionInterface $session, ?string $email): string
+    public function start(ElectronicInvoiceProviderSetting $setting, SessionInterface $session, ?string $email, bool $withSiren = true): string
     {
+        $siren = $withSiren ? $this->siren($setting) : null;
         $state = self::random();
         $verifier = self::random() . self::random();
 
@@ -104,6 +108,7 @@ final readonly class SuperPdpConnector
             'setting' => (string) $setting->getId(),
             'verifier' => $verifier,
             'at' => $this->clock->now()->getTimestamp(),
+            'siren' => null !== $siren,
         ];
         $session->set(self::SESSION_KEY, array_slice($pending, -self::PENDING, preserve_keys: true));
 
@@ -113,8 +118,41 @@ final readonly class SuperPdpConnector
             $state,
             self::base64Url(hash('sha256', $verifier, true)),
             $email,
-            $this->siren($setting),
+            $siren,
         );
+    }
+
+    /**
+     * Whether $state is that of a connection started in this session. What
+     * comes back with any other is a link anyone could have written.
+     */
+    public function isStarted(SessionInterface $session, string $state): bool
+    {
+        return isset($this->pending($session)[$state]);
+    }
+
+    /**
+     * SUPER PDP sent the user back with an error. It does so before showing
+     * its page when it does not know the SIREN filled in — a company just
+     * registered, say — and would each time: the connection starts again
+     * without it, once.
+     *
+     * @return string|null where to send the user again, null when that would not help
+     */
+    public function retryWithoutSiren(SessionInterface $session, string $state, ?string $email): ?string
+    {
+        $pending = $this->pending($session);
+        $started = $pending[$state] ?? null;
+        unset($pending[$state]);
+        $session->set(self::SESSION_KEY, $pending);
+
+        if (null === $started || ! $started['siren'] || ! Ulid::isValid($started['setting'])) {
+            return null;
+        }
+
+        $setting = $this->entityManager->find(ElectronicInvoiceProviderSetting::class, Ulid::fromString($started['setting']));
+
+        return $setting instanceof ElectronicInvoiceProviderSetting ? $this->start($setting, $session, $email, withSiren: false) : null;
     }
 
     /**
@@ -289,7 +327,7 @@ final readonly class SuperPdpConnector
     }
 
     /**
-     * @return array<string, array{setting: string, verifier: string, at: int}>
+     * @return array<string, array{setting: string, verifier: string, at: int, siren: bool}>
      */
     private function pending(SessionInterface $session): array
     {
@@ -298,7 +336,7 @@ final readonly class SuperPdpConnector
 
         foreach (is_array($pending) ? $pending : [] as $state => $started) {
             if (is_string($state) && is_array($started) && is_string($started['setting'] ?? null) && is_string($started['verifier'] ?? null) && is_int($started['at'] ?? null)) {
-                $valid[$state] = ['setting' => $started['setting'], 'verifier' => $started['verifier'], 'at' => $started['at']];
+                $valid[$state] = ['setting' => $started['setting'], 'verifier' => $started['verifier'], 'at' => $started['at'], 'siren' => true === ($started['siren'] ?? false)];
             }
         }
 

@@ -2008,6 +2008,7 @@ einvoicing:
         credit_note: 'Avoir'
         invoice: 'Facture'
     setup:
+        later: 'Plus tard : aller au tableau de bord'
         title: 'Activer la facturation électronique'
         intro: 'Depuis le %receive%, toute entreprise doit pouvoir recevoir des factures électroniques, et vous devrez en émettre au plus tard le %issue%. Trois étapes suffisent : nous vous guidons.'
         step_done: 'Fait'
@@ -2380,7 +2381,8 @@ einvoicing:
             connected: 'Compte SUPER PDP connecté.'
             denied: "La connexion à SUPER PDP a été annulée : rien n'a changé."
             expired: 'Cette connexion à SUPER PDP a expiré ou a déjà servi. Recommencez depuis la page des fournisseurs.'
-            failed: "SUPER PDP n'a pas confirmé la connexion. Réessayez dans un moment ; si cela persiste, écrivez à l'assistance."
+            failed: "SUPER PDP n'a pas confirmé la connexion. Vous pouvez utiliser Augias dès maintenant et connecter SUPER PDP plus tard, depuis le tableau de bord : d'ici là, vos factures ne partent pas par facturation électronique. Si cela persiste, écrivez à l'assistance."
+            failed_because: "SUPER PDP n'a pas ouvert la connexion. Sa réponse : « %reason% » Vous pouvez utiliser Augias dès maintenant et connecter SUPER PDP plus tard, depuis le tableau de bord : d'ici là, vos factures ne partent pas par facturation électronique. Si cela persiste, écrivez à l'assistance."
         connection:
             connect: 'Connecter le compte'
             connected: 'Connecté'
