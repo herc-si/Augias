@@ -1,6 +1,8 @@
 {% set isEdit = isEdit|default(false) %}
 {% extends "@AugiasCore/Layout/default.html.twig" %}
 
+{% block page_title %}{{ (isEdit|default(false) ? 'quote.edit.title' : 'quote.create.title')|trans }}{% endblock page_title %}
+
 {% block content %}
     {# The form is handed over only when it comes back with errors: see the invoice's create.html.twig. #}
     <twig:CreateQuote :form="form.vars.submitted ? form : null" :dto="dto" :isEdit="isEdit" :quote="quote|default(null)" />

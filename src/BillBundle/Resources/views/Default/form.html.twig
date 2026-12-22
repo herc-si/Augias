@@ -9,6 +9,8 @@
 
 {% extends "@AugiasCore/Layout/default.html.twig" %}
 
+{% block page_title %}{{ (bill is defined and bill.id is not empty ? 'bill.form.edit_title' : 'bill.form.add_title')|trans }}{% endblock page_title %}
+
 {% block content %}
 <div class="form-page">
     {# Outside the bill's own form: a form cannot hold another. #}

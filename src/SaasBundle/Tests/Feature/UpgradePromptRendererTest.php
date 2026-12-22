@@ -18,6 +18,7 @@ use Augias\SaasBundle\Feature\UpgradePromptRenderer;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery as M;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
@@ -26,6 +27,7 @@ use SolidWorx\Platform\PlatformBundle\Feature\FeatureValue;
 use SolidWorx\Platform\PlatformBundle\Feature\PlanReference;
 use SolidWorx\Platform\PlatformBundle\Feature\UpgradeOptions;
 use SolidWorx\Platform\SaasBundle\Entity\Plan;
+use SolidWorx\Platform\SaasBundle\Feature\PlanFeatureManager;
 use SolidWorx\Platform\SaasBundle\Repository\PlanRepositoryInterface;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -171,6 +173,7 @@ final class UpgradePromptRendererTest extends TestCase
         $solo = $this->makePlan('Solo', 900);
 
         $gate = M::mock(FeatureGate::class);
+        $gate->shouldReceive('resolve')->andReturn(new FeatureValue('mcp_access', FeatureType::BOOLEAN, false));
         $gate->shouldReceive('upgradeOptions')->with('mcp_access')->andReturn(new UpgradeOptions([
             new PlanReference($solo->getId()->toBase58(), $solo->getName()),
         ]));
@@ -183,9 +186,32 @@ final class UpgradePromptRendererTest extends TestCase
         self::assertSame('Solo', $renderer->menuLabel('mcp_access'));
     }
 
+    /**
+     * One seat, taken: every plan "has" seats, the cheapest first. What is
+     * needed is the first plan with more of them (recette, 22/12/2026).
+     */
+    #[TestWith([1, 'Entreprise'])]
+    #[TestWith([5, 'Agence'])]
+    #[TestWith([-1, null])]
+    public function testAQuotaRunOutPointsToTheFirstPlanWithMore(int $current, ?string $expected): void
+    {
+        $seats = ['Solo' => 1, 'Entreprise' => 5, 'Agence' => FeatureValue::UNLIMITED];
+        $value = static fn (int $count): FeatureValue => new FeatureValue('team_seats', FeatureType::INTEGER, $count);
+
+        $gate = $this->createStub(FeatureGate::class);
+        $gate->method('resolve')->willReturn($value($current));
+        $repo = $this->createStub(PlanRepositoryInterface::class);
+        $repo->method('findAllOrdered')->willReturn([$this->makePlan('Solo', 1000), $this->makePlan('Entreprise', 2000), $this->makePlan('Agence', 4000)]);
+        $planFeatures = $this->createStub(PlanFeatureManager::class);
+        $planFeatures->method('getFeature')->willReturnCallback(static fn (Plan $plan): FeatureValue => $value($seats[$plan->getName()]));
+
+        self::assertSame($expected, $this->makeRenderer($gate, $repo, $planFeatures)->menuLabel('team_seats'));
+    }
+
     private function makeRenderer(
         ?FeatureGate $gate = null,
         ?PlanRepositoryInterface $repo = null,
+        ?PlanFeatureManager $planFeatures = null,
     ): UpgradePromptRenderer {
         $twig = M::mock(Environment::class);
         $translator = M::mock(TranslatorInterface::class);
@@ -196,6 +222,7 @@ final class UpgradePromptRendererTest extends TestCase
             $twig,
             $translator,
             new FeatureUsage(),
+            $planFeatures ?? $this->createStub(PlanFeatureManager::class),
         );
     }
 

@@ -9,6 +9,8 @@
 
 {% extends "@AugiasCore/Layout/default.html.twig" %}
 
+{% block page_title %}{{ 'supplier.menu.add'|trans }}{% endblock page_title %}
+
 {% block content %}
     <twig:ClientForm :client="client" />
 {% endblock %}

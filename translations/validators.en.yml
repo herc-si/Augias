@@ -43,6 +43,7 @@ einvoicing:
     setup:
         identity:
             siren_required: 'Enter your SIREN.'
+            activity_required: 'Choose your activity: the contribution rate depends on it.'
             siren_invalid: 'A SIREN has 9 digits.'
             siret_required: 'Enter your SIRET.'
             siret_invalid: 'A SIRET has 14 digits.'

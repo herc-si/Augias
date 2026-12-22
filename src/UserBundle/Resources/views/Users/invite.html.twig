@@ -9,6 +9,8 @@
 
 {% extends "@AugiasCore/Layout/default.html.twig" %}
 
+{% block page_title %}{{ 'users.invite.title'|trans }}{% endblock page_title %}
+
 {% block content %}
 <div class="form-page">
     {{ form_start(form) }}

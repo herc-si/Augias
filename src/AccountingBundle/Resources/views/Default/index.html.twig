@@ -88,7 +88,9 @@
                             }) }}
                         {% endfor %}
 
-                        <p class="text-muted small mb-0">{{ 'accounting.declaration.warning.rates_unverified'|trans }}</p>
+                        {% if not ratesVerified|default(true) %}
+                            <p class="text-muted small mb-0">{{ 'accounting.declaration.warning.rates_unverified'|trans }}</p>
+                        {% endif %}
                     {% endif %}
                 </twig:Ui:Card>
             </div>

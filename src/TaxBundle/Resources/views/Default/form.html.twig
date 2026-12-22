@@ -9,6 +9,8 @@
 
 {% extends "@AugiasCore/Layout/default.html.twig" %}
 
+{% block page_title %}{{ (form.vars.data.name is not empty ? 'tax.rates.edit' : 'tax.rates.add')|trans }}{% endblock page_title %}
+
 {% block content %}
 <div class="form-page">
     {{ form_start(form) }}

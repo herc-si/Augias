@@ -22,8 +22,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * "3 h" on the document rather than a bare "3" — and a plain count exactly
- * as it always read.
+ * "3 h" on the document rather than a bare "3" — and a plain count the way
+ * the reader writes it.
  */
 #[CoversClass(LineQuantityExtension::class)]
 final class LineQuantityExtensionTest extends KernelTestCase
@@ -44,11 +44,13 @@ final class LineQuantityExtensionTest extends KernelTestCase
         self::assertSame("3\u{00A0}mois", $extension->lineQuantity(new Line()->setQty(3)->setUnit(QuantityUnit::Month)));
     }
 
-    public function testAPlainCountReadsAsBefore(): void
+    public function testAPlainCountHasNoUnit(): void
     {
-        $extension = new LineQuantityExtension(self::getContainer()->get(TranslatorInterface::class));
-        $line = new Line()->setQty(3);
+        $translator = self::getContainer()->get(TranslatorInterface::class);
+        $translator->setLocale('fr_FR');
+        $extension = new LineQuantityExtension($translator);
 
-        self::assertSame((string) $line->getQty(), $extension->lineQuantity($line));
+        self::assertSame('3', $extension->lineQuantity(new Line()->setQty(3)));
+        self::assertSame('4,5', $extension->lineQuantity(new Line()->setQty('4.5')));
     }
 }

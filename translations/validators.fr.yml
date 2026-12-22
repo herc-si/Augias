@@ -43,6 +43,7 @@ einvoicing:
     setup:
         identity:
             siren_required: 'Saisissez votre SIREN.'
+            activity_required: 'Choisissez votre activité : le taux de cotisations en dépend.'
             siren_invalid: 'Un SIREN compte 9 chiffres.'
             siret_required: 'Saisissez votre SIRET.'
             siret_invalid: 'Un SIRET compte 14 chiffres.'

@@ -64,7 +64,7 @@
                                                  #}
                                                 {{ line.kind == 'vat_deductible' ? '—' : line.base|formatCurrency(declaration.currencyCode) }}
                                             </td>
-                                            <td class="text-end">{{ line.kind == 'vat_deductible' ? '—' : line.rate ~ '%' }}</td>
+                                            <td class="text-end">{{ line.kind == 'vat_deductible' ? '—' : line.rate|percentage }}</td>
                                             <td class="text-end">{{ line.amount|formatCurrency(declaration.currencyCode) }}</td>
                                         </tr>
                                     {% endfor %}
@@ -98,12 +98,14 @@
                      # it that could be out of date.
                      #}
                     {% if not is_vat %}
-                        <twig:Ui:Alert type="warning" icon="tabler:alert-triangle">
-                            {{ 'accounting.declaration.warning.rates_unverified'|trans }}
-                            {% if declaration.rateVersion is not null %}
-                                {{ 'accounting.declaration.rate_version'|trans({'%version%': declaration.rateVersion}) }}
-                            {% endif %}
-                        </twig:Ui:Alert>
+                        {% if not ratesVerified %}
+                            <twig:Ui:Alert type="warning" icon="tabler:alert-triangle">
+                                {{ 'accounting.declaration.warning.rates_unverified'|trans }}
+                            </twig:Ui:Alert>
+                        {% endif %}
+                        {% if declaration.rateVersion is not null %}
+                            <p class="text-muted small mb-0">{{ 'accounting.declaration.rate_version'|trans({'%version%': declaration.rateVersion}) }}</p>
+                        {% endif %}
                     {% endif %}
                 </twig:Ui:Card>
             </div>

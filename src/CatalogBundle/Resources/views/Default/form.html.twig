@@ -9,6 +9,8 @@
 
 {% extends "@AugiasCore/Layout/default.html.twig" %}
 
+{% block page_title %}{{ (product is defined and product.id is not empty ? 'catalog.form.edit_title' : 'catalog.form.add_title')|trans }}{% endblock page_title %}
+
 {% block content %}
 <div class="form-page">
     {{ form_start(form) }}

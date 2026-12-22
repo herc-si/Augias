@@ -42,6 +42,8 @@ Enter your `SIREN` and click `Look up`: Augias fills in the rest from the French
 - the `VAT`: `VAT franchise (no VAT charged)` or `I charge VAT`, with your `Intra-community VAT number`, worked out from the SIREN;
 - the address.
 
+If you are a micro-entrepreneur, also tick the box to keep the revenue book and choose `Your main activity`: the contribution rate depends on it.
+
 These details appear on your invoices and are used for electronic invoicing. They are not enough to turn it on: that is the next step.
 
 :::tip

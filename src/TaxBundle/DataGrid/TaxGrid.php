@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\TaxBundle\DataGrid;
 
+use Augias\CoreBundle\Intl\LocalisedNumber;
 use Augias\DataGridBundle\Attributes\AsDataGrid;
 use Augias\DataGridBundle\Grid;
 use Augias\DataGridBundle\GridBuilder\Action\EditAction;
@@ -46,7 +47,7 @@ final class TaxGrid extends Grid
                 ->label('tax.grid.name'),
             StringColumn::new('rate')
                 ->label('tax.grid.rate')
-                ->formatValue(static fn (string | float $value) => (string) $value . '%'),
+                ->formatValue(static fn (string | float $value) => LocalisedNumber::percentage((string) $value)),
             StringColumn::new('type')
                 ->label('tax.grid.type'),
             StringColumn::new('category')

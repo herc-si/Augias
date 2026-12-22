@@ -21,6 +21,7 @@ use Augias\AccountingBundle\Model\AccountingProfile;
 use Augias\AccountingBundle\Model\CatchUpPlan;
 use Augias\AccountingBundle\Model\LimitUsage;
 use Augias\AccountingBundle\Model\TurnoverSummary;
+use Augias\AccountingBundle\Regime\Fr\FrenchRateTable;
 use Augias\AccountingBundle\Regime\RegimeInterface;
 use Augias\AccountingBundle\Regime\RegimeRegistry;
 use Augias\AccountingBundle\Repository\AccountingPeriodRepository;
@@ -63,6 +64,7 @@ final readonly class Index
         private CompanyBooks $books,
         private FecGenerator $fec,
         private BooksCatchUp $catchUp,
+        private FrenchRateTable $rates,
     ) {
     }
 
@@ -79,7 +81,8 @@ final readonly class Index
      *     year: int,
      *     lockDate: DateTimeImmutable|null,
      *     fecYears: list<int>,
-     *     catchUp?: CatchUpPlan
+     *     catchUp?: CatchUpPlan,
+     *     ratesVerified?: bool
      * }
      *
      * @throws MathException
@@ -124,6 +127,7 @@ final readonly class Index
             // cannot be closed — see AccountingPeriodManager::close() — so
             // offering the button would only produce a refusal.
             'periodHasEnded' => $period instanceof AccountingPeriod && $period->getEndDate() < $today,
+            'ratesVerified' => $this->rates->isVerified($today),
             'alerts' => $this->alertRepository->findForYear($company, $year),
             'year' => $year,
             // What the books are shut up to: the date the user set, or the end

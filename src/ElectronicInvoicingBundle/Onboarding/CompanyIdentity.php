@@ -43,6 +43,8 @@ final class CompanyIdentity
          * micro-entrepreneur: asked while no regime is set, null once one is.
          */
         public ?bool $revenueBook = null,
+        /** Its main activity, an ActivityNature: the contribution rate depends on it. Asked with the revenue book. */
+        public ?string $activity = null,
     ) {
     }
 }

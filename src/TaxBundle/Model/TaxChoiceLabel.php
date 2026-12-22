@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\TaxBundle\Model;
 
+use Augias\CoreBundle\Intl\LocalisedNumber;
 use Augias\TaxBundle\Entity\Tax;
 use Augias\TaxBundle\Enum\TaxCategory;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -28,7 +29,7 @@ final class TaxChoiceLabel
     public static function for(Tax $tax, bool $showCompound = false): TranslatableMessage
     {
         $rate = $tax->getRate() ?? 0;
-        $rateLabel = $tax->getType() === Tax::TYPE_FLAT_RATE ? (string) $rate : $rate . '%';
+        $rateLabel = $tax->getType() === Tax::TYPE_FLAT_RATE ? (string) $rate : LocalisedNumber::percentage((string) $rate);
 
         $label = new TranslatableMessage(
             $showCompound && $tax->isCompound() ? 'tax.choice.compound' : 'tax.choice.label',

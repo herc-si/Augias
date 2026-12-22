@@ -64,7 +64,7 @@
                                 <td class="text-end" data-label="{{ 'quote.item.heading.price'|trans }}">{{ line.price|formatCurrency(currency) }}</td>
                                 <td class="text-end" data-label="{{ 'quote.item.heading.qty'|trans }}">{{ line|line_quantity }}</td>
                                 {% if withTax %}
-                                    <td class="text-end small text-muted" data-label="{{ 'quote.item.heading.tax'|trans }}">{% for lineTax in line.taxes %}{{ lineTax.rateSnapshot }}%{% if not loop.last %}, {% endif %}{% endfor %}</td>
+                                    <td class="text-end small text-muted" data-label="{{ 'quote.item.heading.tax'|trans }}">{% for lineTax in line.taxes %}{{ lineTax.rateSnapshot|percentage }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
                                 {% endif %}
                                 <td class="text-end fw-bold" data-label="{{ 'quote.item.heading.total'|trans }}">{{ line.total|formatCurrency(currency) }}</td>
                             </tr>
