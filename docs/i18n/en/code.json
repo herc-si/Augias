@@ -688,6 +688,15 @@
   "pricing.faq.quota.a": {
     "message": "Augias tells you and offers the plan that lifts it. Nothing extra is charged and nothing is deleted: the action is simply refused until you change plans."
   },
+  "pricing.faq.companies.q": {
+    "message": "What if I manage more than 5 companies?"
+  },
+  "pricing.faq.companies.a": {
+    "message": "Many accounting firms do: we offer you a plan based on the number of companies."
+  },
+  "pricing.faq.companies.link": {
+    "message": "Ask for a plan that fits"
+  },
   "pricing.faq.cancel.q": {
     "message": "Can I cancel?"
   },

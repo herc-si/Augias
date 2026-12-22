@@ -79,6 +79,8 @@ Après ce délai, les données sont supprimées définitivement, factures compri
 
 Une offre qui couvre plusieurs sociétés s'applique aussi aux sociétés que vous créez ensuite, tant qu'il reste de la place. Chacune garde ses propres données. Une société couverte par l'abonnement d'une autre l'indique sur sa page `Abonnement`. Cet abonnement se gère depuis la société qui le porte.
 
+Vous en gérez davantage, comme un cabinet comptable ? [Demandez une offre adaptée](https://www.herc-si.fr/#contact) en indiquant le nombre de sociétés.
+
 ### Votre cabinet gère votre société
 
 Un cabinet peut créer votre société sous son abonnement et vous y inviter. Demandez-lui le rôle `Administrateur` : c'est lui qui permet de reprendre la société si l'abonnement du cabinet s'arrête.

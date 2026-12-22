@@ -243,6 +243,9 @@
                                 {% endfor %}
                             </ul>
                         {% endif %}
+                        {% if companyAllowance > 0 and coveredCompanies|length + 1 >= companyAllowance %}
+                            {% include '@AugiasSaas/subscription/_more_companies.html.twig' with { count: companyAllowance } only %}
+                        {% endif %}
                     </div>
                 </div>
             {% endif %}

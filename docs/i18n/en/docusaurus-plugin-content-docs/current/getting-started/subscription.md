@@ -79,6 +79,8 @@ After that, the data is deleted for good, invoices included. You must keep your 
 
 A plan that covers several companies also applies to the companies you create afterwards, while there is room. Each keeps its own data. A company covered by another's subscription says so on its `Subscription` page; that subscription is managed from the company that holds it.
 
+Do you manage more of them, as an accounting firm does? [Ask for a plan that fits](https://www.herc-si.fr/#contact), saying how many companies you have.
+
 ### Your accountant runs your company
 
 An accounting firm can create your company under its subscription and invite you to it. Ask for the `Administrator` role: it is what lets you take the company over if the firm's subscription ends.

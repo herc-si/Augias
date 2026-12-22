@@ -4478,6 +4478,8 @@ saas:
         free_plan_taken_none_on_sale: 'No paid plan is on sale yet. Write to us if you need a second company.'
         included: Included
         just_getting_started: 'Just getting started?'
+        more_companies: 'Do you manage more than %count% companies, as an accounting firm does?'
+        more_companies_link: 'Ask for a plan that fits'
         no_credit_card: 'No credit card required'
         not_included: 'Not included'
         or_yearly: 'or %price% a year'

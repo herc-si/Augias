@@ -142,6 +142,15 @@
     {% endfor %}
 </div>
 
+{# The largest number of companies on sale; none when a plan has no limit. #}
+{% set companies = 1 %}
+{% for feature in paidPlans|reduce((all, plan) => all|merge(plan.features|filter(f => f.featureKey == 'companies')|map(f => f.value)), []) %}
+    {% set companies = companies == -1 or feature == -1 ? -1 : max(companies, feature) %}
+{% endfor %}
+{% if companies > 1 %}
+    {% include '@AugiasSaas/subscription/_more_companies.html.twig' with { count: companies } only %}
+{% endif %}
+
 {% if freePlan is not null %}
     {% set freeIsCurrent = currentPlanId is not null and freePlan.planId == currentPlanId %}
     <div class="row justify-content-center mt-4">

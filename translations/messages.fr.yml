@@ -4477,6 +4477,8 @@ saas:
         free_plan_taken_none_on_sale: 'Aucun plan payant n''est encore en vente. Écrivez-nous si vous avez besoin d''une deuxième entreprise.'
         included: Inclus
         just_getting_started: 'Vous débutez ?'
+        more_companies: 'Vous gérez plus de %count% sociétés, comme un cabinet comptable ?'
+        more_companies_link: 'Demandez une offre adaptée'
         no_credit_card: 'Aucune carte bancaire requise'
         not_included: 'Non inclus'
         or_yearly: 'ou %price% par an'

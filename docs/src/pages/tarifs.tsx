@@ -231,6 +231,12 @@ export default function Pricing(): ReactNode {
             {translate({id: 'pricing.faq.quota.a', message: 'Augias vous le signale et propose l’offre qui le lève. Rien n’est facturé en plus et rien n’est supprimé : l’action est simplement refusée jusqu’au changement d’offre.'})}
           </p>
 
+          <Heading as="h3">{translate({id: 'pricing.faq.companies.q', message: 'Et si je gère plus de 5 sociétés ?'})}</Heading>
+          <p>
+            {translate({id: 'pricing.faq.companies.a', message: 'C’est le cas de beaucoup de cabinets comptables : nous vous proposons une offre selon le nombre de sociétés.'})}{' '}
+            <Link href="https://www.herc-si.fr/#contact">{translate({id: 'pricing.faq.companies.link', message: 'Demander une offre adaptée'})}</Link>
+          </p>
+
           <Heading as="h3">{translate({id: 'pricing.faq.cancel.q', message: 'Puis-je résilier ?'})}</Heading>
           <p>
             {translate({id: 'pricing.faq.cancel.a', message: 'À tout moment, depuis votre compte. La résiliation prend effet à la fin de la période en cours, mois ou année, jusqu’à laquelle vous gardez l’accès.'})}
