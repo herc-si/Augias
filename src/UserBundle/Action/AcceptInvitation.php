@@ -19,6 +19,7 @@ use Augias\UserBundle\Entity\UserInvitation;
 use Augias\UserBundle\Repository\UserInvitationRepository;
 use Augias\UserBundle\Repository\UserRepository;
 use Generator;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\RouterInterface;
@@ -32,7 +33,8 @@ final readonly class AcceptInvitation
     public function __construct(
         private UserInvitationRepository $repository,
         private UserRepository $userRepository,
-        private RouterInterface $router
+        private RouterInterface $router,
+        private Security $security,
     ) {
     }
 
@@ -42,7 +44,7 @@ final readonly class AcceptInvitation
             throw new NotFoundHttpException('Invitation is not valid');
         }
 
-        $invitation = $this->repository->find($id);
+        $invitation = $this->repository->findFromLink(Ulid::fromString($id));
 
         if (! $invitation instanceof UserInvitation) {
             throw new NotFoundHttpException('Invitation is not valid');
@@ -61,6 +63,16 @@ final readonly class AcceptInvitation
             $this->userRepository->save($existingUser);
 
             $this->repository->delete($invitation);
+
+            // Signed in as the person invited: straight into the company.
+            if ($this->security->getUser()?->getUserIdentifier() === $existingUser->getUserIdentifier()) {
+                return new class($this->router->generate('_switch_company', ['id' => $invitation->getCompany()->getId()])) extends RedirectResponse implements FlashResponse {
+                    public function getFlash(): Generator
+                    {
+                        yield FlashResponse::FLASH_SUCCESS => 'users.invitation.accept.joined';
+                    }
+                };
+            }
 
             $route = $this->router->generate('_login_main');
 

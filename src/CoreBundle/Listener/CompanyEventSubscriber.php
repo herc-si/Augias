@@ -170,6 +170,9 @@ final readonly class CompanyEventSubscriber implements EventSubscriberInterface
                 // the picker asks for the address to be verified (19/11/2026).
                 '_verify_email',
                 '_verify_email_resend',
+                // The invitation is what gives its reader a company: someone
+                // signed in without one never reached it (22/12/2026).
+                '_user_accept_invite',
                 '_logout',
                 '_logout_main',
             ],

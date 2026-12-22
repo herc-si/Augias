@@ -20,6 +20,7 @@ use Augias\SaasBundle\Entity\TrialInvitation;
 use Augias\SaasBundle\Gift\TrialInvitations;
 use Augias\SaasBundle\Plan\DefaultPlanProvider;
 use Augias\SaasBundle\Plan\FreePlanAllowance;
+use Augias\SaasBundle\Subscription\CoveredSubscriptionProvider;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Enum\CompanyRole;
 use DateInterval;
@@ -51,6 +52,7 @@ final class CreateCompany extends AbstractController
         private readonly ?FreePlanAllowance $freePlanAllowance = null,
         private readonly ?PlanRepositoryInterface $planRepository = null,
         private readonly ?TrialInvitations $trialInvitations = null,
+        private readonly ?CoveredSubscriptionProvider $coverage = null,
     ) {
     }
 
@@ -87,8 +89,12 @@ final class CreateCompany extends AbstractController
         $trialDuration = null;
         $planIsFree = false;
         $freePlanTaken = false;
+        $coveredBy = null;
 
         if ($this->toggler->isActive('saas_enabled')) {
+            // An agency's next company comes under its subscription: "Payment
+            // required", it read (22/12/2026).
+            $coveredBy = $this->coverage?->hostWithRoomFor($user);
             $userHasTrial = $this->trialManager?->userHasTrial($user) ?? false;
             $planIsFree = $this->defaultPlanProvider?->get()?->isFree() ?? false;
             // One free company per account: a second one will have to pick a
@@ -102,10 +108,11 @@ final class CreateCompany extends AbstractController
                 $plan = $this->defaultPlanProvider?->get();
                 if ($plan instanceof Plan) {
                     $formatter = new IntlMoneyFormatter(
-                        new NumberFormatter('en_US', NumberFormatter::CURRENCY),
+                        new NumberFormatter($request->getLocale(), NumberFormatter::CURRENCY),
                         new ISOCurrencies()
                     );
-                    $planPrice = $formatter->format(Money::USD($plan->getPrice()));
+                    // The plans are sold in euros, see PlanPeriodExtension.
+                    $planPrice = $formatter->format(Money::EUR($plan->getPrice()));
 
                     $trialDuration = $plan->getTrialDuration();
                     $planHasTrial = $trialDuration instanceof DateInterval;
@@ -126,6 +133,7 @@ final class CreateCompany extends AbstractController
                 'freePlanTaken' => $freePlanTaken,
                 'creationBlocked' => $creationBlocked,
                 'invitation' => $invitation,
+                'coveredBy' => $coveredBy,
             ]
         );
     }
