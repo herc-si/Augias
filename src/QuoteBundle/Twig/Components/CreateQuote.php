@@ -19,6 +19,7 @@ use Augias\CatalogBundle\Repository\ProductRepository;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\CoreBundle\Billing\AppliesDefaultTerms;
+use Augias\CoreBundle\Billing\DefaultLineTax;
 use Augias\CoreBundle\Billing\DefaultTerms;
 use Augias\CoreBundle\Billing\TermsDocument;
 use Augias\CoreBundle\Billing\TotalCalculator;
@@ -26,6 +27,7 @@ use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Enum\CustomFieldTarget;
 use Augias\CoreBundle\Service\CustomField\CustomFieldFormWriter;
+use Augias\CoreBundle\Twig\Components\AppliesDefaultLineTax;
 use Augias\CoreBundle\Twig\Components\ManagesNoteLines;
 use Augias\MoneyBundle\Calculator;
 use Augias\MoneyBundle\Currency\CurrencyScale;
@@ -61,6 +63,7 @@ use Symfony\UX\LiveComponent\LiveCollectionTrait;
 use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
 use Throwable;
+use function in_array;
 
 /**
  * @see \Augias\QuoteBundle\Tests\Twig\Components\CreateQuoteTest
@@ -71,6 +74,7 @@ final class CreateQuote extends AbstractController
     use DefaultActionTrait;
     use LiveCollectionTrait;
     use ManagesNoteLines;
+    use AppliesDefaultLineTax;
     use AppliesDefaultTerms;
 
     public QuoteFormDTO $dto;
@@ -91,6 +95,11 @@ final class CreateQuote extends AbstractController
     #[LiveProp(writable: true)]
     public ?string $catalogProductId = null;
 
+    /**
+     * Saved as a draft: the form does not ask for the recipients yet.
+     */
+    private bool $savesDraft = false;
+
     public function __construct(
         private readonly TaxAvailability $taxAvailability,
         private readonly ClientRepository $clientRepository,
@@ -107,6 +116,7 @@ final class CreateQuote extends AbstractController
         private readonly CustomFieldFormWriter $customFieldFormWriter,
         private readonly FeatureGate $featureGate,
         private readonly DefaultTerms $defaultTerms,
+        private readonly DefaultLineTax $defaultLineTax,
     ) {
         $this->dto = new QuoteFormDTO();
     }
@@ -210,6 +220,8 @@ final class CreateQuote extends AbstractController
             $options['existing_target_id'] = $this->quote->getId();
         }
 
+        $options['draft'] = $this->savesDraft;
+
         return $this->createForm(QuoteType::class, $this->dto, $options);
     }
 
@@ -282,6 +294,9 @@ final class CreateQuote extends AbstractController
 
         if ($tax instanceof Tax) {
             $line['taxes'] = [['tax' => (string) $tax->getId()]];
+        } elseif ($blank === null) {
+            // Without a rate of its own, the one any new line opens with.
+            $line += $this->defaultTaxValues();
         }
 
         if ($blank !== null && is_array($lines[$blank])) {
@@ -379,6 +394,9 @@ final class CreateQuote extends AbstractController
 
     private function saveQuote(string $action): ?Response
     {
+        $this->savesDraft = ! in_array($action, ['send', 'publish'], true);
+        // The form may have been built already, asking for them.
+        $this->resetForm(true);
         $this->submitForm();
 
         $form = $this->getForm();

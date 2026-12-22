@@ -93,7 +93,6 @@ class LedgerEntry
      * When the money moved. Not the invoice date — this is cash accounting.
      */
     #[ORM\Column(name: 'entry_date', type: Types::DATE_IMMUTABLE)]
-    #[Assert\NotNull]
     private DateTimeImmutable $entryDate;
 
     /**

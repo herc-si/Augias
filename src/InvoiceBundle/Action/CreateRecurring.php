@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -15,6 +16,7 @@ namespace Augias\InvoiceBundle\Action;
 
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Repository\ClientRepository;
+use Augias\CoreBundle\Billing\DefaultLineTax;
 use Augias\CoreBundle\Billing\TotalCalculator;
 use Augias\InvoiceBundle\Entity\RecurringInvoice;
 use Augias\InvoiceBundle\Entity\RecurringInvoiceLine;
@@ -50,6 +52,7 @@ final class CreateRecurring extends AbstractController
         private readonly FeatureGate $featureGate,
         private readonly InvoiceRepository $invoiceRepository,
         private readonly ClockInterface $clock,
+        private readonly DefaultLineTax $defaultLineTax,
     ) {
     }
 
@@ -82,7 +85,7 @@ final class CreateRecurring extends AbstractController
 
         // The first line waits for the client, see ManagesNoteLines.
         if ($client instanceof Client) {
-            $invoice->addLine(new RecurringInvoiceLine());
+            $invoice->addLine($this->defaultLineTax->open(new RecurringInvoiceLine(), $client));
         }
         $invoice->setClient($client);
 

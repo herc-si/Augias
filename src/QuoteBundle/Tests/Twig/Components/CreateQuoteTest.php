@@ -23,6 +23,9 @@ use Augias\QuoteBundle\Twig\Components\CreateQuote;
 use Augias\SettingsBundle\SystemConfig;
 use Augias\TaxBundle\Entity\Tax;
 use Brick\Math\Exception\MathException;
+use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 final class CreateQuoteTest extends LiveComponentTest
 {
@@ -33,6 +36,33 @@ final class CreateQuoteTest extends LiveComponentTest
         // Without the year: a snapshot holding DEV-0001-2026 would fail on
         // the first of January.
         self::getContainer()->get(SystemConfig::class)->set('quote/id_generation/id_suffix', '');
+    }
+
+    /**
+     * The draft button goes through the component, which still asked for a
+     * contact (recette, 22/12/2026); sending does ask for one.
+     */
+    #[TestWith(['saveDraft', true])]
+    #[TestWith(['saveSend', false])]
+    public function testOnlyADraftIsSavedWithoutAContact(string $action, bool $saved): void
+    {
+        $dto = new QuoteFormDTO();
+        $dto->client = ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR', 'contacts' => []]);
+        $dto->lines->add(new Line()->setDescription('Pose')->setPrice(10000)->setQty(1));
+
+        $component = $this->createLiveComponent(name: CreateQuote::class, data: ['dto' => $dto])->actingAs($this->getUser());
+
+        if (! $saved) {
+            $this->expectException(UnprocessableEntityHttpException::class);
+            $this->expectExceptionMessage('Tick at least one contact');
+        }
+
+        // A first round trip, as in the browser: the token comes with the page.
+        $component->render();
+        $component->set('quote.subject', 'Chantier');
+        $component->call($action);
+
+        self::assertInstanceOf(RedirectResponse::class, $component->response());
     }
 
     public function testCreateQuote(): void

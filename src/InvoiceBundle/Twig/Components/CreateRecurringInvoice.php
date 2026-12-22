@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -14,7 +15,9 @@ declare(strict_types=1);
 namespace Augias\InvoiceBundle\Twig\Components;
 
 use Augias\ClientBundle\Repository\ClientRepository;
+use Augias\CoreBundle\Billing\DefaultLineTax;
 use Augias\CoreBundle\Billing\TotalCalculator;
+use Augias\CoreBundle\Twig\Components\AppliesDefaultLineTax;
 use Augias\CoreBundle\Twig\Components\ManagesNoteLines;
 use Augias\InvoiceBundle\Entity\RecurringInvoice;
 use Augias\InvoiceBundle\Form\Type\RecurringInvoiceType;
@@ -36,6 +39,7 @@ final class CreateRecurringInvoice extends AbstractController
     use DefaultActionTrait;
     use LiveCollectionTrait;
     use ManagesNoteLines;
+    use AppliesDefaultLineTax;
 
     #[LiveProp(writable: true, fieldName: 'formData')]
     public RecurringInvoice $invoice;
@@ -46,7 +50,8 @@ final class CreateRecurringInvoice extends AbstractController
     public function __construct(
         private readonly TaxAvailability $taxAvailability,
         private readonly ClientRepository $clientRepository,
-        private readonly TotalCalculator $totalCalculator
+        private readonly TotalCalculator $totalCalculator,
+        private readonly DefaultLineTax $defaultLineTax,
     ) {
     }
 

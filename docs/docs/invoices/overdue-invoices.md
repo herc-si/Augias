@@ -18,7 +18,7 @@ Seule une facture qui a une échéance peut passer en retard. Une facture sans d
 
 ## Donner une échéance à une facture
 
-À la création ou à la modification d'une facture, remplissez le champ `Date d'échéance`. La date figure sur le PDF et sur la page de la facture vue par le client ; elle sert au passage en retard comme au calendrier des relances.
+Le champ `Date d'échéance` est rempli d'office sur une nouvelle facture ; vous pouvez le changer. La date figure sur le PDF et sur la page de la facture vue par le client ; elle sert au passage en retard comme au calendrier des relances.
 
 Le détail du formulaire est dans [Créer une facture](./creating-an-invoice.md).
 

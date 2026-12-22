@@ -1,5 +1,5 @@
 <html><body>
-<div class="billing-form-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="CreateInvoice" data-live-url-value="/_components/CreateInvoice" data-live-props-value='{"isEdit":false,"invoiceEntity":null,"fromQuote":null,"depositForQuote":null,"previousClientId":null,"catalogProductId":null,"liveCollectionRemovedKeys":[],"formName":"invoice","invoice":{"clientMode":"existing","discount":{"type":"percentage","value":"0"},"lines":[{"description":"","price":"100.00","qty":"1","unit":"unit","note":"0","position":"0","disbursement":null,"supplyType":"services","taxes":[]}],"invoiceTaxes":[],"subject":"","terms":"Payment due within 30 days of the invoice date.\nNo discount for early payment.\nLate payment penalties are due without reminder, at three times the legal interest rate in force.\nFixed compensation for recovery costs: \u20ac40 (French Commercial Code, art. L441-10 and D441-5).","notes":"","total":0,"baseTotal":0,"tax":0,"invoiceDate":"2021-01-01","deliveryDate":"","due":"","customFields":[],"__dynamic_error":"","client":"","_token":""},"isValidated":false,"validatedFields":[],"appliedTerms":"Payment due within 30 days of the invoice date.\nNo discount for early payment.\nLate payment penalties are due without reminder, at three times the legal interest rate in force.\nFixed compensation for recovery costs: \u20ac40 (French Commercial Code, art. L441-10 and D441-5).","@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
+<div class="billing-form-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="CreateInvoice" data-live-url-value="/_components/CreateInvoice" data-live-props-value='{"isEdit":false,"invoiceEntity":null,"fromQuote":null,"depositForQuote":null,"previousClientId":null,"catalogProductId":null,"appliedDue":"2021-01-31","liveCollectionRemovedKeys":[],"formName":"invoice","invoice":{"clientMode":"existing","discount":{"type":"percentage","value":"0"},"lines":[{"description":"","price":"100.00","qty":"1","unit":"unit","note":"0","position":"0","disbursement":null,"supplyType":"services","taxes":[]}],"invoiceTaxes":[],"subject":"","terms":"Payment due within 30 days of the invoice date.\nNo discount for early payment.\nLate payment penalties are due without reminder, at three times the legal interest rate in force.\nFixed compensation for recovery costs: \u20ac40 (French Commercial Code, art. L441-10 and D441-5).","notes":"","total":0,"baseTotal":0,"tax":0,"invoiceDate":"2021-01-01","deliveryDate":"","due":"2021-01-31","customFields":[],"__dynamic_error":"","client":"","_token":""},"isValidated":false,"validatedFields":[],"appliedTerms":"Payment due within 30 days of the invoice date.\nNo discount for early payment.\nLate payment penalties are due without reminder, at three times the legal interest rate in force.\nFixed compensation for recovery costs: \u20ac40 (French Commercial Code, art. L441-10 and D441-5).","@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
     
     
 
@@ -73,7 +73,7 @@
                                 <label class="control-label required form-label required" for="invoice_invoiceDate">Invoice Date</label><input type="date" id="invoice_invoiceDate" name="invoice[invoiceDate]" data-required="required" class="form-control" value="2021-01-01">
 </div>
                         <div class="mb-3">    
-            <label class="control-label form-label" for="invoice_due">Due Date</label><input type="date" id="invoice_due" name="invoice[due]" class="form-control">
+            <label class="control-label form-label" for="invoice_due">Due Date</label><input type="date" id="invoice_due" name="invoice[due]" class="form-control" value="2021-01-31">
 </div>
                                                 <div class="mb-3">    
             <label class="control-label form-label" for="invoice_deliveryDate">Delivery date</label><input type="date" id="invoice_deliveryDate" name="invoice[deliveryDate]" aria-describedby="invoice_deliveryDate_help" class="form-control"><div class="form-text text-muted mb-0" id="invoice_deliveryDate_help">When the goods are delivered, or the service carried out, on a day other than the invoice date. Leave empty otherwise.</div>
@@ -314,6 +314,10 @@ Fixed compensation for recovery costs: &acirc;&#130;&not;40 (French Commercial C
     <h3>Issue the invoice?</h3>
 
             <p class="text-muted">The invoice will be issued: it gets its final number and can no longer be edited.</p>
+            <div class="alert alert-warning text-start" role="alert" data-untaxed-lines="1">
+            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="20" height="20" class="flex-shrink-0 me-2" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m-1.637-9.409L2.257 17.125a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636-2.87L13.637 3.59a1.914 1.914 0 0 0-3.274 0M12 16h.01"></path></svg>
+            One line carries no VAT. If that is not intended, cancel and choose a rate: the invoice can no longer be corrected once issued.
+        </div>
     
             <p class="text-sm text-muted">It is not sent to anyone yet: you can email it afterwards.</p>
     </div>
@@ -355,6 +359,10 @@ Fixed compensation for recovery costs: &acirc;&#130;&not;40 (French Commercial C
     <h3>Issue and send the invoice?</h3>
 
             <p class="text-muted">The invoice will be issued: it gets its final number and can no longer be edited.</p>
+            <div class="alert alert-warning text-start" role="alert" data-untaxed-lines="1">
+            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="20" height="20" class="flex-shrink-0 me-2" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m-1.637-9.409L2.257 17.125a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636-2.87L13.637 3.59a1.914 1.914 0 0 0-3.274 0M12 16h.01"></path></svg>
+            One line carries no VAT. If that is not intended, cancel and choose a rate: the invoice can no longer be corrected once issued.
+        </div>
     
             <p class="text-sm text-muted mb-2">It will be sent:</p>
         <div class="d-flex flex-column gap-2 align-items-center">

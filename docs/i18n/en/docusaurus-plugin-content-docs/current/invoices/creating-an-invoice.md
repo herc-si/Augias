@@ -27,7 +27,7 @@ With the client set, fill in the invoice header fields:
 | --- | --- | --- |
 | **Subject** | No | In a few words, what the invoice is about. It is shown above the lines. Carried over from the quote or recurring invoice it comes from. |
 | **Invoice date** | Yes | The date the invoice is issued. Defaults to today. |
-| **Due Date** | No | The date payment is due. Leave blank if there is no fixed deadline. |
+| **Due Date** | No | The payment deadline, filled in for you: 30 days after the invoice date, or the delay written in your terms ("Payment within 45 days"). Change it or clear it if needed. |
 | **Delivery date** | No | When the goods are delivered, or the service carried out, on a day other than the invoice date. Leave it empty otherwise: the invoice prints it when it is filled in. |
 | **Discount** | No | An invoice-wide discount — enter a value and choose `%` for a percentage or your currency symbol for a fixed amount. |
 
@@ -49,7 +49,7 @@ Each line item has these fields:
 | **Price** | The unit price. |
 | **Qty** | The quantity. Defaults to `1`. Fractional quantities are supported to six decimal places, so you can bill part-hours, metered usage or weights exactly. |
 | **Unit** | What the quantity counts: `Unit`, `Hour`, `Day`, `Month`, `Kilogram`, `Litre`, `Metre` or `Flat rate`. Filled in from the catalogue item when you add one. The PDF shows it after the quantity (`3 h`, `2 d`), and the electronic invoice carries it. |
-| **Tax** | An optional tax rate to apply to this line. Tax rates are managed in `System` → `Tax Rates`. |
+| **Tax** | The rate of this line. If you charge VAT, a new line opens with your standard rate; choose another one if needed. No rate is filled in for a business established abroad. Tax rates are managed in `System` → `Tax Rates`. |
 | **Supply** | `Goods` or `Service`, the two buttons under the description. A new line takes your `Main activity`'s, a catalogue item its own. It sets when the VAT falls due and, in a micro-entreprise, which turnover the sale counts towards: see [Your books](../accounting/your-books.md#sales-and-services-on-one-invoice). |
 | **Disbursement** | The switch beside the supply, for money advanced in the client's name and re-billed at cost, with no tax. See [Re-billing disbursements](./disbursements.md). |
 
@@ -58,7 +58,7 @@ The **Total** column and the **Summary** panel on the right update in real time 
 Once the invoice is saved, its page shows each line's supply with a `Goods` or `Service` tag beside the description. The PDF and the page the client sees do not show it.
 
 :::info
-Tax is applied per line item, not to the invoice as a whole. Different lines can carry different tax rates.
+Tax is applied per line item, not to the invoice as a whole. Different lines can carry different tax rates. If a line carries no VAT although you charge it, Augias tells you before the invoice is issued.
 :::
 
 ## Terms and notes
