@@ -144,6 +144,24 @@ final class AnnualPlansTest extends WebTestCase
         self::assertCount(1, $browser->crawler()->filter('.plan-card-current'));
     }
 
+    public function testTheYearlySavingIsShownToTheOneWhoCanTakeIt(): void
+    {
+        $owner = $this->ownerOnPending();
+        $company = $owner->getCompanies()->first();
+        self::assertInstanceOf(Company::class, $company);
+        $subscription = $this->em->getRepository(Subscription::class)->findOneBy(['subscriber' => $company]);
+        self::assertInstanceOf(Subscription::class, $subscription);
+        $subscription->setStatus(SubscriptionStatus::ACTIVE)->setSubscriptionId('sub_monthly');
+
+        $admin = $this->em->find(User::class, UserFactory::new()->withAuthenticatorApp()->create(['companies' => []])->getId());
+        self::assertInstanceOf(User::class, $admin);
+        $admin->addCompany($company, CompanyRole::Admin);
+        $this->em->flush();
+
+        $this->browser()->actingAs($owner)->visit('/billing/')->assertSuccessful()->assertSee('a year.');
+        $this->browser()->actingAs($admin)->visit('/billing/')->assertSuccessful()->assertNotSee('a year.');
+    }
+
     /**
      * The plan tried was not paid for: it can be chosen like any other, on
      * either period. Only the yearly one could be picked (Rémi, 26/11/2026).

@@ -16,8 +16,10 @@ namespace Augias\McpBundle\Tests\Functional;
 
 use Augias\AccountingBundle\AccountingSettings;
 use Augias\AccountingBundle\Enum\ActivityNature;
+use Augias\AccountingBundle\Enum\PensionFund;
 use Augias\AccountingBundle\Enum\PeriodType;
 use Augias\AccountingBundle\Mcp\FinanceTools;
+use Augias\AccountingBundle\Regime\Fr\FrenchRateTable;
 use Augias\AccountingBundle\Regime\Fr\MicroEntrepriseRegime;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Company\CompanySelector;
@@ -59,6 +61,30 @@ final class FinanceToolsTest extends KernelTestCase
         self::assertTrue(McpScope::satisfies([McpScope::Finance->value], McpScope::Read));
         self::assertFalse(McpScope::satisfies([McpScope::Write->value], McpScope::Finance));
         self::assertFalse(McpScope::satisfies([McpScope::Finance->value], McpScope::Write));
+    }
+
+    /**
+     * Asked « quel est mon taux de cotisations », the assistant made one up:
+     * no tool gave it (22/12/2026).
+     */
+    public function testTheContributionRatesAreThoseOfTheCompanysActivity(): void
+    {
+        $this->activateScopes([McpScope::Finance->value]);
+        $this->configureRegime();
+        $rates = self::getContainer()->get(FrenchRateTable::class);
+        $today = new DateTimeImmutable('today');
+
+        foreach ([ActivityNature::ServicesBnc, ActivityNature::ServicesBic] as $activity) {
+            self::getContainer()->get(SystemConfig::class)->set(AccountingSettings::PRIMARY_ACTIVITY, $activity->value);
+
+            $overview = $this->tool()->getAccountingOverview();
+
+            self::assertNotSame('', $overview['main_activity']);
+            self::assertSame(
+                (string) $rates->socialRate($activity, $today, PensionFund::Ssi)->strippedOfTrailingZeros(),
+                $overview['contribution_rates']['rates'][0]['rate_percent'],
+            );
+        }
     }
 
     public function testAPaymentShowsInTheTurnoverAndTheBooks(): void

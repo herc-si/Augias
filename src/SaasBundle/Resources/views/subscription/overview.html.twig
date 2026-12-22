@@ -57,7 +57,8 @@
                     </twig:Ui:Alert>
                 {% endif %}
             {% endif %}
-            {% if yearlyOffer|default(null) and not coveredBy|default(null) and not subscription.hasPendingPlanChange() %}
+            {# Not to a member who cannot take it: the subscription is the owner's. #}
+            {% if yearlyOffer|default(null) and route_allowed('saas_subscription_change') and not coveredBy|default(null) and not subscription.hasPendingPlanChange() %}
                 <twig:Ui:Alert type="success">
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         {{ ux_icon('tabler:calendar', {width: 20, height: 20}) }}
@@ -65,11 +66,9 @@
                             <strong>{{ 'saas.overview.yearly_title'|trans({'%saving%': yearlyOffer.saving|formatCurrency(plan_currency())}) }}</strong>
                             {{ 'saas.overview.yearly_message'|trans({'%price%': yearlyOffer.plan.price|formatCurrency(plan_currency())}) }}
                         </div>
-                        {% if route_allowed('saas_subscription_change') %}
-                            <a href="{{ path('saas_subscription_change', {period: 'year'}) }}" class="btn btn-success btn-sm">
-                                {{ 'saas.overview.yearly_action'|trans }}
-                            </a>
-                        {% endif %}
+                        <a href="{{ path('saas_subscription_change', {period: 'year'}) }}" class="btn btn-success btn-sm">
+                            {{ 'saas.overview.yearly_action'|trans }}
+                        </a>
                     </div>
                 </twig:Ui:Alert>
             {% endif %}

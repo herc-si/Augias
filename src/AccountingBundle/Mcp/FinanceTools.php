@@ -20,6 +20,8 @@ use Augias\AccountingBundle\Entity\BankTransaction;
 use Augias\AccountingBundle\Entity\LedgerEntry;
 use Augias\AccountingBundle\Enum\BankTransactionStatus;
 use Augias\AccountingBundle\Enum\LedgerBook;
+use Augias\AccountingBundle\Model\AccountingProfile;
+use Augias\AccountingBundle\Model\DeclarationLine;
 use Augias\AccountingBundle\Model\DeclarationResult;
 use Augias\AccountingBundle\Model\LimitUsage;
 use Augias\AccountingBundle\Model\PendingDeclaration;
@@ -44,6 +46,7 @@ use Augias\McpBundle\Mcp\McpScopeGuard;
 use Augias\McpBundle\Mcp\Tool\ListTotals;
 use Augias\McpBundle\Mcp\Tool\UlidParser;
 use Augias\McpBundle\Security\McpScope;
+use Brick\Math\BigInteger;
 use DateTimeImmutable;
 use Exception;
 use Mcp\Capability\Attribute\McpTool;
@@ -85,12 +88,13 @@ final readonly class FinanceTools
 
     /**
      * The state of the books in one call: the regime, the turnover since
-     * 1 January by activity, how close it is to each ceiling, the current
-     * declaration period and the date the books are locked up to.
+     * 1 January by activity, how close it is to each ceiling, the company's
+     * activity and contribution rates, the current declaration period and the
+     * date the books are locked up to.
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'get_accounting_overview', description: 'State of the books: accounting regime, VAT status, turnover since 1 January by activity, usage of each ceiling (micro-entreprise, VAT franchise), current declaration period, lock date. Needs mcp:finance.')]
+    #[McpTool(name: 'get_accounting_overview', description: 'State of the books: accounting regime, VAT status, turnover since 1 January by activity, usage of each ceiling (micro-entreprise, VAT franchise), main activity and the contribution rates that apply to the company today (« mon taux de cotisations »), current declaration period, lock date. Needs mcp:finance.')]
     #[McpScopeRequired(McpScope::Finance)]
     public function getAccountingOverview(): array
     {
@@ -108,6 +112,7 @@ final readonly class FinanceTools
                 'label' => $this->translator->trans($regime->labelKey()),
             ] : null,
             'vat_exempt' => $profile->vatExempt,
+            'main_activity' => $this->translator->trans($profile->primaryActivity->translationKey()),
             'declaration_periodicity' => $profile->declarationPeriodicity->value,
             'fiscal_year_start_month' => $profile->fiscalYearStartMonth,
             'lock_date' => $this->lockDate->forCompany($company)?->format('Y-m-d'),
@@ -122,6 +127,7 @@ final readonly class FinanceTools
 
         return $overview + [
             'turnover_year_to_date' => $this->turnover($turnover),
+            'contribution_rates' => $this->contributionRates($regime, $profile, $today),
             'ceilings' => array_map(
                 fn (LimitUsage $usage): array => [
                     'label' => $this->translator->trans($usage->threshold->labelKey),
@@ -137,6 +143,39 @@ final readonly class FinanceTools
             ),
             'current_period' => $period instanceof AccountingPeriod ? $this->period($period) : null,
         ];
+    }
+
+    /**
+     * The rates of the main activity, read off the declaration of a sale made
+     * today: the settings (activity, ACRE, pension fund, income tax option) are
+     * applied by the code that declares, not a second time here. Without
+     * them, an assistant asked « quel est mon taux » made one up (22/12/2026).
+     *
+     * @return array{rates: list<array{label: string, rate_percent: string}>, in_force_since: string|null}|null null when the regime levies nothing on the turnover
+     */
+    private function contributionRates(RegimeInterface $regime, AccountingProfile $profile, DateTimeImmutable $today): ?array
+    {
+        $type = $profile->declarationPeriodicity;
+        $period = new AccountingPeriod()
+            ->setType($type)
+            ->setStartDate($type->startOf($today, $profile->fiscalYearStartMonth))
+            ->setEndDate($type->endOf($today, $profile->fiscalYearStartMonth));
+        $sale = new TurnoverSummary($today, $today, $profile->currencyCode, [$profile->primaryActivity->value => BigInteger::of(10000)]);
+        $declaration = $regime->calculate($sale, $profile, $period);
+        $rates = [];
+
+        foreach ($declaration->lines as $line) {
+            if (! in_array($line->kind, [DeclarationLine::KIND_CONTRIBUTION, DeclarationLine::KIND_LEVY, DeclarationLine::KIND_INCOME_TAX], true)) {
+                continue;
+            }
+
+            $rates[] = [
+                'label' => $this->translator->trans($line->labelKey),
+                'rate_percent' => (string) $line->rate->strippedOfTrailingZeros(),
+            ];
+        }
+
+        return $rates === [] ? null : ['rates' => $rates, 'in_force_since' => $declaration->rateVersion];
     }
 
     /**
