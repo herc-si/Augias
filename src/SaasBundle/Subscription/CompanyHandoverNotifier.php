@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -25,11 +26,14 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use function array_diff;
+use function array_values;
 use function rtrim;
 
 /**
- * Tells the new owner until when the agency pays, the former one that the
- * company was taken over, and the administrators that their agency stopped.
+ * Tells the new owner until when the agency pays, the former one and the other
+ * administrators that the company was taken over, and all of them that their
+ * agency stopped.
  */
 final readonly class CompanyHandoverNotifier
 {
@@ -49,9 +53,17 @@ final readonly class CompanyHandoverNotifier
         $this->send($company, [(string) $owner->getEmail()], 'handed_over', ['date' => $endsAt]);
     }
 
+    /**
+     * Any administrator may take the company over, so the others are told who
+     * did: the first to click becomes its owner (Rémi, 22/12/2026).
+     */
     public function takenOver(Company $company, User $formerOwner, User $owner): void
     {
-        $this->send($company, [(string) $formerOwner->getEmail()], 'taken_over', ['new_owner' => (string) $owner->getEmail()]);
+        $context = ['new_owner' => (string) $owner->getEmail()];
+        $others = array_diff($this->closureNotifier->recipients($company), [(string) $formerOwner->getEmail(), (string) $owner->getEmail()]);
+
+        $this->send($company, [(string) $formerOwner->getEmail()], 'taken_over', $context);
+        $this->send($company, array_values($others), 'taken_over_by_another', $context);
     }
 
     /**

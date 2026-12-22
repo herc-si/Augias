@@ -87,7 +87,7 @@ Un cabinet peut créer votre société sous son abonnement et vous y inviter. De
 
 **Le cabinet vous transfère la propriété.** Son abonnement couvre encore la société pendant 30 jours. Rien ne change pour vous d'ici là. La date s'affiche en haut de chaque page et vous est envoyée par e-mail. Sur la page `Abonnement`, cliquez sur `Choisir une offre` avant cette date.
 
-**L'abonnement du cabinet s'arrête.** La société reste ouverte pendant 30 jours si elle a un administrateur autre que le propriétaire. Les administrateurs sont prévenus par e-mail. Sur la page `Abonnement`, l'un d'eux clique sur `Reprendre cette entreprise`. Il en devient propriétaire et choisit une offre. L'ancien propriétaire reste administrateur et reçoit un e-mail.
+**L'abonnement du cabinet s'arrête.** La société reste ouverte pendant 30 jours si elle a un administrateur autre que le propriétaire. Les administrateurs sont prévenus par e-mail. Sur la page `Abonnement`, l'un d'eux clique sur `Reprendre cette entreprise`. Il en devient propriétaire et choisit une offre. L'ancien propriétaire reste administrateur. Il reçoit un e-mail, comme les autres administrateurs.
 
 Passé ce délai, la société se ferme, mais vous pouvez toujours choisir une offre et exporter vos données jusqu'à leur suppression.
 

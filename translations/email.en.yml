@@ -524,6 +524,12 @@ saas:
             lede: 'The subscription covering it had ended: one of its administrators became its owner.'
             body: 'You remain an administrator. Its subscription no longer depends on you.'
             cta: 'Open Augias'
+        taken_over_by_another:
+            subject: '%company% has a new owner'
+            heading: '%company% was taken over by %owner%.'
+            lede: 'The subscription covering it had ended: one of its administrators became its owner.'
+            body: 'You remain an administrator. If this is a surprise, speak to the new owner: they can pass the company on to another member.'
+            cta: 'Open Augias'
     cancellation:
         cancelled:
             body: "After that, Augias can no longer be used for %company%, but its data stays available for export for ninety days. Before it is deleted, we give you a full archive: invoices and credit notes as PDF, receipts and accounting entries."
