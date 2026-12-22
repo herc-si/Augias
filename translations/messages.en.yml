@@ -1291,6 +1291,8 @@ company:
         need_help: 'Need assistance?'
         payment_after_create: 'Creating this company will require payment.'
         payment_required_title: 'Payment Required'
+        covered_title: 'Nothing more to pay'
+        covered_text: 'The subscription of %host% will cover this company.'
         self_hosted_text: 'Create unlimited companies at no additional cost. Your data, your control.'
         self_hosted_title: 'Self-Hosted Freedom'
         subtitle: 'Set up your workspace and start managing your business in minutes'
@@ -5365,6 +5367,7 @@ users:
                 resend: 'Resend Invitation'
     invitation:
         accept:
+            joined: 'You have joined this company.'
             success: 'Invitation accepted successfully! You can now log in.'
         delete:
             success: 'Invitation deleted successfully!'

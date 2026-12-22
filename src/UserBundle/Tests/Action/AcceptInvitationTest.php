@@ -13,13 +13,16 @@ declare(strict_types=1);
 
 namespace Augias\UserBundle\Tests\Action;
 
+use Augias\CoreBundle\Entity\Company;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Entity\UserInvitation;
+use Augias\UserBundle\Enum\CompanyRole;
 use Augias\UserBundle\Enum\InvitationStatus;
 use Carbon\CarbonImmutable;
 use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Uid\Ulid;
@@ -60,6 +63,62 @@ final class AcceptInvitationTest extends WebTestCase
         $client->request(Request::METHOD_GET, '/invite/accept/' . $validUlid);
 
         self::assertResponseStatusCodeSame(404);
+    }
+
+    /**
+     * Signed in, someone with no company was sent to create one, and someone
+     * in a company of their own was told that the invitation did not exist
+     * (22/12/2026).
+     */
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testSomeoneSignedInJoinsTheCompany(bool $hasACompany): void
+    {
+        $manager = self::getContainer()->get('doctrine')->getManager();
+
+        $inviter = new User();
+        $inviter->setEmail('inviter@example.com')->setPassword('invalid')->setEnabled(true);
+        $invited = new User();
+        $invited->setEmail('invited@example.com')->setPassword('invalid')->setEnabled(true);
+        $invited->setVerified(true);
+        $manager->persist($inviter);
+        $manager->persist($invited);
+
+        if ($hasACompany) {
+            $own = new Company();
+            $own->setName('Their Own Co');
+            $manager->persist($own);
+            $invited->addCompany($own, CompanyRole::Owner);
+        }
+
+        $invitation = new UserInvitation();
+        $invitation->setEmail('invited@example.com')
+            ->setInvitedBy($inviter)
+            ->setCompany($this->company)
+            ->setStatus(InvitationStatus::Pending);
+        $manager->persist($invitation);
+        $manager->flush();
+
+        $id = (string) $invitation->getId();
+        $companyId = $this->company->getId();
+        $userId = $invited->getId();
+        self::ensureKernelShutdown();
+
+        $client = self::createClient();
+        $user = self::getContainer()->get('doctrine')->getRepository(User::class)->find($userId);
+        self::assertInstanceOf(User::class, $user);
+        $client->loginUser($user);
+
+        if ($hasACompany) {
+            $client->request(Request::METHOD_GET, '/profile');
+        }
+
+        $client->request(Request::METHOD_GET, '/invite/accept/' . $id);
+        self::assertResponseRedirects('/select-company/' . $companyId);
+
+        $client->followRedirect();
+        self::assertResponseRedirects();
+        self::assertEquals($companyId, $client->getRequest()->getSession()->get('company'));
     }
 
     public function testExpiredInvitationIsRejectedAndMarkedExpired(): void

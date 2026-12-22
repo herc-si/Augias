@@ -24,6 +24,7 @@ use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
 use Symfony\Bridge\Doctrine\Types\UlidType;
+use Symfony\Component\Uid\Ulid;
 
 /**
  * @extends EntityRepository<UserInvitation>
@@ -34,6 +35,29 @@ final class UserInvitationRepository extends EntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, UserInvitation::class);
+    }
+
+    /**
+     * The invitation a link points to, whichever company it comes from:
+     * someone signed in to a company of their own is invited to another one.
+     */
+    public function findFromLink(Ulid $id): ?UserInvitation
+    {
+        $filters = $this->getEntityManager()->getFilters();
+        $filtered = $filters->isEnabled('company');
+
+        if ($filtered) {
+            // Suspended, not disabled: it comes back with its company.
+            $filters->suspend('company');
+        }
+
+        try {
+            return $this->find($id);
+        } finally {
+            if ($filtered) {
+                $filters->restore('company');
+            }
+        }
     }
 
     public function getGridQuery(): QueryBuilder

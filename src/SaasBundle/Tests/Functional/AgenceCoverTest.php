@@ -89,6 +89,27 @@ final class AgenceCoverTest extends WebTestCase
         self::assertTrue($coverage->getHost()->getId()->equals($host->getId()));
     }
 
+    public function testTheNextCompanyOfAnAgencyIsNotSaidToNeedAPayment(): void
+    {
+        $this->plans();
+        $this->owner = $this->user();
+        $this->company('Agency Co', $this->agence, SubscriptionStatus::ACTIVE);
+
+        // The hosted service, as `saas_enabled` reads it.
+        $_SERVER['AUGIAS_PLATFORM'] = $_ENV['AUGIAS_PLATFORM'] = 'saas';
+
+        try {
+            $this->browser()
+                ->actingAs($this->owner)
+                ->visit('/create-company')
+                ->assertSuccessful()
+                ->assertSee('The subscription of Agency Co will cover this company')
+                ->assertNotSee('Payment Required');
+        } finally {
+            unset($_SERVER['AUGIAS_PLATFORM'], $_ENV['AUGIAS_PLATFORM']);
+        }
+    }
+
     public function testACompanyThatPaysForItselfIsNotOffered(): void
     {
         $this->plans();

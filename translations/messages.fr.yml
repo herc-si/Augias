@@ -1291,6 +1291,8 @@ company:
         need_help: 'Besoin d''aide ?'
         payment_after_create: 'La création de cette société nécessitera un paiement.'
         payment_required_title: 'Paiement requis'
+        covered_title: 'Rien de plus à payer'
+        covered_text: 'L''abonnement de %host% couvrira cette société.'
         self_hosted_text: 'Créez un nombre illimité de sociétés sans coût supplémentaire. Vos données, votre contrôle.'
         self_hosted_title: 'Liberté de l''auto-hébergement'
         subtitle: 'Configurez votre espace de travail et gérez votre activité en quelques minutes'
@@ -5364,6 +5366,7 @@ users:
                 resend: 'Renvoyer l''invitation'
     invitation:
         accept:
+            joined: 'Vous avez rejoint cette société.'
             success: 'Invitation acceptée avec succès ! Vous pouvez maintenant vous connecter.'
         delete:
             success: 'Invitation supprimée avec succès !'
