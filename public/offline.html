@@ -1,7 +1,8 @@
 <!doctype html>
 <!--
   Shown by the service worker (sw.js) when a page cannot load for want of a
-  network. Self-contained: nothing else is cached.
+  network. Self-contained: nothing else is cached. "Try again" is a link to the
+  address being shown, since the CSP refuses an onclick.
 -->
 <html lang="fr">
 <head>
@@ -17,7 +18,7 @@
         img { width: 72px; height: 72px; border-radius: 16px; }
         h1 { font-size: 1.25rem; margin: 20px 0 8px; }
         p { margin: 0 0 20px; line-height: 1.5; opacity: .8; }
-        button { font: inherit; padding: 10px 18px; border-radius: 6px; border: 0; background: #1e4976; color: #fff; cursor: pointer; }
+        a { display: inline-block; padding: 10px 18px; border-radius: 6px; background: #1e4976; color: #fff; text-decoration: none; }
     </style>
 </head>
 <body>
@@ -26,7 +27,7 @@
     <h1>Pas de connexion</h1>
     <p>Augias a besoin du réseau pour afficher vos données. Vérifiez votre connexion, puis réessayez.</p>
     <p lang="en"><small>You are offline. Check your connection and try again.</small></p>
-    <button type="button" onclick="location.reload()">Réessayer</button>
+    <a href="">Réessayer</a>
 </main>
 </body>
 </html>
