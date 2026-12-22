@@ -537,6 +537,11 @@ saas:
             heading: "Your subscription for %company% carries on."
             lede: "The cancellation is called off: the subscription will renew as usual on %date%."
             subject: "Subscription of %company% resumed"
+    custom_plan:
+        subject: 'Your Augias subscription now covers %companies% companies'
+        heading: '%company%: a plan for %companies% companies'
+        room: 'Your subscription covers %companies% companies from now on, yours included. Those you create are added to it automatically.'
+        price: 'The price becomes %price% a month from %date%. Nothing is charged for this change until then.'
     gift:
         duration:
             day: '{1}1 day|]1,Inf]%count% days'
