@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -30,6 +31,9 @@
                 {{ 'saas.pending.subtitle'|trans }}
             </p>
 
+            {% if not route_allowed('saas_subscription_choose') %}
+                <p class="text-subtle mb-0" data-test="subscription-owner-only">{{ 'users.permission_denied.company.subscription'|trans }}</p>
+            {% else %}
             {% if freePlanTaken|default(false) %}
                 {% include '@AugiasSaas/subscription/_free_plan_taken.html.twig' with { plans: plans } only %}
             {% endif %}
@@ -51,6 +55,8 @@
                         {{ ux_icon('tabler:credit-card', {width: 20, height: 20}) }} {{ 'saas.pending.activate'|trans }}
                     </a>
                 </div>
+            {% endif %}
+
             {% endif %}
 
             {# Edge Case: Just Completed Payment #}

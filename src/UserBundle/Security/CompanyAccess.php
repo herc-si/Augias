@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -41,12 +42,13 @@ final class CompanyAccess implements ResetInterface
 {
     /**
      * What a company being closed still allows: reading, taking the data out,
-     * and the owner calling the closure off.
+     * and the owner calling the closure off or seeing to the subscription.
      */
     private const array WHILE_CLOSING = [
         CompanyPermission::BillingRead,
         CompanyPermission::Export,
         CompanyPermission::CloseCompany,
+        CompanyPermission::ManageSubscription,
     ];
 
     /** @var array<string, Membership|null> */

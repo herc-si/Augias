@@ -131,7 +131,7 @@
                                     {%- else %}
                                         {{ 'client.form.feature_gated.generic'|trans }}
                                     {%- endif %}
-                                    <a href="{{ path('saas_subscription_plans') }}" class="ms-1">{{ 'client.form.feature_gated.upgrade'|trans }}</a>
+                                    {% if route_allowed('saas_subscription_plans') %}<a href="{{ path('saas_subscription_plans') }}" class="ms-1">{{ 'client.form.feature_gated.upgrade'|trans }}</a>{% endif %}
                                 </small>
                             {%- endif %}
                         </div>

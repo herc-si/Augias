@@ -247,6 +247,23 @@ final class RoutePermissionMap
         // Leaving is the member's own business; the manager checks the rest.
         '_member_leave' => null,
 
+        // Its subscription: seen by every member, managed by the owner alone,
+        // who pays for it (Rémi, 22/12/2026).
+        'billing_index' => null, // Every member; not a support visitor, see SupportPass.
+        'saas_billing_portal' => CompanyPermission::ManageSubscription,
+        'saas_company_abandon' => CompanyPermission::ManageSubscription,
+        'saas_payment_success' => null, // Back from Stripe: it only shows the outcome.
+        'saas_trial_invitation' => null, // The link in an invitation, before signing up.
+        'saas_subscription_cancel' => CompanyPermission::ManageSubscription,
+        'saas_subscription_cancel_downgrade' => CompanyPermission::ManageSubscription,
+        'saas_subscription_change' => CompanyPermission::ManageSubscription,
+        'saas_subscription_change_confirm' => CompanyPermission::ManageSubscription,
+        'saas_subscription_checkout' => CompanyPermission::ManageSubscription,
+        'saas_subscription_choose' => CompanyPermission::ManageSubscription,
+        'saas_subscription_cover' => CompanyPermission::ManageSubscription,
+        'saas_subscription_plans' => CompanyPermission::ManageSubscription,
+        'saas_subscription_resume' => CompanyPermission::ManageSubscription,
+
         // The company itself.
         '_cancel_company_closure' => CompanyPermission::CloseCompany,
         '_delete_company' => CompanyPermission::CloseCompany,

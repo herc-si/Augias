@@ -61,7 +61,7 @@ Si un prélèvement est refusé, un bandeau `Paiement refusé` s'affiche. Stripe
 
 ## Résilier
 
-Seul le propriétaire de l'entreprise peut résilier. Cliquez sur `Résilier l'abonnement`, puis confirmez.
+Comme pour tout ce qui touche à l'abonnement, seul le propriétaire de l'entreprise peut résilier. Cliquez sur `Résilier l'abonnement`, puis confirmez.
 
 - L'abonnement reste actif jusqu'à la fin de la période déjà payée. Rien n'est plus prélevé, et la période en cours n'est pas remboursée.
 - Pendant l'essai, l'abonnement prend fin avec l'essai et rien n'est prélevé.

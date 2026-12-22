@@ -238,6 +238,7 @@ final readonly class RequestListener implements EventSubscriberInterface
             'message' => $this->translator->trans($banner->messageKey, $banner->params),
             'cta_label' => $this->translator->trans($banner->ctaLabelKey, $banner->params),
             'cta_url' => $this->urlGenerator->generate($banner->ctaRoute),
+            'cta_route' => $banner->ctaRoute,
         ]);
 
         $content = preg_replace_callback(

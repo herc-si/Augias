@@ -20,7 +20,7 @@
             {% endif %}
             {% if subscriptionEnded %}
                 {% set renewUrl = optional_path('saas_subscription_plans') %}
-                {% if renewUrl %}
+                {% if renewUrl and route_allowed('saas_subscription_plans') %}
                     <a class="btn btn-sm" href="{{ renewUrl }}">{{ 'company.subscription_ended.banner.renew'|trans }}</a>
                 {% endif %}
             {% elseif is_granted('company.close') %}

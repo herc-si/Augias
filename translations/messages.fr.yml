@@ -5296,6 +5296,7 @@ users:
             export: "Votre rôle (%role%) ne permet pas d'exporter les données de l'entreprise."
             settings: "Seuls le propriétaire et les administrateurs peuvent modifier les paramètres de l'entreprise."
             members: "Seuls le propriétaire et les administrateurs peuvent gérer les membres de l'entreprise."
+            subscription: "Seul le propriétaire de l'entreprise peut gérer l'abonnement."
             close: "Seul le propriétaire peut fermer l'entreprise ou en transférer la propriété."
     members:
         role: Rôle

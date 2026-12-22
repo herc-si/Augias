@@ -31,7 +31,7 @@ final class CompanyRoleTest extends TestCase
     public static function grid(): iterable
     {
         $expected = [
-            'owner' => [P::BillingRead, P::BillingWrite, P::AccountingWrite, P::Export, P::Settings, P::ManageMembers, P::CloseCompany],
+            'owner' => [P::BillingRead, P::BillingWrite, P::AccountingWrite, P::Export, P::Settings, P::ManageMembers, P::ManageSubscription, P::CloseCompany],
             'admin' => [P::BillingRead, P::BillingWrite, P::AccountingWrite, P::Export, P::Settings, P::ManageMembers],
             'billing' => [P::BillingRead, P::BillingWrite],
             'accountant' => [P::BillingRead, P::AccountingWrite, P::Export],
