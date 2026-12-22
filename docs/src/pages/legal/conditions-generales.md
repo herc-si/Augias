@@ -5,7 +5,7 @@ description: Conditions générales d'utilisation et de vente du service héberg
 
 # Conditions générales d'utilisation et de vente
 
-Dernière mise à jour : 14 décembre 2026
+Dernière mise à jour : 22 décembre 2026
 
 ## 1. Objet
 
@@ -85,6 +85,8 @@ Lorsqu'un paiement échoue, le Client en est averti par un bandeau dans l'applic
 L'abonnement est souscrit pour la durée du plan choisi et reconduit tacitement pour des périodes de même durée, sauf résiliation.
 
 Le Client peut résilier à tout moment depuis son compte. La résiliation prend effet au terme de la période en cours : l'accès est maintenu jusqu'à cette date, et les sommes déjà versées au titre de la période entamée ne sont pas remboursées.
+
+Lorsque l'abonnement d'un Client couvre l'entreprise d'un tiers et prend fin, ou que la propriété de cette entreprise est transférée, celle-ci reste accessible pendant trente jours, afin que son propriétaire ou l'un de ses administrateurs souscrive son propre abonnement. En cas de fin de l'abonnement, ce délai suppose que l'entreprise compte un administrateur autre que son propriétaire.
 
 Le Prestataire peut résilier pour manquement grave du Client à ses obligations, après mise en demeure restée sans effet pendant trente jours — sauf en cas d'usage illicite manifeste, où la suspension peut être immédiate.
 
