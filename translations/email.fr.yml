@@ -537,6 +537,11 @@ saas:
             heading: "Votre abonnement pour %company% reprend."
             lede: "La résiliation est annulée : l'abonnement sera renouvelé normalement le %date%."
             subject: "Reprise de l'abonnement de %company%"
+    custom_plan:
+        subject: 'Votre abonnement Augias couvre maintenant %companies% sociétés'
+        heading: '%company% : une offre pour %companies% sociétés'
+        room: 'Votre abonnement couvre dès maintenant %companies% sociétés, la vôtre comprise. Celles que vous créez y sont rattachées automatiquement.'
+        price: 'Le prix passe à %price% par mois à partir du %date%. Rien ne vous est facturé d''ici là pour ce changement.'
     gift:
         duration:
             day: '{1}1 jour|]1,Inf]%count% jours'

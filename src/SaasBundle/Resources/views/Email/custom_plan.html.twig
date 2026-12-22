@@ -1,0 +1,18 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <contact@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+{% extends '@AugiasSaas/Email/Onboarding/_layout.html.twig' %}
+
+{% block title %}{{ 'saas.custom_plan.subject'|trans({'%companies%': change.companies}, 'email') }}{% endblock %}
+
+{% block content %}
+    <h1 class="onb-h1">{{ 'saas.custom_plan.heading'|trans({'%company%': company_name, '%companies%': change.companies}, 'email') }}</h1>
+    <p class="onb-p lede">{{ 'saas.custom_plan.room'|trans({'%companies%': change.companies}, 'email') }}</p>
+    <p class="onb-p">{{ 'saas.custom_plan.price'|trans({'%price%': (change.price / 100)|format_currency('EUR'), '%date%': change.chargedFrom|format_date('long')}, 'email') }}</p>
+    <p class="onb-p"><a href="{{ subscription_url }}">{{ 'saas.gift.cta'|trans({}, 'email') }}</a></p>
+{% endblock %}
