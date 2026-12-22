@@ -252,6 +252,7 @@ final class RoutePermissionMap
         'billing_index' => null, // Every member; not a support visitor, see SupportPass.
         'saas_billing_portal' => CompanyPermission::ManageSubscription,
         'saas_company_abandon' => CompanyPermission::ManageSubscription,
+        'saas_company_take_over' => null, // An administrator, once nobody pays: checked there.
         'saas_payment_success' => null, // Back from Stripe: it only shows the outcome.
         'saas_trial_invitation' => null, // The link in an invitation, before signing up.
         'saas_subscription_cancel' => CompanyPermission::ManageSubscription,

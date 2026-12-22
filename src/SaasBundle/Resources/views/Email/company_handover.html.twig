@@ -1,0 +1,21 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+{% extends '@AugiasSaas/Email/Onboarding/_layout.html.twig' %}
+
+{% set params = {'%company%': company_name, '%date%': date ? date|format_date('long') : '', '%owner%': new_owner} %}
+{% set key = 'saas.handover.' ~ what ~ '.' %}
+
+{% block title %}{{ (key ~ 'subject')|trans(params, 'email') }}{% endblock %}
+
+{% block content %}
+    <h1 class="onb-h1">{{ (key ~ 'heading')|trans(params, 'email') }}</h1>
+    <p class="onb-p lede">{{ (key ~ 'lede')|trans(params, 'email') }}</p>
+    <p class="onb-p">{{ (key ~ 'body')|trans(params, 'email') }}</p>
+    <p class="onb-p"><a href="{{ subscription_url }}">{{ (key ~ 'cta')|trans(params, 'email') }}</a></p>
+{% endblock %}

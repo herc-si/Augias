@@ -79,6 +79,16 @@ Après ce délai, les données sont supprimées définitivement, factures compri
 
 Une offre qui couvre plusieurs sociétés s'applique aussi aux sociétés que vous créez ensuite, tant qu'il reste de la place. Chacune garde ses propres données. Une société couverte par l'abonnement d'une autre l'indique sur sa page `Abonnement`. Cet abonnement se gère depuis la société qui le porte.
 
+### Votre cabinet gère votre société
+
+Un cabinet peut créer votre société sous son abonnement et vous y inviter. Demandez-lui le rôle `Administrateur` : c'est lui qui permet de reprendre la société si l'abonnement du cabinet s'arrête.
+
+**Le cabinet vous transfère la propriété.** Son abonnement couvre encore la société pendant 30 jours. Rien ne change pour vous d'ici là. La date s'affiche en haut de chaque page et vous est envoyée par e-mail. Sur la page `Abonnement`, cliquez sur `Choisir une offre` avant cette date.
+
+**L'abonnement du cabinet s'arrête.** La société reste ouverte pendant 30 jours si elle a un administrateur autre que le propriétaire. Les administrateurs sont prévenus par e-mail. Sur la page `Abonnement`, l'un d'eux clique sur `Reprendre cette entreprise`. Il en devient propriétaire et choisit une offre. L'ancien propriétaire reste administrateur et reçoit un e-mail.
+
+Passé ce délai, la société se ferme, mais vous pouvez toujours choisir une offre et exporter vos données jusqu'à leur suppression.
+
 ## Voir aussi
 
 - [Créer votre compte](./signing-up.md)

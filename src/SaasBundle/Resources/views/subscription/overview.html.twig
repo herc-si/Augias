@@ -39,11 +39,23 @@
     <div class="row g-3">
         <div class="col-12">
             {% include '@AugiasSaas/subscription/_cover_offer.html.twig' %}
-            {% if coveredBy|default(null) %}
+            {% include '@AugiasSaas/subscription/_take_over.html.twig' %}
+            {% if coveredBy|default(null) and not coverEndsOn|default(null) and not take_over_offer() %}
                 <twig:Ui:Alert type="info">
                     {{ ux_icon('tabler:building', {width: 20, height: 20, class: 'me-1'}) }}
                     {{ 'saas.overview.covered_by'|trans({'%company%': coveredBy.name}) }}
                 </twig:Ui:Alert>
+            {% elseif coveredBy|default(null) %}
+                {% if coverEndsOn|default(null) and not take_over_offer() %}
+                    <twig:Ui:Alert type="warning" data-test="cover-ends">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <div class="flex-grow-1">{{ 'saas.handover.ends'|trans({'%company%': coveredBy.name, '%date%': coverEndsOn|format_date('long')}) }}</div>
+                            {% if route_allowed('saas_subscription_plans') %}
+                                <a href="{{ path('saas_subscription_plans') }}" class="btn btn-primary btn-sm">{{ 'saas.handover.choose'|trans }}</a>
+                            {% endif %}
+                        </div>
+                    </twig:Ui:Alert>
+                {% endif %}
             {% endif %}
             {% if yearlyOffer|default(null) and not coveredBy|default(null) and not subscription.hasPendingPlanChange() %}
                 <twig:Ui:Alert type="success">
@@ -163,6 +175,9 @@
 
                         {% if canResume|default(false) %}
                             <dt class="col-sm-4 text-subtle">{{ 'saas.cancel.ends_on'|trans }}</dt>
+                            <dd class="col-sm-8">{{ subscription.endDate|format_date('medium') }}</dd>
+                        {% elseif status in ['cancelled', 'expired'] %}
+                            <dt class="col-sm-4 text-subtle">{{ 'saas.overview.ended'|trans }}</dt>
                             <dd class="col-sm-8">{{ subscription.endDate|format_date('medium') }}</dd>
                         {% elseif firstPaymentOn|default(null) %}
                             <dt class="col-sm-4 text-subtle">{{ 'saas.overview.first_payment'|trans }}</dt>

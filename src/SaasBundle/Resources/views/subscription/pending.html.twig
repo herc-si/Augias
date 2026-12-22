@@ -20,6 +20,7 @@
     <div class="subscription-page subscription-pricing-page subscription-pending-page">
         <div class="subscription-container">
             {% include '@AugiasSaas/subscription/_cover_offer.html.twig' %}
+            {% include '@AugiasSaas/subscription/_take_over.html.twig' %}
 
             {# Hero #}
             <div class="subscription-icon subscription-icon-info">
@@ -57,6 +58,24 @@
                 </div>
             {% endif %}
 
+            {% endif %}
+
+            {# Its agency paid for it until now: its invoices are in it. #}
+            {% if holdsData|default(false) %}
+                <twig:Ui:Alert type="warning" class="mt-4 text-start" data-test="holds-data">
+                    <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
+                        <div class="flex-fill">
+                            <strong>{{ 'saas.handover.data_kept'|trans }}</strong>
+                            {% set deletesAt = company_closes_at() ?: (coverEndedOn|default(null) ? coverEndedOn|date_modify('+90 days') : null) %}
+                            {% if deletesAt %}
+                                {{ 'saas.retention.title'|trans({'%date%': deletesAt|date('d/m/Y')}) }}
+                            {% endif %}
+                        </div>
+                        {% if route_allowed('_export_list') %}
+                            <a class="btn btn-sm btn-primary flex-shrink-0" href="{{ path('_export_list') }}">{{ 'saas.retention.export'|trans }}</a>
+                        {% endif %}
+                    </div>
+                </twig:Ui:Alert>
             {% endif %}
 
             {# Edge Case: Just Completed Payment #}

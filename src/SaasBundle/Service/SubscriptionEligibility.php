@@ -15,6 +15,8 @@ namespace Augias\SaasBundle\Service;
 
 use Augias\CoreBundle\Contracts\PaidSubscriptionGateInterface;
 use Augias\CoreBundle\Entity\Company;
+use Augias\SaasBundle\Subscription\CoveredSubscriptionProvider;
+use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
 use SolidWorx\Platform\SaasBundle\Enum\SubscriptionStatus;
@@ -33,6 +35,7 @@ final readonly class SubscriptionEligibility implements PaidSubscriptionGateInte
     public function __construct(
         private SubscriptionProviderInterface $subscriptionProvider,
         private ClockInterface $clock,
+        private ?CoveredSubscriptionProvider $coverage = null,
     ) {
     }
 
@@ -41,6 +44,11 @@ final readonly class SubscriptionEligibility implements PaidSubscriptionGateInte
         $subscription = $this->subscriptionProvider->getSubscriptionFor($company);
 
         if (! $subscription instanceof Subscription) {
+            return EligibilityResult::active();
+        }
+
+        // Its agency stopped paying: its manager has time to take it over.
+        if ($this->coverage?->worksUntil($company) instanceof DateTimeImmutable) {
             return EligibilityResult::active();
         }
 
@@ -92,7 +100,8 @@ final readonly class SubscriptionEligibility implements PaidSubscriptionGateInte
         return match ($subscription->getStatus()) {
             // Paying, the renewal being retried: see evaluate().
             SubscriptionStatus::ACTIVE, SubscriptionStatus::PAST_DUE => true,
-            SubscriptionStatus::CANCELLED, SubscriptionStatus::EXPIRED => $subscription->getEndDate() > $this->clock->now(),
+            SubscriptionStatus::CANCELLED, SubscriptionStatus::EXPIRED => $subscription->getEndDate() > $this->clock->now()
+                || $this->coverage?->worksUntil($company) instanceof DateTimeImmutable,
             // TRIAL, PAUSED, PENDING and any future status are not paid access.
             default => false,
         };

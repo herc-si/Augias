@@ -4331,6 +4331,15 @@ saas:
         upgrade_notice: 'Vous passez à %plan% dès maintenant. %amount% vous seront prélevés aujourd''hui pour la période en cours, au prorata, déduction faite de ce qui reste de votre offre actuelle ; ensuite %price% à chaque échéance, à partir du %date%.'
         upgrade_notice_unknown: 'Vous passez à %plan% dès maintenant. La différence pour la période en cours vous sera prélevée aujourd''hui, au prorata, déduction faite de ce qui reste de votre offre actuelle ; ensuite %price% à chaque échéance, à partir du %date%.'
         what_changes: 'Ce qui change'
+    handover:
+        open_until: 'Elle reste ouverte jusqu''au %date%.'
+        action: 'Reprendre cette entreprise'
+        heading: 'Plus aucun abonnement ne couvre cette entreprise'
+        message: 'Vous pouvez en devenir propriétaire, puis choisir une offre. Le propriétaire actuel restera administrateur et sera prévenu par e-mail.'
+        confirm: 'Devenir propriétaire de cette entreprise ? Son abonnement sera à votre charge.'
+        choose: 'Choisir une offre'
+        ends: 'L''abonnement de %company% couvre cette entreprise jusqu''au %date%. Son propriétaire doit choisir une offre d''ici là.'
+        data_kept: 'Vos factures et vos données sont toujours là.'
     cover:
         action: 'Rattacher à cet abonnement'
         heading: 'L''abonnement de %company% peut couvrir cette société'
@@ -4350,6 +4359,8 @@ saas:
         portal_failed: 'Impossible d''ouvrir la gestion du moyen de paiement. Veuillez réessayer plus tard.'
         company_abandoned: 'La société « %name% » a été supprimée.'
         company_covered: 'Cette société est maintenant couverte par votre abonnement Agence.'
+        taken_over: 'Vous êtes maintenant propriétaire de cette entreprise. Choisissez son offre.'
+        take_over_unavailable: 'Cette entreprise ne peut pas être reprise : un abonnement la couvre, ou vous n''en êtes pas administrateur.'
         cover_unavailable: 'Cette société ne peut pas être rattachée : l''abonnement n''a plus de place, ou elle paie déjà le sien.'
         downgrade_cancel_failed: 'Impossible d''annuler le changement programmé : %error%'
         downgrade_cancelled: 'Changement de plan programmé annulé.'
@@ -4377,6 +4388,7 @@ saas:
         covered_count_unlimited: '%count%'
         covered_help: 'Les sociétés que vous créez sont couvertes par cet abonnement tant qu''il reste de la place, celle-ci comprise. Chacune garde ses propres données.'
         current_plan: 'Plan actuel'
+        ended: 'Terminé le'
         first_payment: 'Premier paiement'
         free: Gratuit
         manage_payment_method: 'Gérer le moyen de paiement'
@@ -4516,6 +4528,10 @@ saas:
             cta: 'Prolonger mon essai'
             message: "Ajoutez vos informations de paiement avant la fin de votre essai et nous le prolongerons de %days% jours. Aucun frais aujourd'hui, annulable à tout moment."
             title: 'Obtenez %days% jours de plus, gratuitement'
+        handover:
+            cta: 'Voir l''abonnement'
+            message: 'Au-delà, l''abonnement de %company% ne la couvre plus : il lui faut une offre à son nom.'
+            title: 'Entreprise couverte jusqu''au %date%'
         past_due:
             cta: 'Changer de carte'
             message: 'Le dernier prélèvement de votre abonnement a été refusé. Stripe va réessayer dans les prochains jours ; vous gardez l''accès d''ici là. Mettez à jour votre moyen de paiement pour éviter l''interruption.'

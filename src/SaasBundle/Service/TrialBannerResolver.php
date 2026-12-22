@@ -16,6 +16,7 @@ namespace Augias\SaasBundle\Service;
 use Augias\CoreBundle\Intl\LocalisedDate;
 use Carbon\CarbonInterval;
 use DateInterval;
+use DateTimeInterface;
 use Psr\Clock\ClockInterface;
 use SolidWorx\Platform\SaasBundle\Entity\Plan;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
@@ -114,6 +115,23 @@ final readonly class TrialBannerResolver
             'saas.trial_banner.extend.message',
             ['%days%' => $extensionDays],
             'saas.trial_banner.extend.cta',
+        );
+    }
+
+    /**
+     * The company's agency pays for it until this date only: handed over, or
+     * the agency stopped.
+     */
+    public function handover(string $agency, DateTimeInterface $until): TrialBanner
+    {
+        return new TrialBanner(
+            'warning',
+            'tabler:building',
+            'saas.trial_banner.handover.title',
+            'saas.trial_banner.handover.message',
+            ['%company%' => $agency, '%date%' => $this->dates->format($until, 'long')],
+            'saas.trial_banner.handover.cta',
+            ctaRoute: 'billing_index',
         );
     }
 

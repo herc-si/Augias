@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -17,11 +18,13 @@ use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Entity\CompanyCoverage;
 use Augias\SaasBundle\Feature\Feature;
+use Augias\SaasBundle\Retention\SubscriptionEndRetention;
 use Augias\UserBundle\Entity\Membership;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Enum\CompanyRole;
 use Augias\UserBundle\Repository\MembershipRepository;
 use DateTimeImmutable;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use SolidWorx\Platform\PlatformBundle\Feature\SubscribableInterface;
@@ -36,6 +39,8 @@ use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Contracts\Service\ResetInterface;
+use function array_any;
+use function array_filter;
 use function array_key_exists;
 use function array_map;
 use function array_slice;
@@ -43,6 +48,7 @@ use function array_values;
 use function count;
 use function in_array;
 use function max;
+use function sprintf;
 
 /**
  * Answers "which subscription is this company on?" with the host's, for a
@@ -63,6 +69,16 @@ use function max;
 #[AsDecorator(decorates: SubscriptionProviderInterface::class)]
 final class CoveredSubscriptionProvider implements SubscriptionProviderInterface, ResetInterface
 {
+    /**
+     * How long a company goes on working once its agency hands it over, or
+     * stops paying: the time for its manager to take a plan of their own
+     * (Rémi, 22/12/2026).
+     */
+    public const int HANDOVER_DAYS = 30;
+
+    /** The company choosing a plan of its own in this request, see chooseOwnPlan(). */
+    private ?Company $choosing = null;
+
     /** @var array<string, Company|null> covered company id => host, for this request */
     private array $hosts = [];
 
@@ -104,9 +120,9 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
         }
 
         $host = null;
-        $coverage = $this->entityManager->getRepository(CompanyCoverage::class)->findOneBy(['covered' => $company]);
+        $coverage = $this->coverageOf($company);
 
-        if ($coverage instanceof CompanyCoverage) {
+        if ($coverage instanceof CompanyCoverage && ! $this->standsAlone($coverage)) {
             foreach ($this->coveredBy($coverage->getHost()) as $covered) {
                 if ($covered->getId()->equals($company->getId())) {
                     $host = $coverage->getHost();
@@ -166,7 +182,7 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
             }
 
             // A covered company does not lend its host's subscription on.
-            if ($this->entityManager->getRepository(CompanyCoverage::class)->count(['covered' => $candidate]) > 0) {
+            if ($this->coverageOf($candidate) instanceof CompanyCoverage) {
                 continue;
             }
 
@@ -196,8 +212,7 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
             return null;
         }
 
-        $repository = $this->entityManager->getRepository(CompanyCoverage::class);
-        if ($repository->count(['covered' => $company]) > 0 || $repository->count(['host' => $company]) > 0) {
+        if ($this->coverageOf($company) instanceof CompanyCoverage || $this->coverages($company) !== []) {
             return null;
         }
 
@@ -229,15 +244,262 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
      */
     public function cover(Company $company, Company $host): void
     {
+        // One that ran out after a handover leaves its place.
+        $former = $this->rowOf($company);
+        if ($former instanceof CompanyCoverage) {
+            $this->entityManager->remove($former);
+            $this->entityManager->flush();
+        }
+
         $this->entityManager->persist(new CompanyCoverage($company, $host, DateTimeImmutable::createFromInterface($this->clock->now())));
         $this->entityManager->flush();
 
         unset($this->hosts[$company->getId()->toRfc4122()]);
     }
 
+    /**
+     * The company has a new owner: its agency's subscription goes on paying
+     * for HANDOVER_DAYS, no longer — unless the new owner has the agency too.
+     * Counted from the subscription's end when that came first. Returns the
+     * date; null when nothing ends, or nothing was paid for any more.
+     */
+    public function handedOverTo(Company $company, User $owner): ?DateTimeImmutable
+    {
+        $coverage = $this->coverageOf($company);
+
+        if (! $coverage instanceof CompanyCoverage) {
+            return null;
+        }
+
+        $this->hosts = [];
+
+        // On a plan of its own already: putting it back under the agency's
+        // would bill it twice.
+        if ($this->standsAlone($coverage)) {
+            $this->entityManager->remove($coverage);
+            $this->entityManager->flush();
+
+            return null;
+        }
+
+        $host = $coverage->getHost();
+
+        if (array_any($this->ownedBy($owner), static fn (Company $owned): bool => $owned->getId()->equals($host->getId()))) {
+            $coverage->setEndsAt(null);
+            $this->entityManager->flush();
+
+            return null;
+        }
+
+        $now = DateTimeImmutable::createFromInterface($this->clock->now());
+        $endsAt = $this->hostOf($company) instanceof Company
+            ? ($this->hostEndedOn($coverage) ?? $now)->modify(sprintf('+%d days', self::HANDOVER_DAYS))
+            : $now;
+        $this->hosts = [];
+
+        $coverage->setEndsAt($endsAt);
+        $this->entityManager->flush();
+
+        return $endsAt > $now ? $endsAt : null;
+    }
+
+    /**
+     * Until when a company whose cover is ending still works; null when its
+     * cover is not ending, or has nobody to take it over.
+     */
+    public function worksUntil(Company $company): ?DateTimeImmutable
+    {
+        if (! $this->hostOf($company) instanceof Company) {
+            return null;
+        }
+
+        $coverage = $this->coverageOf($company);
+
+        if (! $coverage instanceof CompanyCoverage) {
+            return null;
+        }
+
+        $until = $coverage->getEndsAt();
+
+        if (! $until instanceof DateTimeImmutable) {
+            $ended = $this->hostEndedOn($coverage);
+
+            // An agency that stops paying does not go on for free in the
+            // companies it runs alone.
+            if (! $ended instanceof DateTimeImmutable || ! $this->hasAnotherAdministrator($company)) {
+                return null;
+            }
+
+            $until = $ended->modify(sprintf('+%d days', self::HANDOVER_DAYS));
+        }
+
+        return $until > $this->clock->now() ? $until : null;
+    }
+
+    /**
+     * Whether this administrator may take the company over from its owner,
+     * without being given it: only once nobody pays for it any more. The
+     * people working in it would otherwise be locked out of their own
+     * invoices by a former accountant's decision.
+     */
+    public function mayTakeOver(Company $company, User $user): bool
+    {
+        if (CompanyRole::Admin !== $this->memberships->findOne($user, $company)?->getRole()) {
+            return false;
+        }
+
+        $coverage = $this->rowOf($company);
+
+        // Already handed over: its former owner does not take it back.
+        if ($coverage?->getEndsAt() instanceof DateTimeImmutable) {
+            return false;
+        }
+
+        if ($coverage instanceof CompanyCoverage && $this->hostOf($company) instanceof Company) {
+            return $this->hostEndedOn($coverage) instanceof DateTimeImmutable;
+        }
+
+        // Left out by its agency: it never had a plan of its own. Nobody is
+        // invited into a company still waiting for its first one.
+        return SubscriptionStatus::PENDING === $this->inner->getSubscriptionFor($company)?->getStatus();
+    }
+
+    /**
+     * When the cover of a company handed over ran out, while it has no plan
+     * of its own; null otherwise.
+     */
+    public function ranOutOn(Company $company): ?DateTimeImmutable
+    {
+        $coverage = $this->rowOf($company);
+
+        return $coverage instanceof CompanyCoverage && $this->hasRunOut($coverage) && ! $this->hasOwnPlan($company) ? $coverage->getEndsAt() : null;
+    }
+
+    /**
+     * The companies handed over whose cover ran out.
+     *
+     * @return list<Company>
+     */
+    public function ranOut(): array
+    {
+        /** @var list<CompanyCoverage> $coverages */
+        $coverages = $this->entityManager->getRepository(CompanyCoverage::class)
+            ->createQueryBuilder('coverage')
+            ->where('coverage.endsAt <= :now')
+            ->setParameter('now', DateTimeImmutable::createFromInterface($this->clock->now()), Types::DATETIME_IMMUTABLE)
+            ->getQuery()
+            ->getResult();
+
+        return array_map(static fn (CompanyCoverage $coverage): Company => $coverage->getCovered(), $coverages);
+    }
+
+    /**
+     * Until when the company works, its administrators not having been told
+     * yet that its agency stopped paying; null otherwise. Remembers that they
+     * now are, so they are told once each time the agency stops.
+     */
+    public function warnOnce(Company $company): ?DateTimeImmutable
+    {
+        $until = $this->worksUntil($company);
+        $coverage = $this->coverageOf($company);
+
+        // Handed over: its new owner was told then.
+        if (! $until instanceof DateTimeImmutable || ! $coverage instanceof CompanyCoverage || $coverage->getEndsAt() instanceof DateTimeImmutable) {
+            return null;
+        }
+
+        if ($coverage->getWarnedAt() instanceof DateTimeImmutable && $coverage->getWarnedAt() >= $this->hostEndedOn($coverage)) {
+            return null;
+        }
+
+        $coverage->setWarnedAt(DateTimeImmutable::createFromInterface($this->clock->now()));
+        $this->entityManager->flush();
+
+        return $until;
+    }
+
+    /**
+     * For this request, answers with the company's own subscription: its new
+     * owner is choosing a plan while the former one's still covers it. False
+     * when its cover is not ending.
+     */
+    public function chooseOwnPlan(Company $company): bool
+    {
+        if (! $this->coverageOf($company)?->getEndsAt() instanceof DateTimeImmutable) {
+            return false;
+        }
+
+        $this->choosing = $company;
+        $this->hosts = [];
+
+        return true;
+    }
+
     public function reset(): void
     {
         $this->hosts = [];
+        $this->choosing = null;
+    }
+
+    private function coverageOf(Company $company): ?CompanyCoverage
+    {
+        $coverage = $this->rowOf($company);
+
+        return $coverage instanceof CompanyCoverage && ! $this->hasRunOut($coverage) ? $coverage : null;
+    }
+
+    private function rowOf(Company $company): ?CompanyCoverage
+    {
+        return $this->entityManager->getRepository(CompanyCoverage::class)->findOneBy(['covered' => $company]);
+    }
+
+    private function hasRunOut(CompanyCoverage $coverage): bool
+    {
+        return $coverage->getEndsAt() instanceof DateTimeImmutable && $coverage->getEndsAt() <= $this->clock->now();
+    }
+
+    /**
+     * Handed over, and on a plan of its own already, or choosing it.
+     */
+    private function standsAlone(CompanyCoverage $coverage): bool
+    {
+        if (! $coverage->getEndsAt() instanceof DateTimeImmutable) {
+            return false;
+        }
+
+        if ($this->choosing instanceof Company && $this->choosing->getId()->equals($coverage->getCovered()->getId())) {
+            return true;
+        }
+
+        return $this->hasOwnPlan($coverage->getCovered());
+    }
+
+    private function hasOwnPlan(Company $company): bool
+    {
+        $own = $this->inner->getSubscriptionFor($company);
+
+        return $own instanceof Subscription
+            && (SubscriptionStatus::ACTIVE === $own->getStatus() || (SubscriptionStatus::TRIAL === $own->getStatus() && $own->isExternallyBilled()));
+    }
+
+    private function hostEndedOn(CompanyCoverage $coverage): ?DateTimeImmutable
+    {
+        $subscription = $this->inner->getSubscriptionFor($coverage->getHost());
+
+        if (! $subscription instanceof Subscription || ! SubscriptionEndRetention::hasEnded($subscription, DateTimeImmutable::createFromInterface($this->clock->now()))) {
+            return null;
+        }
+
+        return DateTimeImmutable::createFromInterface($subscription->getEndDate());
+    }
+
+    private function hasAnotherAdministrator(Company $company): bool
+    {
+        // The company picker asks about companies other than the open one.
+        return $this->acrossCompanies(fn (): bool => array_any(
+            $this->memberships->forCompany($company),
+            static fn (Membership $membership): bool => CompanyRole::Admin === $membership->getRole(),
+        ));
     }
 
     /**
@@ -245,8 +507,10 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
      */
     private function coverages(Company $host): array
     {
-        /** @var list<CompanyCoverage> */
-        return $this->entityManager->getRepository(CompanyCoverage::class)->findBy(['host' => $host], ['createdAt' => 'ASC', 'id' => 'ASC']);
+        /** @var list<CompanyCoverage> $coverages */
+        $coverages = $this->entityManager->getRepository(CompanyCoverage::class)->findBy(['host' => $host], ['createdAt' => 'ASC', 'id' => 'ASC']);
+
+        return array_values(array_filter($coverages, fn (CompanyCoverage $coverage): bool => ! $this->hasRunOut($coverage) && ! $this->standsAlone($coverage)));
     }
 
     /**
@@ -257,6 +521,22 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
      */
     private function ownedBy(User $user): array
     {
+        return $this->acrossCompanies(
+            fn (): array => array_map(static fn (Membership $membership): Company => $membership->getCompany(), $this->memberships->ownedBy($user)),
+        );
+    }
+
+    /**
+     * Reads without the company filter, which answers for the open company only.
+     *
+     * @template T
+     *
+     * @param callable(): T $read
+     *
+     * @return T
+     */
+    private function acrossCompanies(callable $read): mixed
+    {
         $filters = $this->entityManager->getFilters();
         $wasEnabled = $filters->isEnabled('company');
         $selected = $wasEnabled ? $this->companySelector->getCompany() : null;
@@ -266,7 +546,7 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
         }
 
         try {
-            return array_map(static fn (Membership $membership): Company => $membership->getCompany(), $this->memberships->ownedBy($user));
+            return $read();
         } finally {
             if ($wasEnabled) {
                 // Through the selector: Doctrine re-enables a filter without its parameters.

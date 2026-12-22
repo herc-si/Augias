@@ -505,6 +505,25 @@ saas:
             same_day: '%date%, from %start% to %end% (Paris time)'
             several_days: 'from %date% at %start% to %end_date% at %end% (Paris time)'
             since: 'since %date% at %time% (Paris time)'
+    handover:
+        handed_over:
+            subject: '%company% is yours'
+            heading: 'You now own %company%.'
+            lede: 'The agency''s subscription still covers it until %date%. Nothing changes for you until then.'
+            body: 'Choose a plan before that date to carry on without interruption. Your invoices and settings stay in place.'
+            cta: 'Choose a plan'
+        agency_stopped:
+            subject: '%company%: a subscription to take over before %date%'
+            heading: 'The subscription covering %company% has ended.'
+            lede: 'The company stays open until %date%.'
+            body: 'Until then, an administrator can take it over in their name and choose a plan, from the Subscription page. Invoices and settings stay in place.'
+            cta: 'Open the Subscription page'
+        taken_over:
+            subject: '%company% has a new owner'
+            heading: '%company% was taken over by %owner%.'
+            lede: 'The subscription covering it had ended: one of its administrators became its owner.'
+            body: 'You remain an administrator. Its subscription no longer depends on you.'
+            cta: 'Open Augias'
     cancellation:
         cancelled:
             body: "After that, Augias can no longer be used for %company%, but its data stays available for export for ninety days. Before it is deleted, we give you a full archive: invoices and credit notes as PDF, receipts and accounting entries."

@@ -29,6 +29,7 @@ use Augias\SaasBundle\Feature\Feature;
 use Augias\SaasBundle\Retention\CompanyRemovalTakesSubscriptionListener;
 use Augias\SaasBundle\Retention\RenewalCancelsClosureListener;
 use Augias\SaasBundle\Retention\SubscriptionEndRetention;
+use Augias\SaasBundle\Subscription\CompanyHandoverNotifier;
 use Augias\SaasBundle\Subscription\CoveredSubscriptionProvider;
 use Augias\Test\SaasKernel;
 use Augias\UserBundle\Entity\User;
@@ -240,7 +241,10 @@ final class SubscriptionEndRetentionTest extends KernelTestCase
         // @phpstan-ignore symfonyContainer.serviceNotFound
         $coverage = self::getContainer()->get(CoveredSubscriptionProvider::class);
 
-        return new SubscriptionEndRetention($this->em(), $this->closure($clock), $clock, $coverage);
+        // @phpstan-ignore symfonyContainer.serviceNotFound
+        $notifier = self::getContainer()->get(CompanyHandoverNotifier::class);
+
+        return new SubscriptionEndRetention($this->em(), $this->closure($clock), $clock, $coverage, $notifier);
     }
 
     private function closure(MockClock $clock): CompanyClosure

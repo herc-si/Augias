@@ -80,6 +80,8 @@ final class SubscriptionOverviewAction extends AbstractController
             'trialDaysRemaining' => $this->trialDaysRemaining($subscription),
             // Paid for by another company's subscription, managed from there.
             'coveredBy' => $this->coverage->hostOf($company),
+            // Its cover ends then, for its owner to take a plan.
+            'coverEndsOn' => $this->coverage->worksUntil($company),
             // Or the companies this one's subscription pays for, its own aside.
             'coveredCompanies' => $this->coverage->coveredBy($company),
             'companyAllowance' => $this->coverage->allowance($subscription->getPlan()),

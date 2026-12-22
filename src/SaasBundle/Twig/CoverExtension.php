@@ -53,4 +53,18 @@ final readonly class CoverExtension
 
         return $this->coverage->hostOnOffer($company, $user);
     }
+
+    /**
+     * Whether the user may take the open company over, its agency having
+     * stopped paying for it.
+     */
+    #[AsTwigFunction('take_over_offer')]
+    public function takeOverOffer(): bool
+    {
+        $user = $this->security->getUser();
+        $companyId = $this->companySelector->getCompany();
+        $company = $companyId instanceof Ulid ? $this->companyRepository->find($companyId) : null;
+
+        return $user instanceof User && $company instanceof Company && $this->coverage->mayTakeOver($company, $user);
+    }
 }

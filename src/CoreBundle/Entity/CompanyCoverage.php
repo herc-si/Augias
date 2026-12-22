@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -55,6 +56,12 @@ class CompanyCoverage
         private Company $host,
         #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
         private DateTimeImmutable $createdAt,
+        /** Set when the company is handed over to someone else: until then the host still pays. */
+        #[ORM\Column(name: 'ends_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+        private ?DateTimeImmutable $endsAt = null,
+        /** When the company's administrators were told that the host stopped paying. */
+        #[ORM\Column(name: 'warned_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+        private ?DateTimeImmutable $warnedAt = null,
     ) {
     }
 
@@ -76,5 +83,29 @@ class CompanyCoverage
     public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getEndsAt(): ?DateTimeImmutable
+    {
+        return $this->endsAt;
+    }
+
+    public function getWarnedAt(): ?DateTimeImmutable
+    {
+        return $this->warnedAt;
+    }
+
+    public function setWarnedAt(?DateTimeImmutable $warnedAt): self
+    {
+        $this->warnedAt = $warnedAt;
+
+        return $this;
+    }
+
+    public function setEndsAt(?DateTimeImmutable $endsAt): self
+    {
+        $this->endsAt = $endsAt;
+
+        return $this;
     }
 }

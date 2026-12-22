@@ -4332,6 +4332,15 @@ saas:
         upgrade_notice: 'You move to %plan% now. %amount% will be charged today for the current period, prorated, less what remains of your current plan; then %price% at each renewal, from %date%.'
         upgrade_notice_unknown: 'You move to %plan% now. The difference for the current period will be charged today, prorated, less what remains of your current plan; then %price% at each renewal, from %date%.'
         what_changes: 'What changes'
+    handover:
+        open_until: 'It stays open until %date%.'
+        action: 'Take over this company'
+        heading: 'No subscription covers this company any more'
+        message: 'You can become its owner, then choose a plan. The current owner stays on as an administrator and is told by email.'
+        confirm: 'Become the owner of this company? Its subscription will be yours to pay.'
+        choose: 'Choose a plan'
+        ends: 'The subscription of %company% covers this company until %date%. Its owner has to choose a plan by then.'
+        data_kept: 'Your invoices and data are still here.'
     cover:
         action: 'Put it under that subscription'
         heading: 'The subscription of %company% can cover this company'
@@ -4351,6 +4360,8 @@ saas:
         portal_failed: 'Unable to open payment method management. Please try again later.'
         company_abandoned: 'The company "%name%" was deleted.'
         company_covered: 'This company is now covered by your Agence subscription.'
+        taken_over: 'You now own this company. Choose its plan.'
+        take_over_unavailable: 'This company cannot be taken over: a subscription covers it, or you are not one of its administrators.'
         cover_unavailable: 'This company cannot be put under it: the subscription has no room left, or the company already pays for its own.'
         downgrade_cancel_failed: 'Could not cancel the scheduled change: %error%'
         downgrade_cancelled: 'Scheduled plan change cancelled.'
@@ -4378,6 +4389,7 @@ saas:
         covered_count_unlimited: '%count%'
         covered_help: 'Companies you open are covered by this subscription while there is room, this one included. Each keeps its own data.'
         current_plan: 'Current plan'
+        ended: 'Ended on'
         first_payment: 'First payment'
         free: Free
         manage_payment_method: 'Manage payment method'
@@ -4517,6 +4529,10 @@ saas:
             cta: 'Extend my trial'
             message: "Add your payment details before your trial ends and we'll extend it by %days% days. No charge today, cancel anytime."
             title: 'Get %days% more days, free'
+        handover:
+            cta: 'See the subscription'
+            message: 'After that, the subscription of %company% no longer covers it: it needs a plan of its own.'
+            title: 'Company covered until %date%'
         past_due:
             cta: 'Change card'
             message: 'The last payment for your subscription was declined. Stripe will try again over the next few days, and you keep access until then. Update your payment method to avoid an interruption.'

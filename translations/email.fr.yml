@@ -505,6 +505,25 @@ saas:
             same_day: '%date%, de %start% à %end% (heure de Paris)'
             several_days: 'du %date% à %start% au %end_date% à %end% (heure de Paris)'
             since: 'depuis le %date% à %time% (heure de Paris)'
+    handover:
+        handed_over:
+            subject: '%company% est à vous'
+            heading: 'Vous êtes maintenant propriétaire de %company%.'
+            lede: 'L''abonnement du cabinet la couvre encore jusqu''au %date%. D''ici là, rien ne change pour vous.'
+            body: 'Choisissez une offre avant cette date pour continuer sans interruption. Vos factures et vos réglages restent en place.'
+            cta: 'Choisir une offre'
+        agency_stopped:
+            subject: '%company% : un abonnement à reprendre avant le %date%'
+            heading: 'L''abonnement qui couvrait %company% s''est arrêté.'
+            lede: 'L''entreprise reste ouverte jusqu''au %date%.'
+            body: 'D''ici là, un administrateur peut la reprendre à son nom et choisir une offre, depuis la page Abonnement. Les factures et les réglages restent en place.'
+            cta: 'Ouvrir la page Abonnement'
+        taken_over:
+            subject: '%company% a changé de propriétaire'
+            heading: '%company% a été reprise par %owner%.'
+            lede: 'L''abonnement qui la couvrait s''est arrêté : l''un de ses administrateurs en est devenu propriétaire.'
+            body: 'Vous y restez administrateur. Son abonnement ne dépend plus de vous.'
+            cta: 'Ouvrir Augias'
     cancellation:
         cancelled:
             body: "Ensuite, Augias n'est plus accessible pour %company%, mais ses données restent disponibles à l'export pendant quatre-vingt-dix jours. Avant leur suppression, nous vous remettons une archive complète : factures et avoirs en PDF, justificatifs et écritures comptables."
