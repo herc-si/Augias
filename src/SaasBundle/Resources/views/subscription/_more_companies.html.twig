@@ -1,0 +1,16 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <contact@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #
+ # A plan made to measure, for who looks after more companies than any plan on
+ # sale covers: an accounting firm, mostly (Rémi, 22/12/2026). Expects:
+ #   - count: int  (how many companies the largest plan covers)
+ #}
+<p class="text-center text-subtle mt-4 mb-0" data-test="more-companies">
+    {{ 'saas.plan.more_companies'|trans({'%count%': count}) }}
+    <a href="https://www.herc-si.fr/#contact" target="_blank" rel="noopener">{{ 'saas.plan.more_companies_link'|trans }}</a>
+</p>

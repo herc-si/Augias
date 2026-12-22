@@ -25,6 +25,7 @@ use Augias\UserBundle\Test\Factory\UserFactory;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureType;
 use SolidWorx\Platform\SaasBundle\Entity\Plan;
 use SolidWorx\Platform\SaasBundle\Entity\PlanFeature;
@@ -85,6 +86,28 @@ final class AnnualPlansTest extends WebTestCase
         self::assertSame($this->soloYearly->getPlanId(), $this->choiceFor($browser, 'Solo'));
         // An offer with no yearly price keeps showing its monthly one.
         self::assertSame($this->business->getPlanId(), $this->choiceFor($browser, 'Business'));
+    }
+
+    /**
+     * No plan on sale covers an accounting firm's twelve companies: the page
+     * says one can be made for it, and says so only when it is true.
+     */
+    #[TestWith([1, false])]
+    #[TestWith([5, true])]
+    #[TestWith([-1, false])]
+    public function testAPlanMadeToMeasureIsOfferedBeyondTheLargestOne(int $companies, bool $offered): void
+    {
+        $owner = $this->ownerOnPending();
+        $this->em->persist(new PlanFeature()->setPlan($this->business)->setFeatureKey(Feature::Companies->value)->setType(FeatureType::INTEGER)->setValue($companies));
+        $this->em->flush();
+
+        $browser = $this->browser()->actingAs($owner)->visit('/billing/subscription/plans')->assertSuccessful();
+
+        if ($offered) {
+            $browser->assertSeeIn('[data-test="more-companies"]', 'more than 5 companies');
+        } else {
+            $browser->assertNotSeeElement('[data-test="more-companies"]');
+        }
     }
 
     /**
