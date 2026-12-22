@@ -21,11 +21,14 @@
  * already have recorded it, and "Try again" on the offline page can send it a
  * second time.
  */
-const CACHE = 'augias-offline-v1';
+const CACHE = 'augias-offline-v2';
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([OFFLINE, '/icons/icon-192.png'])));
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(
+        // Past the browser's own cache, which may still hold the previous version.
+        [OFFLINE, '/icons/icon-192.png'].map((url) => new Request(url, { cache: 'reload' })),
+    )));
     self.skipWaiting();
 });
 

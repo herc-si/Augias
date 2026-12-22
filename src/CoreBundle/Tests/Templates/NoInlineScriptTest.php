@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -44,7 +45,9 @@ final class NoInlineScriptTest extends TestCase
     public function testNoTemplateRunsInlineScript(string $pattern, string $instead): void
     {
         $root = dirname(__DIR__, 4);
-        $templates = new Finder()->files()->in([$root . '/src', $root . '/templates'])->name('*.twig')->notPath('Tests');
+        $templates = new Finder()->files()->in([$root . '/src', $root . '/templates'])->name('*.twig')->notPath('Tests')
+            // The pages served as they are, such as the service worker's offline page.
+            ->append(new Finder()->files()->in($root . '/public')->depth(0)->name('*.html'));
 
         $found = [];
         foreach ($templates as $template) {

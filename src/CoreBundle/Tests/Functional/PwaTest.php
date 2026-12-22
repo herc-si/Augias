@@ -23,6 +23,7 @@ use function file_exists;
 use function file_get_contents;
 use function getimagesize;
 use function json_decode;
+use function substr_count;
 
 /**
  * What makes Augias installable as an app: a manifest with icons that exist,
@@ -105,7 +106,8 @@ final class PwaTest extends WebTestCase
     {
         $worker = (string) file_get_contents(self::getContainer()->getParameter('kernel.project_dir') . '/public/sw.js');
 
-        self::assertStringContainsString("cache.addAll([OFFLINE, '/icons/icon-192.png'])", $worker);
+        self::assertStringContainsString("[OFFLINE, '/icons/icon-192.png'].map(", $worker);
+        self::assertSame(1, substr_count($worker, 'cache.add'));
         self::assertStringNotContainsString('cache.put', $worker);
     }
 
