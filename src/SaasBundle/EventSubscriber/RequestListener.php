@@ -22,7 +22,9 @@ use Augias\SaasBundle\Plan\FreePlanAllowance;
 use Augias\SaasBundle\Service\TrialBanner;
 use Augias\SaasBundle\Service\TrialBannerResolver;
 use Augias\SaasBundle\Subscription\CoveredSubscriptionProvider;
+use Augias\SaasBundle\Subscription\NeverUsedCompany;
 use Augias\UserBundle\Entity\User;
+use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
 use SolidWorx\Platform\SaasBundle\Enum\SubscriptionStatus;
@@ -66,6 +68,7 @@ final readonly class RequestListener implements EventSubscriberInterface
         'saas_company_abandon',
         // Offered on the pending, expired and cancelled pages themselves.
         'saas_subscription_cover',
+        'saas_company_take_over',
         'saas_payment_success',
 
         // Debug routes
@@ -98,6 +101,7 @@ final readonly class RequestListener implements EventSubscriberInterface
         'saas_subscription_cancel',
         'saas_subscription_resume',
         'saas_company_abandon',
+        'saas_payment_success',
     ];
 
     private const array EXPORT_ROUTES = [
@@ -120,6 +124,7 @@ final readonly class RequestListener implements EventSubscriberInterface
         private TranslatorInterface $translator,
         private PlanFeatureManager $planFeatures,
         private CoveredSubscriptionProvider $coverage,
+        private NeverUsedCompany $neverUsed,
     ) {
     }
 
@@ -143,10 +148,24 @@ final readonly class RequestListener implements EventSubscriberInterface
             return;
         }
 
+        $open = $this->openCompany();
+
+        // Its agency stopped paying for it: its manager has time to take it over.
+        if ($open instanceof Company && $this->coverage->worksUntil($open) instanceof DateTimeImmutable) {
+            return;
+        }
+
         switch ($subscription->getStatus()) {
             case SubscriptionStatus::PENDING:
                 $company = $subscription->getSubscriber();
                 assert($company instanceof Company);
+
+                // Once covered by an agency, it holds data to take out.
+                $holdsData = ! $this->neverUsed->isSatisfiedBy($company);
+
+                if ($holdsData && $this->isExport($event->getRequest())) {
+                    return;
+                }
 
                 $event->setResponse(
                     new Response(
@@ -155,6 +174,8 @@ final readonly class RequestListener implements EventSubscriberInterface
                             'plans' => $this->freePlanAllowance->plansFor($company, $this->planRepository->findAllOrdered()),
                             'freePlanTaken' => ! $this->freePlanAllowance->allows($company),
                             'canAbandon' => $this->canAbandon($company, $subscription),
+                            'holdsData' => $holdsData,
+                            'coverEndedOn' => $this->coverage->ranOutOn($company),
                         ]),
                     )
                 );
@@ -221,7 +242,7 @@ final readonly class RequestListener implements EventSubscriberInterface
             return;
         }
 
-        $banner = $this->trialBannerResolver->resolve($subscription);
+        $banner = $this->handoverBanner() ?? $this->trialBannerResolver->resolve($subscription);
         if (! $banner instanceof TrialBanner) {
             return;
         }
@@ -260,7 +281,7 @@ final readonly class RequestListener implements EventSubscriberInterface
     {
         $user = $this->security->getUser();
 
-        return $user instanceof User && AbandonCompanyAction::canBeAbandoned($company, $user, $subscription);
+        return $user instanceof User && AbandonCompanyAction::canBeAbandoned($company, $user, $subscription) && $this->neverUsed->isSatisfiedBy($company);
     }
 
     private function sendCoveredCompanyHome(RequestEvent $event): bool
@@ -273,16 +294,46 @@ final readonly class RequestListener implements EventSubscriberInterface
             return false;
         }
 
-        $companyId = $this->companySelector->getCompany();
-        $company = $companyId instanceof Ulid ? $this->companyRepository->find($companyId) : null;
+        $company = $this->openCompany();
 
         if (! $company instanceof Company || ! $this->coverage->hostOf($company) instanceof Company) {
+            return false;
+        }
+
+        // Handed over: its new owner takes a plan of its own meanwhile.
+        if ($this->coverage->chooseOwnPlan($company)) {
+            return false;
+        }
+
+        // Back from the payment, nothing to be sent away from.
+        if ('saas_payment_success' === $event->getRequest()->attributes->get('_route')) {
             return false;
         }
 
         $event->setResponse(new RedirectResponse($this->urlGenerator->generate('billing_index')));
 
         return true;
+    }
+
+    private function openCompany(): ?Company
+    {
+        $companyId = $this->companySelector->getCompany();
+
+        return $companyId instanceof Ulid ? $this->companyRepository->find($companyId) : null;
+    }
+
+    private function handoverBanner(): ?TrialBanner
+    {
+        $company = $this->openCompany();
+        $host = $company instanceof Company ? $this->coverage->hostOf($company) : null;
+
+        if (! $company instanceof Company || ! $host instanceof Company) {
+            return null;
+        }
+
+        $until = $this->coverage->worksUntil($company);
+
+        return $until instanceof DateTimeImmutable ? $this->trialBannerResolver->handover((string) $host->getName(), $until) : null;
     }
 
     private function getSubscription(Request $request): ?Subscription

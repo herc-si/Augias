@@ -53,7 +53,9 @@ The button does not show for an account that also belongs to other companies: it
 
 ## Handing ownership over
 
-The owner can choose `Make owner` on another member. They then become an administrator. It is the only way to change the owner, and what must happen first for them to leave the company.
+The owner can choose `Make owner` on another member. They then become an administrator. It is what must happen first for them to leave the company.
+
+If an accounting firm's subscription covers the company, the new owner has 30 days to choose a plan of their own. And if that subscription ends, an administrator can become the owner without being given it. See [Your accountant runs your company](../getting-started/subscription.md#your-accountant-runs-your-company).
 
 ## Leaving a company
 

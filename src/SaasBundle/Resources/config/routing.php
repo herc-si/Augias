@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -22,6 +23,7 @@ use Augias\SaasBundle\Action\CoverCompanyAction;
 use Augias\SaasBundle\Action\ResumeSubscriptionAction;
 use Augias\SaasBundle\Action\SelectPlanAction;
 use Augias\SaasBundle\Action\SubscriptionOverviewAction;
+use Augias\SaasBundle\Action\TakeOverCompanyAction;
 use Augias\SaasBundle\Controller\PaymentSuccess;
 use Augias\SaasBundle\Controller\SubscribeController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
@@ -71,6 +73,10 @@ return static function (RoutingConfigurator $routingConfigurator): void {
 
     $routingConfigurator->add('saas_subscription_cancel_downgrade', '/subscription/cancel-downgrade')
         ->controller(CancelDowngradeAction::class)
+        ->methods(['POST']);
+
+    $routingConfigurator->add('saas_company_take_over', '/subscription/take-over')
+        ->controller(TakeOverCompanyAction::class)
         ->methods(['POST']);
 
     $routingConfigurator->add('saas_subscription_cover', '/subscription/cover')

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -15,8 +16,10 @@ namespace Augias\UserBundle\Manager;
 
 use Augias\UserBundle\Entity\Membership;
 use Augias\UserBundle\Enum\CompanyRole;
+use Augias\UserBundle\Event\CompanyOwnershipTransferred;
 use Augias\UserBundle\Exception\MembershipRuleViolation;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use function in_array;
 
 /**
@@ -36,6 +39,7 @@ final readonly class MembershipManager
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
+        private ?EventDispatcherInterface $events = null,
     ) {
     }
 
@@ -96,6 +100,8 @@ final readonly class MembershipManager
         $member->setRole(CompanyRole::Owner);
         $owner->setRole(CompanyRole::Admin);
         $this->entityManager->flush();
+
+        $this->events?->dispatch(new CompanyOwnershipTransferred($member->getCompany(), $member->getUser()));
     }
 
     /**

@@ -53,7 +53,9 @@ Le bouton n'apparaît pas pour un compte qui appartient aussi à d'autres entrep
 
 ## Transférer la propriété
 
-Le propriétaire peut choisir `Rendre propriétaire` sur un autre membre. Il devient alors administrateur. C'est le seul moyen de changer le propriétaire, et le préalable pour qu'il puisse quitter l'entreprise.
+Le propriétaire peut choisir `Rendre propriétaire` sur un autre membre. Il devient alors administrateur. C'est le préalable pour qu'il puisse quitter l'entreprise.
+
+Si l'entreprise est couverte par l'abonnement d'un cabinet, le nouveau propriétaire a 30 jours pour choisir sa propre offre. Et si cet abonnement s'arrête, un administrateur peut devenir propriétaire sans transfert. Voir [Votre cabinet gère votre société](../getting-started/subscription.md#votre-cabinet-gère-votre-société).
 
 ## Quitter une entreprise
 

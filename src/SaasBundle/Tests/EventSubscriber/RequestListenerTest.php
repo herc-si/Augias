@@ -21,6 +21,7 @@ use Augias\CoreBundle\Repository\CompanyRepository;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\SaasBundle\EventSubscriber\RequestListener;
 use Augias\SaasBundle\Service\TrialBannerResolver;
+use Augias\SaasBundle\Subscription\NeverUsedCompany;
 use Augias\SaasBundle\Tests\Plan\BuildsFreePlanAllowance;
 use Augias\SaasBundle\Tests\Subscription\BuildsCoveredSubscriptionProvider;
 use Augias\Test\SaasKernel;
@@ -28,6 +29,7 @@ use Augias\UserBundle\Entity\User;
 use Carbon\CarbonImmutable;
 use DateInterval;
 use DateTimeImmutable;
+use Doctrine\DBAL\Connection;
 use Mockery as M;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -537,6 +539,7 @@ final class RequestListenerTest extends KernelTestCase
                 $covered ? [new CompanyCoverage($this->company, new Company(), new DateTimeImmutable('2026-10-01'))] : [],
                 $subscription instanceof Subscription ? [$subscription->getPlan()->getPlanId() => 5] : [],
             ),
+            new NeverUsedCompany($this->createConfiguredStub(Connection::class, ['fetchOne' => false])),
         );
     }
 

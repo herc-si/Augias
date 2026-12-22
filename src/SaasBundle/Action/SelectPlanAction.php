@@ -19,6 +19,7 @@ use Augias\CoreBundle\Repository\CompanyRepository;
 use Augias\CoreBundle\Telemetry\Telemetry;
 use Augias\CoreBundle\Telemetry\TelemetryEvent;
 use Augias\SaasBundle\Plan\FreePlanAllowance;
+use Augias\SaasBundle\Subscription\NeverUsedCompany;
 use Augias\UserBundle\Entity\User;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
 use SolidWorx\Platform\SaasBundle\Enum\SubscriptionStatus;
@@ -40,6 +41,7 @@ final class SelectPlanAction extends AbstractController
         private readonly CompanySelector $companySelector,
         private readonly FreePlanAllowance $freePlanAllowance,
         private readonly Telemetry $telemetry,
+        private readonly NeverUsedCompany $neverUsed,
     ) {
     }
 
@@ -103,6 +105,6 @@ final class SelectPlanAction extends AbstractController
 
         $user = $this->getUser();
 
-        return $user instanceof User && AbandonCompanyAction::canBeAbandoned($company, $user, $subscription);
+        return $user instanceof User && AbandonCompanyAction::canBeAbandoned($company, $user, $subscription) && $this->neverUsed->isSatisfiedBy($company);
     }
 }

@@ -20,7 +20,9 @@ use Augias\CoreBundle\Repository\CompanyRepository;
 use Augias\CoreBundle\Telemetry\Telemetry;
 use Augias\CoreBundle\Tests\Telemetry\CollectingMessageBus;
 use Augias\SaasBundle\Action\SelectPlanAction;
+use Augias\SaasBundle\Subscription\NeverUsedCompany;
 use Augias\SaasBundle\Tests\Plan\BuildsFreePlanAllowance;
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -65,6 +67,7 @@ final class SelectPlanActionTest extends TestCase
             $companySelector,
             $this->freePlanAllowance($subscriptionProvider),
             $this->makeTelemetry($bus),
+            new NeverUsedCompany($this->createConfiguredStub(Connection::class, ['fetchOne' => false])),
         );
 
         $twig = $this->createMock(Environment::class);
@@ -94,6 +97,7 @@ final class SelectPlanActionTest extends TestCase
             new CompanySelector($this->createStub(ManagerRegistry::class)),
             $this->freePlanAllowance($this->createStub(SubscriptionProviderInterface::class)),
             $this->makeTelemetry(new CollectingMessageBus()),
+            new NeverUsedCompany($this->createConfiguredStub(Connection::class, ['fetchOne' => false])),
         );
 
         $twig = $this->createMock(Environment::class);

@@ -18,6 +18,7 @@ use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Repository\CompanyRepository;
 use Augias\CoreBundle\Storage\CompanyFiles;
+use Augias\SaasBundle\Subscription\NeverUsedCompany;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Enum\CompanyRole;
 use SolidWorx\Platform\SaasBundle\Entity\Subscription;
@@ -49,6 +50,7 @@ final class AbandonCompanyAction extends AbstractController
         private readonly CompanyPurgeContext $purgeContext,
         private readonly TranslatorInterface $translator,
         private readonly CompanyFiles $files,
+        private readonly NeverUsedCompany $neverUsed,
     ) {
     }
 
@@ -64,7 +66,7 @@ final class AbandonCompanyAction extends AbstractController
         $companyId = $this->companySelector->getCompany();
         $company = $companyId instanceof Ulid ? $this->companyRepository->find($companyId) : null;
 
-        if (! $user instanceof User || ! $company instanceof Company || ! self::canBeAbandoned($company, $user, $this->subscriptionProvider->getSubscriptionFor($company))) {
+        if (! $user instanceof User || ! $company instanceof Company || ! self::canBeAbandoned($company, $user, $this->subscriptionProvider->getSubscriptionFor($company)) || ! $this->neverUsed->isSatisfiedBy($company)) {
             $this->addFlash('error', 'saas.flash.abandon_refused');
 
             return $this->redirectToRoute('saas_subscription_plans');
