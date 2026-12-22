@@ -171,7 +171,7 @@ final class CancelSubscriptionTest extends WebTestCase
         self::assertSelectorNotExists('[data-test="cancel-subscription"]');
 
         $client->request('POST', '/billing/subscription/cancel', ['_token' => 'whatever']);
-        self::assertResponseRedirects('/billing/');
+        self::assertResponseStatusCodeSame(403);
         self::assertSame([], $this->requests);
         self::assertSame(SubscriptionStatus::ACTIVE, $this->reload()->getStatus());
     }

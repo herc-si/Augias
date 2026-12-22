@@ -5298,6 +5298,7 @@ users:
             export: "Your role (%role%) does not allow exporting the company's data."
             settings: "Only the owner and administrators can change the company's settings."
             members: "Only the owner and administrators can manage the company's members."
+            subscription: "Only the company's owner can manage the subscription."
             close: "Only the owner can close the company or hand it over."
     members:
         role: Role

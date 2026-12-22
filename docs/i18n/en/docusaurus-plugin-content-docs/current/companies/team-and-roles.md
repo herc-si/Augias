@@ -12,8 +12,8 @@ Invite a partner, a colleague or your accountant into your company, and give eac
 
 | Role | What it allows |
 | --- | --- |
-| **Owner** | Every right, including closing the company and handing it over. |
-| **Administrator** | Everything but closing the company: settings, members, billing, accounting. |
+| **Owner** | Every right, including managing the subscription, closing the company and handing it over. |
+| **Administrator** | Everything but the subscription and closing the company: settings, members, billing, accounting. |
 | **Billing** | Clients, quotes, invoices, credit notes, payments and purchases. No settings, no accounting. |
 | **Accountant** | Sees everything, keeps the books and exports the data. Creates and changes no document. |
 

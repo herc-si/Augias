@@ -12,8 +12,8 @@ Invitez un associé, un collaborateur ou votre comptable dans votre entreprise, 
 
 | Rôle | Ce qu'il permet |
 | --- | --- |
-| **Propriétaire** | Tous les droits, y compris fermer l'entreprise et en transférer la propriété. |
-| **Administrateur** | Tout sauf fermer l'entreprise : paramètres, membres, facturation, comptabilité. |
+| **Propriétaire** | Tous les droits, y compris gérer l'abonnement, fermer l'entreprise et en transférer la propriété. |
+| **Administrateur** | Tout sauf l'abonnement et la fermeture de l'entreprise : paramètres, membres, facturation, comptabilité. |
 | **Facturation** | Clients, devis, factures, avoirs, paiements et achats. Pas de paramètres ni de comptabilité. |
 | **Comptable** | Consulte tout, tient la comptabilité et exporte les données. Ne crée ni ne modifie aucun document. |
 

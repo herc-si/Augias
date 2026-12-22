@@ -61,7 +61,7 @@ If a payment is declined, a `Payment declined` banner appears. Stripe retries ov
 
 ## Cancelling
 
-Only the company's owner can cancel. Click `Cancel subscription`, then confirm.
+As with everything about the subscription, only the company's owner can cancel. Click `Cancel subscription`, then confirm.
 
 - The subscription stays active until the end of the period already paid. Nothing more is charged, and the current period isn't refunded.
 - During the trial, the subscription ends with the trial and nothing is charged.

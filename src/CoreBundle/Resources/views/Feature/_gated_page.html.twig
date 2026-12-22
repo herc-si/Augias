@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -87,7 +88,9 @@
             {% endif %}
 
             <div class="empty-action">
-                {% if plan_name %}
+                {% if plan_name and not route_allowed('saas_subscription_plans') %}
+                    <p class="text-muted mb-2">{{ 'users.permission_denied.company.subscription'|trans }}</p>
+                {% elseif plan_name %}
                     <a href="{{ path('saas_subscription_plans') }}" class="btn btn-primary">
                         {{ ux_icon('tabler:arrow-up-circle', {width: 18, height: 18}) }}
                         {{ 'feature.upgrade_to'|trans({'%plan%': plan_name}) }}
@@ -103,7 +106,7 @@
                         {{ 'feature.not_in_any_plan'|trans }}
                     </p>
                     {% set plans_url = optional_path('saas_subscription_plans') %}
-                    {% if plans_url %}
+                    {% if plans_url and route_allowed('saas_subscription_plans') %}
                         <a href="{{ plans_url }}" class="btn btn-link">
                             {{ 'feature.view_all_plans'|trans }}
                         </a>

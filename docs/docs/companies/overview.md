@@ -18,8 +18,8 @@ Chaque entreprise a sa devise. Choisie à la création, elle sert de devise par 
 
 - Un utilisateur peut créer autant d'entreprises qu'il le souhaite. Il n'y a pas de limite en auto-hébergement.
 - Un utilisateur peut être invité dans une entreprise existante, avec un rôle qui fixe ce qu'il peut y faire :
-  - **Propriétaire** : tous les droits, y compris fermer l'entreprise et en transférer la propriété ;
-  - **Administrateur** : tout sauf fermer l'entreprise (paramètres, membres, facturation, comptabilité) ;
+  - **Propriétaire** : tous les droits, y compris gérer l'abonnement, fermer l'entreprise et en transférer la propriété ;
+  - **Administrateur** : tout sauf l'abonnement et la fermeture de l'entreprise (paramètres, membres, facturation, comptabilité) ;
   - **Facturation** : clients, devis, factures, avoirs, paiements et achats, sans paramètres ni comptabilité ;
   - **Comptable** : consulte tout, tient la comptabilité et exporte les données, sans créer ni modifier aucun document.
 - On passe d'une entreprise à l'autre dans l'application, sans se déconnecter.
