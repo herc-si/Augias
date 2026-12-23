@@ -106,6 +106,8 @@ La première fois, le navigateur vous demande l'autorisation d'utiliser le micro
 
 Sur le service hébergé, chaque offre comprend un nombre de questions par mois pour l'entreprise. La lecture d'une facture PDF de fournisseur compte pour une question. Le compteur est affiché sous le champ de saisie, par exemple « 12 / 200 questions ce mois-ci ». Une fois le nombre atteint, l'assistant le dit et reprend le premier jour du mois suivant. L'offre Découverte ne comprend pas l'assistant.
 
+Pendant les 30 jours d'essai, vous avez 20 questions en tout pour l'essayer, par exemple « 3 / 20 questions offertes avec l'essai ». Elles ne se renouvellent pas au changement de mois. Pour continuer ensuite, choisissez l'offre Solo ou une offre supérieure.
+
 ## En auto-hébergé
 
 L'assistant n'apparaît que si l'administrateur l'a configuré : rien ne part vers un service tiers sinon. Il n'y a pas de limite de questions. Il se règle par des variables d'environnement, comme toute variable d'Augias (fichier `.env` à la racine de l'application pour le paquet de distribution) :

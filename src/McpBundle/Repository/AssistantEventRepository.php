@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -31,20 +32,22 @@ final class AssistantEventRepository extends EntityRepository
     }
 
     /**
-     * Questions the company asked since a moment: the quota's count.
+     * Questions the company asked, since a moment or ever: the quota's count.
      */
-    public function countQuestionsSince(Company $company, DateTimeImmutable $since): int
+    public function countQuestions(Company $company, ?DateTimeImmutable $since = null): int
     {
-        return (int) $this->createQueryBuilder('e')
+        $query = $this->createQueryBuilder('e')
             ->select('COUNT(e.id)')
             ->andWhere('e.company = :company')
             ->andWhere('e.kind = :kind')
-            ->andWhere('e.occurredAt >= :since')
             ->setParameter('company', $company->getId(), 'ulid')
-            ->setParameter('kind', AssistantEventKind::Question->value)
-            ->setParameter('since', $since)
-            ->getQuery()
-            ->getSingleScalarResult();
+            ->setParameter('kind', AssistantEventKind::Question->value);
+
+        if ($since instanceof DateTimeImmutable) {
+            $query->andWhere('e.occurredAt >= :since')->setParameter('since', $since);
+        }
+
+        return (int) $query->getQuery()->getSingleScalarResult();
     }
 
     public function purgeOlderThan(DateTimeImmutable $cutoff): int

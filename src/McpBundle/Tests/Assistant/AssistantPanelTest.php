@@ -77,6 +77,8 @@ final class AssistantPanelTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('#assistant-panel[data-controller="assistant-panel"]');
         self::assertSelectorExists('header [data-assistant-toggle]');
+        // Why no more question can be asked is said under the conversation, where the panel is scrolled to.
+        self::assertSelectorExists('[data-assistant-panel-target="messages"] ~ [data-assistant-panel-target="notice"]');
     }
 
     public function testAQuestionAskedFromThePanelIsAnsweredAndKept(): void

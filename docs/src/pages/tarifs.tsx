@@ -30,9 +30,9 @@ function rows(): {label: string; values: Value[]}[] {
     {label: translate({id: 'pricing.row.companies', message: 'Sociétés couvertes'}), values: ['1', '1', '1', '5']},
     {label: translate({id: 'pricing.row.onlinePayments', message: 'Paiement en ligne'}), values: [false, true, true, true]},
     {label: translate({id: 'pricing.row.recurring', message: 'Factures récurrentes'}), values: [false, true, true, true]},
-    {label: translate({id: 'pricing.row.assistant', message: 'Assistant IA (questions par mois)'}), values: [false, '200', '400', '800']},
+    {label: translate({id: 'pricing.row.assistant', message: 'Assistant IA (questions par mois)'}), values: [translate({id: 'pricing.value.assistantTrial', message: '20 pendant l’essai'}), '200', '400', '800']},
     // Read by the assistant, one question each: Factur-X is read on every plan.
-    {label: translate({id: 'pricing.row.pdfReading', message: 'Lecture automatique des factures PDF de vos fournisseurs'}), values: [false, true, true, true]},
+    {label: translate({id: 'pricing.row.pdfReading', message: 'Lecture automatique des factures PDF de vos fournisseurs'}), values: [translate({id: 'pricing.value.duringTrial', message: 'Pendant l’essai'}), true, true, true]},
     {label: translate({id: 'pricing.row.reminders', message: 'Relances automatiques'}), values: [false, false, true, true]},
     {label: translate({id: 'pricing.row.branding', message: 'Votre marque sur les documents'}), values: [false, false, true, true]},
     {label: translate({id: 'pricing.row.templates', message: 'Modèles de documents'}), values: [false, false, true, true]},
@@ -154,7 +154,7 @@ export default function Pricing(): ReactNode {
 
           <Heading as="h3">{translate({id: 'pricing.faq.trial.q', message: 'Comment se passe l’essai ?'})}</Heading>
           <p>
-            {translate({id: 'pricing.faq.trial.a', message: 'Trente jours gratuits sur l’offre Découverte, sans moyen de paiement à fournir, une fois par utilisateur. La connexion à la plateforme de facturation électronique s’ouvre dès que vous souscrivez une offre. À la fin de l’essai, l’accès est suspendu jusqu’à la souscription ; vos données sont conservées.'})}
+            {translate({id: 'pricing.faq.trial.a', message: 'Trente jours gratuits sur l’offre Découverte, sans moyen de paiement à fournir, une fois par utilisateur. Vous avez 20 questions pour essayer l’assistant intégré, compris ensuite à partir de l’offre Solo. La connexion à la plateforme de facturation électronique s’ouvre dès que vous souscrivez une offre. À la fin de l’essai, l’accès est suspendu jusqu’à la souscription ; vos données sont conservées.'})}
           </p>
 
           <Heading as="h3">{translate({id: 'pricing.faq.quota.q', message: 'Que se passe-t-il si j’atteins un quota ?'})}</Heading>

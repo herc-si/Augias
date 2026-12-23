@@ -111,10 +111,12 @@ final readonly class PdfInvoiceReader
             throw new UnreadableInvoice('not_facturx');
         }
 
-        match ($this->access->state($company)->status) {
+        $access = $this->access->state($company);
+
+        match ($access->status) {
             AssistantAccessStatus::Ready => null,
             AssistantAccessStatus::Off => throw new UnreadableInvoice('assistant_off'),
-            AssistantAccessStatus::QuotaReached => throw new UnreadableInvoice('quota_reached'),
+            AssistantAccessStatus::QuotaReached => throw new UnreadableInvoice($access->trial ? 'trial_quota_reached' : 'quota_reached'),
             AssistantAccessStatus::NotInPlan => throw new UnreadableInvoice('not_facturx'),
         };
 

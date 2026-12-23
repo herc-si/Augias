@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -38,7 +39,6 @@
     </header>
 
     <div class="assistant-panel-body" data-assistant-panel-target="scroller" aria-live="polite">
-        <div class="assistant-notice" data-assistant-panel-target="notice" hidden></div>
         <div class="assistant-panel-empty" data-assistant-panel-target="empty">
             <p class="text-secondary mb-2">{{ 'assistant.intro'|trans({'%company%': company_name()}) }}</p>
             <p class="text-secondary mb-2">{{ 'assistant.examples_title'|trans }}</p>
@@ -48,6 +48,8 @@
         </div>
         <div data-assistant-panel-target="messages"></div>
         <div class="assistant-action" data-assistant-panel-target="action" hidden></div>
+        {# Under the conversation, where the panel is scrolled to: above it, the last question left a greyed button and no reason. #}
+        <div class="assistant-notice" data-assistant-panel-target="notice" hidden></div>
         <div class="assistant-message assistant-message-assistant assistant-thinking" data-assistant-panel-target="thinking" hidden>
             <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>{{ 'assistant.thinking'|trans }}
         </div>

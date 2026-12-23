@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -164,7 +165,7 @@ final readonly class FeatureCopyRegistry
                 bullets: [
                     'Questions answered from your own data',
                     'Every change confirmed by you first',
-                    'Processed in Switzerland, never used for training',
+                    'Processed in France, never used for training',
                 ],
             ),
             Feature::McpAccess => new FeatureCopy(

@@ -478,6 +478,9 @@
   "pricing.plan.decouverte.h4": {
     "message": "Access for AI agents (MCP)"
   },
+  "pricing.plan.decouverte.h5": {
+    "message": "20 questions to the built-in assistant during the trial"
+  },
   "pricing.plan.solo.pitch": {
     "message": "For freelancers: online payment, recurring invoices and the built-in assistant."
   },
@@ -540,6 +543,12 @@
   },
   "pricing.value.outsideTrial": {
     "message": "Yes, outside the trial period"
+  },
+  "pricing.value.assistantTrial": {
+    "message": "20 during the trial"
+  },
+  "pricing.value.duringTrial": {
+    "message": "During the trial"
   },
   "pricing.row.mcp": {
     "message": "Access for AI agents (MCP)"
@@ -638,7 +647,7 @@
     "message": "How does the trial work?"
   },
   "pricing.faq.trial.a": {
-    "message": "Thirty free days on the Découverte plan, with no payment method to give, once per user. The connection to the electronic invoicing platform opens as soon as you subscribe to a plan. When the trial ends, access is suspended until you subscribe; your data is kept."
+    "message": "Thirty free days on the Découverte plan, with no payment method to give, once per user. You have 20 questions to try the built-in assistant, then included from the Solo plan. The connection to the electronic invoicing platform opens as soon as you subscribe to a plan. When the trial ends, access is suspended until you subscribe; your data is kept."
   },
   "pricing.faq.quota.q": {
     "message": "What happens when I reach a quota?"

@@ -106,6 +106,8 @@ The first time, your browser asks permission to use the microphone. Speech is tr
 
 On the hosted service, each plan includes a number of questions per month for the company. Reading a supplier's PDF invoice counts as one question. The count is shown under the input, for example "12 / 200 questions this month". Once it is reached, the assistant says so and is back on the first day of the next month. The Découverte plan does not include the assistant.
 
+During the 30-day trial, you have 20 questions in all to try it, for example "3 / 20 questions with the trial". They do not start over with a new month. To go on afterwards, choose the Solo plan or above.
+
 ## Self-hosted
 
 The assistant only appears once the administrator has configured it: nothing goes to a third-party service otherwise. There is no question limit. It is set with environment variables, like any Augias variable (the `.env` file at the application root for the distribution package):

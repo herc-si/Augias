@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -220,7 +221,7 @@
                     {% else %}
                         {{ ux_icon('tabler:x', {width: 18, height: 18, class: 'text-subtle mt-1 flex-shrink-0'}) }}
                     {% endif %}
-                    <span>{{ macros.feature_label(feature, isBool, isEnabled) }}</span>
+                    <span>{{ macros.feature_label(feature, isBool, isEnabled) }}{% if trial and not isEnabled and feature.featureKey == 'assistant_questions_per_month' %} <span class="text-subtle">{{ 'saas.plan.assistant_during_trial'|trans({'%count%': constant('Augias\\McpBundle\\Assistant\\AssistantAccess::TRIAL_QUESTIONS')}) }}</span>{% endif %}</span>
                 </li>
             {% endfor %}
         </ul>
@@ -251,7 +252,7 @@
                     {% else %}
                         {{ ux_icon('tabler:x', {width: 16, height: 16, class: 'text-subtle flex-shrink-0'}) }}
                     {% endif %}
-                    <span>{{ macros.feature_label(feature, isBool, isEnabled) }}</span>
+                    <span>{{ macros.feature_label(feature, isBool, isEnabled) }}{% if trial and not isEnabled and feature.featureKey == 'assistant_questions_per_month' %} <span class="text-subtle">{{ 'saas.plan.assistant_during_trial'|trans({'%count%': constant('Augias\\McpBundle\\Assistant\\AssistantAccess::TRIAL_QUESTIONS')}) }}</span>{% endif %}</span>
                 </li>
             {% endfor %}
         </ul>
