@@ -18,15 +18,19 @@ use Augias\CoreBundle\Test\Traits\DoctrineTestTrait;
 use Augias\CronBundle\Enum\ScheduleEndType;
 use Augias\CronBundle\Enum\ScheduleRecurringType;
 use Augias\CronBundle\Form\Type\RecurringScheduleType;
+use Augias\InvoiceBundle\Entity\Line;
 use Augias\InvoiceBundle\Entity\RecurringInvoice;
+use Augias\InvoiceBundle\Entity\RecurringInvoiceLine;
 use Augias\InvoiceBundle\Entity\RecurringOptions;
 use Augias\InvoiceBundle\Form\Type\RecurringInvoiceType;
+use Augias\InvoiceBundle\Manager\InvoiceManager;
 use Augias\InvoiceBundle\Twig\Extension\RecurringOptionsExtension;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -40,6 +44,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[Group('functional')]
 final class RecurringInvoiceFormTest extends KernelTestCase
 {
+    use ClockSensitiveTrait;
     use DoctrineTestTrait;
 
     public function testTheDayTickedIsTheDayOfTheSchedule(): void
@@ -92,6 +97,24 @@ final class RecurringInvoiceFormTest extends KernelTestCase
         yield ['fr', ScheduleRecurringType::MONTHLY, [1, 10, 20], ScheduleEndType::AFTER, 'Le 1er, 10 et 20 de chaque mois, du 23 décembre 2026 au 20 janvier 2027 (3 factures)'];
         yield ['fr', ScheduleRecurringType::YEARLY, [1, 7], ScheduleEndType::NEVER, 'Chaque année, le 23 janvier et 23 juillet, à partir du 23 décembre 2026'];
         yield ['en', ScheduleRecurringType::WEEKLY, [0], ScheduleEndType::NEVER, 'Every Sunday, from December 23, 2026'];
+    }
+
+    public function testTheDateOnTheLinesIsWrittenInTheLanguageOfTheInstance(): void
+    {
+        self::mockTime('2026-12-23 09:00:00');
+        $translator = self::getContainer()->get(TranslatorInterface::class);
+        self::assertInstanceOf(LocaleAwareInterface::class, $translator);
+        $translator->setLocale('fr');
+
+        $recurring = new RecurringInvoice();
+        $recurring->setCompany($this->company);
+        $recurring->setClient(ClientFactory::createOne(['company' => $this->company]));
+        $recurring->addLine(new RecurringInvoiceLine()->setDescription('Forfait {month} {year}, {day_name} {day}')->setPrice(5000)->setQty(1)->setTotal(5000));
+
+        $line = self::getContainer()->get(InvoiceManager::class)->createFromRecurring($recurring)->getLines()->first();
+
+        self::assertInstanceOf(Line::class, $line);
+        self::assertSame('Forfait décembre 2026, mercredi 23', $line->getDescription());
     }
 
     /**
