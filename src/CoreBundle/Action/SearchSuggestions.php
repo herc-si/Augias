@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -15,6 +16,7 @@ namespace Augias\CoreBundle\Action;
 
 use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Search\SearchText;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -44,8 +46,8 @@ final readonly class SearchSuggestions
         $values = match ($qualifier) {
             'client' => $this->clientRepository->createQueryBuilder('c')
                 ->select('c.name')
-                ->where('c.name LIKE :partial')
-                ->setParameter('partial', '%' . $partial . '%')
+                ->where("SEARCHABLE(c.name) LIKE :partial ESCAPE '!'")
+                ->setParameter('partial', SearchText::contains($partial))
                 ->setMaxResults(10)
                 ->getQuery()
                 ->getSingleColumnResult(),

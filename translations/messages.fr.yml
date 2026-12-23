@@ -103,6 +103,7 @@ accounting:
             not_found: 'Le document proposé a disparu entre-temps.'
             amount_mismatch: "Les montants ne correspondent pas."
             already_matched: 'Ce paiement est déjà rapproché d''une autre opération.'
+            line_settled: 'Cette opération est déjà rapprochée ou écartée. Annulez d''abord pour la rapprocher autrement.'
             not_payable: "Ce document ne peut pas être réglé par cette opération."
             exceeds_balance: "L'opération dépasse ce qui reste dû."
             currency_mismatch: "La devise du document n'est pas celle du compte."

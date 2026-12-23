@@ -39,10 +39,10 @@ use function mb_substr;
  * out. Matching never writes the books itself; the payment does, as it always
  * has, so a line matched to an existing payment adds nothing twice.
  *
- * The fingerprint is what makes a statement safe to import again: the bank's
- * own reference when it gives one, a hash of the line otherwise.
+ * The fingerprint is what makes a statement safe to import again: a hash of
+ * the line, with the bank's own reference when it gives one.
  *
- * @see \Augias\AccountingBundle\Tests\Bank\StatementImporterTest
+ * @see \Augias\AccountingBundle\Tests\Bank\ReconciliationTest
  */
 #[ORM\Table(name: BankTransaction::TABLE_NAME)]
 #[ORM\Index(name: 'idx_bank_transaction_status', columns: ['bank_account_id', 'status', 'booking_date'])]

@@ -103,6 +103,7 @@ accounting:
             not_found: 'The proposed document has gone in the meantime.'
             amount_mismatch: 'The amounts do not match.'
             already_matched: 'This payment is already reconciled with another operation.'
+            line_settled: 'This operation is already reconciled or set aside. Undo that first to reconcile it with something else.'
             not_payable: 'This document cannot be settled by this operation.'
             exceeds_balance: 'The operation is more than what is still owed.'
             currency_mismatch: 'The document is not in the account''s currency.'

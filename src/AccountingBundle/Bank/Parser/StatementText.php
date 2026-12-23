@@ -55,6 +55,9 @@ final class StatementText
      */
     public static function amount(string $value): BigDecimal
     {
+        // A typographic minus is a minus: dropped, it would turn a payment
+        // made into money received.
+        $value = str_replace(["\u{2212}", "\u{2012}", "\u{2013}"], '-', $value);
         $clean = (string) preg_replace('/[^\d,.\-+]/u', '', $value);
 
         if (str_contains($clean, ',') && str_contains($clean, '.')) {
@@ -74,7 +77,8 @@ final class StatementText
 
     public static function date(string $value): DateTimeImmutable
     {
-        $value = trim($value);
+        // The time some banks add says nothing the books need.
+        $value = (string) preg_replace('/[T ]\d{1,2}:\d{2}.*$/', '', trim($value));
 
         foreach (self::DATE_FORMATS as $format) {
             $date = DateTimeImmutable::createFromFormat($format, $value);
