@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -147,6 +148,8 @@ class RecurringInvoiceType extends AbstractType
         $builder->add('recurringOptions', RecurringScheduleType::class);
 
         $now = CarbonImmutable::now();
+        // Editing keeps the start date: the schedule is reckoned from it.
+        $start = $builder->getData()?->getDateStart() ?? $now;
 
         $builder->add(
             'date_start',
@@ -154,11 +157,11 @@ class RecurringInvoiceType extends AbstractType
             [
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
-                'data' => $now,
+                'data' => $start,
                 'label' => 'invoice.recurring.date_start',
                 'attr' => [
                     'class' => 'datepicker',
-                    'data-min-date' => $now->format('Y-m-d'),
+                    'data-min-date' => min($start, $now)->format('Y-m-d'),
                 ],
             ]
         );

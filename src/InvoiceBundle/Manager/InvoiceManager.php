@@ -35,11 +35,13 @@ use Brick\Math\Exception\MathException;
 use Carbon\CarbonImmutable;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
+use IntlDateFormatter;
 use Psr\Clock\ClockInterface;
 use Psr\Container\ContainerExceptionInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Workflow\WorkflowInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use function str_replace;
 
 /**
@@ -58,6 +60,7 @@ class InvoiceManager
         private readonly CustomFieldValueCopier $customFieldValueCopier,
         private readonly TaxSnapshotCopier $taxSnapshotCopier = new TaxSnapshotCopier(),
         private readonly ?DefaultTerms $defaultTerms = null,
+        private readonly ?TranslatorInterface $translator = null,
     ) {
         $this->entityManager = $doctrine->getManager();
     }
@@ -98,6 +101,7 @@ class InvoiceManager
         $invoice->setRecurringInvoice($recurringInvoice);
 
         $now = CarbonImmutable::instance($this->clock->now());
+        $locale = $this->translator?->getLocale() ?? 'en';
 
         /** @var Line $item */
         foreach ($invoice->getLines() as $item) {
@@ -112,8 +116,8 @@ class InvoiceManager
                 ],
                 [
                     $now->day,
-                    $now->format('l'),
-                    $now->format('F'),
+                    (string) IntlDateFormatter::formatObject($now, 'EEEE', $locale),
+                    (string) IntlDateFormatter::formatObject($now, 'LLLL', $locale),
                     $now->year,
                 ],
                 $description

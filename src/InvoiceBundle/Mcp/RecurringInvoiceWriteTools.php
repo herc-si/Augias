@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -68,7 +69,8 @@ final readonly class RecurringInvoiceWriteTools
      *                                                     "end_type": "never"|"on"|"after" (default "never"),
      *                                                     "end_date": ISO-8601 (required if end_type="on"),
      *                                                     "end_occurrence": int (required if end_type="after"),
-     *                                                     "days": list<int>}
+     *                                                     "days": list<int> (weekly: 0 = Sunday … 6 = Saturday; monthly: 1-31;
+     *                                                     yearly: months 1-12, on the day of date_start)}
      * @param string|null                     $date_end       Hard stop date for generated invoices (optional)
      * @param string|null                     $discount_type  "percentage" or "money" (optional)
      * @param int|float|null                  $discount_value Numeric discount value; required if discount_type is set
