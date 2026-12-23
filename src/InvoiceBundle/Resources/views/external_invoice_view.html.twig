@@ -408,32 +408,31 @@
                    its design, and for all there is to pay: the disbursements too. #}
                 {% set bank = bank_details() %}
                 {% if bank and invoice.numbered and invoice.balance.positive and invoice.status.value not in ['draft', 'paid', 'cancelled', 'archived'] %}
-                    {% set qrCode = transfer_qr_code(invoice.transferAmount, currency, invoice_number(invoice)) %}
+                    {% set details = [
+                        {label: 'IBAN', value: bank.groupedIban, copy: bank.iban, mono: true},
+                        {label: 'BIC', value: bank.bic, copy: bank.bic, mono: true},
+                        {label: 'invoice.payment_details.amount'|trans, value: invoice.transferAmount|formatCurrency(currency), copy: (invoice.transferAmount.toFloat / 100)|number_format(2, app.locale starts with 'fr' ? ',' : '.', ''), mono: false},
+                        {label: 'invoice.payment_details.reference'|trans, value: invoice_number(invoice), copy: invoice_number(invoice), mono: false},
+                    ]|filter(detail => detail.value is not empty) %}
                     <div class="card mt-3" id="payment-details">
-                        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
-                            <div>
-                                <strong class="d-block mb-2">{{ 'invoice.payment_details.title'|trans }}</strong>
-                                <dl class="mb-0">
-                                    {% if bank.bankName %}
-                                        <dt class="text-muted small fw-normal">{{ 'invoice.payment_details.bank'|trans }}</dt>
-                                        <dd>{{ bank.bankName }}</dd>
-                                    {% endif %}
-                                    <dt class="text-muted small fw-normal">IBAN</dt>
-                                    <dd class="font-monospace">{{ bank.groupedIban }}</dd>
-                                    {% if bank.bic %}
-                                        <dt class="text-muted small fw-normal">BIC</dt>
-                                        <dd class="font-monospace">{{ bank.bic }}</dd>
-                                    {% endif %}
-                                    <dt class="text-muted small fw-normal">{{ 'invoice.payment_details.reference'|trans }}</dt>
-                                    <dd class="fw-bold mb-0">{{ invoice_number(invoice) }}</dd>
-                                </dl>
-                            </div>
-                            {% if qrCode %}
-                                <figure class="text-center mb-0" style="max-width: 200px;">
-                                    <img class="transfer-qr-code rounded" src="{{ qrCode }}" width="180" height="180" alt="{{ 'invoice.payment_details.qr_alt'|trans }}">
-                                    <figcaption class="text-muted small mt-1">{{ 'invoice.payment_details.qr_hint_long'|trans }}</figcaption>
-                                </figure>
-                            {% endif %}
+                        <div class="card-header">
+                            <h3 class="card-title">{{ 'invoice.payment_details.title'|trans }}{% if bank.bankName %} <span class="text-muted fw-normal">{{ bank.bankName }}</span>{% endif %}</h3>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            {% for detail in details %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                                    <div>
+                                        <div class="text-muted small">{{ detail.label }}</div>
+                                        <div class="fw-bold text-break{{ detail.mono ? ' font-monospace' }}">{{ detail.value }}</div>
+                                    </div>
+                                    <button type="button" class="btn btn-outline-secondary flex-shrink-0 no-print" data-copied="{{ detail.copy }}"
+                                        {{ stimulus_controller('copy-link', {url: detail.copy, copied: 'invoice.payment_details.copied'|trans, prompt: 'invoice.payment_details.copy_prompt'|trans}) }}
+                                        {{ stimulus_action('copy-link', 'copy') }}>
+                                        {{ ux_icon('tabler:copy', {width: 16, height: 16}) }}
+                                        <span aria-live="polite" {{ stimulus_target('copy-link', 'label') }}>{{ 'invoice.payment_details.copy'|trans }}</span><span class="visually-hidden">&nbsp;: {{ detail.label }}</span>
+                                    </button>
+                                </div>
+                            {% endfor %}
                         </div>
                     </div>
                 {% endif %}

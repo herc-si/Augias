@@ -2792,9 +2792,12 @@ invoice:
         title: 'Avoirs'
     payment_details:
         bank: Banque
-        qr_alt: "Code à scanner pour préparer le virement"
-        qr_hint: "À scanner avec l'appli de votre banque"
-        qr_hint_long: "À scanner avec l'application de votre banque, si elle le permet. Vérifiez toujours le nom et le montant avant de valider."
+        amount: "Montant à virer"
+        copy: "Copier"
+        copied: "Copié"
+        copy_prompt: "Copiez cette information :"
+        qr_alt: "Code à scanner pour ouvrir la facture en ligne"
+        qr_hint: "Scannez avec votre téléphone pour payer"
         reference: 'Référence à indiquer'
         title: 'Règlement par virement'
     delete:

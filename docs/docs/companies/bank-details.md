@@ -23,9 +23,9 @@ Un IBAN mal saisi est refusé à l'enregistrement : la clé de contrôle est vé
 
 Dès qu'une facture est finalisée et jusqu'à son paiement, son PDF porte un cadre `Règlement par virement` près des totaux : votre banque, votre IBAN, votre BIC et le numéro de facture que le client doit indiquer en référence du virement, pour que le paiement retrouve sa facture.
 
-À côté, un QR code reprend votre nom, votre IBAN, votre BIC, le montant restant à payer et la référence. Votre client le scanne depuis l'écran de virement de l'application de sa banque et n'a plus qu'à vérifier et valider. Toutes les banques ne le lisent pas encore : les coordonnées restent écrites en clair à côté. Il n'y a pas de QR code sur une facture dans une autre devise que l'euro.
+À côté, un QR code ouvre la page en ligne de la facture. Votre client le scanne avec l'appareil photo de son téléphone, sans application particulière. Il y trouve le même cadre, avec un bouton `Copier` pour l'IBAN, le BIC, le montant à virer et la référence, à coller dans l'application de sa banque. Si vous [proposez le paiement en ligne](../invoices/online-payments.md), il y trouve aussi `Payer maintenant`.
 
-Votre client retrouve le même cadre, avec le QR code, sur la page en ligne de sa facture. Pour une facture avec débours, il y porte le total à payer, note de débours comprise.
+Pour une facture avec débours, la page porte le total à payer, note de débours comprise.
 
 Le cadre n'est pas imprimé sur :
 
@@ -51,9 +51,9 @@ Seuls les membres autorisés à modifier les paramètres peuvent le faire.
 
 ## Dépannage
 
-### La banque de mon client ne lit pas le QR code
+### Le QR code ne figure pas sur mes factures
 
-Certaines applications bancaires ne lisent pas ce format, ou seulement depuis l'écran de virement, et non depuis l'appareil photo du téléphone. Votre client peut toujours recopier l'IBAN, le montant et la référence.
+Sur une installation à vous, le QR code n'est pas imprimé si Augias est à l'adresse `localhost` ou `127.0.0.1` : un téléphone ne pourrait pas l'ouvrir. Donnez à votre installation une adresse que vos clients peuvent atteindre.
 
 ### Mes coordonnées bancaires ne figurent pas sur une facture
 

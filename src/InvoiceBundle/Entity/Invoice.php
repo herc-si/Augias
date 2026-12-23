@@ -576,17 +576,6 @@ class Invoice extends BaseInvoice implements Stringable, Journalled
     }
 
     /**
-     * The same for the fees alone, which is what the invoice document asks
-     * for: the disbursements are paid on their own note.
-     *
-     * @throws MathException
-     */
-    public function getFeesTransferAmount(): BigNumber
-    {
-        return $this->getFeesBalance()->toBigDecimal()->minus($this->getWithholdingAmount());
-    }
-
-    /**
      * What has been paid towards the fees — the one figure the invoice
      * document can show for payments that each covered fees and
      * disbursements alike.

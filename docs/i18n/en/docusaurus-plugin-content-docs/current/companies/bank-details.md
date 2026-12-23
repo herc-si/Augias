@@ -23,9 +23,9 @@ An IBAN with a typing mistake is refused when you save: the check digits are ver
 
 Once an invoice is finalised and until it is paid, its PDF carries a `Payment by bank transfer` box next to the totals: your bank, IBAN, BIC, and the invoice number your client should quote as the reference of the transfer, so the payment finds its invoice.
 
-Beside them, a QR code carries your name, your IBAN, your BIC, the amount left to pay and the reference. Your client scans it from the transfer screen of their banking app, then only has to check and confirm. Not every bank reads it yet: the details stay written out beside it. There is no QR code on an invoice in a currency other than the euro.
+Beside them, a QR code opens the online page of the invoice. Your client scans it with their phone's camera, with no special app. There they find the same box, with a `Copy` button for the IBAN, the BIC, the amount to transfer and the reference, to paste into their banking app. If you [offer online payment](../invoices/online-payments.md), they also find `Pay Now` there.
 
-Your client finds the same box, with the QR code, on the online page of the invoice. For an invoice with disbursements, it carries the whole amount due there, disbursement note included.
+For an invoice with disbursements, the page carries the whole amount due, disbursement note included.
 
 The box is not printed on:
 
@@ -51,9 +51,9 @@ Only members allowed to change the settings can do this.
 
 ## Troubleshooting
 
-### My client's bank does not read the QR code
+### The QR code is not on my invoices
 
-Some banking apps do not read this format, or only from the transfer screen and not from the phone's camera. Your client can always copy the IBAN, the amount and the reference.
+On an installation of your own, the QR code is not printed when Augias is at `localhost` or `127.0.0.1`: a phone could not open it. Give your installation an address your clients can reach.
 
 ### My bank details are not on an invoice
 

@@ -2,7 +2,6 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
- # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -118,7 +117,7 @@
 </table>
 
 {% if invoice.disbursementBalance.positive %}
-    {{ inv.payment_details_block(invoice, {}, invoice.disbursementNoteId, invoice.disbursementBalance) }}
+    {{ inv.payment_details_block(invoice, {}, invoice.disbursementNoteId) }}
 {% endif %}
 
 <div style="margin-top: 24px; font-size: 8pt; color: #64748b; line-height: 1.5;">{{ disbursement_mention(invoice) }}</div>

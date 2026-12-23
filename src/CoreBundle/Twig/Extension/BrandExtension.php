@@ -18,12 +18,9 @@ use Augias\CoreBundle\Company\BankDetails;
 use Augias\CoreBundle\Company\CompanyBankDetails;
 use Augias\CoreBundle\Company\CompanyProfessionalInsurance;
 use Augias\CoreBundle\Company\ProfessionalInsurance;
-use Augias\CoreBundle\Company\TransferQrCode;
 use Augias\CoreBundle\Config\DesignConfigProvider;
 use Augias\SaasBundle\Feature\Feature;
 use Augias\SettingsBundle\SystemConfig;
-use Brick\Math\BigNumber;
-use Money\Currency;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFunction;
@@ -63,7 +60,6 @@ final readonly class BrandExtension
         private CompanyBankDetails $bankDetails,
         private CompanyProfessionalInsurance $insurance,
         private TranslatorInterface $translator,
-        private TransferQrCode $transferQrCode,
     ) {
     }
 
@@ -151,33 +147,6 @@ final readonly class BrandExtension
     public function bankDetails(): ?BankDetails
     {
         return $this->bankDetails->get();
-    }
-
-    /**
-     * `transfer_qr_code(amount, currency, reference)`: the image a client
-     * scans in their banking app to prepare the transfer, or null when there
-     * is none to prepare (no IBAN, nothing to pay, another currency).
-     *
-     * @param BigNumber $amount in cents
-     */
-    #[AsTwigFunction('transfer_qr_code')]
-    public function transferQrCode(BigNumber $amount, ?Currency $currency, string $reference): ?string
-    {
-        $bank = $this->bankDetails->get();
-
-        if (! $bank instanceof BankDetails || ! $currency instanceof Currency) {
-            return null;
-        }
-
-        $content = $this->transferQrCode->content(
-            $bank,
-            (string) $this->systemConfig->get('system/company/company_name'),
-            $amount,
-            $currency->getCode(),
-            $reference,
-        );
-
-        return null === $content ? null : $this->transferQrCode->dataUri($content);
     }
 
     /**
