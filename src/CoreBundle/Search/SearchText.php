@@ -30,7 +30,7 @@ final class SearchText
 {
     /**
      * Lower-case letters and what they are looked up as. The capitals are
-     * derived: neither SQLite nor PostgreSQL's C locale lower-cases them.
+     * derived: PostgreSQL's C locale does not lower-case them.
      */
     public const array LETTERS = [
         'à' => 'a', 'á' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a', 'å' => 'a',

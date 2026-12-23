@@ -13,8 +13,10 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Doctrine\Function;
 
+use Augias\CoreBundle\Doctrine\Middleware\SqliteSearchableMiddleware;
 use Augias\CoreBundle\Search\SearchText;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\ORM\Query\AST\Functions\FunctionNode;
 use Doctrine\ORM\Query\AST\Node;
 use Doctrine\ORM\Query\Parser;
@@ -27,7 +29,7 @@ use function sprintf;
 
 /**
  * SEARCHABLE(field): the text in lower case and without accents, to compare
- * with SearchText::contains(). Written with what every database has:
+ * with SearchText::contains(). Written with what each database has:
  * PostgreSQL's unaccent is an extension the application may not install.
  */
 final class SearchableFunction extends FunctionNode
@@ -37,9 +39,15 @@ final class SearchableFunction extends FunctionNode
     public function getSql(SqlWalker $sqlWalker): string
     {
         $sql = $this->field->dispatch($sqlWalker);
+        $platform = $sqlWalker->getConnection()->getDatabasePlatform();
+
+        if ($platform instanceof SQLitePlatform) {
+            return sprintf('%s(%s)', SqliteSearchableMiddleware::FUNCTION_NAME, $sql);
+        }
+
         $replacements = SearchText::LIGATURES;
 
-        if ($sqlWalker->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform) {
+        if ($platform instanceof PostgreSQLPlatform) {
             $from = implode('', array_keys(SearchText::LETTERS));
             $to = implode('', SearchText::LETTERS);
             $sql = sprintf("TRANSLATE(%s, '%s', '%s')", $sql, $from . mb_strtoupper($from), $to . $to);
