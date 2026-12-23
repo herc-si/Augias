@@ -1486,6 +1486,9 @@ credit_note:
         credits_period: 'Credit note relating to the invoices issued from %start% to %end%.'
         period: 'issued from %start% to %end%'
 custom_field:
+    page:
+        create: 'New custom field'
+        edit: 'Edit custom field'
     type:
         text: Text
         textarea: 'Long text'
@@ -4639,6 +4642,14 @@ report:
         until: 'Up to %to%'
     title: Reports
 search:
+    groups:
+        clients: Clients
+        contacts: Contacts
+        invoices: Invoices
+        payments: Payments
+        quotes: Quotes
+        recurring_invoices: 'Recurring Invoices'
+    no_results: 'No results found'
     and: and
     applies_to: 'Applies to'
     at_least: 'at least'
@@ -5163,6 +5174,7 @@ status:
     unknown: Unknown
 success: Success
 tax:
+    saved: 'Tax rate successfully saved'
     standard_rates:
         added: 'The French VAT rates were added: 20%, 10%, 5.5% and 2.1%.'
         missing:

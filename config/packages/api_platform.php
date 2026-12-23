@@ -44,6 +44,10 @@ return App::config([
         'title' => AugiasCoreBundle::APP_NAME,
         'version' => AugiasCoreBundle::VERSION,
         'show_webby' => false,
+        // Swagger UI is the documentation. Scalar loads its script from a CDN the
+        // Content-Security-Policy refuses, and ReDoc fails on our schemas.
+        'enable_re_doc' => false,
+        'enable_scalar' => false,
         'enable_profiler' => param('kernel.debug'),
         'path_segment_name_generator' => 'api_platform.metadata.path_segment_name_generator.dash',
         'formats' => $formats,

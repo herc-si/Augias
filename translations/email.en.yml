@@ -458,6 +458,7 @@ quote:
     expires: Expires
     info: 'You have received a quote from %company% generated on %created%'
     number: 'Quote #'
+    object: Subject
     status:
         subject: 'Quote Status Change'
     status_change:

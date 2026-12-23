@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -102,6 +103,14 @@ class NotificationManager
                     $transport->getId()
                         ->toString(),
                 );
+            }
+
+            // Asked for nothing: every box of this event is unticked. Sent on
+            // without a channel, Symfony looks for one in its channel policy,
+            // which has none, and its exception made creating a client a 500
+            // (app-test, 23/12/2026).
+            if ($channels === []) {
+                continue;
             }
 
             $message->channels($channels);

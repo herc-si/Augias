@@ -93,7 +93,13 @@ COPY docker/php/production.ini $PHP_INI_DIR/conf.d/zz-augias-production.ini
 # The cache is warmed on first boot rather than here. Warming needs an
 # application secret, and the only secret available at build time is one baked
 # into the image — which is worse than a slow first request.
-RUN rm -rf var/cache var/log && mkdir -p var/cache var/log
+#
+# The bundles' own public files (public/bundles) are copied here: Composer's
+# scripts, which install them elsewhere, are skipped above. Without them the
+# API documentation (/api/docs) is a page with neither style nor script.
+RUN bin/console assets:install public --no-interaction \
+    && test -f public/bundles/apiplatform/swagger-ui/swagger-ui-bundle.js \
+    && rm -rf var/cache var/log && mkdir -p var/cache var/log
 
 # The application runs as an unprivileged user, not root. It owns only what it
 # writes: var/ (cache, logs), the configuration and vault directory, the

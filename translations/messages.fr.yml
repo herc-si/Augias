@@ -1486,6 +1486,9 @@ credit_note:
         credits_period: 'Avoir se rapportant aux factures émises du %start% au %end%.'
         period: 'émises du %start% au %end%'
 custom_field:
+    page:
+        create: 'Nouveau champ personnalisé'
+        edit: 'Modifier le champ personnalisé'
     type:
         text: Texte
         textarea: 'Texte long'
@@ -4638,6 +4641,14 @@ report:
         until: "Jusqu'au %to%"
     title: Rapports
 search:
+    groups:
+        clients: Clients
+        contacts: Contacts
+        invoices: Factures
+        payments: Paiements
+        quotes: Devis
+        recurring_invoices: 'Factures récurrentes'
+    no_results: 'Aucun résultat'
     and: et
     applies_to: 'S''applique à'
     at_least: 'au moins'
@@ -5162,6 +5173,7 @@ status:
     unknown: Inconnu
 success: Succès
 tax:
+    saved: 'Taux de taxe enregistré.'
     standard_rates:
         added: 'Les taux de TVA français ont été ajoutés : 20 %, 10 %, 5,5 % et 2,1 %.'
         missing:

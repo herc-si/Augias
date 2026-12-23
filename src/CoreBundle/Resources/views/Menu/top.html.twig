@@ -119,6 +119,15 @@
                          data-controller="global-search"
                          data-global-search-advanced-value="{{ advancedSearch ? 'true' : 'false' }}"
                          data-global-search-url-value="{{ path('_search') }}"
+                         data-global-search-no-results-value="{{ 'search.no_results'|trans }}"
+                         data-global-search-labels-value="{{ {
+                             clients: 'search.groups.clients'|trans,
+                             contacts: 'search.groups.contacts'|trans,
+                             invoices: 'search.groups.invoices'|trans,
+                             recurring_invoices: 'search.groups.recurring_invoices'|trans,
+                             quotes: 'search.groups.quotes'|trans,
+                             payments: 'search.groups.payments'|trans,
+                         }|json_encode|e('html_attr') }}"
                          data-global-search-suggestions-url-value="{{ path('_search_suggestions') }}">
                         <div class="search-chips-bar" data-global-search-target="chips"></div>
                         <div class="global-search-input-wrapper">

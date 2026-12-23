@@ -289,7 +289,7 @@
         },
         "bin-dir": "bin",
         "platform": {
-            "php": "8.4.28"
+            "php": "8.4.29"
         },
         "sort-packages": true
     },

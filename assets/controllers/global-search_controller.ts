@@ -2,6 +2,7 @@
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -55,15 +56,6 @@ const QUALIFIERS: Record<string, Qualifier> = {
     },
 };
 
-const LABELS: Record<string, string> = {
-    clients: 'Clients',
-    contacts: 'Contacts',
-    invoices: 'Invoices',
-    recurring_invoices: 'Recurring Invoices',
-    quotes: 'Quotes',
-    payments: 'Payments',
-};
-
 const STATUS_COLORS: Record<string, string> = {
     draft: 'secondary',
     pending: 'warning',
@@ -103,12 +95,14 @@ const ICON_COLORS: Record<string, string> = {
 
 /* stimulusFetch: 'lazy' */
 export default class GlobalSearchController extends Controller<HTMLElement> {
-    static values = { url: String, suggestionsUrl: String, advanced: { type: Boolean, default: true } };
+    static values = { url: String, suggestionsUrl: String, advanced: { type: Boolean, default: true }, labels: Object, noResults: String };
     static targets = ['input', 'dropdown', 'results', 'spinner', 'chips', 'suggestions'];
 
     declare urlValue: string;
     declare advancedValue: boolean;
     declare suggestionsUrlValue: string;
+    declare labelsValue: Record<string, string>;
+    declare noResultsValue: string;
     declare inputTarget: HTMLInputElement;
     declare dropdownTarget: HTMLElement;
     declare resultsTarget: HTMLElement;
@@ -569,7 +563,7 @@ export default class GlobalSearchController extends Controller<HTMLElement> {
 
         const text = document.createElement('p');
         text.className = 'search-empty-text';
-        text.textContent = 'No results found';
+        text.textContent = this.noResultsValue;
 
         wrapper.appendChild(iconWrapper);
         wrapper.appendChild(text);
@@ -582,7 +576,7 @@ export default class GlobalSearchController extends Controller<HTMLElement> {
 
         const label = document.createElement('div');
         label.className = 'search-group-label';
-        label.textContent = LABELS[group] ?? group;
+        label.textContent = this.labelsValue[group] ?? group;
 
         wrapper.appendChild(label);
 

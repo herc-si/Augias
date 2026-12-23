@@ -1,0 +1,21 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #
+ # What is quoted, line by line, for every design's email: it said only how
+ # much, never for what (Rémi, 23/12/2026), as the invoice's did before.
+ #}
+{% import "@AugiasCore/Layout/Email/components.html.twig" as email %}
+{% for line in quote.lines %}
+    {% if not loop.first %}{{ email.spacer('xs') }}{% endif %}
+    {% if line.note %}
+        {{ email.info_row(line.description, '') }}
+    {% else %}
+        {% set quantity = line.qty.isEqualTo(1) ? '' : ' (' ~ line|line_quantity ~ ' × ' ~ line.price|formatCurrency(quote.client.currency) ~ ')' %}
+        {{ email.info_row(line.description ~ quantity, line.total|formatCurrency(quote.client.currency), false, 8) }}
+    {% endif %}
+{% endfor %}

@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -55,12 +56,19 @@
     {{ email.info_row('quote.number'|trans({}, 'email'), quote.quoteId) }}
     {{ email.spacer('xs') }}
     {{ email.info_row('quote.created'|trans({}, 'email'), quote.created|format_date('long')) }}
+    {% if quote.subject is not empty %}
+        {{ email.spacer('xs') }}
+        {{ email.info_row('quote.object'|trans({}, 'email'), quote.subject) }}
+    {% endif %}
 
     {% if quote.due %}
         {{ email.spacer('xs') }}
         {{ email.info_row('quote.expires'|trans({}, 'email'), quote.due|format_date('long')) }}
     {% endif %}
 
+    {{ email.divider('md') }}
+
+    {{ include('@AugiasQuote/Email/_lines.html.twig', {quote: quote}, with_context = false) }}
     {{ email.divider('md') }}
 
     {# Financial breakdown #}
