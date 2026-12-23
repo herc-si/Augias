@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -303,12 +304,15 @@
    company's bank, IBAN and BIC (Settings › Company), and the number to quote so
    the payment finds its invoice. Not on a draft — it has no number to quote
    yet — nor on an invoice already paid or cancelled. The disbursement note
-   passes its own reference. #}
-{% macro payment_details_block(invoice, palette={}, reference=null) %}
+   passes its own reference and what is left of it. The code beside them carries
+   the same details, for the banking apps that read it. #}
+{% macro payment_details_block(invoice, palette={}, reference=null, amount=null) %}
     {% set bank = bank_details() %}
     {% if bank and invoice.numbered and invoice.status.value not in ['paid', 'cancelled', 'archived'] %}
         {% set p = {labelColor: '#64748b', textColor: '#1e293b', borderColor: '#e2e8f0', mono: 'Courier New, monospace'}|merge(palette) %}
         {% if brand_color() %}{% set p = p|merge({labelColor: brand_color()}) %}{% endif %}
+        {% set quoted = reference ?? invoice_number(invoice) %}
+        {% set qrCode = transfer_qr_code(amount ?? invoice.feesTransferAmount, invoice.client.currency, quoted) %}
         {# A table, not a div: inside the closing block's cell, mPDF draws no
            border around a div. #}
         <table class="payment-details" cellpadding="0" cellspacing="0" style="margin-top: 14px; margin-bottom: 4px; border-collapse: collapse; border: 1px solid {{ p.borderColor }};">
@@ -316,6 +320,11 @@
                 <td colspan="2" style="padding: 7px 12px 3px 10px; font-size: 7.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: {{ p.labelColor }};">
                     {{ 'invoice.payment_details.title'|trans }}
                 </td>
+                {% if qrCode %}
+                    <td rowspan="{{ 3 + (bank.bankName ? 1 : 0) + (bank.bic ? 1 : 0) }}" style="padding: 4px 8px 4px 4px; text-align: center; vertical-align: middle; font-size: 6.5pt; color: {{ p.labelColor }};">
+                        <img class="transfer-qr-code" src="{{ qrCode }}" alt="{{ 'invoice.payment_details.qr_alt'|trans }}" style="width: 25mm; height: 25mm;"><br>{{ 'invoice.payment_details.qr_hint'|trans }}
+                    </td>
+                {% endif %}
             </tr>
             {% if bank.bankName %}
                 <tr>
@@ -335,7 +344,7 @@
             {% endif %}
             <tr>
                 <td style="padding: 1px 12px 7px 10px; font-size: 8.5pt; color: {{ p.labelColor }};">{{ 'invoice.payment_details.reference'|trans }}</td>
-                <td style="padding: 1px 12px 7px 0; font-size: 8.5pt; font-weight: bold; color: {{ p.textColor }};">{{ reference ?? invoice_number(invoice) }}</td>
+                <td style="padding: 1px 12px 7px 0; font-size: 8.5pt; font-weight: bold; color: {{ p.textColor }};">{{ quoted }}</td>
             </tr>
         </table>
     {% endif %}
@@ -345,7 +354,7 @@
    go with them. Apart, the terms were left alone on the next page, or the
    totals cut in two (06/10/2026). How to pay goes with them too. Too tall for what is left of the page, the
    whole moves to the next one. #}
-{% macro closing_block(invoice, currency, totalsPalette={}, termsPalette={}, signoff='', heading='') %}
+{% macro closing_block(invoice, currency, totalsPalette={}, termsPalette={}, signoff='', heading='', paymentDetails=true) %}
     {% import _self as self %}
     <table cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; page-break-inside: avoid;">
         <tr>
@@ -355,7 +364,7 @@
                     <div class="closing-heading" style="margin-bottom: 12px; text-align: right;">{{ heading }}</div>
                 {% endif %}
                 {{ self.totals_block(invoice, currency, totalsPalette) }}
-                {{ self.payment_details_block(invoice, termsPalette) }}
+                {% if paymentDetails %}{{ self.payment_details_block(invoice, termsPalette) }}{% endif %}
                 {{ self.terms_block(invoice, termsPalette) }}
                 {# A design's own closing words stay with what they close. #}
                 {% if signoff %}

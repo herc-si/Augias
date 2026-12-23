@@ -23,6 +23,10 @@ An IBAN with a typing mistake is refused when you save: the check digits are ver
 
 Once an invoice is finalised and until it is paid, its PDF carries a `Payment by bank transfer` box next to the totals: your bank, IBAN, BIC, and the invoice number your client should quote as the reference of the transfer, so the payment finds its invoice.
 
+Beside them, a QR code carries your name, your IBAN, your BIC, the amount left to pay and the reference. Your client scans it from the transfer screen of their banking app, then only has to check and confirm. Not every bank reads it yet: the details stay written out beside it. There is no QR code on an invoice in a currency other than the euro.
+
+Your client finds the same box, with the QR code, on the online page of the invoice. For an invoice with disbursements, it carries the whole amount due there, disbursement note included.
+
 The box is not printed on:
 
 - a draft, which has no number yet;
@@ -46,6 +50,10 @@ If you import statements under `Accounting` › `Bank`:
 Only members allowed to change the settings can do this.
 
 ## Troubleshooting
+
+### My client's bank does not read the QR code
+
+Some banking apps do not read this format, or only from the transfer screen and not from the phone's camera. Your client can always copy the IBAN, the amount and the reference.
 
 ### My bank details are not on an invoice
 

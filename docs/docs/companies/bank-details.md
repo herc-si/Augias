@@ -23,6 +23,10 @@ Un IBAN mal saisi est refusé à l'enregistrement : la clé de contrôle est vé
 
 Dès qu'une facture est finalisée et jusqu'à son paiement, son PDF porte un cadre `Règlement par virement` près des totaux : votre banque, votre IBAN, votre BIC et le numéro de facture que le client doit indiquer en référence du virement, pour que le paiement retrouve sa facture.
 
+À côté, un QR code reprend votre nom, votre IBAN, votre BIC, le montant restant à payer et la référence. Votre client le scanne depuis l'écran de virement de l'application de sa banque et n'a plus qu'à vérifier et valider. Toutes les banques ne le lisent pas encore : les coordonnées restent écrites en clair à côté. Il n'y a pas de QR code sur une facture dans une autre devise que l'euro.
+
+Votre client retrouve le même cadre, avec le QR code, sur la page en ligne de sa facture. Pour une facture avec débours, il y porte le total à payer, note de débours comprise.
+
 Le cadre n'est pas imprimé sur :
 
 - un brouillon, qui n'a pas encore de numéro ;
@@ -46,6 +50,10 @@ Si vous importez vos relevés dans `Comptabilité` › `Banque` :
 Seuls les membres autorisés à modifier les paramètres peuvent le faire.
 
 ## Dépannage
+
+### La banque de mon client ne lit pas le QR code
+
+Certaines applications bancaires ne lisent pas ce format, ou seulement depuis l'écran de virement, et non depuis l'appareil photo du téléphone. Votre client peut toujours recopier l'IBAN, le montant et la référence.
 
 ### Mes coordonnées bancaires ne figurent pas sur une facture
 

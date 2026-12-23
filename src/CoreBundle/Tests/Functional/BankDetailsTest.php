@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -142,6 +143,7 @@ final class BankDetailsTest extends WebTestCase
         self::assertStringContainsString('FACT-BANKD-', $html);
         // Not in the footer any more: once, next to the totals.
         self::assertSame(1, substr_count($html, 'FR76 3000 6000 0112 3456 7890 189'));
+        self::assertSame(1, substr_count($html, 'class="transfer-qr-code"'));
     }
 
     public function testNotOnADraftNorOnAPaidInvoice(): void
@@ -155,6 +157,40 @@ final class BankDetailsTest extends WebTestCase
         self::assertStringNotContainsString('payment-details', $this->render('@AugiasInvoice/Pdf/invoice.html.twig', $draft));
         self::assertStringNotContainsString('payment-details', $this->render('@AugiasInvoice/Pdf/invoice.html.twig', $paid));
         self::assertStringContainsString('payment-details', $this->render('@AugiasInvoice/Pdf/invoice.html.twig', $overdue));
+    }
+
+    public function testTheTransferLeavesOutTheWithheldTaxAndTheDisbursements(): void
+    {
+        $invoice = new Invoice();
+        $invoice->addLine(new Line()->setDescription('Fees')->setPrice(100000)->setQty(1)->setTotal(100000));
+        $invoice->addLine(new Line()->setDescription('Stamp')->setPrice(20000)->setQty(1)->setTotal(20000)->setDisbursement(true));
+        $invoice->setTotal(120000);
+        $invoice->setDisbursementTotal(20000);
+        $invoice->setWithholdingAmount(10000);
+        $invoice->setBalance(120000);
+
+        self::assertSame('110000', (string) $invoice->getTransferAmount()->toBigInteger());
+        self::assertSame('90000', (string) $invoice->getFeesTransferAmount()->toBigInteger());
+        self::assertSame('20000', (string) $invoice->getDisbursementBalance()->toBigInteger());
+    }
+
+    public function testTheClientsPageShowsThemOnceInEveryDesign(): void
+    {
+        $this->withBankDetails();
+        $page = '@AugiasInvoice/external_invoice_view.html.twig';
+        $twig = self::getContainer()->get(Environment::class);
+        $_SERVER['AUGIAS_LOCALE'] = $_ENV['AUGIAS_LOCALE'] = 'fr_FR';
+        self::getContainer()->get('translator')->setLocale('fr');
+        $invoice = $this->invoice(InvoiceStatus::Pending);
+
+        foreach ([null, 'augias', 'classic', 'compact', 'editorial', 'friendly', 'modern', 'monochrome', 'photographer', 'studio'] as $slug) {
+            $html = $twig->render($page, ['invoice' => $invoice, 'documentTemplate' => null === $slug ? null : '@AugiasInvoice/Templates/' . $slug . '/preview.html.twig']);
+
+            self::assertSame(1, substr_count($html, 'FR76 3000 6000 0112 3456 7890 189'), (string) $slug);
+            self::assertSame(1, substr_count($html, 'transfer-qr-code'), (string) $slug);
+        }
+
+        self::assertStringNotContainsString('payment-details', $twig->render($page, ['invoice' => $this->invoice(InvoiceStatus::Paid)]));
     }
 
     public function testNotOnACreditNote(): void

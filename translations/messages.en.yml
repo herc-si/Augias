@@ -2792,6 +2792,9 @@ invoice:
         title: 'Credit notes'
     payment_details:
         bank: Bank
+        qr_alt: "Code to scan to prepare the transfer"
+        qr_hint: "Scan with your banking app"
+        qr_hint_long: "Scan with your banking app, if it supports it. Always check the name and the amount before you confirm."
         reference: 'Reference to quote'
         title: 'Payment by bank transfer'
     delete:
