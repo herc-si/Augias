@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -27,9 +28,7 @@ use Symfony\Component\Uid\Ulid;
 use function array_map;
 use function in_array;
 use function is_array;
-use function mb_strtolower;
 use function sprintf;
-use function strtr;
 
 /**
  * The search bar without Meilisearch: a plain "contains" search in the
@@ -89,10 +88,7 @@ final class DatabaseSearchService implements SearchBackendInterface
         }
 
         $formatters = $this->formatters();
-        // LIKE has its own wildcards: a "%" typed in the bar is a character to find, not a
-        // pattern. Escaped with "!" rather than a backslash, which MySQL also reads as the
-        // escape character of the string literal itself.
-        $pattern = '%' . strtr(mb_strtolower($parsedQuery->fulltext), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+        $pattern = SearchText::contains($parsedQuery->fulltext);
         $grouped = [];
 
         foreach (self::INDICES as $index => $definition) {
@@ -108,7 +104,7 @@ final class DatabaseSearchService implements SearchBackendInterface
 
             $builder
                 ->where($builder->expr()->orX(...array_map(
-                    static fn (string $field): string => sprintf("LOWER(%s) LIKE :pattern ESCAPE '!'", $field),
+                    static fn (string $field): string => sprintf("SEARCHABLE(%s) LIKE :pattern ESCAPE '!'", $field),
                     $definition['fields'],
                 )))
                 ->setParameter('pattern', $pattern)

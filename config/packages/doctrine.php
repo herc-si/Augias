@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -15,6 +16,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Augias\CoreBundle\Doctrine\Filter\ArchivableFilter;
 use Augias\CoreBundle\Doctrine\Filter\CompanyFilter;
+use Augias\CoreBundle\Doctrine\Function\SearchableFunction;
 use Augias\CoreBundle\Doctrine\Function\ToNumberFunction;
 use Augias\CoreBundle\Doctrine\Type\BigIntegerType;
 use Augias\CoreBundle\Doctrine\Type\QuantityType;
@@ -52,6 +54,7 @@ return App::config([
                     ],
                     'dql' => [
                         'string_functions' => [
+                            'searchable' => SearchableFunction::class,
                             'to_number' => ToNumberFunction::class,
                         ],
                     ],

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -91,6 +92,16 @@ final class SearchFilterTest extends KernelTestCase
         self::assertSame([], $this->search('introuvable'));
     }
 
+    public function testFindsTextWhateverItsAccents(): void
+    {
+        $this->createClients('Client Témoin', 'ÉLECTRICITÉ Garçon', 'Cœur de ville');
+
+        self::assertSame(['Client Témoin'], $this->search('temoin'));
+        self::assertSame(['Client Témoin'], $this->search('TÉMOIN'));
+        self::assertSame(['ÉLECTRICITÉ Garçon'], $this->search('electricité garcon'));
+        self::assertSame(['Cœur de ville'], $this->search('coeur'));
+    }
+
     public function testWildcardsAreCharactersToFind(): void
     {
         $this->createClients('Remise 10% SARL', 'Remise 100 SARL');
@@ -114,7 +125,7 @@ final class SearchFilterTest extends KernelTestCase
 
         self::assertSame(
             'SELECT d FROM ' . UserInvitation::class . ' d LEFT JOIN d.invitedBy invitedBy'
-            . " WHERE LOWER(d.email) LIKE :q ESCAPE '!' OR LOWER(invitedBy.email) LIKE :q ESCAPE '!' OR LOWER(invitedBy.mobile) LIKE :q ESCAPE '!'",
+            . " WHERE SEARCHABLE(d.email) LIKE :q ESCAPE '!' OR SEARCHABLE(invitedBy.email) LIKE :q ESCAPE '!' OR SEARCHABLE(invitedBy.mobile) LIKE :q ESCAPE '!'",
             $builder->getDQL(),
         );
     }

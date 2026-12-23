@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -65,6 +66,14 @@ final class DatabaseSearchServiceTest extends WebTestCase
 
         self::assertSame(['invoices'], array_keys($this->search('fact-7')), 'A document is found by its number.');
         self::assertSame([], $this->search('introuvable'));
+    }
+
+    public function testAccentsDoNotMatter(): void
+    {
+        ClientFactory::createOne(['company' => $this->company, 'name' => 'Client Témoin', 'status' => ClientStatus::Active]);
+
+        self::assertSame(['Client Témoin'], $this->titles($this->search('temoin')['clients'] ?? []));
+        self::assertSame(['Client Témoin'], $this->titles($this->search('témoin')['clients'] ?? []));
     }
 
     public function testInRestrictsTheSearchToTheNamedLists(): void
