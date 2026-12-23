@@ -61,7 +61,7 @@ final class TrialPlatformConnectionTest extends WebTestCase
             ->assertSuccessful()
             ->assertSeeElement('#trial-needs-card')
             ->assertSee('Choose my plan')
-            ->assertSee('December 23, 2026')
+            ->assertSee(self::trialEnd()->format('F j, Y'))
             ->assertNotSee('Connect my SUPER PDP account');
 
         $this->connectFromSettings($browser, $setting)->assertRedirectedTo('/electronic-invoicing/setup');
@@ -128,7 +128,7 @@ final class TrialPlatformConnectionTest extends WebTestCase
             ->setStatus($status)
             ->setSubscriptionId($subscribed ? 'sub_card' : null)
             ->setStartDate(new DateTimeImmutable('-7 days'))
-            ->setEndDate(new DateTimeImmutable('2026-12-23 12:00'));
+            ->setEndDate(self::trialEnd());
         $this->em->persist($subscription);
 
         $setting = new ElectronicInvoiceProviderSetting()->setName('SUPER PDP')->setProvider('super_pdp')->setSettings([]);
@@ -137,6 +137,14 @@ final class TrialPlatformConnectionTest extends WebTestCase
         $this->em->flush();
 
         return [$user, $setting];
+    }
+
+    /**
+     * Ahead of today: a fixed date let the trial run out, and the test with it.
+     */
+    private static function trialEnd(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('+23 days noon');
     }
 
     #[Override]
