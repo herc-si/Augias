@@ -70,5 +70,9 @@
   "link.item.label.Tarifs": {
     "message": "Pricing",
     "description": "The label of footer link with label=Tarifs linking to /tarifs"
+  },
+  "link.item.label.Logiciel libre": {
+    "message": "Free software",
+    "description": "The label of footer link with label=Logiciel libre linking to /logiciel-libre"
   }
 }

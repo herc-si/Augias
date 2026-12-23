@@ -65,7 +65,7 @@ const config: Config = {
       tagName: 'meta',
       attributes: {
         property: 'og:site_name',
-        content: 'Augias Docs',
+        content: 'Augias',
       },
     },
   ],
@@ -103,6 +103,7 @@ const config: Config = {
           customCss: [
             require.resolve('@fontsource-variable/inter/index.css'),
             require.resolve('@fontsource-variable/jetbrains-mono/index.css'),
+            require.resolve('@fontsource-variable/jost/index.css'),
             './src/css/custom.css',
           ],
         },
@@ -153,6 +154,12 @@ const config: Config = {
         {
           type: 'localeDropdown',
           position: 'right',
+        },
+        {
+          href: 'https://app.augias.herc-si.fr/login',
+          label: 'Se connecter',
+          position: 'right',
+          className: 'navbar-login',
         },
         {
           href: 'https://app.augias.herc-si.fr/register',
@@ -213,6 +220,10 @@ const config: Config = {
             {
               label: 'Tarifs',
               to: '/tarifs',
+            },
+            {
+              label: 'Logiciel libre',
+              to: '/logiciel-libre',
             },
             {
               label: 'GitHub',

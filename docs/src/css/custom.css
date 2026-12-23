@@ -325,8 +325,9 @@ table thead {
   text-decoration: none;
 }
 
-/* The external-link arrow doesn't belong on a button. */
-.navbar-signup svg {
+/* The external-link arrow doesn't belong on a button, nor on the sign-in link. */
+.navbar-signup svg,
+.navbar-login svg {
   display: none;
 }
 
