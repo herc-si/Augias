@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -19,6 +20,7 @@ use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Entity\Contact;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
+use Augias\CoreBundle\Search\SearchText;
 use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoiceManagerInterface;
 use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoicingSync;
 use Augias\InvoiceBundle\Entity\CreditNote;
@@ -120,7 +122,7 @@ final readonly class MiscellaneousTools
             $scores = [];
 
             foreach ($words as $word) {
-                $pattern = '%' . strtr($word, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+                $pattern = SearchText::contains($word);
                 $qb = $this->entityManager->createQueryBuilder()->select('e')->from($definition['class'], 'e');
 
                 if (isset($definition['join'])) {
@@ -128,7 +130,7 @@ final readonly class MiscellaneousTools
                 }
 
                 $qb->where($qb->expr()->orX(...array_map(
-                    static fn (string $field): string => sprintf("LOWER(%s) LIKE :pattern ESCAPE '!'", $field),
+                    static fn (string $field): string => sprintf("SEARCHABLE(%s) LIKE :pattern ESCAPE '!'", $field),
                     $definition['fields'],
                 )))
                     ->setParameter('pattern', $pattern)

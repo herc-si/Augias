@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -13,15 +14,14 @@ declare(strict_types=1);
 
 namespace Augias\DataGridBundle\Filter;
 
+use Augias\CoreBundle\Search\SearchText;
 use Augias\DataGridBundle\Source\ORMSource;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 use function explode;
 use function in_array;
-use function mb_strtolower;
 use function sprintf;
 use function str_contains;
-use function strtr;
 
 /**
  * @see \Augias\DataGridBundle\Tests\Filter\SearchFilterTest
@@ -50,7 +50,7 @@ final readonly class SearchFilter implements FilterInterface
             $path = $this->textPath($queryBuilder, $field);
 
             if ($path !== null) {
-                $conditions[] = sprintf("LOWER(%s) LIKE :q ESCAPE '!'", $path);
+                $conditions[] = sprintf("SEARCHABLE(%s) LIKE :q ESCAPE '!'", $path);
             }
         }
 
@@ -59,8 +59,7 @@ final readonly class SearchFilter implements FilterInterface
         }
 
         $queryBuilder->andWhere($queryBuilder->expr()->orX(...$conditions));
-        // A "%" or "_" typed in the box is a character to find, not a wildcard.
-        $queryBuilder->setParameter('q', '%' . strtr(mb_strtolower((string) $value), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%');
+        $queryBuilder->setParameter('q', SearchText::contains((string) $value));
     }
 
     /**

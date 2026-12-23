@@ -20,6 +20,7 @@ use Augias\CoreBundle\Entity\Category;
 use Augias\CoreBundle\Enum\CategoryUsage;
 use Augias\CoreBundle\Enum\QuantityUnit;
 use Augias\CoreBundle\Repository\CategoryRepository;
+use Augias\CoreBundle\Search\SearchText;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
 use Augias\McpBundle\Mcp\McpScopeGuard;
 use Augias\McpBundle\Mcp\Tool\EntityNormalizer;
@@ -76,8 +77,8 @@ final readonly class CatalogTools
         }
 
         if ($search !== null && trim($search) !== '') {
-            $qb->andWhere('LOWER(p.name) LIKE :search OR LOWER(p.reference) LIKE :search OR LOWER(p.description) LIKE :search')
-                ->setParameter('search', '%' . mb_strtolower(addcslashes(trim($search), '%_')) . '%');
+            $qb->andWhere("SEARCHABLE(p.name) LIKE :search ESCAPE '!' OR SEARCHABLE(p.reference) LIKE :search ESCAPE '!' OR SEARCHABLE(p.description) LIKE :search ESCAPE '!'")
+                ->setParameter('search', SearchText::contains(trim($search)));
         }
 
         $results = $this->normalizer->normalizeMany($qb->getQuery()->getResult());
