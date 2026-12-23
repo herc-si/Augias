@@ -458,6 +458,7 @@ quote:
     expires: Expire
     info: 'Vous avez reçu un devis de %company% généré le %created%'
     number: 'Devis n°'
+    object: Objet
     status:
         subject: 'Changement de statut du devis'
     status_change:
