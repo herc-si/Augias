@@ -1,28 +1,4 @@
 {
-  "home.hero.eyebrow": {
-    "message": "Augias Documentation"
-  },
-  "home.hero.title": {
-    "message": "Everything you need to bill clients"
-  },
-  "home.hero.titleAccent": {
-    "message": "your way."
-  },
-  "home.hero.subtitle": {
-    "message": "Open-source invoicing for freelancers and small businesses. Use the hosted version, electronic invoicing included, or run it on your own server."
-  },
-  "home.badge.mit": {
-    "message": "MIT licensed"
-  },
-  "home.badge.selfHost": {
-    "message": "Self-hostable"
-  },
-  "home.meta.title": {
-    "message": "Augias Docs"
-  },
-  "home.meta.description": {
-    "message": "Documentation for Augias, the open-source invoicing platform for freelancers and small businesses. Installation guides, integrations, and API reference."
-  },
   "home.feature.quotes.title": {
     "message": "Quotes & Invoices"
   },
@@ -484,24 +460,6 @@
     "message": "1 item|{count} items",
     "description": "The default description for a category card in the generated index about how many items this category includes"
   },
-  "home.hero.signUp": {
-    "message": "Sign up →"
-  },
-  "home.hero.docs": {
-    "message": "Read the documentation"
-  },
-  "home.hero.trial": {
-    "message": "30-day free trial, no card needed."
-  },
-  "home.hero.howToSignUp": {
-    "message": "How to sign up"
-  },
-  "home.hero.selfHost": {
-    "message": "Install Augias on your server"
-  },
-  "home.hero.pricing": {
-    "message": "See pricing"
-  },
   "pricing.value.unlimited": {
     "message": "Unlimited"
   },
@@ -717,5 +675,269 @@
   },
   "pricing.terms.link": {
     "message": "terms and conditions"
+  },
+  "freeSoftware.hero.eyebrow": {
+    "message": "Free software"
+  },
+  "freeSoftware.hero.title": {
+    "message": "Augias on your own server,"
+  },
+  "freeSoftware.hero.titleAccent": {
+    "message": "free of charge."
+  },
+  "freeSoftware.hero.subtitle": {
+    "message": "The code of Augias is public, under the MIT licence. You can read it, change it and install it yourself, with no quota and no subscription."
+  },
+  "freeSoftware.hero.signUp": {
+    "message": "Installation guide"
+  },
+  "freeSoftware.hero.docs": {
+    "message": "Read the documentation"
+  },
+  "freeSoftware.hero.trial": {
+    "message": "Would you rather install nothing?"
+  },
+  "freeSoftware.hero.pricing": {
+    "message": "See the hosted version"
+  },
+  "freeSoftware.hero.code": {
+    "message": "Read the code"
+  },
+  "freeSoftware.badge.mit": {
+    "message": "MIT licensed"
+  },
+  "freeSoftware.badge.selfHost": {
+    "message": "Self-hostable"
+  },
+  "freeSoftware.meta.title": {
+    "message": "Free software, to install yourself"
+  },
+  "freeSoftware.meta.description": {
+    "message": "Augias is free invoicing software under the MIT licence: install it on your own server at no cost, with no quota."
+  },
+  "homepage.sample.line1": {
+    "message": "200 L water heater, supplied and fitted"
+  },
+  "homepage.sample.line2": {
+    "message": "Labour"
+  },
+  "homepage.sample.line3": {
+    "message": "Call-out"
+  },
+  "homepage.sample.price1": {
+    "message": "€780.00"
+  },
+  "homepage.sample.price2": {
+    "message": "€192.00"
+  },
+  "homepage.sample.price3": {
+    "message": "€35.00"
+  },
+  "homepage.sample.total": {
+    "message": "€1,007.00"
+  },
+  "homepage.sample.state1": {
+    "message": "Filed on the platform"
+  },
+  "homepage.sample.state1.detail": {
+    "message": "as soon as it is issued"
+  },
+  "homepage.sample.state2": {
+    "message": "Received by your client"
+  },
+  "homepage.sample.state2.detail": {
+    "message": "with nothing to print"
+  },
+  "homepage.sample.state3": {
+    "message": "Paid"
+  },
+  "homepage.sample.state3.detail": {
+    "message": "{total} in the receipts book"
+  },
+  "homepage.sample.label": {
+    "message": "Sample invoice"
+  },
+  "homepage.sample.vat": {
+    "message": "VAT not applicable, article 293 B of the CGI"
+  },
+  "homepage.sample.invoice": {
+    "message": "Invoice"
+  },
+  "homepage.sample.for": {
+    "message": "To"
+  },
+  "homepage.sample.toPay": {
+    "message": "Total due"
+  },
+  "homepage.hero.title": {
+    "message": "Your quotes and invoices, ready for electronic invoicing in France"
+  },
+  "homepage.hero.lead": {
+    "message": "For tradespeople, freelancers and small businesses. You write the quote, your client accepts it online, the invoice goes out in the right format."
+  },
+  "homepage.cta.trial": {
+    "message": "Try free for 30 days"
+  },
+  "homepage.hero.pricing": {
+    "message": "See pricing"
+  },
+  "homepage.hero.note": {
+    "message": "No credit card. Then from €3 a month."
+  },
+  "homepage.law.title": {
+    "message": "It applies to you, even as a micro‑entrepreneur"
+  },
+  "homepage.law.lead": {
+    "message": "Even if you do not charge VAT. Between businesses, a PDF sent by email will no longer be enough: the invoice will have to go through an approved platform."
+  },
+  "homepage.law.receive.when": {
+    "message": "Since 1 September 2026"
+  },
+  "homepage.law.receive.title": {
+    "message": "Receive"
+  },
+  "homepage.law.receive.text": {
+    "message": "Every business must be able to receive its suppliers’ electronic invoices."
+  },
+  "homepage.law.send.when": {
+    "message": "From 1 September 2027"
+  },
+  "homepage.law.send.title": {
+    "message": "Send"
+  },
+  "homepage.law.send.text": {
+    "message": "Small businesses and micro-entrepreneurs will have to send theirs, and report their sales to consumers."
+  },
+  "homepage.law.augias": {
+    "message": "Augias handles both with SUPER PDP, an approved French platform. You can start now."
+  },
+  "homepage.law.more": {
+    "message": "How it works"
+  },
+  "homepage.law.official": {
+    "message": "Check on impots.gouv.fr (in French)"
+  },
+  "homepage.uses.quote.title": {
+    "message": "Quotes accepted online"
+  },
+  "homepage.uses.quote.text": {
+    "message": "Your client opens it on their phone and accepts it. You keep a record of their agreement."
+  },
+  "homepage.uses.invoice.title": {
+    "message": "The invoice in one click"
+  },
+  "homepage.uses.invoice.text": {
+    "message": "It takes over the quote. You retype nothing and the numbering follows on by itself."
+  },
+  "homepage.uses.books.title": {
+    "message": "A receipts book kept up to date"
+  },
+  "homepage.uses.books.text": {
+    "message": "Every payment is entered in it. You follow your micro-entrepreneur thresholds and what you will have to declare."
+  },
+  "homepage.uses.bank.title": {
+    "message": "Your bank statement, matched"
+  },
+  "homepage.uses.bank.text": {
+    "message": "You import the file from your bank. Augias suggests the matching invoice, you confirm."
+  },
+  "homepage.uses.card.title": {
+    "message": "Paid by card"
+  },
+  "homepage.uses.card.text": {
+    "message": "Your client pays from the invoice, with your Stripe or PayPal account. From the Solo plan."
+  },
+  "homepage.uses.purchases.title": {
+    "message": "Your purchases in the same place"
+  },
+  "homepage.uses.purchases.text": {
+    "message": "Your suppliers’ invoices arrive through the platform, ready to pay and file."
+  },
+  "homepage.uses.title": {
+    "message": "Fewer evenings spent on paperwork"
+  },
+  "homepage.screen.alt": {
+    "message": "The invoice list in Augias, in French: draft, pending, paid or overdue"
+  },
+  "homepage.screen.caption": {
+    "message": "Your invoices at a glance: draft, pending, paid or overdue. Sample data; Augias is also available in English."
+  },
+  "homepage.prices.title": {
+    "message": "The price shown is the price you pay"
+  },
+  "homepage.prices.lead": {
+    "message": "Electronic invoicing is included in every plan. You change plans or stop whenever you like."
+  },
+  "homepage.prices.compare": {
+    "message": "Compare the plans in detail"
+  },
+  "homepage.prices.vat": {
+    "message": "VAT not applicable, article 293 B of the French tax code. Card or SEPA direct debit."
+  },
+  "homepage.data.title": {
+    "message": "Your data stays yours"
+  },
+  "homepage.data.export": {
+    "message": "You export your data whenever you like."
+  },
+  "homepage.data.after": {
+    "message": "After you stop, it is kept for 90 days so that you can retrieve it."
+  },
+  "homepage.data.publisher": {
+    "message": "Augias is published and hosted by HERC SI, a French company."
+  },
+  "homepage.data.free": {
+    "message": "It is free software: its code is public."
+  },
+  "homepage.data.selfHost": {
+    "message": "Install it yourself"
+  },
+  "homepage.accountant.title": {
+    "message": "Are you an accountant?"
+  },
+  "homepage.accountant.text": {
+    "message": "A single subscription covers 5 companies, with access for each client. For businesses taxed on actual profit, you download the FEC of each financial year. Beyond 5 companies, we offer a plan to fit your firm."
+  },
+  "homepage.accountant.link": {
+    "message": "Ask for a plan for my firm"
+  },
+  "homepage.faq.title": {
+    "message": "Your questions"
+  },
+  "homepage.faq.trial.q": {
+    "message": "Can I try electronic invoicing during the trial?"
+  },
+  "homepage.faq.trial.a": {
+    "message": "Connecting to the platform requires a registered payment method. The rest of the Découverte plan can be tried without a credit card."
+  },
+  "homepage.faq.consumers.q": {
+    "message": "My clients are private individuals. What changes?"
+  },
+  "homepage.faq.consumers.a": {
+    "message": "They receive their invoice by email or on paper, as before. Once connected to the platform, Augias reports these sales to the tax authority for you."
+  },
+  "homepage.faq.start.q": {
+    "message": "I already have invoices elsewhere. Do I start again from zero?"
+  },
+  "homepage.faq.start.a": {
+    "message": "No. You choose your first number to carry on your numbering, and you import your clients from a file."
+  },
+  "homepage.faq.stop.q": {
+    "message": "How do I stop?"
+  },
+  "homepage.faq.stop.a": {
+    "message": "From your account, at any time. You keep access until the end of the month or year already paid."
+  },
+  "homepage.meta.title": {
+    "message": "Quotes, invoices and electronic invoicing for tradespeople and freelancers in France"
+  },
+  "homepage.meta.description": {
+    "message": "Augias, quoting and invoicing software for tradespeople, freelancers and micro-entrepreneurs in France, ready for electronic invoicing. 30-day trial with no credit card, then from €3 a month."
+  },
+  "homepage.closing.title": {
+    "message": "Write your first quote tonight"
+  },
+  "homepage.closing.cta": {
+    "message": "Create my account"
   }
 }

@@ -14,5 +14,9 @@
   "item.label.Tarifs": {
     "message": "Pricing",
     "description": "Navbar item with label Tarifs"
+  },
+  "item.label.Se connecter": {
+    "message": "Sign in",
+    "description": "Navbar item with label Se connecter"
   }
 }
