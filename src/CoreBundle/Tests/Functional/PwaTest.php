@@ -123,6 +123,18 @@ final class PwaTest extends WebTestCase
     }
 
     /**
+     * Firefox stops the previous worker as soon as the new one takes over, and
+     * cuts the page it was passing on: seen in pre-production on 23/12/2026,
+     * then reproduced three times out of three.
+     */
+    public function testANewWorkerDoesNotReplaceTheOneInUse(): void
+    {
+        $worker = (string) file_get_contents(self::getContainer()->getParameter('kernel.project_dir') . '/public/sw.js');
+
+        self::assertStringNotContainsString('self.skipWaiting', $worker);
+    }
+
+    /**
      * Asked without signing in, as a phone does.
      *
      * @return array<string, mixed>
