@@ -20,6 +20,10 @@
  * A form being sent is left to the browser. When its answer is lost, Augias may
  * already have recorded it, and "Try again" on the offline page can send it a
  * second time.
+ *
+ * A new version waits for the tabs of the previous one to close. It must not
+ * call skipWaiting(): Firefox then stops the previous worker while it is still
+ * passing a page on, and the page arrives cut short (23/12/2026).
  */
 const CACHE = 'augias-offline-v2';
 const OFFLINE = '/offline.html';
@@ -29,7 +33,6 @@ self.addEventListener('install', (event) => {
         // Past the browser's own cache, which may still hold the previous version.
         [OFFLINE, '/icons/icon-192.png'].map((url) => new Request(url, { cache: 'reload' })),
     )));
-    self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
