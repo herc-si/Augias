@@ -113,8 +113,8 @@ jobs:
           fi
 
           # The build artifact is docs/build: the site itself in its docs/
-          # folder (the base URL is /docs/), and beside it a 404.html and an
-          # index.html for the domain's root. Copying the artifact whole
+          # folder (the base URL is /docs/), and beside it a 404.html, an
+          # index.html and a robots.txt for the domain's root. Copying the artifact whole
           # published the site one level too deep, at /docs/docs/, where none
           # of its links resolve.
           rm -rf docs
@@ -129,8 +129,9 @@ jobs:
           # It hands over where the visitor came from, which a redirect loses
           # (docs/src/clientModules/visit-counter.ts).
           cp /tmp/docs-build/index.html index.html
+          cp /tmp/docs-build/robots.txt robots.txt
 
-          git add -A docs CNAME .nojekyll index.html 404.html
+          git add -A docs CNAME .nojekyll index.html robots.txt 404.html
           if git diff --cached --quiet; then
             echo "Nothing changed in the documentation."
             exit 0
