@@ -73,7 +73,8 @@
                 </tbody>
             </table>
 
-            {{ inv.closing_block(invoice, currency, {totalBg: ink, totalColor: inkText, totalLabelColor: inkText, balanceBg: '#fbeee7', balanceColor: '#75351a', paymentColor: '#1e4976'}, {labelColor: ink}) }}
+            {# How to pay is under the document, whatever its design (external_invoice_view). #}
+            {{ inv.closing_block(invoice, currency, {totalBg: ink, totalColor: inkText, totalLabelColor: inkText, balanceBg: '#fbeee7', balanceColor: '#75351a', paymentColor: '#1e4976'}, {labelColor: ink}, paymentDetails=false) }}
             {# The PDF prints it at the foot of each page; the page in the browser,
              # here, under the totals (loi n° 96-603, art. 22-2). #}
             {% set insurance = insurance_mention() %}

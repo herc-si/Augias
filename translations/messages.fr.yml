@@ -2792,6 +2792,12 @@ invoice:
         title: 'Avoirs'
     payment_details:
         bank: Banque
+        amount: "Montant à virer"
+        copy: "Copier"
+        copied: "Copié"
+        copy_prompt: "Copiez cette information :"
+        qr_alt: "Code à scanner pour ouvrir la facture en ligne"
+        qr_hint: "Scannez avec votre téléphone pour payer"
         reference: 'Référence à indiquer'
         title: 'Règlement par virement'
     delete:

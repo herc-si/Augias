@@ -404,6 +404,39 @@
                     </div>
                 {% endif %}
 
+                {# How to pay by transfer, outside the document so it shows whatever
+                   its design, and for all there is to pay: the disbursements too. #}
+                {% set bank = bank_details() %}
+                {% if bank and invoice.numbered and invoice.balance.positive and invoice.status.value not in ['draft', 'paid', 'cancelled', 'archived'] %}
+                    {% set details = [
+                        {label: 'IBAN', value: bank.groupedIban, copy: bank.iban, mono: true},
+                        {label: 'BIC', value: bank.bic, copy: bank.bic, mono: true},
+                        {label: 'invoice.payment_details.amount'|trans, value: invoice.transferAmount|formatCurrency(currency), copy: (invoice.transferAmount.toFloat / 100)|number_format(2, app.locale starts with 'fr' ? ',' : '.', ''), mono: false},
+                        {label: 'invoice.payment_details.reference'|trans, value: invoice_number(invoice), copy: invoice_number(invoice), mono: false},
+                    ]|filter(detail => detail.value is not empty) %}
+                    <div class="card mt-3" id="payment-details">
+                        <div class="card-header">
+                            <h3 class="card-title">{{ 'invoice.payment_details.title'|trans }}{% if bank.bankName %} <span class="text-muted fw-normal">{{ bank.bankName }}</span>{% endif %}</h3>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            {% for detail in details %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                                    <div>
+                                        <div class="text-muted small">{{ detail.label }}</div>
+                                        <div class="fw-bold text-break{{ detail.mono ? ' font-monospace' }}">{{ detail.value }}</div>
+                                    </div>
+                                    <button type="button" class="btn btn-outline-secondary flex-shrink-0 no-print" data-copied="{{ detail.copy }}"
+                                        {{ stimulus_controller('copy-link', {url: detail.copy, copied: 'invoice.payment_details.copied'|trans, prompt: 'invoice.payment_details.copy_prompt'|trans}) }}
+                                        {{ stimulus_action('copy-link', 'copy') }}>
+                                        {{ ux_icon('tabler:copy', {width: 16, height: 16}) }}
+                                        <span aria-live="polite" {{ stimulus_target('copy-link', 'label') }}>{{ 'invoice.payment_details.copy'|trans }}</span><span class="visually-hidden">&nbsp;: {{ detail.label }}</span>
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
                 {% if not hide_powered_by() %}
                     {# Footer #}
                     <div class="ext-doc-footer mt-5 no-print">

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -142,6 +143,7 @@ final class BankDetailsTest extends WebTestCase
         self::assertStringContainsString('FACT-BANKD-', $html);
         // Not in the footer any more: once, next to the totals.
         self::assertSame(1, substr_count($html, 'FR76 3000 6000 0112 3456 7890 189'));
+        self::assertSame(1, substr_count($html, 'class="invoice-page-qr-code"'));
     }
 
     public function testNotOnADraftNorOnAPaidInvoice(): void
@@ -155,6 +157,36 @@ final class BankDetailsTest extends WebTestCase
         self::assertStringNotContainsString('payment-details', $this->render('@AugiasInvoice/Pdf/invoice.html.twig', $draft));
         self::assertStringNotContainsString('payment-details', $this->render('@AugiasInvoice/Pdf/invoice.html.twig', $paid));
         self::assertStringContainsString('payment-details', $this->render('@AugiasInvoice/Pdf/invoice.html.twig', $overdue));
+    }
+
+    public function testTheTransferLeavesOutTheWithheldTax(): void
+    {
+        $invoice = new Invoice();
+        $invoice->setWithholdingAmount(10000);
+        $invoice->setBalance(120000);
+
+        self::assertSame('110000', (string) $invoice->getTransferAmount()->toBigInteger());
+    }
+
+    public function testTheClientsPageShowsThemOnceInEveryDesign(): void
+    {
+        $this->withBankDetails();
+        $page = '@AugiasInvoice/external_invoice_view.html.twig';
+        $twig = self::getContainer()->get(Environment::class);
+        $_SERVER['AUGIAS_LOCALE'] = $_ENV['AUGIAS_LOCALE'] = 'fr_FR';
+        self::getContainer()->get('translation.locale_switcher')->setLocale('fr');
+        $invoice = $this->invoice(InvoiceStatus::Pending);
+
+        foreach ([null, 'augias', 'classic', 'compact', 'editorial', 'friendly', 'modern', 'monochrome', 'photographer', 'studio'] as $slug) {
+            $html = $twig->render($page, ['invoice' => $invoice, 'documentTemplate' => null === $slug ? null : '@AugiasInvoice/Templates/' . $slug . '/preview.html.twig']);
+
+            self::assertSame(1, substr_count($html, 'FR76 3000 6000 0112 3456 7890 189'), (string) $slug);
+            // Each detail can be copied as a banking app takes it.
+            self::assertStringContainsString('data-copied="FR7630006000011234567890189"', $html, (string) $slug);
+            self::assertStringContainsString('data-copied="120,00"', $html, (string) $slug);
+        }
+
+        self::assertStringNotContainsString('payment-details', $twig->render($page, ['invoice' => $this->invoice(InvoiceStatus::Paid)]));
     }
 
     public function testNotOnACreditNote(): void
@@ -189,6 +221,8 @@ final class BankDetailsTest extends WebTestCase
     {
         $_SERVER['AUGIAS_LOCALE'] = $_ENV['AUGIAS_LOCALE'] = 'fr_FR';
         self::getContainer()->get('translator')->setLocale('fr');
+        // At localhost no code is printed: no phone could open it.
+        self::getContainer()->get('router')->getContext()->setHost('factures.example.com');
 
         return self::getContainer()->get(Environment::class)->render($template, ['invoice' => $invoice]);
     }

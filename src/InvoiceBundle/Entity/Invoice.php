@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -560,6 +561,18 @@ class Invoice extends BaseInvoice implements Stringable, Journalled
     public function getFeesBalance(): BigNumber
     {
         return $this->getBalance()->toBigDecimal()->minus($this->getDisbursementBalance());
+    }
+
+    /**
+     * What is left for the client to transfer. The balance counts the tax
+     * the client withholds and pays to the State in the seller's place: that
+     * part never reaches the seller.
+     *
+     * @throws MathException
+     */
+    public function getTransferAmount(): BigNumber
+    {
+        return $this->getBalance()->toBigDecimal()->minus($this->getWithholdingAmount());
     }
 
     /**
