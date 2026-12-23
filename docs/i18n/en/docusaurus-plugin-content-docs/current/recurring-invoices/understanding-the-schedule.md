@@ -46,12 +46,9 @@ If you pick `31st` and a month has 30 or fewer days, no invoice is generated for
 
 ### Yearly
 
-Reveals two fields:
+Reveals `Repeats in months` — checkboxes for `January` through `December`. Pick one or more.
 
-- **`Repeats in months`** — checkboxes for `January` through `December`. Pick one or more.
-- **`Day of month`** *(optional)* — a dropdown with `1st` through `31st`. If left blank, the schedule uses the day from the `Start Date`.
-
-A yearly schedule generates one invoice per chosen month per year, on the chosen (or inherited) day.
+A yearly schedule generates one invoice per chosen month per year, on the day of the `Start Date` (the last day of the month when it is shorter). To invoice every January 15th, pick a start date on a 15th and tick `January`.
 
 ## End conditions
 

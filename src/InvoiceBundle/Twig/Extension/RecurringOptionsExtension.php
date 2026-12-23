@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -13,18 +14,20 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Twig\Extension;
 
-use Augias\CronBundle\Enum\ScheduleEndType;
-use Augias\CronBundle\Enum\ScheduleRecurringType;
 use Augias\InvoiceBundle\Entity\RecurringOptions;
 use Augias\InvoiceBundle\Recurring\RecurringSchedule;
+use DateTimeInterface;
+use IntlDateFormatter;
 use Override;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
 final class RecurringOptionsExtension extends AbstractExtension
 {
     public function __construct(
-        private readonly RecurringSchedule $schedule
+        private readonly RecurringSchedule $schedule,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -49,27 +52,34 @@ final class RecurringOptionsExtension extends AbstractExtension
             return '';
         }
 
-        $format = match ($recurringOptions->getType()) {
-            ScheduleRecurringType::YEARLY => 'F Y',
-            default => 'd F Y',
-        };
-
-        /*if (! isset($this->endType) || ! $this->recurringInvoice->getDateStart() instanceof DateTimeInterface) {
-            return $frequency;
-        }*/
-
-        if (! $recurringOptions->hasEndType()) {
+        if (! $includeStartEndDates || ! $recurringOptions->hasEndType()) {
             return $frequency;
         }
 
-        if (! $includeStartEndDates) {
+        $start = $recurringOptions->getRecurringInvoice()->getDateStart();
+
+        if (! $start instanceof DateTimeInterface) {
             return $frequency;
         }
 
-        return $frequency . match ($recurringOptions->getEndType()) {
-            ScheduleEndType::ON => sprintf(' from %s to %s', $recurringOptions->getRecurringInvoice()->getDateStart()?->format($format), $this->schedule->getEndDate($recurringOptions)?->format($format)),
-            ScheduleEndType::AFTER => sprintf(' from %s to %s (%d occurrences)', $recurringOptions->getRecurringInvoice()->getDateStart()?->format($format), $this->schedule->getEndDate($recurringOptions)?->format($format), $recurringOptions->getEndOccurrence()),
-            ScheduleEndType::NEVER => sprintf(' from %s', $recurringOptions->getRecurringInvoice()->getDateStart()?->format($format)),
-        };
+        $end = $this->schedule->getEndDate($recurringOptions);
+        $parameters = ['%frequency%' => $frequency, '%start%' => $this->formatDate($start)];
+
+        if (! $end instanceof DateTimeInterface) {
+            return $this->translator->trans('invoice.recurring.every.from', $parameters);
+        }
+
+        $parameters['%end%'] = $this->formatDate($end);
+
+        if ($recurringOptions->getEndType()->isAfter()) {
+            return $this->translator->trans('invoice.recurring.every.from_to_count', $parameters + ['%count%' => $recurringOptions->getEndOccurrence() ?? 1]);
+        }
+
+        return $this->translator->trans('invoice.recurring.every.from_to', $parameters);
+    }
+
+    private function formatDate(DateTimeInterface $date): string
+    {
+        return (string) IntlDateFormatter::formatObject($date, [IntlDateFormatter::LONG, IntlDateFormatter::NONE], $this->translator->getLocale());
     }
 }

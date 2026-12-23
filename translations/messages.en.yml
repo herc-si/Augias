@@ -3018,9 +3018,6 @@ invoice:
         date_end: 'End Date'
         date_end_info: 'If no end date is specified, the invoice will recur indefinitely'
         date_start: 'Start Date'
-        day_of_month:
-            label: 'Day of month'
-            placeholder: 'Select day'
         days:
             friday: Friday
             monday: Monday
@@ -3036,6 +3033,16 @@ invoice:
         end_date: 'End Date'
         end_occurrence_placeholder: 'Number of invoices'
         end_type: 'End Recurrence'
+        every:
+            and: and
+            day: 'Every day'
+            day_of_month: '%month% %day%'
+            from: '%frequency%, from %start%'
+            from_to: '%frequency%, from %start% to %end%'
+            from_to_count: '%frequency%, from %start% to %end% (%count% invoice)|%frequency%, from %start% to %end% (%count% invoices)'
+            month: 'Every %days% of the month'
+            week: 'Every %days%'
+            year: 'Every year on %days%'
         frequency: Frequency
         generated: 'Generated Invoices'
         months:

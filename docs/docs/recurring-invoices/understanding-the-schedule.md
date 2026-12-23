@@ -46,12 +46,9 @@ Si vous choisissez le 31 et qu'un mois compte 30 jours ou moins, aucune facture 
 
 ### Annuelle
 
-Fait apparaître deux champs :
+Fait apparaître `Se répète les mois`, des cases de `Janvier` à `Décembre`. Cochez un ou plusieurs mois.
 
-- **`Se répète les mois`** : des cases de `Janvier` à `Décembre`. Cochez un ou plusieurs mois.
-- **`Jour du mois`** *(facultatif)* : une liste du 1er au 31. Laissé vide, le calendrier prend le jour de la `Date de début`.
-
-Un calendrier annuel génère une facture par mois choisi et par an, le jour choisi (ou hérité).
+Un calendrier annuel génère une facture par mois choisi et par an, le jour de la `Date de début` (le dernier jour du mois s'il est plus court). Pour facturer chaque 15 janvier, choisissez une date de début un 15 et cochez `Janvier`.
 
 ## Fin du calendrier
 

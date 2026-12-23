@@ -3018,9 +3018,6 @@ invoice:
         date_end: 'Date de fin'
         date_end_info: 'Si aucune date de fin n''est spécifiée, la facture se répétera indéfiniment'
         date_start: 'Date de début'
-        day_of_month:
-            label: 'Jour du mois'
-            placeholder: 'Sélectionner un jour'
         days:
             friday: Vendredi
             monday: Lundi
@@ -3036,6 +3033,16 @@ invoice:
         end_date: 'Date de fin'
         end_occurrence_placeholder: 'Nombre de factures'
         end_type: 'Type de fin'
+        every:
+            and: et
+            day: 'Chaque jour'
+            day_of_month: '%day% %month%'
+            from: '%frequency%, à partir du %start%'
+            from_to: '%frequency%, du %start% au %end%'
+            from_to_count: '%frequency%, du %start% au %end% (%count% facture)|%frequency%, du %start% au %end% (%count% factures)'
+            month: 'Le %days% de chaque mois'
+            week: 'Chaque %days%'
+            year: 'Chaque année, le %days%'
         frequency: Fréquence
         generated: 'Factures générées'
         months:

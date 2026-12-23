@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -49,15 +50,16 @@ final class RecurringScheduleType extends AbstractType
         $builder->addDependent('days', ['type'], function (DependentField $field, ?ScheduleRecurringType $recurringType): void {
             switch ($recurringType) {
                 case ScheduleRecurringType::WEEKLY:
+                    // Numbered as WeekDay and the schedule do: Sunday is 0.
                     $field->add(ChoiceType::class, [
                         'choices' => [
-                            'invoice.recurring.days.monday' => 0,
-                            'invoice.recurring.days.tuesday' => 1,
-                            'invoice.recurring.days.wednesday' => 2,
-                            'invoice.recurring.days.thursday' => 3,
-                            'invoice.recurring.days.friday' => 4,
-                            'invoice.recurring.days.saturday' => 5,
-                            'invoice.recurring.days.sunday' => 6,
+                            'invoice.recurring.days.monday' => 1,
+                            'invoice.recurring.days.tuesday' => 2,
+                            'invoice.recurring.days.wednesday' => 3,
+                            'invoice.recurring.days.thursday' => 4,
+                            'invoice.recurring.days.friday' => 5,
+                            'invoice.recurring.days.saturday' => 6,
+                            'invoice.recurring.days.sunday' => 0,
                         ],
                         'multiple' => true,
                         'expanded' => true,
@@ -103,25 +105,6 @@ final class RecurringScheduleType extends AbstractType
                     break;
                 case ScheduleRecurringType::DAILY:
                     // no-op
-            }
-        });
-
-        $builder->addDependent('dayOfTheMonth', ['recurringType'], function (DependentField $field, ?ScheduleRecurringType $recurringType): void {
-            if ($recurringType === ScheduleRecurringType::YEARLY) {
-                $yearlyDayChoices = [];
-                for ($day = 1; $day <= 31; ++$day) {
-                    $yearlyDayChoices[$this->formatOrdinal($day)] = $day;
-                }
-
-                $field->add(ChoiceType::class, [
-                    'choices' => $yearlyDayChoices,
-                    'required' => false,
-                    'placeholder' => 'invoice.recurring.day_of_month.placeholder',
-                    'multiple' => false,
-                    'expanded' => false,
-                    'label' => 'invoice.recurring.day_of_month.label',
-                    'attr' => ['class' => 'form-select'],
-                ]);
             }
         });
 

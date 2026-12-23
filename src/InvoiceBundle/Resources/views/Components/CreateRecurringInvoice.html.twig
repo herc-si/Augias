@@ -424,5 +424,10 @@
         </div>
     </div>
 
+    {# Withholding is not offered on this page: without this, form_end() leaves
+       the "Add" button of its collection alone at the very bottom. #}
+    {%- if form.invoiceTaxes is defined -%}
+        {%- do form.invoiceTaxes.setRendered() -%}
+    {%- endif %}
     {{ form_end(form) }}
 </div>
