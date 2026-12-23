@@ -95,6 +95,63 @@ final class ParserTest extends TestCase
         new CsvParser()->parse("a;b;c\n1;2;3\n");
     }
 
+    /**
+     * The headings and the oddities of exports seen in the wild.
+     *
+     * @return iterable<string, array{string, string}>
+     */
+    public static function csvExports(): iterable
+    {
+        yield 'preamble without the separator' => ["Compte courant\nDate,Description,Amount\n2026-09-24,ACME,-12.50\n", '-12.50'];
+        yield 'preamble with another separator' => ["Solde, au 26/09\nDate;Libellé;Montant\n24/09/2026;ACME;-12,50\n", '-12.50'];
+        yield 'dateOp' => ["dateOp;dateVal;label;category;amount\n2026-09-24;2026-09-25;ACME;x;-12,50\n", '-12.50'];
+        yield 'currency in the heading' => ["Date;Libellé;Montant (EUROS)\n24/09/2026;ACME;-12,50\n", '-12.50'];
+        yield 'currency sign in the headings' => ["Date;Libellé;Débit (€);Crédit (€)\n24/09/2026;ACME;12,50;\n", '-12.50'];
+        yield 'montant de l’opération' => ["Date de l'opération;Libellé;Montant de l'opération;Devise\n24/09/2026;ACME;-12,50;EUR\n", '-12.50'];
+        yield 'zero in the other column, debit' => ["Date;Libellé;Débit;Crédit\n24/09/2026;ACME;12,50;0,00\n", '-12.50'];
+        yield 'zero in the other column, credit' => ["Date;Libellé;Débit;Crédit\n24/09/2026;ACME;0,00;12,50\n", '12.50'];
+        yield 'Revolut' => ["Type,Started Date,Completed Date,Description,Amount\nTRANSFER,2026-09-23 10:11:12,2026-09-24 10:11:13,ACME,12.50\n", '12.50'];
+        yield 'a time after the date' => ["Date,Description,Amount\n2026-09-24 10:11:12,ACME,12.50\n", '12.50'];
+    }
+
+    #[DataProvider('csvExports')]
+    public function testCsvExportsOfVariousBanks(string $csv, string $amount): void
+    {
+        $lines = new CsvParser()->parse($csv);
+
+        self::assertCount(1, $lines);
+        $this->assertLine($lines[0], '2026-09-24', $amount, 'ACME');
+    }
+
+    public function testCamtInLatin1KeepsItsAccents(): void
+    {
+        $content = (string) mb_convert_encoding($this->camt('BOOK', '2026-09-24', 'ISO-8859-1'), 'ISO-8859-1', 'UTF-8');
+
+        $this->assertLine(new CamtParser()->parse(StatementText::utf8($content))[0], '2026-09-24', '10', 'Société Éric', reference: '1');
+    }
+
+    /**
+     * Announced today, booked tomorrow under another reference.
+     */
+    public function testACamtEntryNotBookedYetIsLeftOut(): void
+    {
+        self::assertSame([], new CamtParser()->parse($this->camt('PDNG', '2026-09-24')));
+    }
+
+    public function testAnUnreadableCamtDateIsSaid(): void
+    {
+        $this->expectException(UnreadableStatement::class);
+
+        new CamtParser()->parse($this->camt('BOOK', 'hier'));
+    }
+
+    public function testAnOfxNameRepeatedInTheMemoIsWrittenOnce(): void
+    {
+        $lines = new OfxParser()->parse('<OFX><BANKTRANLIST><STMTTRN><DTPOSTED>20260924<TRNAMT>-1,50<FITID>1<NAME>CB CAFE<MEMO>CB CAFE PARIS</STMTTRN></BANKTRANLIST></OFX>');
+
+        $this->assertLine($lines[0], '2026-09-24', '-1.50', 'CB CAFE PARIS', 'CB CAFE', '1');
+    }
+
     public function testWindows1252IsReadAsUtf8(): void
     {
         $content = (string) mb_convert_encoding("Date;Libellé;Montant\n24/09/2026;Café;-3,50\n", 'Windows-1252', 'UTF-8');
@@ -112,6 +169,7 @@ final class ParserTest extends TestCase
         yield 'English' => ['1,234.56', '1234.56'];
         yield 'negative French' => ['-49,90', '-49.90'];
         yield 'with a currency sign' => ['12,50 €', '12.50'];
+        yield 'typographic minus' => ["\u{2212}49,90", '-49.90'];
         yield 'no decimals' => ['1200', '1200'];
     }
 
@@ -126,6 +184,11 @@ final class ParserTest extends TestCase
         $this->expectException(UnreadableStatement::class);
 
         StatementText::date('26 septembre');
+    }
+
+    private function camt(string $status, string $date, string $encoding = 'UTF-8'): string
+    {
+        return '<?xml version="1.0" encoding="' . $encoding . '"?><Document><BkToCstmrStmt><Stmt><Ntry><NtryRef>1</NtryRef><Amt Ccy="EUR">10</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>' . $status . '</Sts><BookgDt><Dt>' . $date . '</Dt></BookgDt><AddtlNtryInf>Société Éric</AddtlNtryInf></Ntry></Stmt></BkToCstmrStmt></Document>';
     }
 
     private function assertLine(ParsedTransaction $line, string $date, string $amount, string $label, ?string $counterparty = null, ?string $reference = null): void

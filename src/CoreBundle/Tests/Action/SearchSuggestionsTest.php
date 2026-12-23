@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -166,21 +167,24 @@ final class SearchSuggestionsTest extends TestCase
 
         $qb = $this->createMock(QueryBuilder::class);
         $qb->method('select')->willReturnSelf();
-        $qb->method('where')->willReturnSelf();
+        $qb->expects(self::once())
+            ->method('where')
+            ->with("SEARCHABLE(c.name) LIKE :partial ESCAPE '!'")
+            ->willReturnSelf();
         $qb->method('setMaxResults')->willReturnSelf();
         $qb->method('getQuery')->willReturn($query);
 
-        // The partial 'acme' should be wrapped in % wildcards
+        // Without its accents or capitals, and wrapped in % wildcards
         $qb->expects(self::once())
             ->method('setParameter')
-            ->with('partial', '%acme%')
+            ->with('partial', '%temoin%')
             ->willReturnSelf();
 
         $repository = $this->createStub(ClientRepository::class);
         $repository->method('createQueryBuilder')->willReturn($qb);
 
         $action = $this->makeAction($repository);
-        $action(new Request(['qualifier' => 'client', 'q' => 'acme']));
+        $action(new Request(['qualifier' => 'client', 'q' => 'Témoin']));
     }
 
     public function testRepositoryIsLimitedToTenResults(): void

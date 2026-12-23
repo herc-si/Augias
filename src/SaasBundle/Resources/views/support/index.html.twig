@@ -73,53 +73,55 @@
     </div>
 
     {% if requests is not empty %}
-        <twig:Ui:Card class="mt-3">
-            <twig:block name="header">
-                <h3 class="card-title mb-0">{{ 'support.history.title'|trans }}</h3>
-            </twig:block>
+        <div class="mt-3">
+            <twig:Ui:Card>
+                <twig:block name="header">
+                    <h3 class="card-title mb-0">{{ 'support.history.title'|trans }}</h3>
+                </twig:block>
 
-            <div class="table-responsive">
-                <table class="table table-vcenter card-table">
-                    <thead>
-                        <tr>
-                            <th>{{ 'support.history.requested'|trans }}</th>
-                            <th>{{ 'support.history.message'|trans }}</th>
-                            <th>{{ 'support.history.status'|trans }}</th>
-                            <th>{{ 'support.history.note'|trans }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for request in requests %}
-                            {% set expired = request.status.isOpen() and request.isExpired(now) %}
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table">
+                        <thead>
                             <tr>
-                                <td class="text-nowrap">
-                                    {{ request.requestedAt|date('d/m/Y H:i') }}
-                                    <div class="small text-secondary">{{ request.requestedBy }}</div>
-                                </td>
-                                <td style="white-space: pre-line">{{ request.message }}</td>
-                                <td class="text-nowrap">
-                                    {% if expired %}
-                                        <span class="badge bg-secondary-lt">{{ 'support.status.expired'|trans }}</span>
-                                    {% else %}
-                                        <span class="badge {{ request.status.isOpen() ? 'bg-warning-lt' : 'bg-secondary-lt' }}">{{ request.status.labelKey()|trans }}</span>
-                                    {% endif %}
-                                    {% if request.operator %}
-                                        <div class="small text-secondary">{{ request.operator }}</div>
-                                    {% endif %}
-                                    <div class="small text-secondary">
-                                        {% if request.endedAt %}
-                                            {{ request.endedAt|date('d/m/Y H:i') }}
-                                        {% else %}
-                                            {{ 'support.history.until'|trans({'%date%': request.expiresAt|date('d/m/Y H:i')}) }}
-                                        {% endif %}
-                                    </div>
-                                </td>
-                                <td style="white-space: pre-line">{{ request.note ?? '—' }}</td>
+                                <th>{{ 'support.history.requested'|trans }}</th>
+                                <th>{{ 'support.history.message'|trans }}</th>
+                                <th>{{ 'support.history.status'|trans }}</th>
+                                <th>{{ 'support.history.note'|trans }}</th>
                             </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </twig:Ui:Card>
+                        </thead>
+                        <tbody>
+                            {% for request in requests %}
+                                {% set expired = request.status.isOpen() and request.isExpired(now) %}
+                                <tr>
+                                    <td class="text-nowrap">
+                                        {{ request.requestedAt|date('d/m/Y H:i') }}
+                                        <div class="small text-secondary">{{ request.requestedBy }}</div>
+                                    </td>
+                                    <td style="white-space: pre-line">{{ request.message }}</td>
+                                    <td class="text-nowrap">
+                                        {% if expired %}
+                                            <span class="badge bg-secondary-lt">{{ 'support.status.expired'|trans }}</span>
+                                        {% else %}
+                                            <span class="badge {{ request.status.isOpen() ? 'bg-warning-lt' : 'bg-secondary-lt' }}">{{ request.status.labelKey()|trans }}</span>
+                                        {% endif %}
+                                        {% if request.operator %}
+                                            <div class="small text-secondary">{{ request.operator }}</div>
+                                        {% endif %}
+                                        <div class="small text-secondary">
+                                            {% if request.endedAt %}
+                                                {{ request.endedAt|date('d/m/Y H:i') }}
+                                            {% else %}
+                                                {{ 'support.history.until'|trans({'%date%': request.expiresAt|date('d/m/Y H:i')}) }}
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td style="white-space: pre-line">{{ request.note ?? '—' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </twig:Ui:Card>
+        </div>
     {% endif %}
 {% endblock content %}

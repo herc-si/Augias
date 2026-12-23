@@ -24,7 +24,7 @@ Si vos factures portent déjà des coordonnées bancaires, le formulaire s'ouvre
    - `CSV`, l'export pour tableur.
 2. Dans la carte `Importer un relevé`, choisissez le fichier et cliquez sur `Importer`.
 
-Augias indique combien d'opérations ont été ajoutées et combien étaient déjà connues. Importer deux fois le même relevé, ou deux relevés qui se recouvrent, n'ajoute rien en double.
+Augias indique combien d'opérations ont été ajoutées et combien étaient déjà connues. Importer deux fois le même relevé, ou deux relevés qui se recouvrent, n'ajoute rien en double. Une opération que la banque annonce sans l'avoir encore comptabilisée est laissée de côté : elle viendra avec le relevé où elle est passée.
 
 :::tip
 Préférez `CAMT.053` ou `OFX` quand votre banque les propose : ils portent la référence de la banque pour chaque opération et le nom de l'autre partie, ce qui fiabilise le rapprochement.

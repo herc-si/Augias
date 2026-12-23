@@ -21,6 +21,7 @@ use function html_entity_decode;
 use function preg_match;
 use function preg_match_all;
 use function str_contains;
+use function str_starts_with;
 use function substr;
 use function trim;
 
@@ -65,7 +66,7 @@ final class OfxParser implements StatementParser
             $transactions[] = new ParsedTransaction(
                 date: StatementText::date(substr($posted, 0, 8)),
                 amount: StatementText::amount($amount),
-                label: trim(($name ?? '') . ' ' . ($memo ?? '')),
+                label: $this->label($name ?? '', $memo ?? ''),
                 counterparty: $name,
                 reference: $this->tag('FITID', $block),
                 currency: $currency,
@@ -73,6 +74,14 @@ final class OfxParser implements StatementParser
         }
 
         return $transactions;
+    }
+
+    /**
+     * Some banks write the name again in the memo: said once is enough.
+     */
+    private function label(string $name, string $memo): string
+    {
+        return str_starts_with($memo, $name) ? $memo : trim($name . ' ' . $memo);
     }
 
     private function tag(string $name, string $content): ?string

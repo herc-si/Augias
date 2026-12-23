@@ -18,6 +18,8 @@
 {% endblock title %}
 
 {% block content %}
+    {# The card has a "status" of its own, which hides this one inside it. #}
+    {% set shown = status ? status.value : 'all' %}
     {% set token = csrf_token('bank') %}
     {% set canWrite = route_allowed('_accounting_bank_import') %}
 
@@ -45,11 +47,11 @@
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                         <div class="btn-group" role="group">
                             {% for choice in ['unmatched', 'matched', 'ignored'] %}
-                                <a class="btn btn-sm{{ status and status.value == choice ? ' btn-primary' : '' }}" href="{{ path('_accounting_bank', {'account': account.id, 'status': choice}) }}">
+                                <a class="btn btn-sm{{ shown == choice ? ' btn-primary' : '' }}" href="{{ path('_accounting_bank', {'account': account.id, 'status': choice}) }}">
                                     {{ ('accounting.bank.status.' ~ choice)|trans }}{% if choice == 'unmatched' %} <span class="badge ms-1">{{ unmatched }}</span>{% endif %}
                                 </a>
                             {% endfor %}
-                            <a class="btn btn-sm{{ status is null ? ' btn-primary' : '' }}" href="{{ path('_accounting_bank', {'account': account.id, 'status': 'all'}) }}">{{ 'accounting.bank.status.all'|trans }}</a>
+                            <a class="btn btn-sm{{ shown == 'all' ? ' btn-primary' : '' }}" href="{{ path('_accounting_bank', {'account': account.id, 'status': 'all'}) }}">{{ 'accounting.bank.status.all'|trans }}</a>
                         </div>
                     </div>
 
@@ -72,7 +74,7 @@
                                             <td class="text-nowrap">{{ line.bookingDate|date('d/m/Y') }}</td>
                                             <td>
                                                 <div>{{ line.label }}</div>
-                                                {% if line.counterpartyName %}<div class="small text-secondary">{{ line.counterpartyName }}</div>{% endif %}
+                                                {% if line.counterpartyName and line.counterpartyName not in line.label %}<div class="small text-secondary">{{ line.counterpartyName }}</div>{% endif %}
                                             </td>
                                             <td class="text-end text-nowrap {{ line.credit ? 'text-green' : '' }}">{{ line.amount|formatCurrency(account.currencyCode) }}</td>
                                             <td>
@@ -83,7 +85,7 @@
                                                                 <input type="hidden" name="_token" value="{{ token }}">
                                                                 <input type="hidden" name="kind" value="{{ suggestion.kind }}">
                                                                 <input type="hidden" name="target" value="{{ suggestion.id }}">
-                                                                <input type="hidden" name="status" value="{{ status ? status.value : 'all' }}">
+                                                                <input type="hidden" name="status" value="{{ shown }}">
                                                                 <button class="btn btn-sm {{ suggestion.records ? 'btn-primary' : 'btn-outline-primary' }} text-start">
                                                                     {{ ('accounting.bank.suggestion.' ~ suggestion.kind)|trans({'%number%': suggestion.label, '%counterparty%': suggestion.counterparty}) }}
                                                                 </button>
@@ -95,7 +97,7 @@
                                                     {% if canWrite %}
                                                         <form method="post" action="{{ path('_accounting_bank_reconcile', {'id': line.id, 'action': 'ignore'}) }}">
                                                             <input type="hidden" name="_token" value="{{ token }}">
-                                                            <input type="hidden" name="status" value="{{ status ? status.value : 'all' }}">
+                                                            <input type="hidden" name="status" value="{{ shown }}">
                                                             <button class="btn btn-sm btn-link text-secondary px-0">{{ 'accounting.bank.ignore'|trans }}</button>
                                                         </form>
                                                     {% endif %}
@@ -109,7 +111,7 @@
                                                     {% if canWrite %}
                                                         <form method="post" action="{{ path('_accounting_bank_reconcile', {'id': line.id, 'action': 'reopen'}) }}" class="d-inline">
                                                             <input type="hidden" name="_token" value="{{ token }}">
-                                                            <input type="hidden" name="status" value="{{ status ? status.value : 'all' }}">
+                                                            <input type="hidden" name="status" value="{{ shown }}">
                                                             <button class="btn btn-sm btn-link text-secondary">{{ 'accounting.bank.reopen'|trans }}</button>
                                                         </form>
                                                     {% endif %}
@@ -128,29 +130,33 @@
         <div class="{{ account ? 'col-lg-4' : 'col-lg-6' }}">
             {% if account and canWrite %}
                 {% if account.iban and (onInvoices is null or account.iban != onInvoices.iban) and route_allowed('_accounting_bank_account_on_invoices') %}
-                    <twig:Ui:Card class="mb-3">
-                        <form method="post" action="{{ path('_accounting_bank_account_on_invoices', {'id': account.id}) }}">
+                    <div class="mb-3">
+                        <twig:Ui:Card>
+                            <form method="post" action="{{ path('_accounting_bank_account_on_invoices', {'id': account.id}) }}">
+                                <input type="hidden" name="_token" value="{{ token }}">
+                                <p class="small text-secondary">
+                                    {{ (onInvoices ? 'accounting.bank.on_invoices.replace' : 'accounting.bank.on_invoices.none')|trans }}
+                                </p>
+                                <button class="btn w-100">
+                                    {{ ux_icon('tabler:file-invoice', {width: 18, height: 18}) }} {{ 'accounting.bank.on_invoices.submit'|trans }}
+                                </button>
+                            </form>
+                        </twig:Ui:Card>
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <twig:Ui:Card title="{{ 'accounting.bank.import.title'|trans }}">
+                        <form method="post" action="{{ path('_accounting_bank_import', {'id': account.id}) }}" enctype="multipart/form-data">
                             <input type="hidden" name="_token" value="{{ token }}">
-                            <p class="small text-secondary">
-                                {{ (onInvoices ? 'accounting.bank.on_invoices.replace' : 'accounting.bank.on_invoices.none')|trans }}
-                            </p>
-                            <button class="btn w-100">
-                                {{ ux_icon('tabler:file-invoice', {width: 18, height: 18}) }} {{ 'accounting.bank.on_invoices.submit'|trans }}
+                            <p class="small text-secondary">{{ 'accounting.bank.import.help'|trans }}</p>
+                            <input type="file" name="statement" class="form-control mb-2" accept=".csv,.ofx,.qfx,.xml,.txt" required>
+                            <button class="btn btn-primary w-100">
+                                {{ ux_icon('tabler:upload', {width: 18, height: 18}) }} {{ 'accounting.bank.import.submit'|trans }}
                             </button>
                         </form>
                     </twig:Ui:Card>
-                {% endif %}
-
-                <twig:Ui:Card title="{{ 'accounting.bank.import.title'|trans }}" class="mb-3">
-                    <form method="post" action="{{ path('_accounting_bank_import', {'id': account.id}) }}" enctype="multipart/form-data">
-                        <input type="hidden" name="_token" value="{{ token }}">
-                        <p class="small text-secondary">{{ 'accounting.bank.import.help'|trans }}</p>
-                        <input type="file" name="statement" class="form-control mb-2" accept=".csv,.ofx,.qfx,.xml,.txt" required>
-                        <button class="btn btn-primary w-100">
-                            {{ ux_icon('tabler:upload', {width: 18, height: 18}) }} {{ 'accounting.bank.import.submit'|trans }}
-                        </button>
-                    </form>
-                </twig:Ui:Card>
+                </div>
             {% endif %}
 
             {% if canWrite %}

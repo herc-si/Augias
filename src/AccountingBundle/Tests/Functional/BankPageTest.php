@@ -66,6 +66,10 @@ final class BankPageTest extends WebTestCase
             ->assertSee('VIR ACME FACT-BANK-1')
             ->assertSee('FACT-BANK-1');
 
+        // The list says which lines it shows, and a match comes back to the same ones.
+        self::assertStringContainsString('À rapprocher', $browser->crawler()->filter('.btn-group .btn-primary')->text());
+        self::assertSame('unmatched', $browser->crawler()->filter('form[action$="/match"] input[name=status]')->attr('value'));
+
         $match = $browser->crawler()->filter('form[action$="/match"]');
         $browser->post((string) $match->attr('action'), ['body' => [
             '_token' => $token,

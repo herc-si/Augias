@@ -24,6 +24,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Money\Currency;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use function array_keys;
+use function array_values;
 use function count;
 use function hash;
 use function strtoupper;
@@ -33,11 +34,13 @@ use function trim;
  * Reads a statement file into an account's lines.
  *
  * Importing the same statement twice, or two that overlap, adds nothing
- * twice: each line carries a fingerprint — the bank's reference when the
- * format has one, else its date, amount and label, numbered when a file holds
- * identical lines (two coffees on the same day are two lines).
+ * twice: each line carries a fingerprint — its date, amount and label, with
+ * the bank's reference when the format has one, numbered when a file holds
+ * identical lines (two coffees on the same day are two lines). The reference
+ * is not enough by itself: some banks number each statement from 1, or write
+ * "NOTPROVIDED" everywhere, and lines would be taken for others and lost.
  *
- * @see \Augias\AccountingBundle\Tests\Bank\StatementImporterTest
+ * @see \Augias\AccountingBundle\Tests\Bank\ReconciliationTest
  */
 final readonly class StatementImporter
 {
@@ -68,6 +71,8 @@ final readonly class StatementImporter
         $currency = new Currency($account->getCurrencyCode());
         $lines = [];
         $occurrences = [];
+        // Fingerprints of lines imported when the reference alone made one.
+        $formerly = [];
 
         foreach ($parser->parse($content) as $parsed) {
             if (null !== $parsed->currency && strtoupper($parsed->currency) !== $account->getCurrencyCode()) {
@@ -76,24 +81,31 @@ final readonly class StatementImporter
 
             $amount = $this->scale->toMinorUnit($parsed->amount, $currency)->toScale(0, RoundingMode::HalfEven)->toBigInteger();
 
+            $key = $parsed->date->format('Y-m-d') . '|' . $amount . '|' . $parsed->label;
+
             if (null !== $parsed->reference) {
-                $fingerprint = hash('sha256', 'ref|' . $parsed->reference);
-            } else {
-                $key = $parsed->date->format('Y-m-d') . '|' . $amount . '|' . $parsed->label;
-                $occurrences[$key] = ($occurrences[$key] ?? 0) + 1;
-                $fingerprint = hash('sha256', $key . '|' . $occurrences[$key]);
+                $key = 'ref|' . $parsed->reference . '|' . $key;
             }
 
-            $lines[$fingerprint] ??= new BankTransaction($account, $parsed->date, $amount, $parsed->label, $fingerprint)
+            $occurrences[$key] = ($occurrences[$key] ?? 0) + 1;
+            $fingerprint = hash('sha256', $key . '|' . $occurrences[$key]);
+
+            if (null !== $parsed->reference && 1 === $occurrences[$key]) {
+                $formerly[$fingerprint] = hash('sha256', 'ref|' . $parsed->reference);
+            }
+
+            $lines[$fingerprint] = new BankTransaction($account, $parsed->date, $amount, $parsed->label, $fingerprint)
                 ->setCounterpartyName($parsed->counterparty)
                 ->setReference($parsed->reference);
         }
 
-        $known = $this->transactions->knownFingerprints($account, array_keys($lines));
+        $known = $this->transactions->knownFingerprints($account, [...array_keys($lines), ...array_values($formerly)]);
         $imported = 0;
 
         foreach ($lines as $fingerprint => $line) {
-            if (isset($known[$fingerprint])) {
+            $former = $known[$formerly[$fingerprint] ?? ''] ?? null;
+
+            if (isset($known[$fingerprint]) || $former === $line->getBookingDate()->format('Y-m-d') . '|' . $line->getAmount()) {
                 continue;
             }
 

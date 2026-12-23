@@ -18,10 +18,11 @@ use Augias\AccountingBundle\Entity\BankTransaction;
 use Augias\AccountingBundle\Enum\BankTransactionStatus;
 use Augias\BillBundle\Entity\BillPayment;
 use Augias\PaymentBundle\Entity\Payment;
+use Brick\Math\BigNumber;
+use DateTimeImmutable;
 use Doctrine\Persistence\ManagerRegistry;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
 use Symfony\Bridge\Doctrine\Types\UlidType;
-use function array_fill_keys;
 
 /**
  * @extends EntityRepository<BankTransaction>
@@ -56,7 +57,7 @@ class BankTransactionRepository extends EntityRepository
     /**
      * @param list<string> $fingerprints
      *
-     * @return array<string, true> the fingerprints already imported on this account
+     * @return array<string, string> the fingerprints already imported on this account, each with its line's "date|amount"
      */
     public function knownFingerprints(BankAccount $account, array $fingerprints): array
     {
@@ -64,17 +65,23 @@ class BankTransactionRepository extends EntityRepository
             return [];
         }
 
-        /** @var list<string> $known */
-        $known = $this->createQueryBuilder('t')
-            ->select('t.fingerprint')
+        /** @var list<array{fingerprint: string, bookingDate: DateTimeImmutable, amount: BigNumber}> $rows */
+        $rows = $this->createQueryBuilder('t')
+            ->select('t.fingerprint', 't.bookingDate', 't.amount')
             ->andWhere('t.bankAccount = :account')
             ->andWhere('t.fingerprint IN (:fingerprints)')
             ->setParameter('account', $account->getId(), UlidType::NAME)
             ->setParameter('fingerprints', $fingerprints)
             ->getQuery()
-            ->getSingleColumnResult();
+            ->getArrayResult();
 
-        return array_fill_keys($known, true);
+        $known = [];
+
+        foreach ($rows as $row) {
+            $known[$row['fingerprint']] = $row['bookingDate']->format('Y-m-d') . '|' . $row['amount'];
+        }
+
+        return $known;
     }
 
     public function countUnmatched(BankAccount $account): int

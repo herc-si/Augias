@@ -41,6 +41,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use function array_filter;
 use function explode;
 use function file_get_contents;
+use function hash;
 
 /**
  * From a statement file to the books: import, what each line most likely
@@ -68,6 +69,53 @@ final class ReconciliationTest extends AccountingWidgetTestCase
         $line = $this->entityManager->getRepository(BankTransaction::class)->findOneBy(['label' => 'VIR ACME']);
         self::assertInstanceOf(BankTransaction::class, $line);
         self::assertTrue($line->getAmount()->isEqualTo(12000), 'Stored in cents.');
+    }
+
+    /**
+     * A bank that numbers each statement from 1, or puts the same words in
+     * every reference: no line may be taken for another.
+     */
+    public function testAReferenceUsedAgainLosesNoLine(): void
+    {
+        $account = $this->account();
+        $september = $this->ofx(['20260924', '-10.00', 'A'], ['20260924', '-20.00', 'B'], ['20260924', '-20.00', 'B']);
+
+        self::assertSame(3, $this->importer()->import($account, $september)->imported);
+        self::assertSame(1, $this->importer()->import($account, $this->ofx(['20261024', '-10.00', 'A']))->imported);
+        self::assertSame(0, $this->importer()->import($account, $september)->imported);
+    }
+
+    /**
+     * Lines imported when the reference alone was the fingerprint are still
+     * recognised.
+     */
+    public function testALineImportedByAnEarlierVersionIsKnown(): void
+    {
+        $account = $this->account();
+        $this->entityManager->persist(new BankTransaction($account, new DateTimeImmutable('2026-09-24'), BigInteger::of(-1000), 'A', hash('sha256', 'ref|NOTPROVIDED')));
+        $this->entityManager->flush();
+
+        $result = $this->importer()->import($account, $this->ofx(['20260924', '-10.00', 'A'], ['20260925', '-10.00', 'A']));
+
+        self::assertSame(1, $result->imported);
+        self::assertSame(1, $result->duplicates);
+    }
+
+    public function testALineAlreadySettledIsNotMatchedAgain(): void
+    {
+        $first = $this->owedInvoice(5000, 'FACT-2026-0071', true);
+        $second = $this->owedInvoice(5000, 'FACT-2026-0072', true);
+        $line = $this->importLine('VIR ACME;50,00');
+        $this->reconciler()->match($line, Suggestion::INVOICE, (string) $first->getId());
+
+        try {
+            $this->reconciler()->match($line, Suggestion::INVOICE, (string) $second->getId());
+            self::fail('One transfer cannot pay two invoices.');
+        } catch (ReconciliationRefused) {
+        }
+
+        self::assertSame(InvoiceStatus::Pending, $second->getStatus());
+        self::assertCount(0, $second->getPayments());
     }
 
     public function testAStatementInAnotherCurrencyIsRefused(): void
@@ -186,6 +234,20 @@ final class ReconciliationTest extends AccountingWidgetTestCase
         $this->entityManager->flush();
 
         return $account;
+    }
+
+    /**
+     * @param array{string, string, string} ...$lines date, amount and name
+     */
+    private function ofx(array ...$lines): string
+    {
+        $content = '<OFX><CURDEF>EUR<BANKTRANLIST>';
+
+        foreach ($lines as [$date, $amount, $name]) {
+            $content .= "<STMTTRN><DTPOSTED>{$date}<TRNAMT>{$amount}<FITID>NOTPROVIDED<NAME>{$name}</STMTTRN>";
+        }
+
+        return $content . '</BANKTRANLIST></OFX>';
     }
 
     private function importLine(string $row, string $date = '24/09/2026', ?BankAccount $account = null): BankTransaction

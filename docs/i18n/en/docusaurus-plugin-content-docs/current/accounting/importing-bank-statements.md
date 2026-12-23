@@ -24,7 +24,7 @@ If your invoices already carry bank details, the form starts filled in with them
    - `CSV`, the spreadsheet export.
 2. In the `Import a statement` card, choose the file and click `Import`.
 
-Augias reports how many operations were added and how many it already knew. Importing the same statement twice, or two statements that overlap, adds nothing twice.
+Augias reports how many operations were added and how many it already knew. Importing the same statement twice, or two statements that overlap, adds nothing twice. An operation the bank announces but has not booked yet is left out: it comes with the statement it is booked in.
 
 :::tip
 Prefer `CAMT.053` or `OFX` when your bank offers them: they carry the bank's own reference for each operation and the name of the other party, which makes matching more reliable.

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\AccountingBundle\Bank;
 
 use Augias\AccountingBundle\Entity\BankTransaction;
+use Augias\AccountingBundle\Enum\BankTransactionStatus;
 use Augias\AccountingBundle\Repository\BankTransactionRepository;
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Entity\BillPayment;
@@ -61,6 +62,11 @@ final readonly class Reconciler
      */
     public function match(BankTransaction $line, string $kind, string $id): void
     {
+        // Another tab, or a second click: the payment it was tied to stands.
+        if (BankTransactionStatus::Unmatched !== $line->getStatus()) {
+            throw new ReconciliationRefused('line_settled');
+        }
+
         match ($kind) {
             Suggestion::PAYMENT => $this->linkPayment($line, $this->find(Payment::class, $id)),
             Suggestion::INVOICE => $this->payInvoice($line, $this->find(Invoice::class, $id)),

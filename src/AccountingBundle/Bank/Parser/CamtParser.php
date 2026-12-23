@@ -18,15 +18,16 @@ use Augias\AccountingBundle\Bank\ParsedTransaction;
 use Augias\AccountingBundle\Bank\UnreadableStatement;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
-use DateTimeImmutable;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
 use DOMXPath;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use function implode;
+use function in_array;
 use function libxml_clear_errors;
 use function libxml_use_internal_errors;
+use function preg_replace;
 use function str_contains;
 use function substr;
 use function trim;
@@ -43,6 +44,8 @@ use function trim;
 #[AsTaggedItem(priority: 30)]
 final class CamtParser implements StatementParser
 {
+    private const array NOT_BOOKED = ['PDNG', 'FUTR', 'INFO'];
+
     public function name(): string
     {
         return 'CAMT.053';
@@ -55,6 +58,9 @@ final class CamtParser implements StatementParser
 
     public function parse(string $content): array
     {
+        // The importer hands over UTF-8, whatever the file declared: left there,
+        // the declaration would have the accents decoded a second time.
+        $content = (string) preg_replace('/^(\s*<\?xml[^>]*?)\s+encoding\s*=\s*(["\'])[^"\']*\2/', '$1', $content);
         $document = new DOMDocument();
         $previous = libxml_use_internal_errors(true);
 
@@ -73,6 +79,12 @@ final class CamtParser implements StatementParser
 
         foreach ($xpath->query('//*[local-name()="Ntry"]') ?: [] as $entry) {
             if (! $entry instanceof DOMElement) {
+                continue;
+            }
+
+            // Announced, not booked: it comes back in a later statement, under
+            // another reference, and would be counted twice.
+            if (in_array($this->text($xpath, './*[local-name()="Sts"]', $entry), self::NOT_BOOKED, true)) {
                 continue;
             }
 
@@ -97,7 +109,7 @@ final class CamtParser implements StatementParser
                 ?? '';
 
             $transactions[] = new ParsedTransaction(
-                date: new DateTimeImmutable(substr($date, 0, 10)),
+                date: StatementText::date(substr($date, 0, 10)),
                 amount: $credit ? $amount : $amount->negated(),
                 label: $label,
                 counterparty: $this->text($xpath, './/*[local-name()="RltdPties"]/*[local-name()="' . $party . '"]//*[local-name()="Nm"]', $entry),
