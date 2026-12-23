@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -145,7 +146,11 @@ final class NotificationManagerTest extends KernelTestCase
         self::assertSame([], $class->getChannels(new Recipient($email, '')));
     }
 
-    public function testSendWithNoTransports(): void
+    /**
+     * Every box of the event unticked: nothing to send, and no exception
+     * from Symfony's channel policy to fail the action that notifies.
+     */
+    public function testSendsNothingToSomeoneWhoUntickedEverything(): void
     {
         $class = new #[AsNotification(name: 'test_event')] class extends NotificationMessage {
             public function getTextContent(Environment $twig): string
@@ -172,8 +177,7 @@ final class NotificationManagerTest extends KernelTestCase
 
         $this->notifier
             ->expects('send')
-            ->with($class, IsEqual::equalTo(new Recipient($email, '')))
-            ->once();
+            ->never();
 
         $this->notificationManager->sendNotification($class);
         self::assertSame([], $class->getChannels(new Recipient($email, '')));
@@ -675,7 +679,7 @@ final class NotificationManagerTest extends KernelTestCase
 
         $this->notificationManager->sendNotification($class);
 
-        self::assertSame(['declined@example.com' => [], 'told@example.com' => ['email']], $channels);
+        self::assertSame(['told@example.com' => ['email']], $channels);
     }
 
     private function subscribe(Company $company): string
