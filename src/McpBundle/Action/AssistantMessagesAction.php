@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -281,7 +282,7 @@ final class AssistantMessagesAction extends AbstractController
             'action' => $this->conversation->action($company),
             'notice' => $this->notice($access),
             'usage' => $access->limit !== null && $access->status === AssistantAccessStatus::Ready
-                ? $this->translator->trans('assistant.usage', ['%used%' => $access->used, '%limit%' => $access->limit])
+                ? $this->translator->trans($access->trial ? 'assistant.usage_trial' : 'assistant.usage', ['%used%' => $access->used, '%limit%' => $access->limit])
                 : null,
             'canDeactivate' => $company->isAssistantEnabled() && $this->access->canSwitch(),
             'error' => $error,
@@ -304,7 +305,10 @@ final class AssistantMessagesAction extends AbstractController
             AssistantAccessStatus::Off => $this->access->canSwitch()
                 ? ['text' => $this->translator->trans('assistant.notice.off_owner'), 'button' => ['label' => $this->translator->trans('assistant.activate'), 'action' => 'activate']]
                 : ['text' => $this->translator->trans('assistant.notice.off_member'), 'button' => null],
-            AssistantAccessStatus::QuotaReached => [
+            AssistantAccessStatus::QuotaReached => $access->trial ? [
+                'text' => $this->translator->trans('assistant.notice.trial_quota_reached', ['%limit%' => $access->limit]),
+                'button' => ['label' => $this->translator->trans('assistant.see_plans'), 'href' => $this->generateUrl('saas_subscription_plans', [], UrlGeneratorInterface::ABSOLUTE_PATH)],
+            ] : [
                 'text' => $this->translator->trans('assistant.notice.quota_reached', [
                     '%limit%' => $access->limit,
                     '%date%' => $this->clock->now()->modify('first day of next month')->format('d/m/Y'),

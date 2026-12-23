@@ -28,7 +28,7 @@ Si une fonctionnalité n'est pas comprise dans votre offre, la page correspondan
 
 ## Pendant l'essai
 
-Un nouveau compte démarre par 30 jours d'essai de l'offre Découverte, sans carte bancaire. La page affiche les jours restants.
+Un nouveau compte démarre par 30 jours d'essai de l'offre Découverte, sans carte bancaire. La page affiche les jours restants. L'essai comprend aussi 20 questions à l'[assistant intégré](../ai/assistant.md), que l'offre Découverte n'a pas ensuite.
 
 Pour vous abonner, cliquez sur `Changer de plan`, choisissez une offre et sa période, puis enregistrez votre moyen de paiement sur la page de paiement sécurisée de Stripe. Augias vous demande d'abord votre SIREN si vous ne l'avez pas encore saisi : la facture d'abonnement est établie au nom de votre entreprise.
 

@@ -28,6 +28,7 @@ export function plans(): Plan[] {
         translate({id: 'pricing.plan.decouverte.h2', message: 'Devis et clients sans limite'}),
         translate({id: 'pricing.plan.decouverte.h3', message: 'Facturation électronique (hors période d’essai)'}),
         translate({id: 'pricing.plan.decouverte.h4', message: 'Accès pour les agents IA (MCP)'}),
+        translate({id: 'pricing.plan.decouverte.h5', message: '20 questions à l’assistant intégré pendant l’essai'}),
       ],
     },
     {

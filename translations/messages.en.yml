@@ -561,6 +561,7 @@ assistant:
         off_member: 'The assistant is not turned on for this company. Only its owner can turn it on.'
         off_owner: 'The assistant is off. By turning it on, you agree that your questions, the company data needed to answer them (clients, documents, amounts) and the text of the supplier PDF invoices you import are sent to Scaleway''s AI service in Paris. Scaleway does not use them to train the models, and the model makers have no access to them. Every change is shown to you before it is made. You can turn it off at any time.'
         quota_reached: 'This month''s %limit% questions are used. The assistant is back on %date%.'
+        trial_quota_reached: 'The %limit% questions that come with the trial are used. To go on with the assistant, choose the Solo plan or above.'
     open: 'Open the assistant'
     owner_only: 'Only the company''s owner can turn the assistant on or off.'
     question: 'Your question'
@@ -623,6 +624,7 @@ assistant:
     unknown: 'Unknown'
     unnumbered_purchase: 'Purchase without a number'
     usage: '%used% / %limit% questions this month'
+    usage_trial: '%used% / %limit% questions with the trial'
     value:
         discount_type:
             money: 'Amount'
@@ -771,6 +773,7 @@ bill:
             not_facturx: "This file holds no readable Factur-X invoice: enter it by hand below, and attach the file at the bottom of the form."
             assistant_off: "This PDF is not a Factur-X. Augias can read it with the assistant, which only the company's owner can turn on. Otherwise, enter the invoice by hand and attach the file at the bottom of the form."
             quota_reached: "This PDF is not a Factur-X, and this month's questions to the assistant are used up: enter the invoice by hand and attach the file at the bottom of the form."
+            trial_quota_reached: "This PDF is not a Factur-X, and the questions to the assistant that come with the trial are used up: enter the invoice by hand and attach the file at the bottom of the form. Automatic reading comes with the Solo plan and above."
             scan: 'No text could be read in this PDF: it is probably a scan or a photo. Enter the invoice by hand and attach the file at the bottom of the form.'
             incomplete: 'The supplier or the total could not be found in this PDF: enter the invoice by hand and attach the file at the bottom of the form.'
             unavailable: 'PDF reading is not answering at the moment. Try again later, or enter the invoice by hand.'
@@ -4475,6 +4478,7 @@ saas:
         current: 'Current plan'
         einvoicing: 'E-invoicing'
         einvoicing_outside_trial: '(outside the trial)'
+        assistant_during_trial: '(%count% with the trial)'
         feature:
             assistant_questions_per_month: 'AI assistant (questions per month)'
             automated_reminders: 'Automated reminders'

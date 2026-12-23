@@ -561,6 +561,7 @@ assistant:
         off_member: 'L''assistant n''est pas activé pour cette entreprise. Seul son propriétaire peut l''activer.'
         off_owner: 'L''assistant est désactivé. En l''activant, vous acceptez que vos questions, les données de l''entreprise nécessaires pour y répondre (clients, documents, montants) et le texte des factures PDF de fournisseurs que vous importez soient envoyés au service d''IA de Scaleway, à Paris. Scaleway ne s''en sert pas pour entraîner les modèles, et les éditeurs des modèles n''y ont pas accès. Chaque modification vous est montrée avant d''être faite. Vous pourrez le désactiver à tout moment.'
         quota_reached: 'Les %limit% questions de ce mois-ci sont utilisées. L''assistant reprend le %date%.'
+        trial_quota_reached: 'Les %limit% questions offertes avec l''essai sont utilisées. Pour continuer avec l''assistant, choisissez l''offre Solo ou une offre supérieure.'
     open: 'Ouvrir l''assistant'
     owner_only: 'Seul le propriétaire de l''entreprise peut activer ou désactiver l''assistant.'
     question: 'Votre question'
@@ -623,6 +624,7 @@ assistant:
     unknown: 'Inconnu'
     unnumbered_purchase: 'Achat sans numéro'
     usage: '%used% / %limit% questions ce mois-ci'
+    usage_trial: '%used% / %limit% questions offertes avec l''essai'
     value:
         discount_type:
             money: 'Montant'
@@ -771,6 +773,7 @@ bill:
             not_facturx: "Ce fichier ne contient pas de facture Factur-X lisible : saisissez-la à la main ci-dessous, et joignez le fichier en bas du formulaire."
             assistant_off: "Ce PDF n'est pas un Factur-X. Augias peut le lire avec l'assistant, que seul le propriétaire de l'entreprise peut activer. Sinon, saisissez la facture à la main et joignez le fichier en bas du formulaire."
             quota_reached: "Ce PDF n'est pas un Factur-X, et les questions de ce mois-ci à l'assistant sont utilisées : saisissez la facture à la main et joignez le fichier en bas du formulaire."
+            trial_quota_reached: "Ce PDF n'est pas un Factur-X, et les questions à l'assistant offertes avec l'essai sont utilisées : saisissez la facture à la main et joignez le fichier en bas du formulaire. La lecture automatique est comprise à partir de l'offre Solo."
             scan: "Aucun texte n'a pu être lu dans ce PDF : c'est sans doute un scan ou une photo. Saisissez la facture à la main et joignez le fichier en bas du formulaire."
             incomplete: "Le fournisseur ou le total n'ont pas été trouvés dans ce PDF : saisissez la facture à la main et joignez le fichier en bas du formulaire."
             unavailable: "La lecture du PDF ne répond pas pour le moment. Réessayez plus tard, ou saisissez la facture à la main."
@@ -4474,6 +4477,7 @@ saas:
         current: 'Plan actuel'
         einvoicing: 'Facturation électronique'
         einvoicing_outside_trial: '(hors période d''essai)'
+        assistant_during_trial: '(%count% offertes pendant l''essai)'
         feature:
             assistant_questions_per_month: 'Assistant IA (questions par mois)'
             automated_reminders: 'Relances automatiques'

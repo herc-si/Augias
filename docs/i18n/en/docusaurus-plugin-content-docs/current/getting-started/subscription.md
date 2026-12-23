@@ -28,7 +28,7 @@ When a feature isn't part of your plan, its page says so and offers the plan tha
 
 ## During the trial
 
-A new account starts with a 30-day trial of the Découverte plan, no card needed. The page shows the days left.
+A new account starts with a 30-day trial of the Découverte plan, no card needed. The page shows the days left. The trial also comes with 20 questions to the [built-in assistant](../ai/assistant.md), which the Découverte plan does not have afterwards.
 
 To subscribe, click `Change plan`, choose a plan and its billing period, then save your payment method on Stripe's secure payment page. Augias first asks for your SIREN if you haven't entered it yet: the subscription invoice is made out to your company.
 
