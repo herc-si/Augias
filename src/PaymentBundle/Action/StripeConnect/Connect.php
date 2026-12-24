@@ -20,14 +20,12 @@ use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Stripe\StripeConnectException;
 use Augias\PaymentBundle\Stripe\StripeConnector;
 use Augias\SaasBundle\Feature\Feature;
-use Augias\UserBundle\Entity\User;
 use Psr\Log\LoggerInterface;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 /**
  * « Connect with Stripe »: sends the user to Stripe to open the company's
@@ -49,7 +47,7 @@ final class Connect extends AbstractController
     ) {
     }
 
-    public function __invoke(Request $request, #[CurrentUser] User $user): Response
+    public function __invoke(Request $request): Response
     {
         if (! $this->connector->isAvailable()) {
             throw $this->createNotFoundException();
@@ -71,7 +69,7 @@ final class Connect extends AbstractController
                     throw $this->createNotFoundException();
                 }
 
-                return $this->redirect($this->connector->start($company, (string) $user->getEmail()));
+                return $this->redirect($this->connector->start($company));
             }
 
             $method = $this->connector->method();

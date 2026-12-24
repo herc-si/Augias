@@ -87,6 +87,10 @@ final class StripeConnectTest extends WebTestCase
         self::assertSame('https://api.stripe.com/v2/core/accounts', $this->calls[0]['url']);
         self::assertSame('Bearer rk_test_platform', $this->calls[0]['headers']['authorization']);
         self::assertSame('full', $sent['dashboard']);
+        // Stripe refuses these from a platform based in France (24/12/2026).
+        self::assertArrayNotHasKey('contact_email', $sent);
+        self::assertArrayNotHasKey('display_name', $sent);
+        self::assertSame(['country' => 'fr'], $sent['identity']);
         self::assertSame(['fees_collector' => 'stripe', 'losses_collector' => 'stripe'], $sent['defaults']['responsibilities']);
         $method = $this->method();
         self::assertSame('augias-connect-' . $method->getId(), $this->calls[0]['headers']['idempotency-key']);

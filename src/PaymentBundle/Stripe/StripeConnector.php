@@ -83,7 +83,7 @@ final readonly class StripeConnector
      *
      * @throws StripeConnectException
      */
-    public function start(Company $company, string $email): string
+    public function start(Company $company): string
     {
         $method = $this->method();
 
@@ -102,11 +102,7 @@ final readonly class StripeConnector
         if (self::accountOf($method) === null) {
             // The method's id makes a second click, or a try after an answer
             // lost on the way, come back to the same account.
-            $account = $this->client->createAccount(
-                (string) $company->getName(),
-                $email,
-                'augias-connect-' . $method->getId(),
-            );
+            $account = $this->client->createAccount('augias-connect-' . $method->getId());
             $method->setConfig([self::CONFIG_ACCOUNT => $account]);
             $this->entityManager->flush();
         }

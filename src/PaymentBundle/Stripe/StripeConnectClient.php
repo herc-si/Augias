@@ -66,17 +66,19 @@ final readonly class StripeConnectClient
      * A French account, paid in euros: Augias sells to companies in France,
      * and Stripe lets no owner change the country afterwards.
      *
+     * Nothing else about the company: Stripe turns down a platform based in
+     * France that sends a name or an e-mail address itself
+     * (account_token_required). The owner types them on Stripe's page.
+     *
      * @return string the account's id
      *
      * @throws StripeConnectException
      */
-    public function createAccount(string $name, string $email, string $idempotencyKey): string
+    public function createAccount(string $idempotencyKey): string
     {
         $account = $this->request('POST', 'accounts', [
             'headers' => ['Idempotency-Key' => $idempotencyKey],
             'json' => [
-                'contact_email' => $email,
-                'display_name' => $name,
                 'dashboard' => 'full',
                 'identity' => ['country' => 'fr'],
                 'configuration' => ['merchant' => ['capabilities' => ['card_payments' => ['requested' => true]]]],
