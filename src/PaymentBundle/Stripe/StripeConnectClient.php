@@ -63,6 +63,11 @@ final readonly class StripeConnectClient
     }
 
     /**
+     * An Express account: its owner signs in with a phone number and a code.
+     * With the full dashboard Stripe asks for a password and a second factor
+     * before anything else, where the first real try was given up (24/12/2026). Stripe lets
+     * no one change it afterwards.
+     *
      * A French account, paid in euros: Augias sells to companies in France,
      * and Stripe lets no owner change the country afterwards.
      *
@@ -79,7 +84,7 @@ final readonly class StripeConnectClient
         $account = $this->request('POST', 'accounts', [
             'headers' => ['Idempotency-Key' => $idempotencyKey],
             'json' => [
-                'dashboard' => 'full',
+                'dashboard' => 'express',
                 'identity' => ['country' => 'fr'],
                 'configuration' => ['merchant' => ['capabilities' => ['card_payments' => ['requested' => true]]]],
                 'defaults' => [
@@ -100,19 +105,22 @@ final readonly class StripeConnectClient
      */
     public function onboardingUrl(string $account, string $returnUrl, string $refreshUrl): string
     {
-        $link = $this->request('POST', 'account_links', ['json' => [
-            'account' => $account,
-            'use_case' => [
-                'type' => 'account_onboarding',
-                'account_onboarding' => [
-                    'collection_options' => ['fields' => 'eventually_due'],
-                    'return_url' => $returnUrl,
-                    'refresh_url' => $refreshUrl,
-                ],
-            ],
-        ]]);
+        return $this->link($account, 'account_onboarding', [
+            'collection_options' => ['fields' => 'eventually_due'],
+            'return_url' => $returnUrl,
+            'refresh_url' => $refreshUrl,
+        ]);
+    }
 
-        return is_string($link['url'] ?? null) ? $link['url'] : throw new StripeConnectException('Stripe gave no address to go on to.');
+    /**
+     * The account's dashboard at Stripe: payments, refunds, disputes, bank
+     * account. It works once too.
+     *
+     * @throws StripeConnectException
+     */
+    public function dashboardUrl(string $account, string $refreshUrl): string
+    {
+        return $this->link($account, 'account_dashboard', ['refresh_url' => $refreshUrl]);
     }
 
     /**
@@ -125,6 +133,21 @@ final readonly class StripeConnectClient
         $data = $this->request('GET', 'accounts/' . rawurlencode($account), ['query' => ['include' => ['configuration.merchant']]]);
 
         return ($data['configuration']['merchant']['capabilities']['card_payments']['status'] ?? null) === 'active';
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     *
+     * @throws StripeConnectException
+     */
+    private function link(string $account, string $useCase, array $options): string
+    {
+        $link = $this->request('POST', 'account_links', ['json' => [
+            'account' => $account,
+            'use_case' => ['type' => $useCase, $useCase => $options],
+        ]]);
+
+        return is_string($link['url'] ?? null) ? $link['url'] : throw new StripeConnectException('Stripe gave no address to go on to.');
     }
 
     /**

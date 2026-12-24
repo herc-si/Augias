@@ -16,7 +16,8 @@ Cette étape est facultative. Pour une seule entreprise, la clé est plus simple
 
 - Chaque entreprise a son propre compte Stripe, en France et en euros. L'argent de ses clients y arrive directement.
 - L'entreprise paie les frais de Stripe. Votre installation ne prend aucune commission.
-- L'entreprise gère ses remboursements et ses litiges dans son tableau de bord Stripe.
+- Le compte est de type Express : l'entreprise s'y connecte avec un code reçu par SMS ou par e-mail, sans mot de passe.
+- L'entreprise gère ses remboursements et ses litiges dans son tableau de bord Stripe, qu'elle ouvre depuis Augias.
 
 ## Relier l'installation
 

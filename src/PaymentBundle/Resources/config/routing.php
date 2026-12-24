@@ -18,6 +18,7 @@ use Augias\PaymentBundle\Action\Prepare;
 use Augias\PaymentBundle\Action\Settings;
 use Augias\PaymentBundle\Action\StripeConnect\Back;
 use Augias\PaymentBundle\Action\StripeConnect\Connect;
+use Augias\PaymentBundle\Action\StripeConnect\Dashboard;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 return static function (RoutingConfigurator $routingConfigurator): void {
@@ -43,6 +44,11 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_payment_stripe_connect_return', '/stripe/return')
         ->controller(Back::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_payment_stripe_connect_dashboard', '/stripe/dashboard')
+        ->controller(Dashboard::class)
         ->methods(['GET']);
 
     $routingConfigurator

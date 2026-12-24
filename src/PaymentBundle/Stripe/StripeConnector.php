@@ -123,6 +123,17 @@ final readonly class StripeConnector
     }
 
     /**
+     * @throws StripeConnectException
+     */
+    public function dashboardUrl(PaymentMethod $method): string
+    {
+        return $this->client->dashboardUrl(
+            (string) self::accountOf($method),
+            $this->urlGenerator->generate('_payment_stripe_connect_dashboard', [], UrlGeneratorInterface::ABSOLUTE_URL),
+        );
+    }
+
+    /**
      * Asks Stripe where the account stands. The first time it takes cards,
      * the method is turned on; later, on or off is the company's choice. An
      * account that no longer takes them turns it off.

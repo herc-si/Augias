@@ -16,7 +16,8 @@ This step is optional. For a single company, the key is simpler.
 
 - Each company has its own Stripe account, in France and in euros. Its clients' money goes there directly.
 - The company pays Stripe's fees. Your installation takes no commission.
-- The company handles its refunds and disputes in its Stripe dashboard.
+- The account is an Express one: the company signs in with a code received by text message or e-mail, without a password.
+- The company handles its refunds and disputes in its Stripe dashboard, which it opens from Augias.
 
 ## Connect the installation
 

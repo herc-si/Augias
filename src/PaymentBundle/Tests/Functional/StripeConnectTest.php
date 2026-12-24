@@ -20,6 +20,7 @@ use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
 use Augias\PaymentBundle\Action\StripeConnect\Back;
 use Augias\PaymentBundle\Action\StripeConnect\Connect;
+use Augias\PaymentBundle\Action\StripeConnect\Dashboard;
 use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Repository\PaymentMethodRepository;
 use Augias\PaymentBundle\Stripe\StripeCaptureAction;
@@ -52,6 +53,7 @@ use function json_decode;
 #[Group('functional')]
 #[CoversClass(Connect::class)]
 #[CoversClass(Back::class)]
+#[CoversClass(Dashboard::class)]
 #[CoversClass(StripeConnector::class)]
 #[CoversClass(StripeConnectClient::class)]
 final class StripeConnectTest extends WebTestCase
@@ -86,7 +88,7 @@ final class StripeConnectTest extends WebTestCase
         $sent = json_decode($this->calls[0]['body'], true);
         self::assertSame('https://api.stripe.com/v2/core/accounts', $this->calls[0]['url']);
         self::assertSame('Bearer rk_test_platform', $this->calls[0]['headers']['authorization']);
-        self::assertSame('full', $sent['dashboard']);
+        self::assertSame('express', $sent['dashboard']);
         // Stripe refuses these from a platform based in France (24/12/2026).
         self::assertArrayNotHasKey('contact_email', $sent);
         self::assertArrayNotHasKey('display_name', $sent);
@@ -112,7 +114,7 @@ final class StripeConnectTest extends WebTestCase
         $browser->request('GET', '/payments/stripe/return');
         self::assertTrue($this->method()->isEnabled());
         $crawler = $browser->followRedirect();
-        self::assertCount(1, $crawler->filter('[data-stripe-connect="ready"]'));
+        self::assertCount(1, $crawler->filter('[data-stripe-connect="ready"] a[href="/payments/stripe/dashboard"]'));
         self::assertStringNotContainsString('acct_1', $crawler->html());
         self::assertStringNotContainsString('rk_test_platform', $crawler->html());
     }
@@ -181,6 +183,27 @@ final class StripeConnectTest extends WebTestCase
         }
     }
 
+    public function testTheCompanyOpensItsDashboardAtStripe(): void
+    {
+        $this->connected(true);
+        $browser = $this->signedIn();
+        $this->stripe(
+            new JsonMockResponse(['url' => 'https://connect.stripe.com/express/1']),
+            new JsonMockResponse(['error' => ['message' => 'No such account: acct_1']], ['http_code' => 404]),
+        );
+
+        $browser->request('GET', '/payments/stripe/dashboard');
+        self::assertResponseRedirects('https://connect.stripe.com/express/1');
+        $sent = json_decode($this->calls[0]['body'], true);
+        self::assertSame('acct_1', $sent['account']);
+        self::assertSame('account_dashboard', $sent['use_case']['type']);
+        self::assertStringEndsWith('/payments/stripe/dashboard', $sent['use_case']['account_dashboard']['refresh_url']);
+
+        $browser->request('GET', '/payments/stripe/dashboard');
+        self::assertResponseRedirects('/payments/methods?selectedGateway=stripe_connect');
+        self::assertStringNotContainsString('acct_1', $browser->followRedirect()->html());
+    }
+
     public function testStripeTurningTheAccountDownLeavesNothingOn(): void
     {
         $browser = $this->signedIn();
@@ -205,6 +228,8 @@ final class StripeConnectTest extends WebTestCase
         $browser->request('POST', '/payments/stripe/connect', ['_token' => 'nope']);
         self::assertResponseStatusCodeSame(400);
         $browser->request('GET', '/payments/stripe/resume');
+        self::assertResponseRedirects('/payments/methods');
+        $browser->request('GET', '/payments/stripe/dashboard');
         self::assertResponseRedirects('/payments/methods');
         self::assertSame([], $this->calls);
     }

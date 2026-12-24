@@ -13,7 +13,7 @@
         <twig:Ui:Alert type="success" icon="tabler:circle-check" title="{{ 'payment.stripe_connect.ready.title'|trans }}">
             <p class="mb-0">{{ 'payment.stripe_connect.ready.text'|trans }}</p>
         </twig:Ui:Alert>
-        <a class="btn btn-outline-primary" href="https://dashboard.stripe.com/" target="_blank" rel="noopener noreferrer">
+        <a class="btn btn-outline-primary" href="{{ path('_payment_stripe_connect_dashboard') }}" target="_blank" rel="noopener noreferrer">
             {{ ux_icon('tabler:external-link', {width: 18, height: 18}) }}
             {{ 'payment.stripe_connect.ready.dashboard'|trans }}
         </a>

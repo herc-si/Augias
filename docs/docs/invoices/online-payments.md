@@ -18,7 +18,7 @@ Sur le service hébergé, vous n'avez aucune clé à copier : vous créez votre 
 
 1. Ouvrez `Système` → `Moyens de paiement`.
 2. Sous `Passerelles de paiement en ligne`, choisissez `Stripe Checkout`, puis `Configurer`.
-3. Cliquez sur `Continuer avec Stripe`. Vous arrivez sur le site de Stripe, qui vous demande votre activité, votre pièce d'identité et votre IBAN.
+3. Cliquez sur `Continuer avec Stripe`. Vous arrivez sur le site de Stripe, qui vous demande un numéro de téléphone, votre activité, votre pièce d'identité et votre IBAN.
 4. À la fin, Stripe vous ramène dans Augias. Le moyen de paiement `Carte bancaire` est activé dès que Stripe accepte les cartes.
 
 Si Stripe doit encore vérifier vos informations, Augias affiche `Encore une étape chez Stripe`. Cliquez sur `Continuer sur Stripe` pour compléter votre dossier, ou sur `Vérifier de nouveau` un peu plus tard. Vos clients ne voient pas ce moyen de paiement avant.
@@ -27,7 +27,7 @@ Le compte est le vôtre :
 
 - l'argent de vos clients arrive directement sur votre compte Stripe, puis sur votre compte bancaire ;
 - Stripe prélève [ses frais](https://stripe.com/fr/pricing) sur chaque paiement, et Augias ne prend aucune commission ;
-- les remboursements, les versements et les litiges se gèrent dans votre [tableau de bord Stripe](https://dashboard.stripe.com/).
+- les remboursements, les versements et les litiges se gèrent dans votre tableau de bord Stripe : cliquez sur `Ouvrir mon tableau de bord Stripe` dans la fenêtre du moyen de paiement `Carte bancaire`.
 
 ## Brancher Stripe avec une clé
 

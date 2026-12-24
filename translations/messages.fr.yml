@@ -3898,7 +3898,7 @@ payment:
             account: 'Vous créez votre compte sur le site de Stripe, puis vous revenez ici. Aucune clé à copier.'
             button: 'Continuer avec Stripe'
             fees: 'L''argent arrive directement sur votre compte Stripe, puis sur votre banque. Stripe prend ses frais sur chaque paiement ; Augias ne prend aucune commission.'
-            need: 'Préparez votre SIRET, votre pièce d''identité et votre IBAN.'
+            need: 'Préparez votre téléphone, votre SIRET, votre pièce d''identité et votre IBAN.'
             title: 'Faites-vous payer par carte'
         own_key: 'J''ai déjà une clé Stripe'
         pending:

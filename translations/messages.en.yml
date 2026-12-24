@@ -3898,7 +3898,7 @@ payment:
             account: 'You open your account on Stripe''s site, then come back here. No key to copy.'
             button: 'Continue with Stripe'
             fees: 'The money goes straight to your Stripe account, then to your bank. Stripe takes its fees on each payment; Augias takes no commission.'
-            need: 'Have your SIRET, your identity document and your IBAN ready.'
+            need: 'Have your phone, your SIRET, your identity document and your IBAN ready.'
             title: 'Get paid by card'
         own_key: 'I already have a Stripe key'
         pending:

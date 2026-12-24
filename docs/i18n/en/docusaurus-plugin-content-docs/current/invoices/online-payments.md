@@ -18,7 +18,7 @@ On the hosted service, there is no key to copy: you open your Stripe account fro
 
 1. Open `System` → `Payment Methods`.
 2. Under `Online payment gateways`, pick `Stripe Checkout`, then `Configure`.
-3. Click `Continue with Stripe`. You land on Stripe's site, which asks for your business details, your identity document and your IBAN.
+3. Click `Continue with Stripe`. You land on Stripe's site, which asks for a phone number, your business details, your identity document and your IBAN.
 4. At the end, Stripe brings you back to Augias. The `Bank card` payment method is turned on as soon as Stripe accepts cards.
 
 If Stripe still has to check your details, Augias shows `One more step at Stripe`. Click `Continue on Stripe` to complete your file, or `Check again` a little later. Your clients do not see this payment method before then.
@@ -27,7 +27,7 @@ The account is yours:
 
 - your clients' money goes straight to your Stripe account, then to your bank account;
 - Stripe takes [its fees](https://stripe.com/fr/pricing) on each payment, and Augias takes no commission;
-- refunds, payouts and disputes are handled in your [Stripe dashboard](https://dashboard.stripe.com/).
+- refunds, payouts and disputes are handled in your Stripe dashboard: click `Open my Stripe dashboard` in the window of the `Bank card` payment method.
 
 ## Connect Stripe with a key
 

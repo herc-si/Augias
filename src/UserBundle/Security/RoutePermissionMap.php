@@ -216,6 +216,7 @@ final class RoutePermissionMap
         '_notification_integration' => CompanyPermission::Settings,
         '_payment_settings_index' => CompanyPermission::Settings,
         '_payment_stripe_connect' => CompanyPermission::Settings,
+        '_payment_stripe_connect_dashboard' => CompanyPermission::Settings,
         '_payment_stripe_connect_resume' => CompanyPermission::Settings,
         '_payment_stripe_connect_return' => CompanyPermission::Settings,
         '_settings' => CompanyPermission::Settings,
