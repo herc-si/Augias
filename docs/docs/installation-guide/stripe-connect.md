@@ -6,7 +6,7 @@ sidebar_position: 11
 
 # Paiement par carte (Stripe Connect)
 
-Cette page s'adresse à la personne qui installe Augias. Pour encaisser par carte, suivez [Encaisser en ligne](../invoices/online-payments.md).
+Cette page s'adresse à la personne qui installe Augias. Pour encaisser par carte, suivez [Proposer le paiement en ligne](../invoices/online-payments.md).
 
 Par défaut, chaque entreprise colle la clé de son propre compte Stripe. Si votre installation est une plateforme Stripe Connect, les entreprises ouvrent plutôt leur compte sur le site de Stripe, depuis Augias, et ne copient aucune clé.
 
