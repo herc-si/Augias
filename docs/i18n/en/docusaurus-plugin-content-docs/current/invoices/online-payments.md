@@ -12,7 +12,26 @@ Connect your Stripe account, your PayPal account or both: your clients pay the i
 On the hosted service, online payments come with the Solo plan and above. See [Your subscription](../getting-started/subscription.md).
 :::
 
-## Connect Stripe
+## Take cards with Stripe
+
+On the hosted service, there is no key to copy: you open your Stripe account from Augias.
+
+1. Open `System` → `Payment Methods`.
+2. Under `Online payment gateways`, pick `Stripe Checkout`, then `Configure`.
+3. Click `Continue with Stripe`. You land on Stripe's site, which asks for your business details, your identity document and your IBAN.
+4. At the end, Stripe brings you back to Augias. The `Bank card` payment method is turned on as soon as Stripe accepts cards.
+
+If Stripe still has to check your details, Augias shows `One more step at Stripe`. Click `Continue on Stripe` to complete your file, or `Check again` a little later. Your clients do not see this payment method before then.
+
+The account is yours:
+
+- your clients' money goes straight to your Stripe account, then to your bank account;
+- Stripe takes [its fees](https://stripe.com/fr/pricing) on each payment, and Augias takes no commission;
+- refunds, payouts and disputes are handled in your [Stripe dashboard](https://dashboard.stripe.com/).
+
+## Connect Stripe with a key
+
+If you already have a Stripe account you want to keep, or if you installed Augias yourself, paste a key. On the hosted service, first click `I already have a Stripe key`.
 
 1. Open `System` → `Payment Methods`.
 2. In the `Payment Gateways` column, under `Online payment gateways`, pick `Stripe Checkout`, then `Configure`.
@@ -36,7 +55,7 @@ To try it without real money, take the credentials from the `Sandbox` tab and tu
 
 ## Testing the connection
 
-In the window of a Stripe or PayPal method, `Test the connection` checks the credentials typed, even before they are saved. Nothing is created at Stripe or PayPal: no payment, no session.
+In the window of a Stripe method with a key, or of a PayPal one, `Test the connection` checks the credentials typed, even before they are saved. Nothing is created at Stripe or PayPal: no payment, no session.
 
 On a method already saved, the secret key is never shown again: leave the field empty to keep the saved one, to test or to change the name. Paste a key there only to replace it.
 

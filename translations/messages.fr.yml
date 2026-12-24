@@ -3885,6 +3885,32 @@ payment:
         pending: 'En attente'
         this_month: 'Ce mois-ci'
         total_received: 'Total reçu'
+    stripe_connect:
+        elsewhere:
+            open: 'Voir mon compte Stripe'
+            text: 'Votre compte Stripe est déjà relié à Augias.'
+        flash:
+            failed: 'Stripe ne répond pas comme prévu pour le moment. Réessayez dans quelques minutes.'
+            pending: 'Stripe n''a pas encore ouvert les paiements par carte : il lui manque une information, ou il vérifie celles que vous avez données.'
+            ready: 'Votre compte Stripe est prêt : vos clients peuvent payer leurs factures par carte.'
+        method_name: 'Carte bancaire'
+        offered:
+            account: 'Vous créez votre compte sur le site de Stripe, puis vous revenez ici. Aucune clé à copier.'
+            button: 'Continuer avec Stripe'
+            fees: 'L''argent arrive directement sur votre compte Stripe, puis sur votre banque. Stripe prend ses frais sur chaque paiement ; Augias ne prend aucune commission.'
+            need: 'Préparez votre SIRET, votre pièce d''identité et votre IBAN.'
+            title: 'Faites-vous payer par carte'
+        own_key: 'J''ai déjà une clé Stripe'
+        pending:
+            check: 'Vérifier de nouveau'
+            resume: 'Continuer sur Stripe'
+            text: 'Votre compte est créé, mais Stripe n''accepte pas encore les cartes : il lui manque une information, ou il vérifie les vôtres. Vos clients ne voient pas encore ce moyen de paiement.'
+            title: 'Encore une étape chez Stripe'
+        ready:
+            dashboard: 'Ouvrir mon tableau de bord Stripe'
+            text: 'Vos clients peuvent payer leurs factures par carte. Les remboursements, les versements et les litiges se gèrent dans votre tableau de bord Stripe.'
+            title: 'Votre compte Stripe est relié'
+        test_mode: 'Cette installation est reliée à Stripe en mode test : aucun vrai paiement ne passera.'
 payment_made: 'Un paiement a été reçu'
 pdf:
     additional_information: 'Informations complémentaires'

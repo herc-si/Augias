@@ -12,7 +12,26 @@ Branchez votre compte Stripe, votre compte PayPal ou les deux : vos clients paie
 Sur le service hébergé, le paiement en ligne est compris à partir de l'offre Solo. Voir [Votre abonnement](../getting-started/subscription.md).
 :::
 
-## Brancher Stripe
+## Encaisser par carte avec Stripe
+
+Sur le service hébergé, vous n'avez aucune clé à copier : vous créez votre compte Stripe depuis Augias.
+
+1. Ouvrez `Système` → `Moyens de paiement`.
+2. Sous `Passerelles de paiement en ligne`, choisissez `Stripe Checkout`, puis `Configurer`.
+3. Cliquez sur `Continuer avec Stripe`. Vous arrivez sur le site de Stripe, qui vous demande votre activité, votre pièce d'identité et votre IBAN.
+4. À la fin, Stripe vous ramène dans Augias. Le moyen de paiement `Carte bancaire` est activé dès que Stripe accepte les cartes.
+
+Si Stripe doit encore vérifier vos informations, Augias affiche `Encore une étape chez Stripe`. Cliquez sur `Continuer sur Stripe` pour compléter votre dossier, ou sur `Vérifier de nouveau` un peu plus tard. Vos clients ne voient pas ce moyen de paiement avant.
+
+Le compte est le vôtre :
+
+- l'argent de vos clients arrive directement sur votre compte Stripe, puis sur votre compte bancaire ;
+- Stripe prélève [ses frais](https://stripe.com/fr/pricing) sur chaque paiement, et Augias ne prend aucune commission ;
+- les remboursements, les versements et les litiges se gèrent dans votre [tableau de bord Stripe](https://dashboard.stripe.com/).
+
+## Brancher Stripe avec une clé
+
+Si vous avez déjà un compte Stripe que vous voulez garder, ou si vous avez installé Augias vous-même, collez une clé. Sur le service hébergé, cliquez d'abord sur `J'ai déjà une clé Stripe`.
 
 1. Ouvrez `Système` → `Moyens de paiement`.
 2. Dans la colonne `Passerelles de paiement`, sous `Passerelles de paiement en ligne`, choisissez `Stripe Checkout`, puis `Configurer`.
@@ -36,7 +55,7 @@ Pour essayer sans argent réel, prenez les identifiants de l'onglet `Sandbox` et
 
 ## Tester la connexion
 
-Dans la fenêtre d'un moyen Stripe ou PayPal, `Tester la connexion` vérifie les identifiants saisis, avant même de les enregistrer. Rien n'est créé chez Stripe ou PayPal : ni paiement, ni session.
+Dans la fenêtre d'un moyen Stripe avec une clé, ou PayPal, `Tester la connexion` vérifie les identifiants saisis, avant même de les enregistrer. Rien n'est créé chez Stripe ou PayPal : ni paiement, ni session.
 
 Sur un moyen déjà enregistré, la clé secrète n'est jamais réaffichée : laissez le champ vide pour garder celle enregistrée, que ce soit pour tester ou pour modifier le nom. N'y collez une clé que pour la remplacer.
 

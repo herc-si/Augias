@@ -59,6 +59,11 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     // company brings its own.
     $parameters->set('env(AUGIAS_SUPER_PDP_CLIENT_ID)', '');
     $parameters->set('env(AUGIAS_SUPER_PDP_CLIENT_SECRET)', '');
+    // The Stripe key of the Connect platform, for companies to open their own
+    // Stripe account from Augias instead of pasting a key: only used for that,
+    // and apart from the one that collects the subscriptions. Empty, each
+    // company brings its own key.
+    $parameters->set('env(AUGIAS_STRIPE_CONNECT_KEY)', '');
     // Where the calls to SUPER PDP go. A server outside the European Union
     // sets https://euproxy.superpdp.tech: SUPER PDP filters its address out
     // of the API from 20/12/2026. Empty, the API itself.
