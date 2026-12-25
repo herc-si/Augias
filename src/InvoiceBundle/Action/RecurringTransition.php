@@ -13,10 +13,10 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Action;
 
+use Augias\CoreBundle\Response\ActionUnavailableResponse;
 use Augias\CoreBundle\Response\FlashResponse;
 use Augias\CoreBundle\Traits\SaveableTrait;
 use Augias\InvoiceBundle\Entity\RecurringInvoice;
-use Augias\InvoiceBundle\Exception\InvalidTransitionException;
 use Generator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -36,7 +36,7 @@ final class RecurringTransition
     public function __invoke(Request $request, string $action, RecurringInvoice $invoice): RedirectResponse
     {
         if (! $this->recurringInvoiceStateMachine->can($invoice, $action)) {
-            throw new InvalidTransitionException($action);
+            return new ActionUnavailableResponse($this->router->generate('_invoices_view_recurring', ['id' => $invoice->getId()]));
         }
 
         $this->recurringInvoiceStateMachine->apply($invoice, $action);

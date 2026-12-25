@@ -31,6 +31,8 @@ final readonly class ParsedTransaction
         /** The bank's own identifier of the line, when the format carries one. */
         public ?string $reference = null,
         public ?string $currency = null,
+        /** The account the statement is about, when the format names it. */
+        public ?string $accountIban = null,
     ) {
     }
 }

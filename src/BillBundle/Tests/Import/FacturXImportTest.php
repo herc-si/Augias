@@ -43,6 +43,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Zenstruck\Browser\Test\HasBrowser;
 use function file_put_contents;
+use function preg_replace;
 use function realpath;
 use function sprintf;
 use function sys_get_temp_dir;
@@ -213,6 +214,30 @@ final class FacturXImportTest extends WebTestCase
             ->click('Import')
             ->assertOn('/bills/view/' . $bill->getId())
             ->assertSee('This invoice is already recorded');
+    }
+
+    /**
+     * The purchase is for the whole amount: a deposit the invoice says is paid
+     * is pointed out, or the supplier would be paid twice.
+     */
+    public function testADepositAlreadyPaidIsPointedOut(): void
+    {
+        $xml = self::getContainer()->get(FacturXInvoiceBuilder::class)->buildDocument($this->issuedInvoice('FX-2026-006', 10000))->getContent();
+        $xml = (string) preg_replace('#<ram:DuePayableAmount>#', '<ram:TotalPrepaidAmount>30.00</ram:TotalPrepaidAmount>$0', $xml);
+        $file = (string) tempnam(sys_get_temp_dir(), 'fx');
+        file_put_contents($file, $xml);
+        $user = UserFactory::createOne(['companies' => [$this->company]]);
+        $this->em->clear();
+        $user = $this->em->find(User::class, $user->getId());
+        self::assertInstanceOf(User::class, $user);
+
+        $this->browser()
+            ->actingAs($user)
+            ->visit('/bills/add')
+            ->attachFile('invoice', $file)
+            ->click('Import')
+            ->assertSuccessful()
+            ->assertSee('30.00 has already been paid');
     }
 
     public function testTheSameInvoiceTwiceIsOnePurchase(): void

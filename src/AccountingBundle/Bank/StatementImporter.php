@@ -18,6 +18,7 @@ use Augias\AccountingBundle\Bank\Parser\StatementText;
 use Augias\AccountingBundle\Entity\BankAccount;
 use Augias\AccountingBundle\Entity\BankTransaction;
 use Augias\AccountingBundle\Repository\BankTransactionRepository;
+use Augias\CoreBundle\Company\BankDetails;
 use Augias\MoneyBundle\Currency\CurrencyScale;
 use Brick\Math\RoundingMode;
 use Doctrine\ORM\EntityManagerInterface;
@@ -39,6 +40,9 @@ use function trim;
  * identical lines (two coffees on the same day are two lines). The reference
  * is not enough by itself: some banks number each statement from 1, or write
  * "NOTPROVIDED" everywhere, and lines would be taken for others and lost.
+ *
+ * A file that names its account only gives that account its lines: put under
+ * another, they would be matched against payments they do not prove.
  *
  * @see \Augias\AccountingBundle\Tests\Bank\ReconciliationTest
  */
@@ -74,7 +78,7 @@ final readonly class StatementImporter
         // Fingerprints of lines imported when the reference alone made one.
         $formerly = [];
 
-        foreach ($parser->parse($content) as $parsed) {
+        foreach ($this->ofAccount($account, $parser->parse($content)) as $parsed) {
             if (null !== $parsed->currency && strtoupper($parsed->currency) !== $account->getCurrencyCode()) {
                 throw new UnreadableStatement('currency', ['%statement%' => strtoupper($parsed->currency), '%account%' => $account->getCurrencyCode()]);
             }
@@ -116,6 +120,43 @@ final readonly class StatementImporter
         $this->entityManager->flush();
 
         return new ImportResult($parser->name(), $imported, count($lines) - $imported);
+    }
+
+    /**
+     * The lines about this account. Some banks put several accounts in one
+     * file: the others' are left out. Unless both the file and the account
+     * have an IBAN, there is nothing to tell them by.
+     *
+     * @param list<ParsedTransaction> $transactions
+     *
+     * @return list<ParsedTransaction>
+     */
+    private function ofAccount(BankAccount $account, array $transactions): array
+    {
+        $iban = BankDetails::compact($account->getIban());
+
+        if ('' === $iban) {
+            return $transactions;
+        }
+
+        $others = [];
+        $own = [];
+
+        foreach ($transactions as $transaction) {
+            $named = BankDetails::compact($transaction->accountIban);
+
+            if ('' === $named || $named === $iban) {
+                $own[] = $transaction;
+            } else {
+                $others[] = $named;
+            }
+        }
+
+        if ([] === $own && [] !== $others) {
+            throw new UnreadableStatement('other_account', ['%statement%' => $others[0], '%account%' => $iban]);
+        }
+
+        return $own;
     }
 
     private function parserFor(string $content): StatementParser

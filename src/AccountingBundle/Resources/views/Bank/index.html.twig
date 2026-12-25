@@ -77,7 +77,7 @@
                                                 {% if line.counterpartyName and line.counterpartyName not in line.label %}<div class="small text-secondary">{{ line.counterpartyName }}</div>{% endif %}
                                             </td>
                                             <td class="text-end text-nowrap {{ line.credit ? 'text-green' : '' }}">{{ line.amount|formatCurrency(account.currencyCode) }}</td>
-                                            <td>
+                                            <td class="text-wrap">
                                                 {% if line.status.value == 'unmatched' %}
                                                     {% for suggestion in suggestions[line.id ~ ''] ?? [] %}
                                                         {% if canWrite %}
@@ -86,7 +86,7 @@
                                                                 <input type="hidden" name="kind" value="{{ suggestion.kind }}">
                                                                 <input type="hidden" name="target" value="{{ suggestion.id }}">
                                                                 <input type="hidden" name="status" value="{{ shown }}">
-                                                                <button class="btn btn-sm {{ suggestion.records ? 'btn-primary' : 'btn-outline-primary' }} text-start">
+                                                                <button class="btn btn-sm {{ suggestion.records ? 'btn-primary' : 'btn-outline-primary' }} text-start text-wrap">
                                                                     {{ ('accounting.bank.suggestion.' ~ suggestion.kind)|trans({'%number%': suggestion.label, '%counterparty%': suggestion.counterparty}) }}
                                                                 </button>
                                                             </form>

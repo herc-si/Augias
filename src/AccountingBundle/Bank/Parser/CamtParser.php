@@ -115,6 +115,7 @@ final class CamtParser implements StatementParser
                 counterparty: $this->text($xpath, './/*[local-name()="RltdPties"]/*[local-name()="' . $party . '"]//*[local-name()="Nm"]', $entry),
                 reference: $this->text($xpath, './*[local-name()="AcctSvcrRef"]', $entry) ?? $this->text($xpath, './*[local-name()="NtryRef"]', $entry),
                 currency: '' !== $amountNode->getAttribute('Ccy') ? $amountNode->getAttribute('Ccy') : null,
+                accountIban: $this->text($xpath, '../*[local-name()="Acct"]/*[local-name()="Id"]/*[local-name()="IBAN"]', $entry),
             );
         }
 

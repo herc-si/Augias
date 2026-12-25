@@ -39,6 +39,8 @@ final readonly class SupplierInvoice
         public bool $readByAssistant = false,
         public ?string $sellerVatNumber = null,
         public ?SellerAddress $sellerAddress = null,
+        /** Already paid according to the invoice (BT-113), a deposit most often. */
+        public ?BigDecimal $prepaid = null,
     ) {
     }
 
