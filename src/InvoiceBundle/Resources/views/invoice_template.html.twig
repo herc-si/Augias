@@ -286,7 +286,7 @@
             {% endblock %}
 
             {% block footer %}
-                {% set vatMention = vat_exempt_mention() %}
+                {% set vatMention = vat_mention(invoice) %}
                 {% if vatMention %}
                     <p class="text-muted">{{ vatMention }}</p>
                 {% endif %}

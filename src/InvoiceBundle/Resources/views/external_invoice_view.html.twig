@@ -297,7 +297,7 @@
                     </div>
 
                     {# Terms & Notes #}
-                    {% set vatMention = vat_exempt_mention() %}
+                    {% set vatMention = vat_mention(invoice) %}
                     {% if vatMention %}
                         <div class="opacity-75 mb-3">{{ vatMention }}</div>
                     {% endif %}

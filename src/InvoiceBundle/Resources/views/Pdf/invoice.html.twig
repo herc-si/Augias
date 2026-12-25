@@ -151,11 +151,7 @@
                 <tr>
                     <td style="background-color: {{ brand_color() ?: '#1e4976' }}; color: {{ brand_color() ? brand_text_color() : '#ffffff' }}; padding: 14px 20px; border-radius: 6px; text-align: right;">
                         <div style="font-size: 8pt; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">
-                            {% if hasOutstandingBalance %}
-                                {{ 'invoice.balance_due'|trans }}
-                            {% else %}
-                                {{ 'invoice.total_due'|trans }}
-                            {% endif %}
+                            {{ invoice_amount_label(invoice)|trans }}
                         </div>
                         <div style="font-size: 18pt; font-weight: bold;">
                             {% if hasOutstandingBalance %}
@@ -459,7 +455,7 @@
 {# ============================================================================
    TERMS & CONDITIONS
 ============================================================================ #}
-{% set vatMention = vat_exempt_mention() %}
+{% set vatMention = vat_mention(invoice) %}
 {% if vatMention %}
     <div style="margin-top: 12px; font-size: 9pt; color: #64748b;">{{ vatMention }}</div>
 {% endif %}

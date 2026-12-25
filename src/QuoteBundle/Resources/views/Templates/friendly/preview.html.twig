@@ -92,7 +92,7 @@
                 {{ 'quote.template.friendly.signoff'|trans }}
             </div>
 
-            {{ include('@AugiasCore/Billing/_mentions.html.twig', {invoice: null}) }}
+            {{ include('@AugiasCore/Billing/_mentions.html.twig', {invoice: null, quote: quote}) }}
         </div>
     </div>
 </div>

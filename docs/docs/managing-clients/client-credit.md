@@ -54,7 +54,7 @@ Augias ne vous empêche pas de passer sous zéro de cette façon. Si vous retire
 Le crédit s'utilise **au moment du paiement**, jamais automatiquement à la création d'une facture. Pour payer une facture avec le crédit du client :
 
 1. Ouvrez la facture à régler.
-2. Cliquez sur `Payer maintenant`.
+2. Cliquez sur `Enregistrer un paiement`.
 3. Dans le formulaire de paiement, choisissez le moyen de paiement `Crédit`.
 4. Saisissez le montant, au plus le plus petit du solde de la facture et du crédit disponible, puis validez.
 

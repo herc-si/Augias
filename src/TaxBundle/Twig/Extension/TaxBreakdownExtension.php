@@ -16,6 +16,7 @@ namespace Augias\TaxBundle\Twig\Extension;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
+use Augias\ElectronicInvoicingBundle\Manager\ForeignSaleBuilder;
 use Augias\InvoiceBundle\Entity\BaseInvoice;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\SettingsBundle\SystemConfig;
@@ -30,6 +31,7 @@ use Brick\Math\BigNumber;
 use Symfony\Component\Uid\Ulid;
 use Twig\Attribute\AsTwigFunction;
 use WeakMap;
+use function implode;
 
 final class TaxBreakdownExtension
 {
@@ -43,26 +45,34 @@ final class TaxBreakdownExtension
         private readonly CompanySelector $companySelector,
         private readonly TaxCalculatorInterface $taxCalculator,
         private readonly SystemConfig $systemConfig,
+        private readonly ForeignSaleBuilder $foreignSales,
     ) {
         $this->cache = new WeakMap();
     }
 
     /**
-     * The legal wording a company outside the scope of VAT must print on every
-     * invoice and quote, or null when it is liable and there is nothing to say.
+     * The legal wording of the VAT a quote, an invoice or a credit note does
+     * not charge, or null when there is nothing to say: the company is outside
+     * the scope of VAT, or the client is abroad and accounts for it itself.
      *
      * Exposed as one function so the eight billing designs, the default PDF and
      * the client portal all ask the same question, instead of each deciding for
      * itself whether to print something and what.
      */
-    #[AsTwigFunction(name: 'vat_exempt_mention')]
-    public function vatExemptMention(): ?string
+    #[AsTwigFunction(name: 'vat_mention')]
+    public function vatMention(mixed $document = null): ?string
     {
-        if (! $this->systemConfig->isVatExempt()) {
+        if ($this->systemConfig->isVatExempt()) {
+            return $this->systemConfig->vatExemptMention();
+        }
+
+        if (! $document instanceof BaseInvoice && ! $document instanceof Quote) {
             return null;
         }
 
-        return $this->systemConfig->vatExemptMention();
+        $mentions = $this->foreignSales->mentions($document);
+
+        return [] === $mentions ? null : implode('. ', $mentions);
     }
 
     /**

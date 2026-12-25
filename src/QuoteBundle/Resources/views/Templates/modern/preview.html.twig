@@ -78,7 +78,7 @@
 
             {% if quote.terms is not empty %}<div class="mt-5 text-muted small">{{ quote.terms|nl2br }}</div>{% endif %}
 
-            {{ include('@AugiasCore/Billing/_mentions.html.twig', {invoice: null}) }}
+            {{ include('@AugiasCore/Billing/_mentions.html.twig', {invoice: null, quote: quote}) }}
         </div>
     </div>
 </div>

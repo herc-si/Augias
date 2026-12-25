@@ -13,8 +13,8 @@
    non applicable, livraison, débits, assurance). Inline styles, readable on a
    light or a coloured card alike: the opacity follows the design's text.
 
-   `invoice`: the invoice, or null on a quote. #}
-{% set mentions = [vat_exempt_mention()] %}
+   `invoice`: the invoice, or null on a quote, then given as `quote`. #}
+{% set mentions = [vat_mention(invoice ?? quote)] %}
 {% if invoice is not null %}
     {% if invoice.hasDistinctDeliveryDate %}
         {% set mentions = mentions|merge(['invoice.delivery_date_mention'|trans({'%date%': invoice.deliveryDate|format_date('long')})]) %}
