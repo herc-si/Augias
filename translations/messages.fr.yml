@@ -4734,6 +4734,9 @@ search:
     values_syntax: 'Valeurs / Syntaxe'
 security:
     login:
+        email_placeholder: 'vous@exemple.fr'
+        password_placeholder: 'Votre mot de passe'
+        show_password: 'Afficher le mot de passe'
         forgot_password: 'Mot de passe oublié ?'
         login: Connexion
         login_with_google: 'Se connecter avec Google'
@@ -5469,6 +5472,7 @@ users:
         recently_joined: 'Récemment rejoints (30j)'
     tabs:
         active_users: 'Utilisateurs actifs'
+        active_users_short: 'Actifs'
         pending_invitations: 'Invitations en attente'
     title: Utilisateurs
 # Below: literal English sentences used directly as translation ids — mostly

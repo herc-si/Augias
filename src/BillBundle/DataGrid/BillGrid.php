@@ -57,9 +57,10 @@ final class BillGrid extends Grid
     {
         return [
             StringColumn::new('supplier')
+                ->cellClass('col-name')
                 ->phone(PhoneSlot::Title)
                 ->label('bill.grid.supplier')
-                ->searchable(false)
+                ->searchIn('supplier.name')
                 ->linkToRoute('_suppliers_view', ['id' => 'supplier.id']),
             StringColumn::new('billNumber')
                 ->phone(PhoneSlot::Detail)

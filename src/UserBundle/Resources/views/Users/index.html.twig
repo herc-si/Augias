@@ -32,7 +32,7 @@
 
     {# KPI Stats Row #}
     <div class="row row-deck row-cards stat-cards mb-4">
-        <div class="col-sm-6 col-lg-4">
+        <div class="col-6 col-lg-4">
             <div class="card card-sm">
                 <div class="card-body">
                     <div class="row align-items-center">
@@ -54,7 +54,7 @@
             </div>
         </div>
 
-        <div class="col-sm-6 col-lg-4">
+        <div class="col-6 col-lg-4">
             <div class="card card-sm">
                 <div class="card-body">
                     <div class="row align-items-center">
@@ -76,7 +76,7 @@
             </div>
         </div>
 
-        <div class="col-sm-6 col-lg-4">
+        <div class="col-12 col-lg-4">
             <div class="card card-sm">
                 <div class="card-body">
                     <div class="row align-items-center">
@@ -107,7 +107,8 @@
                     <li class="nav-item" role="presentation">
                         <button type="button" class="nav-link active" id="users-tab-btn" data-bs-toggle="tab" data-bs-target="#users-tab" role="tab" aria-controls="users-tab" aria-selected="true">
                             {{ ux_icon('tabler:users', {width: 16, height: 16}) }}
-                            {{ 'users.tabs.active_users'|trans }}
+                            <span class="d-none d-md-inline">{{ 'users.tabs.active_users'|trans }}</span>
+                            <span class="d-md-none">{{ 'users.tabs.active_users_short'|trans }}</span>
                             <span class="badge bg-primary-lt ms-2">{{ totalActiveUsers }}</span>
                         </button>
                     </li>

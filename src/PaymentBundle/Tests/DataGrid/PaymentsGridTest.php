@@ -42,10 +42,10 @@ final class PaymentsGridTest extends TestCase
     }
 
     /**
-     * Relationship fields must not be searchable — applying LIKE to them in DQL
-     * produces a Doctrine "Invalid PathExpression" semantical error.
+     * Applying LIKE to a relationship in DQL produces a Doctrine "Invalid
+     * PathExpression" semantical error: the related record's name is searched.
      */
-    public function testRelationshipColumnsAreNotSearchable(): void
+    public function testRelationshipColumnsAreSearchedByName(): void
     {
         $columns = $this->grid->columns();
 
@@ -54,8 +54,8 @@ final class PaymentsGridTest extends TestCase
             $byField[$column->getField()] = $column;
         }
 
-        self::assertFalse($byField['invoice']->isSearchable(), 'invoice (ManyToOne) must not be searchable');
-        self::assertFalse($byField['client']->isSearchable(), 'client (ManyToOne) must not be searchable');
+        self::assertSame('invoice.invoiceId', $byField['invoice']->getSearchField());
+        self::assertSame('client.name', $byField['client']->getSearchField());
         self::assertFalse($byField['method']->isSearchable(), 'method (ManyToOne) must not be searchable');
     }
 

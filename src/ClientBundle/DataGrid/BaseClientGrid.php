@@ -55,6 +55,7 @@ abstract class BaseClientGrid extends Grid
     {
         return [
             StringColumn::new('name')
+                ->cellClass('col-name')
                 ->phone(PhoneSlot::Title)
                 ->label('client.grid.name'),
             StringColumn::new('role')

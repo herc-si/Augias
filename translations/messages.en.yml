@@ -4735,6 +4735,9 @@ search:
     values_syntax: 'Values / Syntax'
 security:
     login:
+        email_placeholder: 'you@example.com'
+        password_placeholder: 'Your password'
+        show_password: 'Show password'
         forgot_password: 'Forgot your password?'
         login: Login
         login_with_google: 'Login with Google'
@@ -5470,6 +5473,7 @@ users:
         recently_joined: 'Recently Joined (30d)'
     tabs:
         active_users: 'Active Users'
+        active_users_short: 'Active'
         pending_invitations: 'Pending Invitations'
     title: Users
 view: View
