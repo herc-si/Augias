@@ -15,7 +15,7 @@ category:
         at_least_one_usage: 'Choisissez au moins un usage : achats ou catalogue.'
 client:
     name:
-        already_used: 'Une autre fiche porte déjà ce nom. S''il s''agit d''un homonyme, ajoutez de quoi les distinguer, la ville par exemple.'
+        already_used: 'Une autre entreprise porte déjà ce nom dans vos fiches, archivées comprises. Ajoutez de quoi les distinguer, la ville par exemple.'
     constraint:
         contacts:
             min: 'Vous devez ajouter au moins un contact à ce client'

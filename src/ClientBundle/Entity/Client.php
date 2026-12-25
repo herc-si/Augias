@@ -59,6 +59,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use function array_values;
 use function in_array;
+use function sprintf;
 use function trim;
 
 #[ApiFilter(SearchFilter::class, properties: ['name' => 'partial', 'status' => 'exact'])]
@@ -85,10 +86,10 @@ use function trim;
     ],
 )]
 #[ORM\Table(name: Client::TABLE_NAME)]
-#[ORM\UniqueConstraint(columns: ['name', 'company_id'])]
 #[ORM\Entity(repositoryClass: ClientRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[UniqueEntity('name', message: 'client.name.already_used')]
+// Two people may share a name, two businesses of the same name are one entered twice.
+#[UniqueEntity(fields: ['name', 'isCompany'], message: 'client.name.already_used', repositoryMethod: 'findBusinessesNamed', errorPath: 'name')]
 #[ORM\AssociationOverrides([new ORM\AssociationOverride(name: 'company', inversedBy: 'clients')])]
 #[WithinPlanClientLimit]
 #[PrivateCustomerNeedsBooks]
@@ -350,6 +351,17 @@ class Client implements Stringable, Journalled
         $this->isSupplier = $isSupplier;
 
         return $this;
+    }
+
+    /**
+     * The name to choose a client by: two individuals may share theirs, so an
+     * individual's comes with the address they are written to.
+     */
+    public function labelInLists(): string
+    {
+        $email = $this->isCompany ? '' : (string) ($this->contacts->first() ?: null)?->getEmail();
+
+        return '' === $email ? (string) $this->name : sprintf('%s (%s)', $this->name, $email);
     }
 
     public function isCompany(): bool

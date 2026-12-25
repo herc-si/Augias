@@ -53,7 +53,7 @@ final class DefaultTermsTest extends LiveComponentTest
 
     private const string QUOTE_BUSINESS = "Devis valable 30 jours.\nIndemnité de 40 €.";
 
-    private const string CREDIT_NOTE = 'Montant à déduire de vos prochaines factures.';
+    private const string CREDIT_NOTE = 'Montant déduit de la facture concernée si elle reste à payer ; sinon, remboursé ou déduit de vos prochaines factures.';
 
     private const string QUOTE_INDIVIDUAL = "Devis valable 30 jours.\nDélai de rétractation de 14 jours.";
 
@@ -200,7 +200,7 @@ final class DefaultTermsTest extends LiveComponentTest
 
         self::assertSame('credit_note/default_terms', TermsDocument::CreditNote->settingKey(false));
         self::assertTrue(self::getContainer()->get(DefaultTerms::class)->isDefault(TermsDocument::CreditNote, self::CREDIT_NOTE));
-        self::assertStringContainsString('déduire', self::getContainer()->get('translator')->trans(TermsDocument::CreditNote->suggestionKey(), [], null, 'fr'));
+        self::assertStringContainsString('déduit', self::getContainer()->get('translator')->trans(TermsDocument::CreditNote->suggestionKey(), [], null, 'fr'));
     }
 
     /**

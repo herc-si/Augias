@@ -15,7 +15,7 @@ category:
         at_least_one_usage: 'Choose at least one use: purchases or catalogue.'
 client:
     name:
-        already_used: 'Another record already has this name. If two people share it, add something to tell them apart, such as the town.'
+        already_used: 'Another business already has this name in your records, archived ones included. Add something to tell them apart, such as the town.'
     constraint:
         contacts:
             min: 'You need to add at least one contact to this client'

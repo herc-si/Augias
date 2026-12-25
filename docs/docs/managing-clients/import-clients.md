@@ -36,7 +36,7 @@ Le séparateur (point-virgule ou virgule) et l'encodage du fichier sont détect�
 Choisissez votre fichier, puis cliquez sur `Voir l'aperçu`. À ce stade, rien n'est importé. L'aperçu indique :
 
 - le nombre de **clients à créer** ;
-- les clients **déjà présents** : une ligne dont le nom existe déjà dans vos clients, archivés compris, est laissée de côté ;
+- les clients **déjà présents** : une ligne dont le nom existe déjà dans vos clients, archivés compris, est laissée de côté. Deux particuliers du même nom sont créés tous les deux si leurs adresses e-mail diffèrent ;
 - les **lignes refusées**, avec leur numéro dans le fichier et ce qui bloque.
 
 Une ligne est refusée quand elle enfreint une règle de la fiche client : une entreprise sans SIRET, une adresse e-mail mal formée, un nom vide. Les règles sont celles de [la création d'un client](./create-new-client.md).

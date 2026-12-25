@@ -5300,7 +5300,7 @@ tax:
     vat_number: 'Numéro de TVA :'
 terms:
     suggested:
-        credit_note: 'Montant à déduire de vos prochaines factures.'
+        credit_note: 'Montant déduit de la facture concernée si elle reste à payer ; sinon, remboursé ou déduit de vos prochaines factures.'
         invoice:
             business: |-
                 Paiement à 30 jours à compter de la date de facture.

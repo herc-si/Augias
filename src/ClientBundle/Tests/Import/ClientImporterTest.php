@@ -117,6 +117,24 @@ final class ClientImporterTest extends WebTestCase
         self::assertSame([['line' => 3, 'name' => 'JEAN MARTIN']], $report->duplicates);
     }
 
+    /**
+     * Two people of the same name are two clients, told apart by their
+     * address; the same file again changes nothing.
+     */
+    public function testTwoIndividualsOfTheSameNameAreBothCreated(): void
+    {
+        $this->underTheVatFranchise();
+        $file = "Nom;Type;E-mail\nJean Martin;Particulier;jean@cabinet.test\nJean Martin;Particulier;autre@cabinet.test\nJean Martin;Particulier;JEAN@cabinet.test\n";
+
+        $report = $this->importer()->import($file);
+        self::assertSame(['Jean Martin', 'Jean Martin'], $report->created);
+        self::assertSame([4], array_column($report->duplicates, 'line'));
+
+        $again = $this->importer()->import($file);
+        self::assertSame([], $again->created);
+        self::assertCount(3, $again->duplicates);
+    }
+
     public function testAPreviewWritesNothing(): void
     {
         $this->underTheVatFranchise();
