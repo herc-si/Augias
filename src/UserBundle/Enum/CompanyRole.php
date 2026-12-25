@@ -31,7 +31,7 @@ enum CompanyRole: string
     /** Everything else: settings, members (never the owner), billing, books. */
     case Admin = 'admin';
 
-    /** Day-to-day billing: clients, quotes, invoices, payments, purchases. */
+    /** Day-to-day billing: clients, quotes, invoices, payments, purchases, bank statements — not the books. */
     case Billing = 'billing';
 
     /** Reads everything, keeps the books, exports — changes no document. */
@@ -47,6 +47,7 @@ enum CompanyRole: string
             self::Admin => [
                 CompanyPermission::BillingRead,
                 CompanyPermission::BillingWrite,
+                CompanyPermission::AccountingRead,
                 CompanyPermission::AccountingWrite,
                 CompanyPermission::Export,
                 CompanyPermission::Settings,
@@ -58,6 +59,7 @@ enum CompanyRole: string
             ],
             self::Accountant => [
                 CompanyPermission::BillingRead,
+                CompanyPermission::AccountingRead,
                 CompanyPermission::AccountingWrite,
                 CompanyPermission::Export,
             ],

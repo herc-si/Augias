@@ -20,6 +20,7 @@ use Augias\AccountingBundle\Service\CurrentCompany;
 use Augias\AccountingBundle\Service\VatFilingRhythm;
 use Augias\CoreBundle\Entity\Company;
 use Augias\DashboardBundle\Attention\AttentionSourceInterface;
+use Augias\UserBundle\Security\RouteAccess;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
 
@@ -49,6 +50,7 @@ final class VatFilingRhythmSource implements AttentionSourceInterface
         private readonly AccountingProfileProvider $profileProvider,
         private readonly CurrentCompany $currentCompany,
         private readonly VatFilingRhythm $rhythm,
+        private readonly RouteAccess $routeAccess,
     ) {
     }
 
@@ -59,6 +61,10 @@ final class VatFilingRhythmSource implements AttentionSourceInterface
      */
     public function supports(): bool
     {
+        if (! $this->routeAccess->allows('_accounting_index')) {
+            return false;
+        }
+
         $profile = $this->profileProvider->forCompany();
 
         return $profile->regimeCode === ReelNormalRegime::CODE

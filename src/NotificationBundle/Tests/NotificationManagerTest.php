@@ -28,6 +28,7 @@ use Augias\NotificationBundle\Notification\NotificationManager;
 use Augias\NotificationBundle\Notification\NotificationMessage;
 use Augias\NotificationBundle\Test\Factory\UserNotificationFactory;
 use Augias\UserBundle\Entity\User;
+use Augias\UserBundle\Enum\CompanyPermission;
 use Augias\UserBundle\Enum\CompanyRole;
 use Augias\UserBundle\Test\Factory\UserFactory;
 use Hamcrest\Core\IsEqual;
@@ -680,6 +681,55 @@ final class NotificationManagerTest extends KernelTestCase
         $this->notificationManager->sendNotification($class);
 
         self::assertSame(['told@example.com' => ['email']], $channels);
+    }
+
+    /**
+     * Ticked before the role changed, or on by default: a message about the
+     * books only reaches a role that opens them.
+     */
+    public function testWhatIsAboutTheBooksStaysWithWhoeverMayReadThem(): void
+    {
+        $em = self::getContainer()->get('doctrine.orm.entity_manager');
+        $company = $em->find(Company::class, $this->company->getId());
+        self::assertInstanceOf(Company::class, $company);
+
+        foreach (['ticked' => CompanyRole::Billing, 'default' => CompanyRole::Billing, 'accountant' => CompanyRole::Accountant, 'admin' => CompanyRole::Admin] as $who => $role) {
+            $user = new User()->setEmail($who . '@example.com')->setPassword('password');
+            $user->addCompany($company, $role);
+            $em->persist($user);
+
+            if (in_array($who, ['ticked', 'accountant'], true)) {
+                $wanted = new UserNotification()->setEvent('books')->setEmail(true)->setUser($user);
+                $wanted->setCompany($company);
+                $em->persist($wanted);
+            }
+        }
+
+        $em->flush();
+
+        $class = new #[AsNotification(name: 'books', defaultOn: true)] class(['company' => $company]) extends NotificationMessage {
+            public function getTextContent(Environment $twig): string
+            {
+                return '';
+            }
+
+            public function requiredPermission(): CompanyPermission
+            {
+                return CompanyPermission::AccountingRead;
+            }
+        };
+
+        $told = [];
+        $this->notifier
+            ->allows('send')
+            ->andReturnUsing(static function (NotificationMessage $message, Recipient $recipient) use (&$told): void {
+                $told[] = $recipient->getEmail();
+            });
+
+        $this->notificationManager->sendNotification($class);
+
+        sort($told);
+        self::assertSame(['accountant@example.com', 'admin@example.com'], $told);
     }
 
     private function subscribe(Company $company): string

@@ -16,6 +16,7 @@ namespace Augias\AccountingBundle\Attention;
 use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\CoreBundle\Contracts\CashRegisterGateInterface;
 use Augias\DashboardBundle\Attention\AttentionSourceInterface;
+use Augias\UserBundle\Security\RouteAccess;
 
 /**
  * A VAT-registered company with private customers and no books kept in the
@@ -30,11 +31,16 @@ final readonly class BooksRequiredSource implements AttentionSourceInterface
     public function __construct(
         private CashRegisterGateInterface $gate,
         private ClientRepository $clients,
+        private RouteAccess $routeAccess,
     ) {
     }
 
     public function supports(): bool
     {
+        if (! $this->routeAccess->allows('_accounting_index')) {
+            return false;
+        }
+
         return $this->gate->requiresBooks();
     }
 

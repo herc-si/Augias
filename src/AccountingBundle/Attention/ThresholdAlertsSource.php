@@ -22,6 +22,7 @@ use Augias\AccountingBundle\Service\AccountingProfileProvider;
 use Augias\AccountingBundle\Service\CurrentCompany;
 use Augias\CoreBundle\Entity\Company;
 use Augias\DashboardBundle\Attention\AttentionSourceInterface;
+use Augias\UserBundle\Security\RouteAccess;
 use DateTimeImmutable;
 use RuntimeException;
 use function array_slice;
@@ -61,11 +62,16 @@ final class ThresholdAlertsSource implements AttentionSourceInterface
         private readonly RegimeRegistry $registry,
         private readonly CurrentCompany $currentCompany,
         private readonly ThresholdAlertRepository $alertRepository,
+        private readonly RouteAccess $routeAccess,
     ) {
     }
 
     public function supports(): bool
     {
+        if (! $this->routeAccess->allows('_accounting_index')) {
+            return false;
+        }
+
         $profile = $this->profileProvider->forCompany();
 
         return $profile->isConfigured()

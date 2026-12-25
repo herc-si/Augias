@@ -5361,7 +5361,7 @@ users:
     role_description:
         owner: "Every right, including closing the company and handing it over."
         admin: "Everything but closing the company: settings, members, billing, accounting."
-        billing: "Clients, quotes, invoices, credit notes, payments and purchases. Reads the accounting without changing it. No settings."
+        billing: "Clients, quotes, invoices, credit notes, payments, purchases and bank statements. No accounting, no settings."
         accountant: "Sees everything, keeps the books and exports the data. Creates and changes no document."
     permission_denied:
         company:
@@ -5369,6 +5369,7 @@ users:
                 read: "Your role (%role%) gives no access to this company's documents."
                 write: "Your role (%role%) lets you see documents, not create or change them."
             accounting:
+                read: "Your role (%role%) gives no access to this company's accounting."
                 write: "Your role (%role%) lets you see the books, not keep them."
             export: "Your role (%role%) does not allow exporting the company's data."
             settings: "Only the owner and administrators can change the company's settings."

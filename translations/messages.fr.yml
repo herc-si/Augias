@@ -5360,7 +5360,7 @@ users:
     role_description:
         owner: "Tous les droits, y compris fermer l'entreprise et en transférer la propriété."
         admin: "Tout sauf fermer l'entreprise : paramètres, membres, facturation, comptabilité."
-        billing: "Clients, devis, factures, avoirs, paiements et achats. Consulte la comptabilité sans la modifier. Pas de paramètres."
+        billing: "Clients, devis, factures, avoirs, paiements, achats et relevés bancaires. Ni comptabilité, ni paramètres."
         accountant: "Consulte tout, tient la comptabilité et exporte les données. Ne crée ni ne modifie aucun document."
     permission_denied:
         company:
@@ -5368,6 +5368,7 @@ users:
                 read: "Votre rôle (%role%) ne donne pas accès aux documents de cette entreprise."
                 write: "Votre rôle (%role%) permet de consulter les documents, pas de les créer ni de les modifier."
             accounting:
+                read: "Votre rôle (%role%) ne donne pas accès à la comptabilité de cette entreprise."
                 write: "Votre rôle (%role%) permet de consulter la comptabilité, pas de la tenir."
             export: "Votre rôle (%role%) ne permet pas d'exporter les données de l'entreprise."
             settings: "Seuls le propriétaire et les administrateurs peuvent modifier les paramètres de l'entreprise."

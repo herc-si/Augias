@@ -18,8 +18,8 @@ namespace Augias\UserBundle\Enum;
  * What a member of a company may do there. The values are the attributes the
  * voter answers for — `is_granted('company.billing.write')` in a template.
  *
- * Reading is not split by area: every member sees the company's documents
- * and its books. What differs between roles is what they may change.
+ * Every member sees the company's documents. Its books are apart: who writes
+ * the invoices need not know what the company earns and owes the State.
  */
 enum CompanyPermission: string
 {
@@ -28,6 +28,9 @@ enum CompanyPermission: string
 
     /** The same, to create, change, send or delete. */
     case BillingWrite = 'company.billing.write';
+
+    /** The books, the declarations, the e-reporting and the figures drawn from them — to see. */
+    case AccountingRead = 'company.accounting.read';
 
     /** Close a period, record a declaration, write an entry by hand. */
     case AccountingWrite = 'company.accounting.write';

@@ -46,6 +46,7 @@ final class CompanyAccess implements ResetInterface
      */
     private const array WHILE_CLOSING = [
         CompanyPermission::BillingRead,
+        CompanyPermission::AccountingRead,
         CompanyPermission::Export,
         CompanyPermission::CloseCompany,
         CompanyPermission::ManageSubscription,

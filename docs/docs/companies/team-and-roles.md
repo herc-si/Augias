@@ -14,7 +14,7 @@ Invitez un associé, un collaborateur ou votre comptable dans votre entreprise, 
 | --- | --- |
 | **Propriétaire** | Tous les droits, y compris gérer l'abonnement, fermer l'entreprise et en transférer la propriété. |
 | **Administrateur** | Tout sauf l'abonnement et la fermeture de l'entreprise : paramètres, membres, facturation, comptabilité. |
-| **Facturation** | Clients, devis, factures, avoirs, paiements et achats. Consulte la comptabilité sans la modifier. Pas de paramètres. |
+| **Facturation** | Clients, devis, factures, avoirs, paiements, achats et relevés bancaires. Ni comptabilité, ni paramètres. |
 | **Comptable** | Consulte tout, tient la comptabilité et exporte les données. Ne crée ni ne modifie aucun document. |
 
 Une entreprise a toujours un seul propriétaire : celui qui l'a créée, jusqu'à ce qu'il transfère la propriété.

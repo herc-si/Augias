@@ -26,9 +26,10 @@ final class SupportPassTest extends TestCase
         $pass = $this->pass();
 
         self::assertTrue($pass->can(CompanyPermission::BillingRead));
+        self::assertTrue($pass->can(CompanyPermission::AccountingRead));
 
         foreach (CompanyPermission::cases() as $permission) {
-            if (CompanyPermission::BillingRead !== $permission) {
+            if (! in_array($permission, [CompanyPermission::BillingRead, CompanyPermission::AccountingRead], true)) {
                 self::assertFalse($pass->can($permission), $permission->value);
             }
         }

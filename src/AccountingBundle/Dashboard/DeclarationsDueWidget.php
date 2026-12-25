@@ -23,6 +23,7 @@ use Augias\DashboardBundle\Attribute\AsDashboardWidget;
 use Augias\DashboardBundle\Enum\WidgetWidth;
 use Augias\DashboardBundle\Enum\WidgetZone;
 use Augias\DashboardBundle\Widgets\WidgetInterface;
+use Augias\UserBundle\Security\RouteAccess;
 use RuntimeException;
 
 /**
@@ -69,11 +70,16 @@ final readonly class DeclarationsDueWidget implements WidgetInterface
         private RegimeRegistry $registry,
         private CurrentCompany $currentCompany,
         private PendingDeclarationFinder $finder,
+        private RouteAccess $routeAccess,
     ) {
     }
 
     public function supports(): bool
     {
+        if (! $this->routeAccess->allows('_accounting_index')) {
+            return false;
+        }
+
         $profile = $this->profileProvider->forCompany();
 
         return $profile->isConfigured()

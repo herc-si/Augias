@@ -86,6 +86,35 @@ final class CompanyRolesTest extends WebTestCase
     }
 
     /**
+     * Who writes the invoices matches the payments received, and does not see
+     * what the company earns and owes (Rémi, 25/12/2026).
+     */
+    public function testBillingReachesTheBankButNotTheBooks(): void
+    {
+        $billing = $this->member(CompanyRole::Billing);
+        $accountant = $this->member(CompanyRole::Accountant);
+        $closed = ['/accounting/', '/accounting/declarations', '/invoices/reports/sales-and-purchases'];
+
+        $browser = $this->as($billing)->visit('/')->assertSuccessful();
+
+        foreach ($closed as $page) {
+            self::assertCount(0, $browser->crawler()->filter(sprintf('a[href="%s"]', $page)), $page);
+        }
+
+        $browser->visit('/accounting/bank')->assertSuccessful()->visit('/invoices/reports')->assertSuccessful();
+
+        foreach ($closed as $page) {
+            $browser->visit($page)->assertStatus(403)->assertSee("gives no access to this company's accounting");
+        }
+
+        $browser = $this->as($accountant);
+
+        foreach ($closed as $page) {
+            $browser->visit($page)->assertSuccessful();
+        }
+    }
+
+    /**
      * No page leads to one the role is refused: the payments list linked the
      * method to its settings, the notification preferences the integrations.
      */

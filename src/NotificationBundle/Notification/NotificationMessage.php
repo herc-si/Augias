@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\NotificationBundle\Notification;
 
+use Augias\UserBundle\Enum\CompanyPermission;
 use Symfony\Bridge\Twig\Mime\NotificationEmail;
 use Symfony\Component\Notifier\Message\ChatMessage;
 use Symfony\Component\Notifier\Message\EmailMessage;
@@ -52,6 +53,15 @@ abstract class NotificationMessage extends Notification implements EmailNotifica
         $this->parameters = $parameters;
 
         return $this;
+    }
+
+    /**
+     * What a member must be allowed to see to be told this, whatever they
+     * ticked: a role that closes a page closes the messages about it.
+     */
+    public function requiredPermission(): CompanyPermission
+    {
+        return CompanyPermission::BillingRead;
     }
 
     abstract public function getTextContent(Environment $twig): string;
