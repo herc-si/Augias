@@ -19,6 +19,19 @@ enum TaxType: string
     case Exclusive = 'Exclusive';
     case FlatRate = 'Flat Rate';
 
+    /**
+     * The translation key of the label, for anything a user reads. getLabel()
+     * stays the English name.
+     */
+    public function labelKey(): string
+    {
+        return match ($this) {
+            self::Inclusive => 'tax.inclusive',
+            self::Exclusive => 'tax.exclusive',
+            self::FlatRate => 'tax.flat_rate',
+        };
+    }
+
     public function getLabel(): string
     {
         return match ($this) {

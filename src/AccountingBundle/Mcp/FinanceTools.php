@@ -98,7 +98,7 @@ final readonly class FinanceTools
     #[McpScopeRequired(McpScope::Finance)]
     public function getAccountingOverview(): array
     {
-        $this->scopeGuard->require(McpScope::Finance);
+        $this->scopeGuard->requireBooks();
 
         $profile = $this->profileProvider->forCompany();
         $regime = $this->regimes->forProfile($profile);
@@ -193,7 +193,7 @@ final readonly class FinanceTools
     #[McpScopeRequired(McpScope::Finance)]
     public function getSalesAndPurchases(?int $year = null, string $basis = SalesAndPurchases::CASH): array
     {
-        $this->scopeGuard->require(McpScope::Finance);
+        $this->scopeGuard->requireBooks();
 
         if (! in_array($basis, [SalesAndPurchases::CASH, SalesAndPurchases::ACCRUAL], true)) {
             throw new ToolCallException(sprintf('Unknown basis "%s". Use "cash" or "accrual".', $basis));
@@ -261,7 +261,7 @@ final readonly class FinanceTools
     #[McpScopeRequired(McpScope::Finance)]
     public function getTurnover(string $from, string $to): array
     {
-        $this->scopeGuard->require(McpScope::Finance);
+        $this->scopeGuard->requireBooks();
 
         $profile = $this->profileProvider->forCompany();
         $start = $this->date($from);
@@ -286,7 +286,7 @@ final readonly class FinanceTools
     #[McpScopeRequired(McpScope::Finance)]
     public function listPendingDeclarations(int $limit = 8): array
     {
-        $this->scopeGuard->require(McpScope::Finance);
+        $this->scopeGuard->requireBooks();
 
         $profile = $this->profileProvider->forCompany();
 
@@ -318,7 +318,7 @@ final readonly class FinanceTools
     #[McpScopeRequired(McpScope::Finance)]
     public function listLedgerEntries(?string $from = null, ?string $to = null, ?string $book = null, int $limit = 50): array
     {
-        $this->scopeGuard->require(McpScope::Finance);
+        $this->scopeGuard->requireBooks();
 
         $qb = $this->entryRepository->createQueryBuilder('e')
             ->orderBy('e.entryDate', 'DESC')

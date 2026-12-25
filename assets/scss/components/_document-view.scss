@@ -127,6 +127,9 @@
 
 .doc-view-header .dropdown-menu {
     min-width: 200px;
+
+    // The hint under an entry wraps: on one line it ran past a phone's screen.
+    max-width: min(340px, calc(100vw - 2rem));
     padding: var(--swp-space-2);
     border: 1px solid var(--swp-border-light);
     box-shadow: var(--swp-shadow-lg);
@@ -134,7 +137,9 @@
 
     .dropdown-item {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
+        white-space: normal;
         gap: var(--swp-space-2);
         padding: var(--swp-space-2) var(--swp-space-3);
         border-radius: var(--swp-radius-sm);

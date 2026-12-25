@@ -18,6 +18,8 @@ use Augias\McpBundle\Mcp\McpScopeGuard;
 use Augias\McpBundle\Mcp\McpSecurityContext;
 use Augias\McpBundle\Security\McpOAuthAuthenticator;
 use Augias\McpBundle\Security\McpScope;
+use Augias\UserBundle\Enum\CompanyPermission;
+use Augias\UserBundle\Enum\CompanyRole;
 use Doctrine\Persistence\ManagerRegistry;
 use Mcp\Exception\ToolCallException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -71,6 +73,20 @@ final class ScopeGuardTest extends TestCase
         $this->buildGuard(['mcp:write'], granted: false)->require(McpScope::Write);
     }
 
+    /**
+     * Whoever writes the invoices reads the clients and the bank, not the books.
+     */
+    public function testTheFinanceScopeDoesNotOpenTheBooksToARoleWithoutThem(): void
+    {
+        $guard = $this->buildGuard(['mcp:read', 'mcp:finance'], role: CompanyRole::Billing);
+        $guard->require(McpScope::Finance);
+
+        $this->expectException(ToolCallException::class);
+        $this->expectExceptionMessageIsOrContains('no access to the accounting');
+
+        $guard->requireBooks();
+    }
+
     public function testNoScopesDeniesAccess(): void
     {
         $this->expectException(ToolCallException::class);
@@ -81,7 +97,7 @@ final class ScopeGuardTest extends TestCase
     /**
      * @param list<string> $scopes
      */
-    private function buildGuard(array $scopes, bool $granted = true): McpScopeGuard
+    private function buildGuard(array $scopes, bool $granted = true, ?CompanyRole $role = null): McpScopeGuard
     {
         $request = new Request();
         $request->attributes->set(McpOAuthAuthenticator::ATTR_SCOPES, $scopes);
@@ -90,13 +106,13 @@ final class ScopeGuardTest extends TestCase
 
         $selector = new CompanySelector($this->createStub(ManagerRegistry::class));
 
-        return new McpScopeGuard(new McpSecurityContext($stack, $selector), $this->authorization($granted));
+        return new McpScopeGuard(new McpSecurityContext($stack, $selector), $this->authorization($granted, $role));
     }
 
-    private function authorization(bool $granted): AuthorizationCheckerInterface
+    private function authorization(bool $granted, ?CompanyRole $role): AuthorizationCheckerInterface
     {
         $checker = $this->createStub(AuthorizationCheckerInterface::class);
-        $checker->method('isGranted')->willReturn($granted);
+        $checker->method('isGranted')->willReturnCallback(static fn (string $permission): bool => $role?->can(CompanyPermission::from($permission)) ?? $granted);
 
         return $checker;
     }

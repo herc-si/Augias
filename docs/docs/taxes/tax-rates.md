@@ -58,7 +58,7 @@ Cliquez sur **Enregistrer**. Le taux est aussitôt proposé sur les factures et 
 
 ## Modifier ou supprimer un taux
 
-Dans la liste des taux, utilisez les actions de la ligne pour modifier ou supprimer un taux.
+Dans la liste des taux, utilisez l'action de la ligne pour modifier un taux. Pour en supprimer, cochez-les puis cliquez sur `Supprimer` : ils ne sont plus proposés, et les devis et factures déjà créés gardent leur TVA et leurs totaux.
 
 :::warning
 Modifier un taux ne vaut que pour la suite. Les montants de taxe des factures et devis déjà émis sont figés au taux en vigueur à l'émission et ne changent pas.

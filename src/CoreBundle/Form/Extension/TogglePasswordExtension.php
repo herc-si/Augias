@@ -17,13 +17,18 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\TranslatableMessage;
 
 #[AutoconfigureTag('form.type_extension', attributes: ['priority' => -1])]
 class TogglePasswordExtension extends AbstractTypeExtension
 {
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefault('toggle', true);
+        $resolver->setDefaults([
+            'toggle' => true,
+            'visible_label' => new TranslatableMessage('form.password.show'),
+            'hidden_label' => new TranslatableMessage('form.password.hide'),
+        ]);
     }
 
     public static function getExtendedTypes(): iterable

@@ -29,7 +29,7 @@ Laissez un texte vide pour que les documents s'ouvrent sans conditions.
 
 ## Avoirs
 
-Un avoir rend de l'argent : ni délai de paiement ni pénalités. Il a un seul texte, quel que soit le client, qui dit comment le montant revient au client, par défaut « Montant à déduire de vos prochaines factures. ». Modifiez-le dans `Paramètres`, onglet `Avoirs`, `Conditions par défaut` ; laissez-le vide pour que les avoirs s'ouvrent sans conditions.
+Un avoir rend de l'argent : ni délai de paiement ni pénalités. Il a un seul texte, quel que soit le client, qui dit comment le montant revient au client, par défaut « Montant déduit de la facture concernée si elle reste à payer ; sinon, remboursé ou déduit de vos prochaines factures. ». Modifiez-le dans `Paramètres`, onglet `Avoirs`, `Conditions par défaut` ; laissez-le vide pour que les avoirs s'ouvrent sans conditions.
 
 Un avoir qui annule une facture s'ouvre avec ce texte, et non avec les conditions de la facture.
 

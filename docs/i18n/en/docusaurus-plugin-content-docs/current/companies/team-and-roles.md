@@ -14,7 +14,7 @@ Invite a partner, a colleague or your accountant into your company, and give eac
 | --- | --- |
 | **Owner** | Every right, including managing the subscription, closing the company and handing it over. |
 | **Administrator** | Everything but the subscription and closing the company: settings, members, billing, accounting. |
-| **Billing** | Clients, quotes, invoices, credit notes, payments and purchases. No settings, no accounting. |
+| **Billing** | Clients, quotes, invoices, credit notes, payments, purchases and bank statements. No accounting, no settings. |
 | **Accountant** | Sees everything, keeps the books and exports the data. Creates and changes no document. |
 
 A company always has exactly one owner: whoever created it, until they hand ownership over.

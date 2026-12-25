@@ -71,7 +71,12 @@ class RecurringInvoiceType extends AbstractType
                     'class' => 'client-select',
                 ],
                 'placeholder' => 'invoice.client.choose',
-                'choices' => $this->registry->getRepository(Client::class)->findAll(),
+                'choices' => $this->registry->getRepository(Client::class)->createQueryBuilder('c')
+                    ->leftJoin('c.contacts', 'contact')
+                    ->addSelect('contact')
+                    ->getQuery()
+                    ->getResult(),
+                'choice_label' => static fn (Client $client): string => $client->labelInLists(),
             ]
         );
 

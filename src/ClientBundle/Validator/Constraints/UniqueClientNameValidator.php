@@ -13,8 +13,9 @@ declare(strict_types=1);
 
 namespace Augias\ClientBundle\Validator\Constraints;
 
-use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Repository\ClientRepository;
+use Augias\InvoiceBundle\DTO\InvoiceFormDTO;
+use Augias\QuoteBundle\DTO\QuoteFormDTO;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
@@ -45,7 +46,14 @@ final class UniqueClientNameValidator extends ConstraintValidator
             throw new UnexpectedValueException($value, 'string');
         }
 
-        if ($this->clientRepository->findOneByNameIncludingArchived($value) instanceof Client) {
+        // Two people may share a name: see the rule on Client.
+        $form = $this->context->getObject();
+
+        if (($form instanceof InvoiceFormDTO || $form instanceof QuoteFormDTO) && ! $form->newClientIsCompany) {
+            return;
+        }
+
+        if ([] !== $this->clientRepository->findBusinessesNamed(['name' => $value, 'isCompany' => true])) {
             $this->context->buildViolation($constraint->message)
                 ->setParameter('{{ value }}', $value)
                 ->addViolation();

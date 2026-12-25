@@ -110,7 +110,6 @@ final class Register extends AbstractController
             // If invited, add to existing company
             if ($invitation instanceof UserInvitation) {
                 $user->addCompany($invitation->getCompany(), $invitation->getRole());
-                $this->invitationRepository->delete($invitation);
             }
 
             // For regular users, company will be created during onboarding
@@ -118,6 +117,12 @@ final class Register extends AbstractController
             $user->setPassword($this->userPasswordHasher->hashPassword($user, $user->getPassword()));
             $user->setEnabled(true);
             $this->userRepository->save($user);
+
+            // Once the member exists: deleting flushes, and the company already
+            // holds a membership whose user has to be known to Doctrine.
+            if ($invitation instanceof UserInvitation) {
+                $this->invitationRepository->delete($invitation);
+            }
 
             // Auto-login and redirect
             // OnboardingLoginListener will handle post-login redirect:
