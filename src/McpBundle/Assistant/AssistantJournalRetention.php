@@ -14,8 +14,9 @@ declare(strict_types=1);
 namespace Augias\McpBundle\Assistant;
 
 /**
- * How long the assistant's journal is kept: a year, enough to answer for
- * what it did and to follow its use, as the processing register says.
+ * How long the assistant's journal, and that of the connected applications,
+ * are kept: a year, enough to answer for what they did and to follow their
+ * use, as the processing register says.
  */
 final class AssistantJournalRetention
 {

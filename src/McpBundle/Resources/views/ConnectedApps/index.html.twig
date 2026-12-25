@@ -22,7 +22,7 @@
     </div>
 
     {% if connected_apps is empty %}
-        <div class="empty">
+        <div class="empty h-auto">
             <p class="empty-title">{{ 'mcp.connected_apps.empty'|trans({}) }}</p>
         </div>
     {% else %}
@@ -68,6 +68,48 @@
                     </div>
                 </div>
             {% endfor %}
+        </div>
+    {% endif %}
+
+    {# Also once every application is revoked: what they did still happened. #}
+    {% if calls is not empty or connected_apps is not empty %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3 class="card-title">{{ 'mcp.connected_apps.calls.title'|trans }}</h3>
+            </div>
+            <div class="card-body">
+                <p class="text-secondary mb-0">{{ 'mcp.connected_apps.calls.help'|trans }}</p>
+            </div>
+            {% if calls is not empty %}
+                <div class="table-responsive">
+                    <table class="table card-table table-vcenter" id="mcp-calls">
+                        <thead>
+                            <tr>
+                                <th>{{ 'mcp.connected_apps.calls.date'|trans }}</th>
+                                <th>{{ 'mcp.connected_apps.calls.application'|trans }}</th>
+                                <th>{{ 'mcp.connected_apps.calls.tool'|trans }}</th>
+                                <th>{{ 'mcp.connected_apps.calls.result'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for call in calls %}
+                                <tr>
+                                    <td class="text-nowrap">{{ call.occurredAt|format_datetime('medium', 'short') }}</td>
+                                    <td>{{ call.application }}</td>
+                                    <td><code>{{ call.tool }}</code></td>
+                                    <td>
+                                        {% if call.failed %}
+                                            <span class="badge bg-red-lt">{{ 'mcp.connected_apps.calls.failed'|trans }}</span>
+                                        {% else %}
+                                            <span class="badge bg-green-lt">{{ 'mcp.connected_apps.calls.done'|trans }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
         </div>
     {% endif %}
 {% endblock %}

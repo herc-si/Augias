@@ -5,7 +5,7 @@ description: Quelles données Augias traite, à quel titre, avec qui, et pendant
 
 # Politique de confidentialité
 
-Dernière mise à jour : 15 décembre 2026
+Dernière mise à jour : 25 décembre 2026
 
 ## 1. Deux rôles qu'il faut distinguer
 
@@ -31,6 +31,7 @@ Concrètement : c'est à vous d'avoir une base légale pour traiter les données
 | Invitations | adresse électronique des personnes que vous invitez dans votre équipe | leur ouvrir un accès |
 | Journaux techniques | adresse IP, date, page consultée, agent utilisateur, erreurs applicatives | sécurité, diagnostic de panne |
 | Journal de l'assistant intégré | qui l'a utilisé, quand, quel outil il a appelé, ce qui a été proposé, confirmé ou annulé, le modèle utilisé, le volume de texte traité et la durée des dictées ; ni les questions ni les réponses | rendre compte de l'usage de l'assistant, des quotas et de son coût, retrouver l'origine d'une modification |
+| Journal des applications connectées | les outils appelés en votre nom par une application que vous avez autorisée (Claude, par exemple) : l'application, l'outil, la date, et si l'appel a échoué ; ni les paramètres ni les réponses | vous permettre de vérifier ce qu'une application fait en votre nom, retrouver l'origine d'une modification |
 | Conversation avec l'assistant | les questions posées et les réponses, le temps de la session | permettre à l'assistant de suivre la conversation |
 | Question dictée | l'enregistrement de la voix | la transcrire en texte |
 | Journal de vos consultations | les dossiers que vous ouvrez — facture, devis, avoir, client, facture d'achat — avec leur nom et la date | vous permettre de retrouver ce que vous avez consulté ; ce journal est le vôtre et n'est visible que de vous |
@@ -88,6 +89,7 @@ Aucune donnée n'est vendue, louée ni cédée. La télémétrie que le logiciel
 | Journal des erreurs de l'application (message, emplacement dans le code, nombre d'occurrences), conservé sur le serveur et lu par l'exploitant | **90 jours** après la dernière occurrence, puis suppression automatique |
 | Journal de vos consultations | **90 jours**, puis suppression automatique |
 | Journal de l'assistant intégré | **12 mois**, puis suppression automatique |
+| Journal des applications connectées | **12 mois**, puis suppression automatique |
 | Conversation avec l'assistant | le temps de la session : effacée à la déconnexion, par « Nouvelle conversation » ou à la désactivation de l'assistant |
 | Enregistrement d'une question dictée | non conservé par HERC SI : transmis pour transcription, puis supprimé |
 | Demandes de support et leurs comptes rendus | aussi longtemps que le compte de l'entreprise ; supprimées avec elle |

@@ -3293,6 +3293,15 @@ login_history:
     title: 'Sign-in history'
 mcp:
     connected_apps:
+        calls:
+            application: "Application"
+            date: "Date"
+            done: "Done"
+            failed: "Refused or failed"
+            help: "The last 50 calls your connected apps made on your behalf in this company. Neither their parameters nor their answers are kept; calls are deleted after a year."
+            result: "Result"
+            title: "Latest calls"
+            tool: "Tool"
         empty: "You haven't connected any AI agents yet."
         last_used: 'Last used'
         never_used: 'Never used'

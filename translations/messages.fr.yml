@@ -3293,6 +3293,15 @@ login_history:
     title: 'Historique de connexion'
 mcp:
     connected_apps:
+        calls:
+            application: "Application"
+            date: "Date"
+            done: "Effectué"
+            failed: "Refusé ou échoué"
+            help: "Les 50 derniers appels faits en votre nom dans cette entreprise par vos applications connectées. Ni leurs paramètres ni leurs réponses ne sont conservés ; les appels sont effacés au bout d'un an."
+            result: "Résultat"
+            title: "Derniers appels"
+            tool: "Outil"
         empty: "Vous n'avez encore connecté aucun agent IA."
         last_used: 'Dernière utilisation'
         never_used: 'Jamais utilisé'
