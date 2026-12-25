@@ -17,6 +17,7 @@ use Augias\ElectronicInvoicingBundle\Enum\ElectronicInvoicingProblem;
 use Augias\NotificationBundle\Attribute\AsNotification;
 use Augias\NotificationBundle\Enum\NotificationCategory;
 use Augias\NotificationBundle\Notification\NotificationMessage;
+use Augias\UserBundle\Enum\CompanyPermission;
 use Override;
 use Symfony\Bridge\Twig\Mime\NotificationEmail;
 use Symfony\Component\Notifier\Message\EmailMessage;
@@ -47,6 +48,20 @@ class ElectronicInvoicingProblemNotification extends NotificationMessage
     final public const string HTML_TEMPLATE = '@AugiasElectronicInvoicing/Email/notification_problem.html.twig';
 
     final public const string TEXT_TEMPLATE = '@AugiasElectronicInvoicing/Email/notification_problem.text.twig';
+
+    /**
+     * A declaration that is about no invoice in particular leads to the
+     * e-reporting page, with the books.
+     */
+    #[Override]
+    public function requiredPermission(): CompanyPermission
+    {
+        $declaration = in_array($this->problem(), [ElectronicInvoicingProblem::ReportFailed, ElectronicInvoicingProblem::DeclarationRejected], true);
+
+        return $declaration && null === ($this->getParameters()['invoice'] ?? null)
+            ? CompanyPermission::AccountingRead
+            : parent::requiredPermission();
+    }
 
     public function getTextContent(Environment $twig): string
     {

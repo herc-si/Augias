@@ -279,15 +279,47 @@ class ClientRepository extends EntityRepository
         $em->flush();
     }
 
+    /**
+     * A business before an individual of the same name.
+     */
     public function findOneByNameIncludingArchived(string $name): ?Client
     {
+        return $this->namedIncludingArchived(['name' => $name])[0] ?? null;
+    }
+
+    /**
+     * What makes a name already used, for the rule on {@see Client}: only a
+     * business's name is its own.
+     *
+     * @param array{name: string|null, isCompany: bool} $criteria
+     *
+     * @return list<Client>
+     */
+    public function findBusinessesNamed(array $criteria): array
+    {
+        return $criteria['isCompany'] ? $this->namedIncludingArchived($criteria) : [];
+    }
+
+    /**
+     * @param array<string, mixed> $criteria
+     *
+     * @return list<Client>
+     */
+    private function namedIncludingArchived(array $criteria): array
+    {
         $filters = $this->getEntityManager()->getFilters();
-        $filters->disable('archivable');
+        $archivable = $filters->isEnabled('archivable');
+
+        if ($archivable) {
+            $filters->disable('archivable');
+        }
 
         try {
-            return $this->findOneBy(['name' => $name]);
+            return $this->findBy($criteria, ['isCompany' => 'DESC']);
         } finally {
-            $filters->enable('archivable');
+            if ($archivable) {
+                $filters->enable('archivable');
+            }
         }
     }
 

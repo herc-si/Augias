@@ -66,7 +66,7 @@ final readonly class ClientImporter
     public function import(string $content, bool $dryRun = false): ClientImportReport
     {
         $file = $this->reader->read($content);
-        $taken = $this->existingNames();
+        $taken = $this->existing();
 
         $created = [];
         $duplicates = [];
@@ -83,7 +83,9 @@ final readonly class ClientImporter
 
             $key = $this->nameKey($name);
 
-            if (isset($taken[$key])) {
+            $email = mb_strtolower($data[ClientCsvReader::EMAIL] ?? '');
+
+            if ($this->isThere($taken[$key] ?? [], $email, $this->isIndividual($data[ClientCsvReader::TYPE] ?? ''))) {
                 $duplicates[] = ['line' => $line, 'name' => $name];
 
                 continue;
@@ -98,11 +100,11 @@ final readonly class ClientImporter
                 continue;
             }
 
-            $taken[$key] = true;
+            $taken[$key][] = $email;
             $created[] = $name;
 
             if (! $dryRun) {
-                // One flush per client: the plan's client limit and the unique name are
+                // One flush per client: the plan's client limit and a business's name are
                 // checked against what is in the database, so each line has to be there
                 // before the next one is validated.
                 $this->entityManager->persist($client);
@@ -201,12 +203,27 @@ final readonly class ClientImporter
     }
 
     /**
-     * Every client name of the company, archived ones included: the name is
-     * unique in the database whether the client is archived or not.
+     * Whether a line is about a client already there. By name; two individuals
+     * may share one, and are told apart when both have an e-mail address.
      *
-     * @return array<string, true>
+     * @param list<string> $emails those of the clients of that name, '' for one without
      */
-    private function existingNames(): array
+    private function isThere(array $emails, string $email, bool $individual): bool
+    {
+        if ([] === $emails) {
+            return false;
+        }
+
+        return ! $individual || '' === $email || in_array('', $emails, true) || in_array($email, $emails, true);
+    }
+
+    /**
+     * The e-mail addresses of every client of the company by name, archived
+     * ones included.
+     *
+     * @return array<string, list<string>>
+     */
+    private function existing(): array
     {
         $filters = $this->entityManager->getFilters();
         $archivable = $filters->isEnabled('archivable');
@@ -216,8 +233,12 @@ final readonly class ClientImporter
         }
 
         try {
-            /** @var list<array{name: string|null}> $rows */
-            $rows = $this->clients->createQueryBuilder('c')->select('c.name')->getQuery()->getArrayResult();
+            /** @var list<array{name: string|null, email: string|null}> $rows */
+            $rows = $this->clients->createQueryBuilder('c')
+                ->select('c.name', 'contact.email')
+                ->leftJoin('c.contacts', 'contact')
+                ->getQuery()
+                ->getArrayResult();
         } finally {
             if ($archivable) {
                 $filters->enable('archivable');
@@ -227,7 +248,7 @@ final readonly class ClientImporter
         $names = [];
 
         foreach ($rows as $row) {
-            $names[$this->nameKey((string) $row['name'])] = true;
+            $names[$this->nameKey((string) $row['name'])][] = mb_strtolower((string) $row['email']);
         }
 
         return $names;

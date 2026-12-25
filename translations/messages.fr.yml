@@ -1073,7 +1073,7 @@ client:
         currency_code:
             label: 'Code de devise'
         feature_gated:
-            generic: 'Cette fonctionnalité nécessite un plan supérieur. Passez à un plan supérieur pour la débloquer.'
+            generic: 'Vos documents sont établis dans la devise de votre entreprise.'
             upgrade: 'Passer à un plan supérieur'
             with_plan: 'Cette fonctionnalité est disponible avec le plan %plan%. Passez à un plan supérieur pour la débloquer.'
         info_description: 'Les informations de base de la fiche'
@@ -2521,6 +2521,9 @@ forgot_password:
         heading: 'Réinitialiser votre mot de passe'
         title: 'Réinitialiser le mot de passe'
 form:
+    password:
+        hide: 'Masquer'
+        show: 'Afficher'
     image_upload:
         placeholder: "Glissez une image ici ou parcourez vos fichiers"
     address: Adresse
@@ -5273,6 +5276,7 @@ tax:
         description: 'Rend obligatoires le SIRET et le numéro de TVA intracommunautaire de votre société, ainsi que le SIRET de vos clients, tels que requis par la facturation électronique française.'
         label: 'Facturation électronique (France)'
     exclusive: Exclusive
+    flat_rate: 'Taux fixe'
     form:
         category:
             label: "Catégorie"
@@ -5306,6 +5310,7 @@ tax:
         tax:
             placeholder: 'Aucune taxe'
     rates:
+        delete_confirm: 'Supprimer les taux sélectionnés ? Ils ne seront plus proposés. Les devis et factures déjà créés gardent leur TVA et leurs totaux ; sur un brouillon que vous modifiez, choisissez un autre taux.'
         add: 'Ajouter un taux de taxe'
         cancel: Annuler
         details: 'Détails de la taxe'
@@ -5321,7 +5326,7 @@ tax:
     vat_number: 'Numéro de TVA :'
 terms:
     suggested:
-        credit_note: 'Montant à déduire de vos prochaines factures.'
+        credit_note: 'Montant déduit de la facture concernée si elle reste à payer ; sinon, remboursé ou déduit de vos prochaines factures.'
         invoice:
             business: |-
                 Paiement à 30 jours à compter de la date de facture.
@@ -5381,7 +5386,7 @@ users:
     role_description:
         owner: "Tous les droits, y compris fermer l'entreprise et en transférer la propriété."
         admin: "Tout sauf fermer l'entreprise : paramètres, membres, facturation, comptabilité."
-        billing: "Clients, devis, factures, avoirs, paiements et achats. Pas de paramètres ni de comptabilité."
+        billing: "Clients, devis, factures, avoirs, paiements, achats et relevés bancaires. Ni comptabilité, ni paramètres."
         accountant: "Consulte tout, tient la comptabilité et exporte les données. Ne crée ni ne modifie aucun document."
     permission_denied:
         company:
@@ -5389,6 +5394,7 @@ users:
                 read: "Votre rôle (%role%) ne donne pas accès aux documents de cette entreprise."
                 write: "Votre rôle (%role%) permet de consulter les documents, pas de les créer ni de les modifier."
             accounting:
+                read: "Votre rôle (%role%) ne donne pas accès à la comptabilité de cette entreprise."
                 write: "Votre rôle (%role%) permet de consulter la comptabilité, pas de la tenir."
             export: "Votre rôle (%role%) ne permet pas d'exporter les données de l'entreprise."
             settings: "Seuls le propriétaire et les administrateurs peuvent modifier les paramètres de l'entreprise."
@@ -5635,7 +5641,6 @@ Status: Statut
 Suspended: Suspendu
 'System Default (%currency%)': 'Devise par défaut du système (%currency%)'
 Tax: Taxe
-"Are you sure you want to delete the selected tax rates?\n\nNote, deleting a tax rate will remove it from all invoices and quotes that are using it and affect the totals.": "Êtes-vous sûr de vouloir supprimer les taux de taxe sélectionnés ?\n\nNote : la suppression d'un taux de taxe le retirera de toutes les factures et devis qui l'utilisent et affectera les totaux."
 Terms: Conditions
 Text: Texte
 "This device is trusted and won't require a 2FA code.": 'Cet appareil est approuvé et ne nécessitera pas de code 2FA.'

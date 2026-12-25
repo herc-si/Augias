@@ -285,7 +285,7 @@ class CustomField
 
         if ($this->target->supportsVisibility()) {
             if (! $this->visibility instanceof CustomFieldVisibility) {
-                $context->buildViolation('Visibility is required for invoice and quote custom fields.')
+                $context->buildViolation('custom_field.visibility.required')
                     ->atPath('visibility')
                     ->addViolation();
             }
@@ -294,7 +294,7 @@ class CustomField
         }
 
         if ($this->visibility instanceof CustomFieldVisibility) {
-            $context->buildViolation('Visibility only applies to invoice and quote custom fields.')
+            $context->buildViolation('custom_field.visibility.not_applicable')
                 ->atPath('visibility')
                 ->addViolation();
         }

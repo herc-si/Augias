@@ -29,7 +29,7 @@ Leave a text empty for documents to open without terms.
 
 ## Credit notes
 
-A credit note gives money back: no payment term or penalties on it. It has a single text, whoever the client, saying how the amount comes back, by default "Amount to be deducted from your next invoices". Change it under `Settings`, `Credit notes` tab, `Default terms`; leave it empty for credit notes to open without terms.
+A credit note gives money back: no payment term or penalties on it. It has a single text, whoever the client, saying how the amount comes back, by default "Amount deducted from the invoice concerned if it is still unpaid; otherwise refunded or deducted from your next invoices". Change it under `Settings`, `Credit notes` tab, `Default terms`; leave it empty for credit notes to open without terms.
 
 A credit note that cancels an invoice opens with this text, not with the invoice's terms.
 

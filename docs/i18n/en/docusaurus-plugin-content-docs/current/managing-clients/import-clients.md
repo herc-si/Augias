@@ -36,7 +36,7 @@ The separator (semicolon or comma) and the file's encoding are detected: a file 
 Choose your file, then click `See the preview`. Nothing is imported at this point. The preview shows:
 
 - how many **clients would be created**;
-- the clients **already there**: a line whose name already exists among your clients, archived ones included, is left out;
+- the clients **already there**: a line whose name already exists among your clients, archived ones included, is left out. Two individuals of the same name are both created when their e-mail addresses differ;
 - the **lines refused**, with their number in the file and what stands in the way.
 
 A line is refused when it breaks a rule of the client form: a business without a SIRET, a malformed e-mail address, an empty name. The rules are those of [creating a client](./create-new-client.md).

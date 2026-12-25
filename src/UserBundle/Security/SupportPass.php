@@ -90,7 +90,7 @@ final readonly class SupportPass
      */
     public function can(CompanyPermission $permission): bool
     {
-        return CompanyPermission::BillingRead === $permission;
+        return in_array($permission, [CompanyPermission::BillingRead, CompanyPermission::AccountingRead], true);
     }
 
     /**

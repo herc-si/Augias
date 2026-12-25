@@ -58,7 +58,7 @@ Click **Save** to create the rate. It is immediately available for selection on 
 
 ## Edit or delete a rate
 
-From the Tax Rates list, use the row actions to edit or delete an existing rate.
+From the Tax Rates list, use the row action to edit a rate. To delete rates, tick them and click `Delete`: they are no longer offered, and quotes and invoices already created keep their tax and totals.
 
 :::warning
 Editing a rate changes it for future use only. Tax amounts on invoices and quotes that have already been issued are snapshotted at the rate in effect at the time of issue and are not retroactively updated.

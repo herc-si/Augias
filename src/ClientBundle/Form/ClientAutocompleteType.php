@@ -32,7 +32,7 @@ final class ClientAutocompleteType extends AbstractType
         $resolver->setDefaults([
             'class' => Client::class,
             'searchable_fields' => ['name'],
-            'choice_label' => 'name',
+            'choice_label' => static fn (Client $client): string => $client->labelInLists(),
             // A pure supplier (isClient false) is never meant to be invoiced,
             // so it doesn't belong in the "choose a client" picker.
             'query_builder' => static fn (EntityRepository $repository) => $repository->createQueryBuilder('c')

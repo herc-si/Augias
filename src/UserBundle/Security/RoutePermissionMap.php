@@ -87,14 +87,19 @@ final class RoutePermissionMap
         '_web_manifest' => null, // What a phone installs, see WebManifest.
         '_webhook_controller' => null,
 
-        // Seeing the company's documents and books: every member.
-        '_accounting_attachment_download' => CompanyPermission::BillingRead,
+        // Seeing the books, what is declared from them and what is left to the company.
+        '_accounting_attachment_download' => CompanyPermission::AccountingRead,
+        '_accounting_book' => CompanyPermission::AccountingRead,
+        '_accounting_declaration_view' => CompanyPermission::AccountingRead,
+        '_accounting_declarations' => CompanyPermission::AccountingRead,
+        '_accounting_index' => CompanyPermission::AccountingRead,
+        '_einvoicing_ereporting' => CompanyPermission::AccountingRead,
+        '_reports_balance' => CompanyPermission::AccountingRead,
+        '_reports_balance_export' => CompanyPermission::AccountingRead,
+
+        // Seeing the company's documents: every member.
         '_document_activity_proof' => CompanyPermission::BillingRead,
         '_accounting_bank' => CompanyPermission::BillingRead,
-        '_accounting_book' => CompanyPermission::BillingRead,
-        '_accounting_declaration_view' => CompanyPermission::BillingRead,
-        '_accounting_declarations' => CompanyPermission::BillingRead,
-        '_accounting_index' => CompanyPermission::BillingRead,
         '_bills_document' => CompanyPermission::BillingRead,
         '_bills_index' => CompanyPermission::BillingRead,
         '_bills_view' => CompanyPermission::BillingRead,
@@ -108,7 +113,6 @@ final class RoutePermissionMap
         '_credit_notes_view' => CompanyPermission::BillingRead,
         '_einvoicing_incoming' => CompanyPermission::BillingRead,
         '_einvoicing_incoming_download' => CompanyPermission::BillingRead,
-        '_einvoicing_ereporting' => CompanyPermission::BillingRead,
         '_invoices_disbursement_note' => CompanyPermission::BillingRead,
         '_invoices_disbursement_receipt_download' => CompanyPermission::BillingRead,
         '_invoices_get_fields' => CompanyPermission::BillingRead,
@@ -118,8 +122,6 @@ final class RoutePermissionMap
         '_invoices_view_recurring' => CompanyPermission::BillingRead,
         '_payments_index' => CompanyPermission::BillingRead,
         '_reports' => CompanyPermission::BillingRead,
-        '_reports_balance' => CompanyPermission::BillingRead,
-        '_reports_balance_export' => CompanyPermission::BillingRead,
         '_reports_export' => CompanyPermission::BillingRead,
         '_reports_statement' => CompanyPermission::BillingRead,
         '_quotes_get_fields' => CompanyPermission::BillingRead,

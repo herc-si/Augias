@@ -1073,7 +1073,7 @@ client:
         currency_code:
             label: 'Currency code'
         feature_gated:
-            generic: 'This feature requires a higher plan. Upgrade now to unlock it.'
+            generic: 'Your documents are made out in your company''s currency.'
             upgrade: 'Upgrade Now'
             with_plan: 'This feature is available on the %plan% plan. Upgrade to unlock it.'
         info_description: 'The basic details of this record'
@@ -2521,6 +2521,9 @@ forgot_password:
         heading: 'Reset your password'
         title: 'Reset Password'
 form:
+    password:
+        hide: 'Hide'
+        show: 'Show'
     image_upload:
         placeholder: "Drag and drop an image or browse"
     address: Address
@@ -5274,6 +5277,7 @@ tax:
         description: 'Requires your company''s SIRET and intra-community VAT number, and your clients'' SIRET, as mandated by French electronic invoicing rules.'
         label: 'Electronic invoicing (France)'
     exclusive: Exclusive
+    flat_rate: 'Flat rate'
     form:
         category:
             label: "Category"
@@ -5307,6 +5311,7 @@ tax:
         tax:
             placeholder: 'No Tax'
     rates:
+        delete_confirm: 'Delete the selected rates? They will no longer be offered. Quotes and invoices already created keep their tax and totals; on a draft you edit, choose another rate.'
         add: 'Add Tax Rate'
         cancel: Cancel
         details: 'Tax Details'
@@ -5322,7 +5327,7 @@ tax:
     vat_number: 'Vat Number:'
 terms:
     suggested:
-        credit_note: 'Amount to be deducted from your next invoices.'
+        credit_note: 'Amount deducted from the invoice concerned if it is still unpaid; otherwise refunded or deducted from your next invoices.'
         invoice:
             business: |-
                 Payment due within 30 days of the invoice date.
@@ -5382,7 +5387,7 @@ users:
     role_description:
         owner: "Every right, including closing the company and handing it over."
         admin: "Everything but closing the company: settings, members, billing, accounting."
-        billing: "Clients, quotes, invoices, credit notes, payments and purchases. No settings, no accounting."
+        billing: "Clients, quotes, invoices, credit notes, payments, purchases and bank statements. No accounting, no settings."
         accountant: "Sees everything, keeps the books and exports the data. Creates and changes no document."
     permission_denied:
         company:
@@ -5390,6 +5395,7 @@ users:
                 read: "Your role (%role%) gives no access to this company's documents."
                 write: "Your role (%role%) lets you see documents, not create or change them."
             accounting:
+                read: "Your role (%role%) gives no access to this company's accounting."
                 write: "Your role (%role%) lets you see the books, not keep them."
             export: "Your role (%role%) does not allow exporting the company's data."
             settings: "Only the owner and administrators can change the company's settings."

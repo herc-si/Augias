@@ -17,6 +17,7 @@ use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\ClientBundle\Validator\Constraints\UniqueClientName;
 use Augias\ClientBundle\Validator\Constraints\UniqueClientNameValidator;
+use Augias\InvoiceBundle\DTO\InvoiceFormDTO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Validator\Constraint;
@@ -42,7 +43,7 @@ final class UniqueClientNameValidatorTest extends ConstraintValidatorTestCase
 
     public function testNullValuePassesValidation(): void
     {
-        $this->clientRepository->expects($this->never())->method('findOneByNameIncludingArchived');
+        $this->clientRepository->expects($this->never())->method('findBusinessesNamed');
 
         $this->validator->validate(null, new UniqueClientName());
 
@@ -51,7 +52,7 @@ final class UniqueClientNameValidatorTest extends ConstraintValidatorTestCase
 
     public function testEmptyStringPassesValidation(): void
     {
-        $this->clientRepository->expects($this->never())->method('findOneByNameIncludingArchived');
+        $this->clientRepository->expects($this->never())->method('findBusinessesNamed');
 
         $this->validator->validate('', new UniqueClientName());
 
@@ -62,9 +63,9 @@ final class UniqueClientNameValidatorTest extends ConstraintValidatorTestCase
     {
         $this->clientRepository
             ->expects($this->once())
-            ->method('findOneByNameIncludingArchived')
-            ->with('Acme Corp')
-            ->willReturn(null);
+            ->method('findBusinessesNamed')
+            ->with(['name' => 'Acme Corp', 'isCompany' => true])
+            ->willReturn([]);
 
         $this->validator->validate('Acme Corp', new UniqueClientName());
 
@@ -77,9 +78,9 @@ final class UniqueClientNameValidatorTest extends ConstraintValidatorTestCase
 
         $this->clientRepository
             ->expects($this->once())
-            ->method('findOneByNameIncludingArchived')
-            ->with('Existing Client')
-            ->willReturn(new Client());
+            ->method('findBusinessesNamed')
+            ->with(['name' => 'Existing Client', 'isCompany' => true])
+            ->willReturn([new Client()]);
 
         $this->validator->validate('Existing Client', $constraint);
 
@@ -88,9 +89,22 @@ final class UniqueClientNameValidatorTest extends ConstraintValidatorTestCase
             ->assertRaised();
     }
 
+    public function testAnIndividualMayShareAName(): void
+    {
+        $this->clientRepository->expects($this->never())->method('findBusinessesNamed');
+
+        $form = new InvoiceFormDTO();
+        $form->newClientIsCompany = false;
+        $this->setObject($form);
+
+        $this->validator->validate('Odile Garnier', new UniqueClientName());
+
+        $this->assertNoViolation();
+    }
+
     public function testWrongConstraintTypeThrows(): void
     {
-        $this->clientRepository->expects($this->never())->method('findOneByNameIncludingArchived');
+        $this->clientRepository->expects($this->never())->method('findBusinessesNamed');
         $this->expectException(UnexpectedTypeException::class);
 
         $this->validator->validate('foo', $this->createStub(Constraint::class));
@@ -98,7 +112,7 @@ final class UniqueClientNameValidatorTest extends ConstraintValidatorTestCase
 
     public function testNonStringValueThrows(): void
     {
-        $this->clientRepository->expects($this->never())->method('findOneByNameIncludingArchived');
+        $this->clientRepository->expects($this->never())->method('findBusinessesNamed');
         $this->expectException(UnexpectedValueException::class);
 
         $this->validator->validate(42, new UniqueClientName());

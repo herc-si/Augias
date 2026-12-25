@@ -61,4 +61,19 @@ final readonly class McpScopeGuard
             ));
         }
     }
+
+    /**
+     * For what is read in the books: the finance scope, and a role that opens
+     * them. Reports on clients and bank statements only need the scope.
+     *
+     * @throws ToolCallException
+     */
+    public function requireBooks(): void
+    {
+        $this->require(McpScope::Finance);
+
+        if (! $this->authorization->isGranted(CompanyPermission::AccountingRead->value)) {
+            throw new ToolCallException('Your role in this company does not allow this: it gives no access to the accounting (books, turnover, declarations).');
+        }
+    }
 }

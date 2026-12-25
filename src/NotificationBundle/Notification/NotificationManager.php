@@ -22,6 +22,7 @@ use Augias\NotificationBundle\Entity\TransportSetting;
 use Augias\NotificationBundle\Entity\UserNotification;
 use Augias\NotificationBundle\Exception\InvalidNotificationMessageException;
 use Augias\NotificationBundle\Repository\UserNotificationRepository;
+use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Enum\CompanyPermission;
 use Psr\Log\LoggerInterface;
 use ReflectionObject;
@@ -83,6 +84,10 @@ class NotificationManager
         $failures = [];
 
         foreach ($userNotifications as $userNotification) {
+            if ($company instanceof Company && ! $this->mayBeTold($message, $company, $userNotification->getUser())) {
+                continue;
+            }
+
             $channels = [];
 
             if ($userNotification->isEmail()) {
@@ -165,7 +170,7 @@ class NotificationManager
         foreach ($company->getMemberships() as $membership) {
             $user = $membership->getUser();
 
-            if (isset($decided[$user->getEmail()]) || ! $membership->getRole()->can(CompanyPermission::BillingWrite)) {
+            if (isset($decided[$user->getEmail()]) || ! $membership->getRole()->can(CompanyPermission::BillingWrite) || ! $membership->getRole()->can($message->requiredPermission())) {
                 continue;
             }
 
@@ -182,6 +187,18 @@ class NotificationManager
                 $failures[$this->trans('notification.send_failed')] = true;
             }
         }
+    }
+
+    private function mayBeTold(NotificationMessage $message, Company $company, User $user): bool
+    {
+        foreach ($company->getMemberships() as $membership) {
+            if ($membership->getUser()->getEmail() === $user->getEmail()) {
+                return $membership->getRole()->can($message->requiredPermission());
+            }
+        }
+
+        // Who is a subscriber is the repository's to say.
+        return CompanyPermission::BillingRead === $message->requiredPermission();
     }
 
     /**

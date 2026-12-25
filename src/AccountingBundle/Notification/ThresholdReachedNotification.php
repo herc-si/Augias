@@ -16,6 +16,7 @@ namespace Augias\AccountingBundle\Notification;
 use Augias\NotificationBundle\Attribute\AsNotification;
 use Augias\NotificationBundle\Enum\NotificationCategory;
 use Augias\NotificationBundle\Notification\NotificationMessage;
+use Augias\UserBundle\Enum\CompanyPermission;
 use Override;
 use Symfony\Bridge\Twig\Mime\NotificationEmail;
 use Symfony\Component\Notifier\Message\EmailMessage;
@@ -46,6 +47,12 @@ class ThresholdReachedNotification extends NotificationMessage
     final public const string HTML_TEMPLATE = '@AugiasAccounting/Email/threshold_reached.html.twig';
 
     final public const string TEXT_TEMPLATE = '@AugiasAccounting/Email/threshold_reached.text.twig';
+
+    #[Override]
+    public function requiredPermission(): CompanyPermission
+    {
+        return CompanyPermission::AccountingRead;
+    }
 
     public function getTextContent(Environment $twig): string
     {

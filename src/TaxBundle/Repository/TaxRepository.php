@@ -13,8 +13,6 @@ declare(strict_types=1);
 
 namespace Augias\TaxBundle\Repository;
 
-use Augias\InvoiceBundle\Entity\Line as InvoiceItem;
-use Augias\QuoteBundle\Entity\Line as QuoteItem;
 use Augias\TaxBundle\Entity\Tax;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -68,14 +66,11 @@ class TaxRepository extends EntityRepository
     }
 
     /**
-     * @param list<int> $data
+     * @param list<string> $data
      */
     public function deleteTaxRates(array $data): void
     {
         $em = $this->getEntityManager();
-
-        $invoiceRepository = $em->getRepository(InvoiceItem::class);
-        $quoteRepository = $em->getRepository(QuoteItem::class);
 
         foreach ($data as $taxId) {
             $tax = $this->find($taxId);
@@ -83,9 +78,6 @@ class TaxRepository extends EntityRepository
             if (! $tax instanceof Tax) {
                 continue;
             }
-
-            $invoiceRepository->removeTax($tax);
-            $quoteRepository->removeTax($tax);
 
             $em->remove($tax);
         }

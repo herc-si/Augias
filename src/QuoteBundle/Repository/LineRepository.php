@@ -13,14 +13,9 @@ declare(strict_types=1);
 
 namespace Augias\QuoteBundle\Repository;
 
-use Augias\CoreBundle\Billing\TotalCalculator;
 use Augias\QuoteBundle\Entity\Line;
-use Augias\TaxBundle\Entity\LineTax;
-use Augias\TaxBundle\Entity\Tax;
-use Brick\Math\Exception\MathException;
 use Doctrine\Persistence\ManagerRegistry;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
-use Symfony\Bridge\Doctrine\Types\UlidType;
 
 /**
  * @extends EntityRepository<Line>
@@ -28,42 +23,8 @@ use Symfony\Bridge\Doctrine\Types\UlidType;
 class LineRepository extends EntityRepository
 {
     public function __construct(
-        private readonly TotalCalculator $calculator,
         ManagerRegistry $registry
     ) {
         parent::__construct($registry, Line::class);
-    }
-
-    /**
-     * Recalculates quote totals after a Tax rate is deleted. LineTax rows
-     * retain their snapshots; the FK is auto-nulled by ON DELETE SET NULL.
-     *
-     * Distinct-by-quote so a multi-tax line (or several lines on the same
-     * quote sharing the rate) only triggers a single recalculation per quote
-     * instead of one per LineTax row.
-     *
-     * @throws MathException
-     */
-    public function removeTax(Tax $tax): void
-    {
-        $em = $this->getEntityManager();
-
-        $query = $em->createQueryBuilder()
-            ->select('DISTINCT q')
-            ->from(LineTax::class, 'lt')
-            ->join('lt.quoteLine', 'l')
-            ->join('l.quote', 'q')
-            ->where('lt.tax = :tax')
-            ->setParameter('tax', $tax->getId(), UlidType::NAME)
-            ->getQuery();
-
-        foreach ($query->toIterable() as $quote) {
-            $quote->setTax(0);
-            $this->calculator->calculateTotals($quote);
-
-            $em->persist($quote);
-        }
-
-        $em->flush();
     }
 }

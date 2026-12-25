@@ -687,7 +687,7 @@ final readonly class PurchaseTools
             throw new ToolCallException('Give a supplier_id, or a supplier_name.');
         }
 
-        // Names are unique, archived records included.
+        // A business's name is its own, archived records included.
         $existing = $this->clientRepository->findOneByNameIncludingArchived(trim($supplierName));
 
         if ($existing instanceof Client) {

@@ -86,7 +86,7 @@ final readonly class View
             // Offered only while there is something left to settle, and only on
             // a document the client actually holds.
             'allocationForm' => $creditNote->isIssued() && $remaining->isPositive()
-                ? $this->allocationForm($creditNote)->createView()
+                ? $this->allocationForm($creditNote, $remaining)->createView()
                 : null,
             // To a business client, an issued credit note is sent through the
             // platform; offered by hand when it has not gone through.
@@ -103,10 +103,12 @@ final readonly class View
     /**
      * @return FormInterface<CreditNoteAllocationDTO>
      */
-    private function allocationForm(CreditNote $creditNote): FormInterface
+    private function allocationForm(CreditNote $creditNote, BigNumber $remaining): FormInterface
     {
         $dto = new CreditNoteAllocationDTO();
         $dto->allocatedOn = CarbonImmutable::now();
+        // What is left is nearly always what is settled: it read zero.
+        $dto->amount = (string) $remaining;
 
         $clientId = $creditNote->getClient()->getId();
         assert($clientId instanceof Ulid);

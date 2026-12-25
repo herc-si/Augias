@@ -14,6 +14,8 @@ category:
     constraint:
         at_least_one_usage: 'Choisissez au moins un usage : achats ou catalogue.'
 client:
+    name:
+        already_used: 'Une autre entreprise porte déjà ce nom dans vos fiches, archivées comprises. Ajoutez de quoi les distinguer, la ville par exemple.'
     constraint:
         contacts:
             min: 'Vous devez ajouter au moins un contact à ce client'
@@ -39,6 +41,10 @@ credit_note:
         required: 'Sans facture précise, indiquez la période des factures concernées.'
     users:
         min: 'Choisissez au moins un contact à qui envoyer l''avoir.'
+custom_field:
+    visibility:
+        not_applicable: 'La visibilité ne concerne que les champs des factures et des devis.'
+        required: 'Indiquez si ce champ est interne ou visible par le client.'
 einvoicing:
     setup:
         identity:

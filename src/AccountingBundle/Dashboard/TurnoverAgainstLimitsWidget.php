@@ -25,6 +25,7 @@ use Augias\DashboardBundle\Attribute\AsDashboardWidget;
 use Augias\DashboardBundle\Enum\WidgetWidth;
 use Augias\DashboardBundle\Enum\WidgetZone;
 use Augias\DashboardBundle\Widgets\WidgetInterface;
+use Augias\UserBundle\Security\RouteAccess;
 use DateTimeImmutable;
 use RuntimeException;
 
@@ -73,6 +74,7 @@ final readonly class TurnoverAgainstLimitsWidget implements WidgetInterface
         private CurrentCompany $currentCompany,
         private TurnoverCalculator $turnoverCalculator,
         private LimitUsageCalculator $limitUsageCalculator,
+        private RouteAccess $routeAccess,
     ) {
     }
 
@@ -93,6 +95,10 @@ final readonly class TurnoverAgainstLimitsWidget implements WidgetInterface
      */
     public function supports(): bool
     {
+        if (! $this->routeAccess->allows('_accounting_index')) {
+            return false;
+        }
+
         $profile = $this->profileProvider->forCompany();
 
         if (! $profile->isConfigured() || ! $this->company() instanceof Company) {
