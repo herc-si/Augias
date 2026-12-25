@@ -18,6 +18,7 @@ use Augias\DataGridBundle\Grid;
 use Augias\DataGridBundle\GridBuilder\Action\Action;
 use Augias\DataGridBundle\GridBuilder\Batch\BatchAction;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\RelativeDateColumn;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Query;
@@ -56,10 +57,12 @@ final class ApiTokenGrid extends Grid
     {
         return [
             StringColumn::new('name')
+                ->phone(PhoneSlot::Title)
                 ->label('user.api_token.grid.name')
                 ->searchable(true)
                 ->sortable(true),
             StringColumn::new('description')
+                ->phone(PhoneSlot::Detail)
                 ->label('user.api_token.grid.description')
                 ->searchable(true)
                 ->sortable(false)
@@ -70,6 +73,7 @@ final class ApiTokenGrid extends Grid
                 ->sortable(false)
                 ->formatValue(static fn ($value, #[SensitiveParameter] ApiToken $token) => $token->getUsageCount()),
             RelativeDateColumn::new('lastUsed')
+                ->phone(PhoneSlot::Detail, 'datagrid.phone.last_used')
                 ->label('user.api_token.grid.last_used')
                 ->searchable(false)
                 ->sortable(false)

@@ -10,6 +10,15 @@
 {% set rowActions = []|merge(grid.actions|filter(a => route_allowed(a.getRoute))) %}
 {% set batchActions = is_granted('datagrid.batch', grid.entityFQCN) ? []|merge(grid.batchActions) : [] %}
 {# @var grid \Augias\DataGridBundle\GridInterface #}
+{# A filter goes by its column's name, on its panel and on its chip. #}
+{% set filterLabels = {} %}
+{% for column in grid.columns %}
+    {% set filterLabels = filterLabels|merge({(column.getField()): column.getLabel|trans}) %}
+{% endfor %}
+{# What clicking a row opens: its page, or its form when it has none. #}
+{% set rowTarget = rowActions|filter(a => a.isPrimary() and a.getLabel == 'View')|first ?: rowActions|filter(a => a.isPrimary() and a.getLabel == 'Edit')|first ?: null %}
+{# On a phone each row is a card, made of the columns given a place on it. #}
+{% set phoneColumns = this.getVisibleColumns()|filter(c => c.getPhoneSlot() is not null) %}
 
 <div {{ attributes.defaults({class: 'datagrid'}) }}>
     {% include "@AugiasCore/flash.html.twig" %}
@@ -39,15 +48,24 @@
                     <div class="datagrid-active-filters">
                         {% for key, value in gridFilters %}
                             {% set displayValue = value %}
-                            {% if value is iterable %}
+                            {# The choices' own words, not the values they are stored as. #}
+                            {% set choiceLabels = [] %}
+                            {% if form[key] is defined and form[key].vars.choices is defined %}
+                                {% for choice in form[key].vars.choices|filter(c => c.value is defined and c.value in (value is iterable ? value : [value])) %}
+                                    {% set choiceLabels = choiceLabels|merge([choice.label|trans]) %}
+                                {% endfor %}
+                            {% endif %}
+                            {% if choiceLabels is not empty %}
+                                {% set displayValue = choiceLabels|join(', ') %}
+                            {% elseif value is iterable %}
                                 {# Handle date range filters #}
                                 {% if value.start is defined or value.end is defined %}
                                     {% set parts = [] %}
                                     {% if value.start is defined and value.start %}
-                                        {% set parts = parts|merge(['From: ' ~ value.start]) %}
+                                        {% set parts = parts|merge(['datagrid.filter.from'|trans ~ ' ' ~ value.start|format_date('short')]) %}
                                     {% endif %}
                                     {% if value.end is defined and value.end %}
-                                        {% set parts = parts|merge(['To: ' ~ value.end]) %}
+                                        {% set parts = parts|merge(['datagrid.filter.to'|trans ~ ' ' ~ value.end|format_date('short')]) %}
                                     {% endif %}
                                     {% set displayValue = parts|join(' ') %}
                                 {% else %}
@@ -63,7 +81,7 @@
                                 data-live-filter-key-param="{{ key }}"
                                 title="{{ 'datagrid.filter.remove'|trans }}"
                             >
-                                <span class="datagrid-active-filter-key">{{ key|replace({'_': ' '})|title }}</span>
+                                <span class="datagrid-active-filter-key">{{ filterLabels[key] ?? key|replace({'_': ' '})|title }}</span>
                                 <span class="datagrid-active-filter-value">{{ displayValue }}</span>
                                 {{ ux_icon('tabler:x', {width: 14, height: 14, class: 'datagrid-active-filter-remove'}) }}
                             </button>
@@ -104,21 +122,14 @@
                                 {% for child in form.children|filter(c => c.vars.name != '_token') %}
                                     <div class="datagrid-filter-field">
                                         <label class="datagrid-filter-label">
-                                            {{ child.vars.name|replace({'_': ' '})|title }}
+                                            {{ filterLabels[child.vars.name] ?? child.vars.name|replace({'_': ' '})|title }}
                                         </label>
                                         <div class="datagrid-filter-widget">
                                             {# Check if this is an expanded choice (checkboxes/radios) #}
                                             {% if child.vars.expanded is defined and child.vars.expanded %}
-                                                {# Render each choice as a properly labeled checkbox #}
+                                                {# The theme labels each box itself. #}
                                                 {% for choice in child.children %}
-                                                    <div class="form-check">
-                                                        {{ form_widget(choice, {attr: {class: 'form-check-input'}}) }}
-                                                        <label class="form-check-label" for="{{ choice.vars.id }}">
-                                                            {# Enum labels may be translation keys; a plain string simply
-                                                               passes through when no matching key exists. #}
-                                                            {{ choice.vars.label|trans }}
-                                                        </label>
-                                                    </div>
+                                                    {{ form_widget(choice) }}
                                                 {% endfor %}
                                             {% else %}
                                                 {{ form_widget(child) }}
@@ -262,7 +273,7 @@
         </div>
 
         {# Data Table #}
-        <div class="datagrid-table-wrapper">
+        <div class="datagrid-table-wrapper{{ phoneColumns is not empty ? ' datagrid-has-cards' }}"{% if rowTarget %} {{ stimulus_controller('datagrid-row-link') }} {{ stimulus_action('datagrid-row-link', 'open', 'click') }}{% endif %}>
             <table class="datagrid-table" {{ stimulus_controller('checkbox-select-all') }}>
                 <thead>
                     <tr>
@@ -339,7 +350,19 @@
                     {% else %}
                         {# Data Rows #}
                         {% for row in paginator %}
-                            <tr class="{{ this.entityId(row) in selectedItems ? 'selected' : '' }}" {% if grid.hasRowDetails() %}{{ stimulus_controller('datagrid-row-expand') }}{% endif %}>
+                            {% set rowUrl = null %}
+                            {% if rowTarget %}
+                                {% set params = {} %}
+                                {% for p, v in rowTarget.parameters %}
+                                    {% set params = params|merge({(p): attribute(row, v)}) %}
+                                {% endfor %}
+                                {% set rowUrl = path(rowTarget.getRoute, params) %}
+                            {% endif %}
+                            {% set cells = {} %}
+                            {% for column in this.getVisibleColumns() %}
+                                {% set cells = cells|merge({(column.getField()): this.renderField(column, row)}) %}
+                            {% endfor %}
+                            <tr class="datagrid-row{{ this.entityId(row) in selectedItems ? ' selected' }}"{% if rowUrl %} data-href="{{ rowUrl }}"{% endif %} {% if grid.hasRowDetails() %}{{ stimulus_controller('datagrid-row-expand') }}{% endif %}>
                                 {# Selection Checkbox #}
                                 {% if batchActions|length > 0 %}
                                     <td class="col-checkbox">
@@ -374,8 +397,14 @@
 
                                 {# Data Cells #}
                                 {% for column in this.getVisibleColumns() %}
-                                    <td{% if column.getCellClass() %} class="{{ column.getCellClass() }}"{% endif %}>{{ this.renderfield(column, row)|raw }}</td>
+                                    <td{% if column.getCellClass() %} class="{{ column.getCellClass() }}"{% endif %}>{{ cells[column.getField()]|raw }}</td>
                                 {% endfor %}
+
+                                {% if phoneColumns is not empty %}
+                                    <td class="datagrid-card">
+                                        {{ include('@AugiasDataGrid/Components/_phone_card.html.twig', {columns: phoneColumns, cells: cells, row: row, url: rowUrl}, with_context: false) }}
+                                    </td>
+                                {% endif %}
 
                                 {# Row Actions #}
                                 {% if rowActions|length > 0 or batchActions|length > 0 %}
@@ -391,7 +420,7 @@
 
                                                     <a
                                                         href="{{ path(action.getRoute, params) }}"
-                                                        class="datagrid-action-btn action-{{ action.getLabel|lower|replace({' ': '-'}) }}"
+                                                        class="datagrid-action-btn action-{{ action.getLabel|lower|replace({' ': '-'}) }}{{ rowTarget ? ' datagrid-action-wide' }}"
                                                         title="{{ ('datagrid.action.' ~ action.getLabel|u.snake)|trans }}"
                                                         aria-label="{{ ('datagrid.action.' ~ action.getLabel|u.snake)|trans }}"
                                                     >
@@ -402,8 +431,10 @@
 
                                             {# Three-dot menu for secondary actions and batch actions #}
                                             {% set menuActions = rowActions|filter(a => not a.isPrimary()) %}
-                                            {% if menuActions|length > 0 or batchActions|length > 0 %}
-                                                <div class="dropdown datagrid-more-menu">
+                                            {# On a phone the icons go into this menu, but for what tapping the row does. #}
+                                            {% set phoneActions = rowTarget ? rowActions|filter(a => a.isPrimary() and a.getLabel != rowTarget.getLabel) : [] %}
+                                            {% if menuActions|length > 0 or batchActions|length > 0 or phoneActions|length > 0 %}
+                                                <div class="dropdown datagrid-more-menu{{ menuActions is empty and batchActions is empty ? ' datagrid-phone-only' }}">
                                                     <button
                                                         type="button"
                                                         class="datagrid-action-btn datagrid-more-btn"
@@ -415,12 +446,12 @@
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end">
                                                         {# Menu actions (non-primary route-based actions) #}
-                                                        {% for action in menuActions %}
+                                                        {% for action in phoneActions|merge(menuActions) %}
                                                             {% set params = {} %}
                                                             {% for p, v in action.parameters %}
                                                                 {% set params = params|merge({(p): attribute(row, v)}) %}
                                                             {% endfor %}
-                                                            <li>
+                                                            <li{% if action.isPrimary() %} class="datagrid-phone-only"{% endif %}>
                                                                 <a
                                                                     href="{{ path(action.getRoute, params) }}"
                                                                     class="dropdown-item {{ action.getColor == 'danger' ? 'text-danger' : '' }}"
@@ -434,8 +465,8 @@
                                                         {% endfor %}
 
                                                         {# Divider if both menu actions and batch actions exist #}
-                                                        {% if menuActions|length > 0 and batchActions|length > 0 %}
-                                                            <li><hr class="dropdown-divider"></li>
+                                                        {% if (menuActions|length > 0 or phoneActions|length > 0) and batchActions|length > 0 %}
+                                                            <li{% if menuActions is empty %} class="datagrid-phone-only"{% endif %}><hr class="dropdown-divider"></li>
                                                         {% endif %}
 
                                                         {# Batch actions available for single item #}

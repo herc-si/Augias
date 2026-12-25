@@ -23,6 +23,7 @@ use Augias\DataGridBundle\GridBuilder\Action\EditAction;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
 use Augias\DataGridBundle\GridBuilder\Column\DateTimeColumn;
 use Augias\DataGridBundle\GridBuilder\Column\MoneyColumn;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\DateRangeFilter;
 use Augias\DataGridBundle\GridBuilder\Query;
@@ -68,16 +69,22 @@ final class LedgerEntryGrid extends Grid
                 ->label('accounting.entry.grid.number')
                 ->searchable(false),
             DateTimeColumn::new('entryDate')
+                ->phone(PhoneSlot::Detail)
                 ->label('accounting.entry.grid.date')
                 ->width('long')
                 ->filter(new DateRangeFilter('entryDate')),
             StringColumn::new('label')
+                ->phone(PhoneSlot::Title)
                 ->label('accounting.entry.grid.label'),
             StringColumn::new('counterpartyName')
+                ->phone(PhoneSlot::Detail)
                 ->label('accounting.entry.grid.counterparty'),
             StringColumn::new('documentReference')
+                ->phone(PhoneSlot::Detail)
+                ->cellClass('col-number')
                 ->label('accounting.entry.grid.document_reference'),
             MoneyColumn::new('money')
+                ->phone(PhoneSlot::Amount)
                 ->label('accounting.entry.grid.amount')
                 ->searchable(false)
                 ->sortableField('amount'),

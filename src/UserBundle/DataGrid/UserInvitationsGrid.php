@@ -18,6 +18,7 @@ use Augias\DataGridBundle\Grid;
 use Augias\DataGridBundle\GridBuilder\Action\Action;
 use Augias\DataGridBundle\GridBuilder\Batch\BatchAction;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\RelativeDateColumn;
 use Augias\DataGridBundle\GridBuilder\Column\StatusColumn;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
@@ -42,12 +43,15 @@ final class UserInvitationsGrid extends Grid
     {
         return [
             StringColumn::new('email')
+                ->phone(PhoneSlot::Title)
                 ->label('user.invitation.grid.email'),
             RelativeDateColumn::new('created')
                 ->label('user.invitation.grid.invited'),
             RelativeDateColumn::new('expiresAt')
+                ->phone(PhoneSlot::Detail, 'datagrid.phone.expires')
                 ->label('user.invitation.grid.expires'),
             StatusColumn::new('status')
+                ->phone(PhoneSlot::Status)
                 ->label('user.invitation.grid.status')
                 ->statusMap([
                     InvitationStatus::Pending->value => 'warning',

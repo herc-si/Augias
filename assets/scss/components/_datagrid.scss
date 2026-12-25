@@ -161,8 +161,13 @@
         }
     }
 
+    .datagrid-active-filter-key,
+    .datagrid-active-filter-remove {
+        flex: none;
+    }
+
     .datagrid-active-filter-value {
-        max-width: 150px;
+        max-width: 200px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -721,6 +726,13 @@
         text-align: center;
     }
 
+    // Broken over two lines, a document number is slower to read and makes
+    // every row taller.
+
+    .col-number {
+        white-space: nowrap;
+    }
+
     .col-id {
         font-family: var(--swp-font-mono);
         font-size: var(--swp-text-xs);
@@ -841,8 +853,25 @@
 // A touch screen has no hover state to reveal them with, so there they stay put.
 @media (hover: none) {
 
-    .datagrid-table tbody .datagrid-row-actions {
-        opacity: 1;
+    .datagrid-table tbody {
+
+        .datagrid-row-actions,
+        .datagrid-more-btn {
+            opacity: 1;
+        }
+    }
+
+    // On a tablet a table may still be wider than the screen: what one does
+    // with a row stays at its edge rather than past it.
+
+    .datagrid-table .datagrid-row .col-actions {
+        position: sticky;
+        right: 0;
+        background: var(--swp-surface);
+    }
+
+    .datagrid-table .datagrid-row:focus-within .col-actions {
+        z-index: 2;
     }
 }
 
@@ -955,8 +984,11 @@
 
 // Show more button on row hover only (subtle UX)
 
-tbody tr:not(:hover) .datagrid-more-btn {
-    opacity: 0;
+@media (hover: hover) {
+
+    tbody tr:not(:hover) .datagrid-more-btn {
+        opacity: 0;
+    }
 }
 
 tbody tr:hover .datagrid-more-btn,
@@ -1531,4 +1563,240 @@ tbody tr:hover .datagrid-more-btn,
         padding: 0.25rem 0.5rem;
         font-weight: var(--swp-font-weight-medium);
     }
+}
+
+// ============================================================================
+// INSIDE A PAGE'S OWN CARD
+// ============================================================================
+
+// A list alone in a card is that card: a second frame inside the first only
+// took width from the table.
+
+.card-body > .datagrid:only-child {
+    margin: calc(var(--tblr-card-spacer-y, 1rem) * -1) calc(var(--tblr-card-spacer-x, 1.25rem) * -1);
+
+    > .card {
+        border: 0;
+        border-radius: 0 0 var(--tblr-card-border-radius) var(--tblr-card-border-radius);
+        box-shadow: none;
+    }
+
+    > .alert {
+        margin: var(--swp-space-4);
+    }
+}
+
+.card-body:first-child > .datagrid:only-child > .card {
+    border-radius: var(--tblr-card-border-radius);
+}
+
+// ============================================================================
+// ROWS THAT OPEN
+// ============================================================================
+
+.datagrid-row[data-href] {
+    cursor: pointer;
+}
+
+// ============================================================================
+// ONE CARD A ROW, ON A PHONE
+// ============================================================================
+
+.datagrid-card,
+.datagrid-phone-only {
+    display: none !important;
+}
+
+@include media-breakpoint-down(md) {
+
+    .stat-cards {
+        --tblr-gutter-x: 0.5rem;
+        --tblr-gutter-y: 0.5rem;
+
+        .card-body {
+            padding: var(--swp-space-3);
+
+            > .row {
+                --tblr-gutter-x: 0.625rem;
+
+                flex-wrap: nowrap;
+            }
+        }
+
+        .avatar {
+            width: 1.75rem;
+            height: 1.75rem;
+
+            svg {
+                width: 16px;
+                height: 16px;
+            }
+        }
+
+        .col {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            line-height: 1.3;
+        }
+    }
+
+    .datagrid-toolbar {
+        flex-direction: row;
+        gap: var(--swp-space-2);
+        padding: var(--swp-space-3);
+    }
+
+    .datagrid-toolbar-start {
+        flex-wrap: wrap;
+    }
+
+    .datagrid-footer {
+        padding-inline: var(--swp-space-3);
+    }
+
+    .datagrid-has-cards {
+        // Nothing to scroll sideways, and a row's menu may open past the list.
+        overflow: visible;
+
+        .datagrid-table {
+
+            &,
+            > tbody {
+                display: block;
+            }
+
+            > thead {
+                display: none;
+            }
+
+            > tbody > tr:not(.datagrid-row, .datagrid-detail-row) {
+
+                &,
+                > td {
+                    display: block;
+                }
+            }
+        }
+
+        .datagrid-row {
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--swp-border-light);
+
+            > td {
+                display: none;
+                border: 0;
+            }
+
+            > .datagrid-card {
+                display: block !important;
+                flex: 1;
+                min-width: 0;
+                padding: var(--swp-space-3) 0 var(--swp-space-3) var(--swp-space-4);
+            }
+
+            > .datagrid-card:last-child {
+                padding-right: var(--swp-space-4);
+            }
+
+            > .col-actions,
+            > .col-expand {
+                display: block;
+                flex: none;
+                width: auto;
+                min-width: var(--swp-space-4);
+                padding: 0 var(--swp-space-1);
+            }
+
+            // Tapping the row, or its menu, does what these do.
+
+            .datagrid-action-wide {
+                display: none;
+            }
+
+            .datagrid-phone-only {
+                display: block !important;
+            }
+
+            .datagrid-row-actions,
+            .datagrid-more-btn {
+                opacity: 1;
+            }
+
+            .datagrid-more-btn {
+                width: 40px;
+                height: 44px;
+            }
+        }
+    }
+
+    // The columns are chosen for the table, which is not shown here.
+
+    .datagrid-column-picker {
+        display: none;
+    }
+}
+
+.datagrid-card-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--swp-space-3);
+
+    + .datagrid-card-line {
+        align-items: center;
+        margin-top: 2px;
+    }
+}
+
+.datagrid-card-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+    font-weight: var(--swp-font-semibold);
+
+    a {
+        color: var(--swp-text-primary);
+        text-decoration: none;
+    }
+}
+
+.datagrid-card-amount {
+    flex: none;
+    font-size: 0.9375rem;
+    font-weight: var(--swp-font-semibold);
+    white-space: nowrap;
+}
+
+.datagrid-card-details {
+    min-width: 0;
+    font-size: 0.8125rem;
+    color: var(--swp-text-muted);
+
+    // Kept whole: a date broken after its month reads as two.
+
+    > span {
+        display: inline-block;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+
+        &:not(:last-child)::after {
+            content: '·';
+            margin: 0 0.375em;
+        }
+    }
+}
+
+.datagrid-card-status {
+    flex: none;
+    font-size: 0.8125rem;
+}
+
+.datagrid-card-note {
+    margin-top: 2px;
+    font-size: 0.8125rem;
+    font-weight: var(--swp-font-medium);
+    color: var(--swp-warning-dark, #92400e);
 }

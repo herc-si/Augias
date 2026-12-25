@@ -17,9 +17,11 @@ Go to `Billing` → `Sales Invoices` in the sidebar to see all your invoices. Th
 
 ![The invoice list showing summary cards and the sortable table with status badges](/img/invoices/invoice-list.png)
 
-The table below the cards lists every invoice with these columns: Invoice #, Invoice Date, Client, Balance, Due Date, Paid Date, Status, Total, Tax, and Discount. Click any column header to sort by that column.
+The table below the cards lists every invoice with these columns: Invoice #, Client, Status, Total, Balance, Due Date, and E-invoice. Invoice Date, Paid Date, Tax, and Discount start hidden. Click any column header to sort by that column.
 
 Use the **Search** box to filter by invoice number or client name. Use the **Filters** button to filter by status, date range, or other criteria. Use the **Columns** button to show or hide individual columns.
+
+On a phone each invoice is one line: the client, the amount, the number, the due date while it is unpaid, the status, and what is left to pay when part of it has been. Tap the line to open it, or `⋮` for the other actions.
 
 ### Archived invoices
 
@@ -27,7 +29,7 @@ The `Archived` tab shows invoices you have archived. Archived invoices are hidde
 
 ## Viewing an invoice
 
-Click `View` in the Actions column of any invoice row to open the invoice detail page.
+Click the invoice's row, or `View` in its Actions column, to open the invoice detail page.
 
 The detail page shows the full invoice: your company details on the left, the client's details on the right, a line-by-line breakdown of what was charged, and totals at the bottom. If the invoice has terms or notes, these appear below the line items.
 

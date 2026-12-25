@@ -22,6 +22,7 @@ use DateTimeInterface;
 use Exception;
 use Locale;
 use function htmlspecialchars;
+use function mb_strtolower;
 use function sprintf;
 
 /**
@@ -79,7 +80,32 @@ final class RelativeDateFormatter implements FormatterInterface
             '<time class="datagrid-relative-date" datetime="%s" title="%s">%s</time>',
             htmlspecialchars($isoDate, ENT_QUOTES, 'UTF-8'),
             htmlspecialchars($absoluteDate, ENT_QUOTES, 'UTF-8'),
-            htmlspecialchars($diff->locale(Locale::getDefault())->forHumans(syntax: CarbonInterface::DIFF_RELATIVE_TO_NOW, parts: 1), ENT_QUOTES, 'UTF-8')
+            htmlspecialchars($this->relative($value, $now), ENT_QUOTES, 'UTF-8')
         );
+    }
+
+    /**
+     * A day without a time is counted in days: read as midnight, a purchase
+     * received today came out as « il y a 22 heures » (25/12/2026).
+     */
+    private function relative(CarbonImmutable $value, CarbonImmutable $now): string
+    {
+        $locale = Locale::getDefault();
+
+        if ($value->format('H:i:s') !== '00:00:00') {
+            return $value->diff($now)->locale($locale)->forHumans(syntax: CarbonInterface::DIFF_RELATIVE_TO_NOW, parts: 1);
+        }
+
+        $today = CarbonImmutable::parse($now->format('Y-m-d'), $value->getTimezone());
+
+        if ($value->equalTo($today)) {
+            return mb_strtolower((string) $value->locale($locale)->getTranslationMessage('diff_today'));
+        }
+
+        return $value->locale($locale)->diffForHumans($today, [
+            'syntax' => CarbonInterface::DIFF_RELATIVE_TO_NOW,
+            'options' => CarbonInterface::ONE_DAY_WORDS,
+            'parts' => 1,
+        ]);
     }
 }

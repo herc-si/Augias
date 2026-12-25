@@ -23,6 +23,7 @@ use Augias\DataGridBundle\GridBuilder\Action\EditAction;
 use Augias\DataGridBundle\GridBuilder\Batch\BatchAction;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
 use Augias\DataGridBundle\GridBuilder\Column\MoneyColumn;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\StatusColumn;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
@@ -47,10 +48,13 @@ final class ProductGrid extends Grid
     {
         return [
             StringColumn::new('reference')
+                ->phone(PhoneSlot::Detail)
                 ->label('catalog.grid.reference'),
             StringColumn::new('name')
+                ->phone(PhoneSlot::Title)
                 ->label('catalog.grid.name'),
             StringColumn::new('type')
+                ->phone(PhoneSlot::Detail)
                 ->label('catalog.grid.type')
                 // Enums are objects with no __toString, which StringFormatter
                 // would otherwise render as an object hash.
@@ -60,6 +64,7 @@ final class ProductGrid extends Grid
                 ->label('catalog.grid.unit')
                 ->formatValue(static fn (QuantityUnit $value): TranslatableMessage => new TranslatableMessage($value->getLabel())),
             MoneyColumn::new('salePrice')
+                ->phone(PhoneSlot::Amount)
                 ->label('catalog.grid.sale_price')
                 ->searchable(false),
             MoneyColumn::new('purchasePrice')
@@ -67,6 +72,7 @@ final class ProductGrid extends Grid
                 ->searchable(false)
                 ->hiddenByDefault(),
             StringColumn::new('category')
+                ->phone(PhoneSlot::Detail)
                 ->label('catalog.grid.category')
                 ->searchable(false),
             StringColumn::new('tax')
@@ -76,6 +82,7 @@ final class ProductGrid extends Grid
             // item: say yes or no instead (02/12/2026). Title-cased and
             // translated by the formatter, like the other statuses.
             StatusColumn::new('active')
+                ->phone(PhoneSlot::Status)
                 ->label('catalog.grid.active')
                 ->formatValue(static fn (mixed $value): string => (bool) $value ? 'yes' : 'no')
                 ->statusMap([

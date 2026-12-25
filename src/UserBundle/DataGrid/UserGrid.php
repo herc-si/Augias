@@ -16,6 +16,7 @@ namespace Augias\UserBundle\DataGrid;
 use Augias\DataGridBundle\Attributes\AsDataGrid;
 use Augias\DataGridBundle\Grid;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\RelativeDateColumn;
 use Augias\DataGridBundle\GridBuilder\Column\StatusColumn;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
@@ -38,6 +39,7 @@ final class UserGrid extends Grid
     {
         return [
             StringColumn::new('email')
+                ->phone(PhoneSlot::Title)
                 ->label('user.grid.email'),
             StringColumn::new('mobile')
                 ->label('user.grid.mobile')
@@ -45,9 +47,11 @@ final class UserGrid extends Grid
             RelativeDateColumn::new('created')
                 ->label('user.grid.joined'),
             RelativeDateColumn::new('lastLogin')
+                ->phone(PhoneSlot::Detail, 'datagrid.phone.last_login')
                 ->label('user.grid.last_login')
                 ->formatValue(fn ($value) => $value ?: 'Never'),
             StatusColumn::new('enabled')
+                ->phone(PhoneSlot::Status)
                 ->label('user.grid.status')
                 ->formatValue(fn ($value) => $value ? 'active' : 'disabled')
                 ->statusMap([

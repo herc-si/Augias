@@ -24,9 +24,13 @@ Below the stats are two tabs:
 - `Active` — clients available for new quotes and invoices.
 - `Archived` — clients hidden from quote/invoice creation but kept for historical records.
 
-Each tab shows its own grid with the same columns: `Name`, `Website`, `Currency`, `Total Balance`, `Outstanding Balance`, and `Created`. The list is searchable (search box above the grid), and you can filter by currency or by date range using the `Filters` button on the right. Click the column-toggle icon next to it to hide or show columns.
+Each tab shows its own grid with the same columns: `Name`, `Role`, `Total Balance`, `Outstanding Balance`, and `Created`. The list is searchable (search box above the grid), and you can filter by currency or by date range using the `Filters` button on the right. Click the column-toggle icon next to it to hide or show columns, including `Website` and `Currency`, which start hidden.
 
-The two icons at the right of every row are `View` (eye icon) — opens the client's detail page — and `Edit` (pencil icon) — opens the same form used to create the client.
+Click a row to open the client's page. The two icons at the right of every row are `View` (eye icon) — opens the client's detail page — and `Edit` (pencil icon) — opens the same form used to create the client.
+
+## On a phone
+
+The table gives way to one line per client: the name, what you have invoiced and, where there is any, what is left unpaid. Tap the line to open the client; the `⋮` menu lets you edit, archive or delete. The checkboxes, the sorting and the column choice are only offered on a wider screen. Every list in Augias follows this layout.
 
 ## Creating a client
 

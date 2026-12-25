@@ -542,7 +542,32 @@
 // Reduce font size for tabs in card headers
 
 .card-header-tabs .nav-link {
+    gap: var(--swp-space-2);
     font-size: 0.875rem;
+
+    // The gap spaces the count as well as the icon.
+
+    > .badge {
+        margin-left: 0 !important;
+    }
+}
+
+@include media-breakpoint-down(md) {
+
+    .card-header-tabs {
+        flex-wrap: nowrap;
+
+        // The words and their counts are what fits beside the button.
+
+        .nav-link {
+            padding-inline: var(--swp-space-2);
+            white-space: nowrap;
+
+            > svg {
+                display: none;
+            }
+        }
+    }
 }
 
 // ============================================================================

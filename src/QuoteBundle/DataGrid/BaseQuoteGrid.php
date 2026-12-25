@@ -21,6 +21,7 @@ use Augias\DataGridBundle\GridBuilder\Batch\BatchAction;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
 use Augias\DataGridBundle\GridBuilder\Column\DateTimeColumn;
 use Augias\DataGridBundle\GridBuilder\Column\MoneyColumn;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
 use Augias\DataGridBundle\GridBuilder\Filter\DateRangeFilter;
@@ -56,17 +57,21 @@ abstract class BaseQuoteGrid extends Grid
     {
         return [
             StringColumn::new('quoteId')
+                ->phone(PhoneSlot::Detail)
+                ->cellClass('col-number')
                 ->label('quote.grid.quote_number')
-                ->cellClass('col-id')
                 ->naturalSort(),
             StringColumn::new('client')
+                ->phone(PhoneSlot::Title)
                 ->label('quote.grid.client')
                 ->searchable(false)
                 ->linkToRoute('_clients_view', ['id' => 'client.id']),
             MoneyColumn::new('total')
+                ->phone(PhoneSlot::Amount)
                 ->label('quote.grid.total')
                 ->formatValue(fn (BigNumber $value, Quote $quote) => new Money((string) $value, $quote->getClient()?->getCurrency())),
             StringColumn::new('status')
+                ->phone(PhoneSlot::Status)
                 ->label('quote.grid.status')
                 ->twigFunction('quote_label')
                 ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (QuoteStatus $s): array => [$s->value, 'status.' . $s->value], QuoteStatus::cases()), 1, 0))->multiple()),
@@ -79,9 +84,11 @@ abstract class BaseQuoteGrid extends Grid
                 ->sortable(false)
                 ->searchable(false),
             MoneyColumn::new('tax')
+                ->hiddenByDefault()
                 ->label('quote.grid.tax')
                 ->formatValue(fn (BigNumber $value, Quote $quote) => new Money((string) $value, $quote->getClient()?->getCurrency())),
             MoneyColumn::new('discount.value')
+                ->hiddenByDefault()
                 ->label('quote.grid.discount')
                 ->searchable(false)
                 ->formatValue(function (float | BigNumber $value, Quote $quote): Money {
@@ -90,6 +97,7 @@ abstract class BaseQuoteGrid extends Grid
                     return new Money((string) $discountAmount, $quote->getClient()?->getCurrency());
                 }),
             DateTimeColumn::new('created')
+                ->phone(PhoneSlot::Detail)
                 ->label('quote.grid.created')
                 ->width('long')
                 ->filter(new DateRangeFilter('created'))

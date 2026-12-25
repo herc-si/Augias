@@ -17,6 +17,7 @@ use Augias\DataGridBundle\Attributes\AsDataGrid;
 use Augias\DataGridBundle\Grid;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
 use Augias\DataGridBundle\GridBuilder\Column\DateTimeColumn;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
 use Augias\DataGridBundle\GridBuilder\Filter\DateRangeFilter;
@@ -53,11 +54,13 @@ final class ApiTokenHistoryGrid extends Grid
     {
         return [
             DateTimeColumn::new('created')
+                ->phone(PhoneSlot::Detail)
                 ->label('user.api_token.history.grid.date')
                 ->width('medium', 'short')
                 ->sortable(true)
                 ->filter(new DateRangeFilter('created')),
             StringColumn::new('method')
+                ->phone(PhoneSlot::Detail)
                 ->label('user.api_token.history.grid.method')
                 ->sortable(false)
                 ->filter(new ChoiceFilter('method', [
@@ -68,10 +71,12 @@ final class ApiTokenHistoryGrid extends Grid
                     'DELETE' => 'DELETE',
                 ])),
             StringColumn::new('resource')
+                ->phone(PhoneSlot::Title)
                 ->label('user.api_token.history.grid.endpoint')
                 ->sortable(false)
                 ->formatValue(static fn (?string $value) => $value ? (strlen($value) > 40 ? substr($value, 0, 40) . '...' : $value) : '-'),
             StringColumn::new('statusCode')
+                ->phone(PhoneSlot::Status)
                 ->label('user.api_token.history.grid.status')
                 ->sortable(false)
                 ->formatValue(static fn ($value, ApiTokenHistory $history) => $history->getStatusCode() ?? '-')

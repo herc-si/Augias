@@ -18,6 +18,7 @@ use Augias\DataGridBundle\Grid;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
 use Augias\DataGridBundle\GridBuilder\Column\DateTimeColumn;
 use Augias\DataGridBundle\GridBuilder\Column\MoneyColumn;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
 use Augias\DataGridBundle\GridBuilder\Filter\DateRangeFilter;
@@ -54,6 +55,8 @@ final class PaymentsGrid extends Grid
     {
         return [
             StringColumn::new('invoice')
+                ->phone(PhoneSlot::Detail)
+                ->cellClass('col-number')
                 ->label('payment.grid.invoice_number')
                 ->searchable(false)
                 ->formatValue(static function (Invoice $invoice) {
@@ -65,10 +68,12 @@ final class PaymentsGrid extends Grid
                 })
                 ->linkToRoute('_invoices_view', ['id' => 'invoice.id']),
             StringColumn::new('client')
+                ->phone(PhoneSlot::Title)
                 ->label('payment.grid.client')
                 ->searchable(false)
                 ->linkToRoute('_clients_view', ['id' => 'client.id']),
             StringColumn::new('method')
+                ->phone(PhoneSlot::Detail)
                 ->label('payment.grid.method')
                 ->searchable(false)
                 ->linkToRoute('_payment_settings_index', ['method' => 'method.gatewayName'])
@@ -77,20 +82,25 @@ final class PaymentsGrid extends Grid
                         ->multiple()
                 ),
             StringColumn::new('status')
+                ->phone(PhoneSlot::Status)
                 ->label('payment.grid.status')
                 ->twigFunction('payment_label')
                 ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (PaymentStatus $s): array => [$s->value, 'status.' . $s->value], PaymentStatus::cases()), 1, 0))->multiple()),
             DateTimeColumn::new('completed')
+                ->phone(PhoneSlot::Detail)
                 ->label('payment.grid.completed_date')
                 ->width('long')
                 ->filter(new DateRangeFilter('completed')),
             StringColumn::new('message')
+                ->hiddenByDefault()
                 ->label('payment.grid.message'),
             MoneyColumn::new('amount')
+                ->phone(PhoneSlot::Amount)
                 ->label('payment.grid.amount')
                 ->searchable(false)
                 ->sortableField('totalAmount'),
             DateTimeColumn::new('created')
+                ->hiddenByDefault()
                 ->label('payment.grid.created')
                 ->width('long')
                 ->filter(new DateRangeFilter('created')),

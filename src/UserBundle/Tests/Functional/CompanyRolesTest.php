@@ -127,7 +127,10 @@ final class CompanyRolesTest extends WebTestCase
 
         foreach ($members as [$member, $links]) {
             $browser = $this->as($member)->visit('/payments/')->assertSuccessful()->assertSee('Bank transfer');
-            self::assertCount($links, $browser->crawler()->filter('td a[href^="/payments/methods"]'));
+            self::assertCount($links, $browser->crawler()->filter('td:not(.datagrid-card) a[href^="/payments/methods"]'));
+
+            // The same on the card a phone shows.
+            self::assertCount($links, $browser->crawler()->filter('.datagrid-card a[href^="/payments/methods"]'));
 
             $browser->visit('/profile/notifications')->assertSuccessful();
             self::assertCount($links, $browser->crawler()->filter('.integration-management-card a[href="/notifications/integrations"]'));
