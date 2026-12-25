@@ -22,6 +22,7 @@ use Augias\DataGridBundle\GridBuilder\Batch\BatchAction;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
 use Augias\DataGridBundle\GridBuilder\Column\DateTimeColumn;
 use Augias\DataGridBundle\GridBuilder\Column\MoneyColumn;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
 use Augias\DataGridBundle\GridBuilder\Filter\DateRangeFilter;
@@ -57,30 +58,37 @@ abstract class BaseRecurringInvoiceGrid extends Grid
     {
         return [
             StringColumn::new('client')
+                ->phone(PhoneSlot::Title)
                 ->label('invoice.grid.client')
                 ->searchable(false)
                 ->linkToRoute('_clients_view', ['id' => 'client.id']),
             StringColumn::new('frequency')
+                ->phone(PhoneSlot::Detail)
                 ->label('invoice.grid.frequency')
                 ->formatValue(fn (RecurringInvoice $recurringInvoice): string => $this->schedule->getFrequency($recurringInvoice->getRecurringOptions())),
             DateTimeColumn::new('dateStart')
+                ->hiddenByDefault()
                 ->label('invoice.grid.date_start')
                 ->width('long')
                 ->filter(new DateRangeFilter('dateStart')),
             DateTimeColumn::new('endDate')
+                ->hiddenByDefault()
                 ->label('invoice.grid.end_date')
                 ->width('long')
                 ->formatValue(fn (RecurringInvoice $recurringInvoice) => $this->schedule->getEndDate($recurringInvoice->getRecurringOptions()))
                 ->filter(new DateRangeFilter('endDate')),
             DateTimeColumn::new('nextRunDate')
+                ->phone(PhoneSlot::Detail, 'datagrid.phone.next')
                 ->label('invoice.grid.next_run_date')
                 ->formatValue(fn (RecurringInvoice $recurringInvoice): ?DateTimeInterface => $this->schedule->getNextRunDate($recurringInvoice->getRecurringOptions()))
                 ->width('long'),
             StringColumn::new('status')
+                ->phone(PhoneSlot::Status)
                 ->label('invoice.grid.status')
                 ->twigFunction('invoice_label')
                 ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (RecurringInvoiceStatus $s): array => [$s->value, 'status.' . $s->value], RecurringInvoiceStatus::cases()), 1, 0))->multiple()),
             MoneyColumn::new('total')
+                ->phone(PhoneSlot::Amount)
                 ->label('invoice.grid.total')
                 ->formatValue(function (float | BigNumber $value, RecurringInvoice $invoice): Money {
                     $client = $invoice->getClient();
@@ -91,6 +99,7 @@ abstract class BaseRecurringInvoiceGrid extends Grid
                     return new Money((string) $value, $client->getCurrency());
                 }),
             MoneyColumn::new('tax')
+                ->hiddenByDefault()
                 ->label('invoice.grid.tax')
                 ->formatValue(function (float | BigNumber $value, RecurringInvoice $invoice): Money {
                     $client = $invoice->getClient();
@@ -101,6 +110,7 @@ abstract class BaseRecurringInvoiceGrid extends Grid
                     return new Money((string) $value, $client->getCurrency());
                 }),
             MoneyColumn::new('payableAmount')
+                ->hiddenByDefault()
                 ->label('invoice.grid.payable')
                 ->searchable(false)
                 ->formatValue(function (BigNumber $value, RecurringInvoice $invoice): Money {
@@ -115,6 +125,7 @@ abstract class BaseRecurringInvoiceGrid extends Grid
                     return new Money((string) $amount, $client->getCurrency());
                 }),
             MoneyColumn::new('discount.value')
+                ->hiddenByDefault()
                 ->label('invoice.grid.discount')
                 ->searchable(false)
                 ->formatValue(function (float | BigNumber $value, RecurringInvoice $invoice): Money {

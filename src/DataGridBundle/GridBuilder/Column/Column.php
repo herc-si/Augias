@@ -54,6 +54,12 @@ abstract class Column
 
     private bool $naturalSort = false;
 
+    private ?PhoneSlot $phoneSlot = null;
+
+    private ?TranslatableInterface $phoneLabel = null;
+
+    private ?Closure $phoneCondition = null;
+
     final public function __construct(
         protected string $field
     ) {
@@ -166,6 +172,22 @@ abstract class Column
         return $this;
     }
 
+    /**
+     * Shows the column on the card a row becomes on a phone. A column without
+     * a slot is left out there; a grid with none keeps its table.
+     *
+     * @param string|null $label said before the value, when the value alone would not tell what it is
+     * @param Closure|null $when given the row's entity, whether to show it for that row
+     */
+    public function phone(PhoneSlot $slot, ?string $label = null, ?Closure $when = null): static
+    {
+        $this->phoneSlot = $slot;
+        $this->phoneLabel = $label === null ? null : new TranslatableMessage($label);
+        $this->phoneCondition = $when;
+
+        return $this;
+    }
+
     /* ============================ GETTERS ============================ */
 
     public function getField(): string
@@ -234,5 +256,21 @@ abstract class Column
     public function isHiddenByDefault(): bool
     {
         return $this->hiddenByDefault;
+    }
+
+    public function getPhoneSlot(): ?PhoneSlot
+    {
+        return $this->phoneSlot;
+    }
+
+    public function getPhoneLabel(): ?TranslatableInterface
+    {
+        return $this->phoneLabel;
+    }
+
+    public function isOnPhoneFor(object $entity): bool
+    {
+        return $this->phoneSlot instanceof PhoneSlot
+            && (! $this->phoneCondition instanceof Closure || (bool) ($this->phoneCondition)($entity));
     }
 }

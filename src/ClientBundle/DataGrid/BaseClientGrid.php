@@ -24,6 +24,7 @@ use Augias\DataGridBundle\GridBuilder\Column\Column;
 use Augias\DataGridBundle\GridBuilder\Column\CurrencyColumn;
 use Augias\DataGridBundle\GridBuilder\Column\DateTimeColumn;
 use Augias\DataGridBundle\GridBuilder\Column\MoneyColumn;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Column\UrlColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
@@ -36,6 +37,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Symfony\Component\Intl\Currencies;
 use Symfony\Component\Translation\TranslatableMessage;
+use function count;
+use function in_array;
 
 abstract class BaseClientGrid extends Grid
 {
@@ -52,6 +55,7 @@ abstract class BaseClientGrid extends Grid
     {
         return [
             StringColumn::new('name')
+                ->phone(PhoneSlot::Title)
                 ->label('client.grid.name'),
             StringColumn::new('role')
                 ->label(new TranslatableMessage('client.grid.role'))
@@ -65,11 +69,14 @@ abstract class BaseClientGrid extends Grid
                     };
                 }),
             UrlColumn::new('website')
+                ->hiddenByDefault()
                 ->label('client.grid.website'),
             CurrencyColumn::new('currencyCode')
+                ->hiddenByDefault()
                 ->label(new TranslatableMessage('client.grid.currency'))
                 ->filter(new ChoiceFilter('currencyCode', Currencies::getNames($this->locale))),
             MoneyColumn::new('total')
+                ->phone(PhoneSlot::Detail, 'datagrid.phone.invoiced')
                 ->label(new TranslatableMessage('client.grid.total_balance'))
                 ->sortable(false)
                 ->searchable(false)
@@ -87,6 +94,7 @@ abstract class BaseClientGrid extends Grid
                     return $total;
                 }),
             MoneyColumn::new('outstanding')
+                ->phone(PhoneSlot::Note, 'datagrid.phone.unpaid', static fn (Client $client): bool => count([...$client->getOutstandingInvoices()]) > 0)
                 ->label(new TranslatableMessage('client.grid.outstanding_balance'))
                 ->sortable(false)
                 ->searchable(false)

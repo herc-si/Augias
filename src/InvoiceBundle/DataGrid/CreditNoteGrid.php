@@ -19,6 +19,7 @@ use Augias\DataGridBundle\GridBuilder\Action\Action;
 use Augias\DataGridBundle\GridBuilder\Action\ViewAction;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
 use Augias\DataGridBundle\GridBuilder\Column\MoneyColumn;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\RelativeDateColumn;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
@@ -60,9 +61,12 @@ final class CreditNoteGrid extends Grid
     {
         return [
             StringColumn::new('creditNoteId')
+                ->phone(PhoneSlot::Detail)
+                ->cellClass('col-number')
                 ->label('credit_note.grid.number')
                 ->naturalSort(),
             StringColumn::new('client')
+                ->phone(PhoneSlot::Title)
                 ->label('credit_note.grid.client')
                 ->searchable(false)
                 ->linkToRoute('_clients_view', ['id' => 'client.id']),
@@ -71,16 +75,20 @@ final class CreditNoteGrid extends Grid
             // of it. The number is enough to recognise the invoice; the link to
             // it lives on the credit note's own page.
             StringColumn::new('creditedInvoice')
+                ->cellClass('col-number')
                 ->label('credit_note.grid.credited_invoice')
                 ->searchable(false),
             StringColumn::new('status')
+                ->phone(PhoneSlot::Status)
                 ->label('credit_note.grid.status')
                 ->twigFunction('credit_note_label')
                 ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (CreditNoteStatus $s): array => [$s->value, 'status.' . $s->value], CreditNoteStatus::cases()), 1, 0))->multiple()),
             MoneyColumn::new('total')
+                ->phone(PhoneSlot::Amount)
                 ->label('credit_note.grid.total')
                 ->formatValue(static fn (BigNumber $value, CreditNote $creditNote): Money => new Money((string) $value, $creditNote->getClient()->getCurrency())),
             RelativeDateColumn::new('creditNoteDate')
+                ->phone(PhoneSlot::Detail)
                 ->label('credit_note.grid.date')
                 ->width('long')
                 ->filter(new DateRangeFilter('creditNoteDate')),

@@ -20,6 +20,7 @@ use Augias\DataGridBundle\GridBuilder\Action\ViewAction;
 use Augias\DataGridBundle\GridBuilder\Batch\BatchAction;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
 use Augias\DataGridBundle\GridBuilder\Column\MoneyColumn;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\RelativeDateColumn;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
@@ -35,6 +36,7 @@ use Brick\Math\RoundingMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Money\Money;
 use Override;
+use function in_array;
 use function sprintf;
 
 abstract class BaseInvoiceGrid extends Grid
@@ -62,23 +64,30 @@ abstract class BaseInvoiceGrid extends Grid
             // with all 11 columns visible at once the row actions were only
             // reachable after scrolling the table horizontally.
             StringColumn::new('invoiceId')
+                ->phone(PhoneSlot::Detail)
+                ->cellClass('col-number')
                 ->label('invoice.grid.invoice_number')
                 ->naturalSort(),
             StringColumn::new('client')
+                ->phone(PhoneSlot::Title)
                 ->label('invoice.grid.client')
                 ->searchable(false)
                 ->linkToRoute('_clients_view', ['id' => 'client.id']),
             StringColumn::new('status')
+                ->phone(PhoneSlot::Status)
                 ->label('invoice.grid.status')
                 ->twigFunction('invoice_label')
                 ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (InvoiceStatus $s): array => [$s->value, 'status.' . $s->value], InvoiceStatus::cases()), 1, 0))->multiple()),
             MoneyColumn::new('total')
+                ->phone(PhoneSlot::Amount)
                 ->label('invoice.grid.total')
                 ->formatValue(fn (BigNumber $value, Invoice $invoice) => new Money((string) $value, $invoice->getClient()?->getCurrency())),
             MoneyColumn::new('balance')
+                ->phone(PhoneSlot::Note, 'datagrid.phone.left_to_pay', static fn (Invoice $invoice): bool => $invoice->getBalance()->isPositive() && ! $invoice->getBalance()->isEqualTo($invoice->getTotal()) && in_array($invoice->getStatus(), [InvoiceStatus::Pending, InvoiceStatus::Overdue], true))
                 ->label('invoice.grid.balance')
                 ->formatValue(fn (BigNumber $value, Invoice $invoice) => new Money((string) $value, $invoice->getClient()?->getCurrency())),
             RelativeDateColumn::new('due')
+                ->phone(PhoneSlot::Detail, 'datagrid.phone.due', static fn (Invoice $invoice): bool => in_array($invoice->getStatus(), [InvoiceStatus::Draft, InvoiceStatus::Pending, InvoiceStatus::Overdue], true))
                 ->label('invoice.grid.due_date')
                 ->width('long')
                 ->filter(new DateRangeFilter('due')),

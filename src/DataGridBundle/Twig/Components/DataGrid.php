@@ -137,7 +137,15 @@ class DataGrid extends AbstractController
             return;
         }
 
-        $this->hiddenColumns = array_values(array_map(
+        $this->hiddenColumns = $this->defaultHiddenColumns();
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function defaultHiddenColumns(): array
+    {
+        return array_values(array_map(
             static fn (Column $column) => $column->getField(),
             array_filter(
                 $this->getGrid()->columns(),
@@ -468,7 +476,8 @@ class DataGrid extends AbstractController
     #[LiveAction]
     public function resetColumns(): void
     {
-        $this->hiddenColumns = [];
+        // Back to what the list opens with, not to every column at once.
+        $this->hiddenColumns = $this->defaultHiddenColumns();
     }
 
     /**

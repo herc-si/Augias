@@ -21,6 +21,7 @@ use Augias\DataGridBundle\Grid;
 use Augias\DataGridBundle\GridBuilder\Action\EditAction;
 use Augias\DataGridBundle\GridBuilder\Batch\BatchAction;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
 use Override;
@@ -45,16 +46,19 @@ final class CategoryGrid extends Grid
     {
         return [
             StringColumn::new('name')
+                ->phone(PhoneSlot::Title)
                 ->label('category.grid.name'),
             // Shown as columns rather than folded into one "used in" string, so
             // the list stays scannable when it grows: the two ticks are what
             // tells apart an expense category from a catalogue one at a glance.
             StringColumn::new('usedForPurchases')
+                ->phone(PhoneSlot::Detail, CategoryUsage::Purchase->translationKey())
                 ->label(CategoryUsage::Purchase->translationKey())
                 ->sortable(false)
                 ->filter(self::usageFilter('usedForPurchases'))
                 ->formatValue(static fn (mixed $value): string => $value ? '✓' : '—'),
             StringColumn::new('usedForCatalog')
+                ->phone(PhoneSlot::Detail, CategoryUsage::Catalog->translationKey())
                 ->label(CategoryUsage::Catalog->translationKey())
                 ->sortable(false)
                 ->filter(self::usageFilter('usedForCatalog'))

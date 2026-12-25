@@ -17,9 +17,11 @@ Ouvrez `Facturation` → `Factures de vente` dans le menu latéral pour voir tou
 
 ![La liste des factures avec les cartes de synthèse et le tableau triable](/img/invoices/invoice-list.png)
 
-Le tableau liste chaque facture avec ces colonnes : N° de facture, Date de facture, Client, Solde, Date d'échéance, Date de paiement, Statut, Total, Taxe et Remise. Cliquez sur l'en-tête d'une colonne pour trier.
+Le tableau liste chaque facture avec ces colonnes : N° de facture, Client, Statut, Total, Solde, Date d'échéance et Facture électronique. Date de facture, Date de paiement, Taxe et Remise sont masquées au départ. Cliquez sur l'en-tête d'une colonne pour trier.
 
 La zone **Rechercher** filtre par numéro ou par nom de client. Le bouton **Filtres** filtre par statut, par période ou selon d'autres critères. Le bouton **Colonnes** affiche ou masque des colonnes.
+
+Sur un téléphone, chaque facture tient sur une ligne : le client, le montant, le numéro, l'échéance si elle n'est pas payée, le statut, et le reste à payer si elle l'est en partie. Touchez la ligne pour l'ouvrir, ou `⋮` pour les autres actions.
 
 ### Factures archivées
 
@@ -27,7 +29,7 @@ L'onglet `Archivées` montre les factures que vous avez archivées. Elles dispar
 
 ## Consulter une facture
 
-Cliquez sur `Voir` dans la colonne des actions pour ouvrir la facture.
+Cliquez sur la ligne de la facture, ou sur `Voir` dans la colonne des actions, pour l'ouvrir.
 
 La page montre la facture entière : vos coordonnées à gauche, celles du client à droite, le détail ligne par ligne et les totaux en bas. Les conditions et les notes éventuelles figurent sous les lignes.
 

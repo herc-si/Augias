@@ -36,8 +36,8 @@
 
     {% if recurring %}
         {# Recurring Invoices Stats Row #}
-        <div class="row row-deck row-cards mb-4">
-            <div class="col-sm-6 col-lg-3">
+        <div class="row row-deck row-cards stat-cards mb-4">
+            <div class="col-6 col-lg-3">
                 <div class="card card-sm">
                     <div class="card-body">
                         <div class="row align-items-center">
@@ -59,7 +59,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-6 col-lg-3">
+            <div class="col-6 col-lg-3">
                 <div class="card card-sm">
                     <div class="card-body">
                         <div class="row align-items-center">
@@ -81,7 +81,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-6 col-lg-3">
+            <div class="col-6 col-lg-3">
                 <div class="card card-sm">
                     <div class="card-body">
                         <div class="row align-items-center">
@@ -107,7 +107,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-6 col-lg-3">
+            <div class="col-6 col-lg-3">
                 <div class="card card-sm">
                     <div class="card-body">
                         <div class="row align-items-center">
@@ -133,7 +133,7 @@
         {# Recurring Invoice List Card with Tabs #}
         <twig:Ui:Card>
             <twig:block name="header">
-                <div class="d-flex justify-content-between align-items-center w-100">
+                <div class="d-flex flex-wrap-reverse flex-md-nowrap justify-content-between align-items-center row-gap-2 w-100">
                     <ul class="nav nav-tabs card-header-tabs" data-bs-toggle="tabs" role="tablist" aria-label="{{ 'invoice.tabs.label'|trans }}">
                         <li class="nav-item" role="presentation">
                             <a href="{{ path('_invoices_index_recurring') }}" class="nav-link{{ not isArchived and not isCompleted ? ' active' : '' }}" role="tab" aria-selected="{{ not isArchived and not isCompleted ? 'true' : 'false' }}">
@@ -161,7 +161,7 @@
                     {# Outside the tab list: this switches which kind of invoice is
                      # listed, it is not a filter of the current one. Sits on the
                      # right through the row's justify-content-between. #}
-                    <a href="{{ path('_invoices_index') }}" class="btn btn-sm btn-outline-primary flex-shrink-0 ms-3">
+                    <a href="{{ path('_invoices_index') }}" class="btn btn-sm btn-outline-primary flex-shrink-0 ms-auto ms-md-3">
                         {{ ux_icon('tabler:file-invoice', {width: 16, height: 16}) }}
                         {{ 'invoice.tabs.one_off'|trans }}
                     </a>
@@ -178,8 +178,8 @@
         </twig:Ui:Card>
     {% else %}
         {# Stats Row #}
-        <div class="row row-deck row-cards mb-4">
-            <div class="col-sm-6 col-lg-3">
+        <div class="row row-deck row-cards stat-cards mb-4">
+            <div class="col-6 col-lg-3">
                 <div class="card card-sm">
                     <div class="card-body">
                         <div class="row align-items-center">
@@ -201,7 +201,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-6 col-lg-3">
+            <div class="col-6 col-lg-3">
                 <div class="card card-sm">
                     <div class="card-body">
                         <div class="row align-items-center">
@@ -226,7 +226,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-6 col-lg-3">
+            <div class="col-6 col-lg-3">
                 <div class="card card-sm">
                     <div class="card-body">
                         <div class="row align-items-center">
@@ -252,7 +252,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-6 col-lg-3">
+            <div class="col-6 col-lg-3">
                 <div class="card card-sm">
                     <div class="card-body">
                         <div class="row align-items-center">
@@ -303,7 +303,7 @@
                     {# Recurring invoices have no sidebar entry; they are reached
                      # from here. Kept out of the tab list because it switches the
                      # kind of invoice rather than filtering the current list. #}
-                    <a href="{{ path('_invoices_index_recurring') }}" class="btn btn-sm btn-outline-primary flex-shrink-0 ms-3">
+                    <a href="{{ path('_invoices_index_recurring') }}" class="btn btn-sm btn-outline-primary flex-shrink-0 ms-auto ms-md-3">
                         {{ ux_icon('tabler:repeat', {width: 16, height: 16}) }}
                         {{ 'invoice.tabs.recurring'|trans }}
                     </a>

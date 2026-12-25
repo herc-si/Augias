@@ -20,6 +20,7 @@ use Augias\DataGridBundle\GridBuilder\Action\EditAction;
 use Augias\DataGridBundle\GridBuilder\Batch\BatchAction;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
 use Augias\DataGridBundle\GridBuilder\Column\DateTimeColumn;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
 use Augias\TaxBundle\Entity\Tax;
@@ -45,14 +46,18 @@ final class TaxGrid extends Grid
     {
         return [
             StringColumn::new('name')
+                ->phone(PhoneSlot::Title)
                 ->label('tax.grid.name'),
             StringColumn::new('rate')
+                ->phone(PhoneSlot::Amount)
                 ->label('tax.grid.rate')
                 ->formatValue(static fn (string | float $value) => LocalisedNumber::percentage((string) $value)),
             StringColumn::new('type')
+                ->phone(PhoneSlot::Detail)
                 ->label('tax.grid.type')
                 ->formatValue(static fn (mixed $value): TranslatableMessage | string => ($type = TaxType::tryFrom((string) $value)) instanceof TaxType ? new TranslatableMessage($type->labelKey()) : (string) $value),
             StringColumn::new('category')
+                ->phone(PhoneSlot::Detail)
                 ->label('tax.grid.category')
                 ->formatValue(static fn (mixed $value) => $value instanceof TaxCategory ? new TranslatableMessage($value->labelKey()) : (string) $value)
                 ->filter(ChoiceFilter::new('category', array_column(array_map(static fn (TaxCategory $c) => [$c->value, $c->labelKey()], TaxCategory::cases()), 1, 0))->multiple()),

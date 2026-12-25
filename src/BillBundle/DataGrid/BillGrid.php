@@ -23,6 +23,7 @@ use Augias\DataGridBundle\GridBuilder\Action\EditAction;
 use Augias\DataGridBundle\GridBuilder\Action\ViewAction;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
 use Augias\DataGridBundle\GridBuilder\Column\MoneyColumn;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\RelativeDateColumn;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
@@ -56,30 +57,38 @@ final class BillGrid extends Grid
     {
         return [
             StringColumn::new('supplier')
+                ->phone(PhoneSlot::Title)
                 ->label('bill.grid.supplier')
                 ->searchable(false)
                 ->linkToRoute('_suppliers_view', ['id' => 'supplier.id']),
             StringColumn::new('billNumber')
+                ->phone(PhoneSlot::Detail)
+                ->cellClass('col-number')
                 ->label('bill.grid.bill_number'),
             // A supplier's credit note sits among the purchases it takes back.
             RelativeDateColumn::new('receivedDate')
+                ->phone(PhoneSlot::Detail)
                 ->label('bill.grid.received_date')
                 ->width('long')
                 ->filter(new DateRangeFilter('receivedDate')),
             StringColumn::new('kind')
+                ->phone(PhoneSlot::Detail, when: static fn (Bill $bill): bool => $bill->getKind() === BillKind::CreditNote)
                 ->label('bill.grid.kind')
                 ->searchable(false)
                 ->formatValue(static fn (mixed $value, Bill $bill): TranslatableMessage => new TranslatableMessage($bill->getKind()->translationKey()))
                 ->filter(ChoiceFilter::new('kind', array_column(array_map(static fn (BillKind $kind): array => [$kind->value, $kind->translationKey()], BillKind::cases()), 1, 0))),
             StringColumn::new('status')
+                ->phone(PhoneSlot::Status)
                 ->label('bill.grid.status')
                 ->twigFunction('bill_label')
                 ->filter(ChoiceFilter::new('status', array_column(array_map(static fn (BillStatus $s): array => [$s->value, 'status.' . $s->value], BillStatus::cases()), 1, 0))->multiple()),
             MoneyColumn::new('total')
+                ->phone(PhoneSlot::Amount)
                 ->label('bill.grid.total')
                 ->searchable(false)
                 ->sortableField('totalAmount'),
             MoneyColumn::new('balance')
+                ->phone(PhoneSlot::Note, 'datagrid.phone.left_to_pay', static fn (Bill $bill): bool => $bill->getStatus() !== BillStatus::Draft && $bill->getBalance()->isPositive() && ! $bill->getBalance()->equals($bill->getTotal()))
                 ->label('bill.grid.balance')
                 ->searchable(false)
                 ->sortableField('totalAmount'),

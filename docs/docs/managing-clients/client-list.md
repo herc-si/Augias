@@ -24,9 +24,13 @@ Deux onglets suivent :
 - `Actifs` : les clients proposés sur les nouveaux devis et factures.
 - `Archivés` : les clients retirés de la création de devis et de factures, mais gardés pour l'historique.
 
-Chaque onglet a son tableau, avec les mêmes colonnes : `Nom`, `Site web`, `Devise`, `Solde total`, `Solde impayé` et `Créé le`. La zone de recherche au-dessus du tableau filtre la liste, et le bouton `Filtres` filtre par devise ou par période. L'icône à côté affiche ou masque des colonnes.
+Chaque onglet a son tableau, avec les mêmes colonnes : `Nom`, `Rôle`, `Solde total`, `Solde impayé` et `Créé le`. La zone de recherche au-dessus du tableau filtre la liste, et le bouton `Filtres` filtre par devise ou par période. L'icône à côté affiche ou masque des colonnes, dont `Site web` et `Devise`, masquées au départ.
 
-Les deux icônes au bout de chaque ligne sont `Voir` (un œil), qui ouvre la fiche du client, et `Modifier` (un crayon), qui ouvre le formulaire de création.
+Cliquez sur une ligne pour ouvrir la fiche du client. Les deux icônes au bout de chaque ligne sont `Voir` (un œil), qui ouvre la fiche du client, et `Modifier` (un crayon), qui ouvre le formulaire de création.
+
+## Sur un téléphone
+
+Le tableau laisse place à une ligne par client : son nom, ce que vous lui avez facturé et, s'il y a lieu, ce qu'il vous doit. Touchez la ligne pour ouvrir la fiche ; le menu `⋮` permet de modifier, d'archiver ou de supprimer. Les cases à cocher, le tri et le choix des colonnes ne sont proposés que sur un écran plus large. Toutes les listes d'Augias suivent cette présentation.
 
 ## Créer un client
 
