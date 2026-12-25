@@ -76,6 +76,7 @@ final class InvoiceFormDTO implements InlineClient
     public ?DateTimeInterface $invoiceDate = null;
 
     #[Assert\Type(DateTimeInterface::class)]
+    #[Assert\GreaterThanOrEqual(propertyPath: 'invoiceDate', message: 'invoice.due.before_invoice_date')]
     public ?DateTimeInterface $due = null;
 
     /** Empty when the goods are delivered on the invoice date. */

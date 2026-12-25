@@ -34,11 +34,11 @@ Un brouillon n'est pas visible du client et n'a pas encore de numéro. Tout se m
 
 Une facture en attente est finalisée : le client doit la payer.
 
-![Une facture en attente avec les boutons Payer maintenant et Envoyer au client, et le badge En attente](/img/invoices/invoice-view-pending.png)
+![Une facture en attente avec les boutons Enregistrer un paiement et Envoyer au client, et le badge En attente](/img/invoices/invoice-view-pending.png)
 
-**Actions possibles :** Payer maintenant, Envoyer au client, Envoyer un rappel, Dupliquer, Établir un avoir.
+**Actions possibles :** Enregistrer un paiement, Envoyer au client, Envoyer un rappel, Dupliquer, Établir un avoir.
 
-- **Payer maintenant** : enregistrer un paiement sur cette facture.
+- **Enregistrer un paiement** : enregistrer un paiement sur cette facture.
 - **Envoyer au client** : renvoyer la facture par e-mail, par exemple si le premier envoi s'est perdu.
 - **Établir un avoir** : corriger ou annuler la facture. Voir [Avoirs](./credit-notes.md).
 

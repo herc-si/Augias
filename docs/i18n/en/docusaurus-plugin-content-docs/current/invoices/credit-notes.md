@@ -90,7 +90,7 @@ The page of an issued credit note shows a `Settlement` box with what is `Still o
 
 ### Use a credit note on a new invoice
 
-A credit note left on the client's credit comes off an invoice when it is settled. On the invoice, click `Pay Now`: the payment page shows the client's `Open credit notes`. Click `Use the credit notes`: they are set against the invoice, oldest first, for at most what is still owed. If something is left to pay, the payment page comes back to record it; otherwise the invoice moves to **Paid**.
+A credit note left on the client's credit comes off an invoice when it is settled. On the invoice, click `Record a payment`: the payment page shows the client's `Open credit notes`. Click `Use the credit notes`: they are set against the invoice, oldest first, for at most what is still owed. If something is left to pay, the payment page comes back to record it; otherwise the invoice moves to **Paid**.
 
 Do not pay with the `Credit` method what comes from a credit note: Augias refuses it, since the credit note would stay open and could be refunded a second time.
 

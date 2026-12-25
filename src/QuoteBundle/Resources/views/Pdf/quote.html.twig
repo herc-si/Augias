@@ -376,7 +376,7 @@
 {# ============================================================================
    TERMS & CONDITIONS
 ============================================================================ #}
-{% set vatMention = vat_exempt_mention() %}
+{% set vatMention = vat_mention(quote) %}
 {% if vatMention %}
     <div style="margin-top: 12px; font-size: 9pt; color: #64748b;">{{ vatMention }}</div>
 {% endif %}

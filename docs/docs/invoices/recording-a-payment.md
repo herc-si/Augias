@@ -11,7 +11,7 @@ Quand un client vous règle par virement, chèque ou espèces, enregistrez le pa
 ## Enregistrer le règlement
 
 1. Ouvrez la facture, finalisée ou en retard.
-2. Cliquez sur `Payer maintenant`.
+2. Cliquez sur `Enregistrer un paiement`.
 3. Choisissez le moyen de paiement : `Espèces` et `Virement bancaire` existent dès la création de l'entreprise.
 4. Saisissez le `Montant du paiement`. Il est prérempli avec le solde : pour un règlement partiel, saisissez la somme reçue.
 5. Indiquez `Payé le` : le jour où l'argent est arrivé, aujourd'hui par défaut. C'est la date retenue dans vos livres ; elle ne peut pas être dans le futur.

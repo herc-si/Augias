@@ -15,6 +15,7 @@ namespace Augias\InvoiceBundle\Twig\Extension;
 
 use Augias\ClientBundle\Entity\Contact;
 use Augias\InvoiceBundle\Entity\Invoice;
+use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\MoneyBundle\Formatter\MoneyFormatterInterface;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Enum\PaymentStatus;
@@ -88,6 +89,21 @@ final readonly class InvoiceTemplateExtension
         }
 
         return $this->capturedPayments($invoice) !== [];
+    }
+
+    /**
+     * What the amount at the head of an invoice is called. "Total due" stayed
+     * on a paid one, on the page and the PDF its client opens again: nothing
+     * said it was settled (tester round, 25/12/2026).
+     */
+    #[AsTwigFunction(name: 'invoice_amount_label')]
+    public function amountLabel(Invoice $invoice): string
+    {
+        return match (true) {
+            $this->hasOutstandingBalance($invoice) => 'invoice.balance_due',
+            InvoiceStatus::Paid === $invoice->getStatus() => 'invoice.total_paid',
+            default => 'invoice.total_due',
+        };
     }
 
     /**

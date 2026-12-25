@@ -25,7 +25,7 @@
                     <div>{{ invoice.invoiceDate|format_date('long') }}</div>
                 </div>
                 <div class="col-md-4 text-end">
-                    <div class="text-muted small text-uppercase mb-1" style="letter-spacing: 2px;">{% if hasOutstandingBalance %}{{ 'invoice.balance_due'|trans }}{% else %}{{ 'invoice.total_due'|trans }}{% endif %}</div>
+                    <div class="text-muted small text-uppercase mb-1" style="letter-spacing: 2px;">{{ invoice_amount_label(invoice)|trans }}</div>
                     <div style="font-family: Georgia, serif; font-size: 28px; color: #d4a94a; font-weight: bold;">
                         {{ (hasOutstandingBalance ? invoice.feesBalance : invoice.feesTotal)|formatCurrency(currency) }}
                     </div>

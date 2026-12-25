@@ -34,11 +34,11 @@ The `Publish` button (with a dropdown arrow) transitions the invoice to **Pendin
 
 A pending invoice has been published and the client is expected to pay. The invoice date, amount, and client are locked for editing.
 
-![A pending invoice view showing Pay Now and Send buttons and the Pending status badge](/img/invoices/invoice-view-pending.png)
+![A pending invoice view showing Record a payment and Send buttons and the Pending status badge](/img/invoices/invoice-view-pending.png)
 
-**Available actions:** Pay Now, Send, Clone, Send Reminder, Edit, Cancel.
+**Available actions:** Record a payment, Send, Clone, Send Reminder, Edit, Cancel.
 
-- **Pay Now** — record a payment against this invoice.
+- **Record a payment** — record a payment against this invoice.
 - **Send** — email the invoice to the client again (useful if the original email was missed).
 
 Augias automatically tracks the due date and transitions the status to **Overdue** when it passes.
@@ -53,7 +53,7 @@ An overdue invoice is a pending invoice whose due date has passed. The status ba
 
 ![An overdue invoice view with the red Overdue status badge and highlighted due date](/img/invoices/invoice-view-overdue.png)
 
-**Available actions:** Pay Now, Send, Clone, Send Reminder, Edit, Cancel.
+**Available actions:** Record a payment, Send, Clone, Send Reminder, Edit, Cancel.
 
 The available actions are identical to **Pending**. Automated reminders continue to fire on the overdue schedule (day 1, day 7, day 14).
 

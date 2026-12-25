@@ -21,6 +21,13 @@
 {# Its contacts, or its client's when it has none: whom sending reaches. #}
 {% set recipients = invoice.recipients %}
 <div class="doc-view-page">
+{# A draft below zero has no button to issue it: this says why. #}
+{% if invoice.status.value == 'draft' and invoice.total.isNegative %}
+        <div class="alert alert-warning" role="alert" data-issue-refusal>
+            {{ ux_icon('tabler:alert-triangle', {width: 20, height: 20, class: 'flex-shrink-0 me-2'}) }}
+            {{ 'invoice.negative_total'|trans }}
+        </div>
+{% endif %}
     <div class="doc-view-header no-print">
         <div class="doc-view-header-left">
             <div class="doc-view-icon">

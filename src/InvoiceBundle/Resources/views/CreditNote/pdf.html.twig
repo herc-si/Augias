@@ -121,11 +121,23 @@
         <td style="padding: 8px 12px; font-size: 9pt; text-align: right; color: #475569;">{{ 'billing.tax'|trans }}</td>
         <td style="padding: 8px 12px; font-size: 9pt; text-align: right; color: #1e293b;">{{ creditNote.tax|formatCurrency(currency) }}</td>
     </tr>
+    {# By rate, as on the invoice: a credit note follows the same rules. #}
+    {% for row in tax_breakdown(creditNote).lineTaxRows %}
+        <tr>
+            <td style="padding: 2px 12px; font-size: 8pt; text-align: right; color: #475569;">{{ row.name }} ({{ row.rate|percentage }})</td>
+            <td style="padding: 2px 12px; font-size: 8pt; text-align: right; color: #1e293b;">{{ row.amount|formatCurrency(currency) }}</td>
+        </tr>
+    {% endfor %}
     <tr style="background-color: {{ accent }};">
         <td style="padding: 8px; font-size: 10pt; font-weight: bold; text-align: right; color: {{ accentText }};">{{ 'credit_note.totals.credited'|trans }}</td>
         <td style="padding: 8px; font-size: 12pt; font-weight: bold; text-align: right; color: {{ accentText }};">{{ creditNote.total|formatCurrency(currency) }}</td>
     </tr>
 </table>
+
+{% set vatMention = vat_mention(creditNote) %}
+{% if vatMention %}
+    <div style="margin-top: 12px; font-size: 9pt; color: #64748b;">{{ vatMention }}</div>
+{% endif %}
 
 {{ inv.terms_block(creditNote) }}
 

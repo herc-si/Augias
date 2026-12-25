@@ -262,7 +262,7 @@
                             </div>
                         </div>
 
-                        {% set vatMention = vat_exempt_mention() %}
+                        {% set vatMention = vat_mention(quote) %}
                         {% if vatMention %}
                             <div class="mb-3 text-muted">{{ vatMention }}</div>
                         {% endif %}

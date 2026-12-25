@@ -74,7 +74,7 @@
                 <div><strong class="text-uppercase small">{{ 'quote.terms'|trans }}</strong><div class="text-muted">{{ quote.terms|nl2br }}</div></div>
             {% endif %}
 
-            {{ include('@AugiasCore/Billing/_mentions.html.twig', {invoice: null}) }}
+            {{ include('@AugiasCore/Billing/_mentions.html.twig', {invoice: null, quote: quote}) }}
         </div>
     </div>
 </div>

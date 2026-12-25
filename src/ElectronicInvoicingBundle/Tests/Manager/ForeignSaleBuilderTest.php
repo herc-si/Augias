@@ -41,6 +41,7 @@ use Augias\TaxBundle\Enum\TaxType;
 use Augias\TaxBundle\Form\Type\TaxIdentifierType;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -123,6 +124,37 @@ final class ForeignSaleBuilderTest extends KernelTestCase
         yield 'goods inside the Union' => ['K', 'VATEX-EU-IC', 'BE', SupplyType::Goods];
         yield 'services outside the Union' => ['O', 'VATEX-EU-O', 'US', SupplyType::Services];
         yield 'goods outside the Union' => ['G', 'VATEX-EU-G', 'US', SupplyType::Goods];
+    }
+
+    /**
+     * An invoice to a German client left without the word the law asks for
+     * (tester round, 25/12/2026).
+     */
+    #[TestWith(['BE', SupplyType::Services, 'Autoliquidation : TVA non applicable, article 259, 1° du CGI'])]
+    #[TestWith(['US', SupplyType::Services, 'TVA non applicable, article 259, 1° du CGI'])]
+    #[TestWith(['BE', SupplyType::Goods, 'Exonération de TVA, article 262 ter, I du CGI'])]
+    #[TestWith(['US', SupplyType::Goods, 'Exonération de TVA, article 262, I du CGI'])]
+    public function testTheDocumentPrintsWhyItChargesNoVat(string $country, SupplyType $type, string $mention): void
+    {
+        self::assertSame([$mention], $this->builder()->mentions($this->invoice($this->client($country, 'BE0123456749'), [[$type, 100000, null], [$type, 5000, null]])));
+    }
+
+    public function testNothingIsPrintedWhenVatIsChargedOrTheClientIsInFrance(): void
+    {
+        self::assertSame([], $this->builder()->mentions($this->invoice($this->client('BE'), [[SupplyType::Services, 100000, '20']])));
+        self::assertSame([], $this->builder()->mentions($this->invoice($this->client('FR'), [[SupplyType::Services, 100000, null]], 'EXP-2')));
+        self::assertSame([], $this->builder()->mentions($this->invoice($this->client('BE', company: false), [[SupplyType::Services, 100000, null]], 'EXP-3')));
+    }
+
+    public function testAReverseChargeRateIsNamedInFranceToo(): void
+    {
+        $invoice = $this->invoice($this->client('FR'), []);
+        $invoice->addLine(new Line()->setDescription('Pose')->setPrice(100000)->setQty(1)->addTax(new LineTax()->setNameSnapshot('Sous-traitance')->setRateSnapshot('20')->setTypeSnapshot(TaxType::Exclusive)->setCategorySnapshot(TaxCategory::ReverseCharge)));
+
+        self::assertSame(['Autoliquidation'], $this->builder()->mentions($invoice));
+
+        $this->config(SystemConfig::VAT_EXEMPT_CONFIG_PATH, '1');
+        self::assertSame([], $this->builder()->mentions($invoice));
     }
 
     public function testTheBuyerIsNamedByItsVatNumberInsideTheUnionAndByNameOutside(): void

@@ -226,7 +226,7 @@
        totals_block rather than in a macro of its own, because all eight designs
        already call this one - a separate macro would have to be wired into each
        of them, and forgetting one is a legal problem rather than a cosmetic one. #}
-    {% set vatMention = vat_exempt_mention() %}
+    {% set vatMention = vat_mention(quote) %}
     {% if vatMention %}
         <div style="margin-top: 8px; font-size: 9pt; color: {{ p.labelColor }};">
             {{ vatMention }}

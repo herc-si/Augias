@@ -17,11 +17,14 @@ use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Enum\SupplyType;
 use Augias\ElectronicInvoicingBundle\Provider\ReportedInvoice;
 use Augias\ElectronicInvoicingBundle\Provider\ReportedPayment;
+use Augias\InvoiceBundle\Entity\BaseInvoice;
 use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\CreditNoteAllocation;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\PaymentBundle\Entity\Payment;
+use Augias\QuoteBundle\Entity\Quote;
 use Augias\SettingsBundle\SystemConfig;
+use Augias\TaxBundle\Calculator\Result\TaxSummaryRow;
 use Augias\TaxBundle\Calculator\TaxCalculatorInterface;
 use Augias\TaxBundle\Entity\TaxIdentifier;
 use Augias\TaxBundle\Enum\TaxCategory;
@@ -32,7 +35,9 @@ use Augias\TaxBundle\Repository\TaxIdentifierRepository;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use DateTimeImmutable;
+use function array_any;
 use function array_filter;
+use function array_keys;
 use function array_values;
 use function in_array;
 use function mb_strtoupper;
@@ -69,6 +74,9 @@ final readonly class ForeignSaleBuilder
     ];
 
     public const string MONACO = 'MC';
+
+    /** The word the law asks for, whatever the language of the document. */
+    private const string REVERSE_CHARGE = 'Autoliquidation';
 
     private const string SCHEME_EUROPEAN_UNION = '0223';
 
@@ -376,7 +384,7 @@ final readonly class ForeignSaleBuilder
         }
 
         $inUnion = in_array($country, self::EUROPEAN_UNION, true);
-        $reverseCharge = ['AE', 'Autoliquidation', 'VATEX-EU-AE'];
+        $reverseCharge = ['AE', self::REVERSE_CHARGE, 'VATEX-EU-AE'];
         $outOfScope = ['O', 'Non soumis à la TVA française', 'VATEX-EU-O'];
 
         return match (true) {
@@ -389,6 +397,70 @@ final readonly class ForeignSaleBuilder
                 : ['G', 'Exportation hors Union européenne', 'VATEX-EU-G'],
             default => $inUnion ? $reverseCharge : $outOfScope,
         };
+    }
+
+    /**
+     * What the document itself has to print about the VAT it does not charge
+     * (CGI, ann. II, art. 242 nonies A, I-12° and 13°), for the lines without
+     * any. The same reading as what is declared above, so that the invoice and
+     * the declaration never tell two stories.
+     *
+     * Nothing for a rate marked exempt: only the company knows on what ground.
+     *
+     * @return list<string>
+     */
+    public function mentions(BaseInvoice | Quote $document): array
+    {
+        $client = $document->getClient();
+
+        // The current company's: the sample documents of the previews have none.
+        if ($this->systemConfig->isVatExempt()) {
+            return [];
+        }
+
+        $country = $client instanceof Client && $this->isBusinessAbroad($client) ? $this->country($client) : null;
+        $result = $this->taxCalculator->calculate($document);
+        $charged = array_any($result->invoiceLevelBreakdown->taxRows, static fn (TaxSummaryRow $row): bool => TaxDirection::Additive === $row->direction && TaxType::FlatRate !== $row->type && ! BigDecimal::of($row->rate)->isZero());
+        $lines = array_values($document->getLines()->toArray());
+        $mentions = [];
+
+        foreach ($result->lineBreakdowns as $index => $breakdown) {
+            $line = $lines[$index] ?? null;
+
+            if (null === $line || $line->isDisbursement() || $line->isNote()) {
+                continue;
+            }
+
+            $ownTax = $line->getTaxes()->first();
+            $category = false === $ownTax ? null : $ownTax->getCategorySnapshot();
+
+            if (TaxCategory::ReverseCharge === $category) {
+                $mentions[self::REVERSE_CHARGE] = true;
+
+                continue;
+            }
+
+            $untaxed = ! array_any($breakdown->taxRows, static fn (TaxSummaryRow $row): bool => TaxDirection::Additive === $row->direction && ! BigDecimal::of($row->rate)->isZero());
+
+            if (null === $country || ! $untaxed || (false === $ownTax && $charged)) {
+                continue;
+            }
+
+            [$code] = $this->category($category, true, $breakdown->supplyType, $country);
+            $mention = match ($code) {
+                'AE' => self::REVERSE_CHARGE . ' : TVA non applicable, article 259, 1° du CGI',
+                'O' => 'TVA non applicable, article 259, 1° du CGI',
+                'K' => 'Exonération de TVA, article 262 ter, I du CGI',
+                'G' => 'Exonération de TVA, article 262, I du CGI',
+                default => null,
+            };
+
+            if (null !== $mention) {
+                $mentions[$mention] = true;
+            }
+        }
+
+        return array_keys($mentions);
     }
 
     /**
