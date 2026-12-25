@@ -101,6 +101,11 @@
             <a href="{{ path('_bills_view', {'id': twin.id}) }}" class="alert-link">{{ 'bill.view.twin_open'|trans }}</a>
         </twig:Ui:Alert>
     {% endif %}
+    {% if workflow_can(bill, 'confirm') %}
+        <twig:Ui:Alert type="info" icon="tabler:info-circle" class="mb-3">
+            {{ 'bill.view.draft'|trans }}
+        </twig:Ui:Alert>
+    {% endif %}
     <div class="row row-cards">
         <div class="col-lg-8">
             <div class="doc-sidebar-card">

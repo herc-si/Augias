@@ -108,6 +108,23 @@ final class CreditUseTest extends WebTestCase
         self::assertSame(BillStatus::Settled, $this->entityManager->find(Bill::class, $creditNote->getId())?->getStatus());
     }
 
+    /**
+     * A draft counts nowhere yet: its page says so, and offers no use of it.
+     */
+    public function testADraftSaysItHasToBeConfirmed(): void
+    {
+        $creditNote = $this->bill(BillKind::CreditNote, 'AV-4', 4000);
+        $creditNote->setStatus(BillStatus::Draft);
+        $this->entityManager->flush();
+
+        $this->client->request('GET', $this->url('_bills_view', $creditNote));
+        self::assertSelectorTextContains('.alert-info', 'until you confirm it');
+        self::assertSelectorNotExists('form[name="bill_credit_use"]');
+
+        $this->client->request('GET', $this->url('_bills_view', $this->bill(BillKind::Invoice, 'FACT-4', 10000)));
+        self::assertSelectorTextNotContains('body', 'until you confirm it');
+    }
+
     public function testAPurchaseOffersNoCreditForm(): void
     {
         $purchase = $this->bill(BillKind::Invoice, 'FACT-3', 10000);

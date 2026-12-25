@@ -52,7 +52,7 @@ final readonly class View
             'deletable' => $this->deletion->isPossible($bill),
             'payment_form' => $paymentForm->createView(),
             // A credit note with something left to use: set it against a purchase, or record its refund.
-            'credit_form' => $bill->isCreditNote() && ! $bill->getBalance()->isZero() ? $this->creditUse->form($bill)->createView() : null,
+            'credit_form' => $bill->isCreditNote() && BillStatus::Draft !== $bill->getStatus() && ! $bill->getBalance()->isZero() ? $this->creditUse->form($bill)->createView() : null,
         ];
     }
 }

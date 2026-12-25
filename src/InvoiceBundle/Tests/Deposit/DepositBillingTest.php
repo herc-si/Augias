@@ -16,6 +16,7 @@ namespace Augias\InvoiceBundle\Tests\Deposit;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\ClientBundle\Test\Factory\ContactFactory;
 use Augias\CoreBundle\Entity\Discount;
+use Augias\CoreBundle\Enum\SupplyType;
 use Augias\CoreBundle\Test\LiveComponentTest;
 use Augias\InvoiceBundle\Action\CreateDeposit;
 use Augias\InvoiceBundle\Deposit\DepositBilling;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Workflow\WorkflowInterface;
 use function array_map;
+use function array_slice;
 use function array_values;
 
 /**
@@ -65,6 +67,35 @@ final class DepositBillingTest extends LiveComponentTest
         self::assertStringContainsString($quote->getQuoteId(), (string) $lines[0]->getDescription());
         self::assertNull($deposit->getQuote(), 'The link of the final invoice is not taken.');
         self::assertNull($deposit->getDepositForQuote(), 'Tied to the quote when the form is saved, not before.');
+    }
+
+    /**
+     * Without VAT, goods and services gave two lines of the same words and
+     * different amounts (trial of 25/12/2026).
+     */
+    public function testGoodsAndServicesAreToldApartWithoutAnyTax(): void
+    {
+        $quote = $this->createQuote();
+
+        foreach ($quote->getLines() as $line) {
+            $line->getTaxes()->clear();
+            $line->setSupplyType(2 === $line->getPosition() ? SupplyType::Goods : SupplyType::Services);
+        }
+
+        $deposit = $this->deposits()->draft($quote, BigDecimal::of(30));
+        $words = array_map(static fn ($line): string => (string) $line->getDescription(), array_values($deposit->getLines()->toArray()));
+
+        self::assertCount(2, $words);
+        self::assertStringEndsWith('(services)', $words[0]);
+        self::assertStringEndsWith('(goods)', $words[1]);
+
+        $this->persist($deposit->setDepositForQuote($quote), issue: true);
+        $final = self::getContainer()->get(InvoiceManager::class)->draftFromQuote($quote);
+        $this->deposits()->deduct($quote, $final);
+
+        $deducted = array_slice(array_map(static fn ($line): string => (string) $line->getDescription(), array_values($final->getLines()->toArray())), -2);
+        self::assertStringEndsWith('(services)', $deducted[0]);
+        self::assertStringEndsWith('(goods)', $deducted[1]);
     }
 
     public function testAnIssuedDepositIsTiedToTheQuoteAndLeavesTheFinalInvoiceToMake(): void
