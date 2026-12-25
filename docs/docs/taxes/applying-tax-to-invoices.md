@@ -33,6 +33,21 @@ Cliquez sur le bouton de suppression à côté de la taxe, sur la ligne.
 
 Un taux marqué [composé](./tax-rates.md#taxe-composée) se calcule sur le sous-total qui inclut les taxes déjà appliquées à la ligne, et non sur le prix d'origine. L'ordre des taxes sur la ligne fixe l'ordre de calcul.
 
+## Clients professionnels à l'étranger
+
+Pour un client professionnel dont l'adresse est hors du territoire français de TVA, les lignes s'ouvrent sans taxe et Augias imprime la mention obligatoire sur le devis, la facture et l'avoir :
+
+| Vente | Mention |
+| --- | --- |
+| Service, dans l'Union européenne | Autoliquidation : TVA non applicable, article 259, 1° du CGI |
+| Service, hors de l'Union européenne | TVA non applicable, article 259, 1° du CGI |
+| Bien, dans l'Union européenne | Exonération de TVA, article 262 ter, I du CGI |
+| Bien, hors de l'Union européenne | Exonération de TVA, article 262, I du CGI |
+
+Renseignez le numéro de TVA intracommunautaire du client : il doit figurer sur la facture. Certains services suivent d'autres règles (immeuble, restauration, transport de personnes, événements) : si la TVA française est due, ajoutez le taux à la ligne et la mention disparaît.
+
+Pour une vente en France où le client doit la TVA (sous-traitance dans le bâtiment, par exemple), choisissez sur la ligne un taux de catégorie **Autoliquidation** : la mention `Autoliquidation` est imprimée.
+
 ## Taxes de facture
 
 La section **Retenues et ajustements** se trouve sous les lignes. Elle sert aux taxes ou frais qui s'appliquent à toute la facture, par exemple une retenue à la source ou une contribution forfaitaire.

@@ -32,7 +32,7 @@
                             {{ inv.meta_pair('invoice.due_date'|trans, invoice.due|format_date('long')) }}
                         {% endif %}
                         <div class="mt-2 p-2 rounded" style="background: {{ ink }}; color: {{ inkText }};">
-                            <div class="small text-uppercase" style="letter-spacing: 1px;">{% if hasOutstandingBalance %}{{ 'invoice.balance_due'|trans }}{% else %}{{ 'invoice.total_due'|trans }}{% endif %}</div>
+                            <div class="small text-uppercase" style="letter-spacing: 1px;">{{ invoice_amount_label(invoice)|trans }}</div>
                             <div class="fs-3 fw-bold">{{ (hasOutstandingBalance ? invoice.feesBalance : invoice.feesTotal)|formatCurrency(currency) }}</div>
                         </div>
                     </div>

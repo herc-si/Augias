@@ -33,6 +33,21 @@ Click the remove button next to the tax row on the line item.
 
 If a rate is marked as [compound](./tax-rates.md), it is calculated on the subtotal that includes previously applied taxes on that line rather than on the original price. The order in which taxes are listed on the line determines the calculation sequence.
 
+## Business clients abroad
+
+For a business client whose address is outside the territory of French VAT, lines open without tax and Augias prints the mandatory mention, in French, on the quote, the invoice and the credit note:
+
+| Sale | Mention |
+| --- | --- |
+| Service, inside the European Union | Autoliquidation : TVA non applicable, article 259, 1° du CGI |
+| Service, outside the European Union | TVA non applicable, article 259, 1° du CGI |
+| Goods, inside the European Union | Exonération de TVA, article 262 ter, I du CGI |
+| Goods, outside the European Union | Exonération de TVA, article 262, I du CGI |
+
+Fill in the client's VAT number: it has to be on the invoice. Some services follow other rules (real estate, catering, passenger transport, events): if French VAT is due, add the rate to the line and the mention goes away.
+
+For a sale in France where the client owes the VAT (subcontracting in construction, for instance), choose a rate of the **Reverse Charge** category on the line: `Autoliquidation` is printed.
+
 ## Invoice-level taxes
 
 The **Withholding & adjustments** section sits below the line items. Use it for taxes or charges that apply to the whole invoice — for example, TDS (tax deducted at source) or a flat regulatory surcharge.

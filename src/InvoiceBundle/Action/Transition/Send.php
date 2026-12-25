@@ -71,6 +71,14 @@ final class Send
 
         if (InvoiceStatus::Pending !== $invoice->getStatus() && $this->invoiceStateMachine->can($invoice, Graph::TRANSITION_ACCEPT)) {
             $this->invoiceStateMachine->apply($invoice, Graph::TRANSITION_ACCEPT);
+        } elseif (InvoiceStatus::Draft === $invoice->getStatus()) {
+            // It cannot be issued, and a draft is not sent.
+            return new class($route) extends RedirectResponse implements FlashResponse {
+                public function getFlash(): Generator
+                {
+                    yield FlashResponse::FLASH_ERROR => 'invoice.negative_total';
+                }
+            };
         }
 
         $this->save($invoice);

@@ -11,7 +11,7 @@ When a client pays you by bank transfer, cheque or cash, record the payment on t
 ## Record the payment
 
 1. Open the invoice, finalised or overdue.
-2. Click `Pay Now`.
+2. Click `Record a payment`.
 3. Choose the payment method: `Cash` and `Bank transfer` exist from the moment the company is created.
 4. Enter the `Payment Amount`. It is filled in with the balance: for a part payment, enter the amount received.
 5. Set `Paid on`: the day the money came in, today by default. It is the date your books record, and it cannot be in the future.

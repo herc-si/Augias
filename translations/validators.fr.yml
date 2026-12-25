@@ -75,6 +75,8 @@ install:
         password:
             not_blank: 'Vous devez saisir un mot de passe sécurisé'
 invoice:
+    due:
+        before_invoice_date: 'L''échéance ne peut pas précéder la date de la facture.'
     constraint:
         disbursement_carries_no_tax: 'Un débours est refacturé à l''euro près et ne porte aucune taxe. Retirez le taux, ou décochez la case débours.'
     lines:

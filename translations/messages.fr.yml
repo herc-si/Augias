@@ -2787,7 +2787,7 @@ invoice:
         view:
             title: "Acompte sur le devis"
     credit_notes:
-        use_on_payment: 'Utilisables au moment du paiement : « Payer maintenant ».'
+        use_on_payment: 'Utilisables au moment du paiement : « Enregistrer un paiement ».'
         applied: '%amount% d''avoirs imputés sur cette facture.'
         apply: 'Utiliser les avoirs'
         apply_help: 'Impute les avoirs ouverts du client sur cette facture, du plus ancien au plus récent, pour au plus ce qui reste dû.'
@@ -3197,6 +3197,8 @@ invoice:
     to: À
     total: Total
     total_due: 'Total dû'
+    total_paid: 'Total réglé'
+    negative_total: 'Une facture ne peut pas être émise avec un total négatif. Pour rendre de l''argent à un client, établissez un avoir : sur la facture d''origine, menu « Plus d''actions », « Établir un avoir ».'
     totals:
         title: Résumé
     transition:

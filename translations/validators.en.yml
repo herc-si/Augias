@@ -75,6 +75,8 @@ install:
         password:
             not_blank: 'You must enter a secure password'
 invoice:
+    due:
+        before_invoice_date: 'The due date cannot be before the invoice date.'
     constraint:
         disbursement_carries_no_tax: 'A disbursement is re-billed to the euro and carries no tax. Remove the rate, or untick the disbursement box.'
     lines:

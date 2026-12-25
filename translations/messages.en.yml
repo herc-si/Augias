@@ -2787,7 +2787,7 @@ invoice:
         view:
             title: 'Deposit on quote'
     credit_notes:
-        use_on_payment: 'Use them when recording the payment: "Pay Now".'
+        use_on_payment: 'Use them when recording the payment: "Record a payment".'
         applied: '%amount% of credit notes set against this invoice.'
         apply: 'Use the credit notes'
         apply_help: 'Sets the client''s open credit notes against this invoice, oldest first, for at most what it still owes.'
@@ -3197,6 +3197,8 @@ invoice:
     to: To
     total: Total
     total_due: 'Total Due'
+    total_paid: 'Total Paid'
+    negative_total: 'An invoice cannot be issued with a negative total. To give money back to a client, make a credit note: on the original invoice, "More actions", "Create a credit note".'
     totals:
         title: Summary
     transition:

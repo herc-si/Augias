@@ -37,6 +37,7 @@ use Augias\InvoiceBundle\Entity\Line;
 use Augias\InvoiceBundle\Enum\InvoiceClientMode;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\InvoiceBundle\Form\Type\InvoiceType;
+use Augias\InvoiceBundle\Listener\Workflow\NegativeInvoiceGuard;
 use Augias\InvoiceBundle\Manager\ElectronicInvoiceDelivery;
 use Augias\InvoiceBundle\Manager\InvoiceFormManager;
 use Augias\InvoiceBundle\Model\Graph;
@@ -130,6 +131,9 @@ final class CreateInvoice extends AbstractController
      */
     private bool $savesDraft = false;
 
+    /** Why it was not issued, said above the form when it comes back. */
+    public ?string $issueRefusal = null;
+
     public function __construct(
         private readonly TaxAvailability $taxAvailability,
         private readonly ClientRepository $clientRepository,
@@ -150,6 +154,7 @@ final class CreateInvoice extends AbstractController
         private readonly DefaultLineTax $defaultLineTax,
         private readonly ElectronicInvoiceDelivery $electronicInvoiceDelivery,
         private readonly LoggerInterface $logger,
+        private readonly NegativeInvoiceGuard $negativeInvoice,
     ) {
         $this->dto = new InvoiceFormDTO();
     }
@@ -489,6 +494,10 @@ final class CreateInvoice extends AbstractController
 
             $this->formManager->updateInvoiceFromDTO($this->invoice, $dto);
 
+            if ($this->refusesToIssue($this->invoice, $action)) {
+                return null;
+            }
+
             if ('send' === $action) {
                 $this->invoice->addressToRecipients();
             }
@@ -518,6 +527,10 @@ final class CreateInvoice extends AbstractController
         }
 
         $invoice = $this->formManager->createInvoiceFromDTO($dto);
+
+        if ($this->refusesToIssue($invoice, $action)) {
+            return null;
+        }
 
         if ('send' === $action) {
             $invoice->addressToRecipients();
@@ -566,6 +579,21 @@ final class CreateInvoice extends AbstractController
 
         $url = $this->router->generate('_invoices_view', ['id' => $invoice->getId()]);
         return $this->redirect($url);
+    }
+
+    /**
+     * A total below zero is a credit note, not an invoice: said in the form,
+     * where it can be changed, before anything is saved.
+     */
+    private function refusesToIssue(Invoice $invoice, string $action): bool
+    {
+        if (! in_array($action, ['send', 'publish'], true) || ! $this->negativeInvoice->refuses($invoice)) {
+            return false;
+        }
+
+        $this->issueRefusal = NegativeInvoiceGuard::REASON;
+
+        return true;
     }
 
     /**

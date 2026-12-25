@@ -459,6 +459,8 @@ final readonly class InvoiceWriteTools
 
         if (InvoiceStatus::Pending !== $invoice->getStatus() && $this->invoiceWorkflow->can($invoice, Graph::TRANSITION_ACCEPT)) {
             $this->invoiceWorkflow->apply($invoice, Graph::TRANSITION_ACCEPT);
+        } elseif (InvoiceStatus::Draft === $invoice->getStatus()) {
+            throw new ToolCallException('This invoice cannot be issued: its total is negative. Create a credit note instead.');
         }
 
         $this->entityManager->flush();
