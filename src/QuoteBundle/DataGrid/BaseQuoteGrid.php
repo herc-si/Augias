@@ -62,9 +62,10 @@ abstract class BaseQuoteGrid extends Grid
                 ->label('quote.grid.quote_number')
                 ->naturalSort(),
             StringColumn::new('client')
+                ->cellClass('col-name')
                 ->phone(PhoneSlot::Title)
                 ->label('quote.grid.client')
-                ->searchable(false)
+                ->searchIn('client.name')
                 ->linkToRoute('_clients_view', ['id' => 'client.id']),
             MoneyColumn::new('total')
                 ->phone(PhoneSlot::Amount)

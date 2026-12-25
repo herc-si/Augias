@@ -39,6 +39,8 @@ abstract class Column
 
     private bool $searchable = true;
 
+    private ?string $searchField = null;
+
     private ?string $link = null;
 
     private ?string $linkRoute = null;
@@ -93,6 +95,18 @@ abstract class Column
     public function searchable(bool $searchable): static
     {
         $this->searchable = $searchable;
+
+        return $this;
+    }
+
+    /**
+     * Searches another field than the column's own: a column showing a related
+     * record is looked up by that record's name ("client.name").
+     */
+    public function searchIn(string $field): static
+    {
+        $this->searchable = true;
+        $this->searchField = $field;
 
         return $this;
     }
@@ -203,6 +217,11 @@ abstract class Column
     public function isSortable(): bool
     {
         return $this->sortable;
+    }
+
+    public function getSearchField(): string
+    {
+        return $this->searchField ?? $this->getField();
     }
 
     public function isSearchable(): bool

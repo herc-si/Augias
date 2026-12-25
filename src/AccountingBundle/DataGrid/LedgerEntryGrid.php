@@ -77,6 +77,7 @@ final class LedgerEntryGrid extends Grid
                 ->phone(PhoneSlot::Title)
                 ->label('accounting.entry.grid.label'),
             StringColumn::new('counterpartyName')
+                ->cellClass('col-name')
                 ->phone(PhoneSlot::Detail)
                 ->label('accounting.entry.grid.counterparty'),
             StringColumn::new('documentReference')

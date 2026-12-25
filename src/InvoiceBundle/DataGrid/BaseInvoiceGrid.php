@@ -69,9 +69,10 @@ abstract class BaseInvoiceGrid extends Grid
                 ->label('invoice.grid.invoice_number')
                 ->naturalSort(),
             StringColumn::new('client')
+                ->cellClass('col-name')
                 ->phone(PhoneSlot::Title)
                 ->label('invoice.grid.client')
-                ->searchable(false)
+                ->searchIn('client.name')
                 ->linkToRoute('_clients_view', ['id' => 'client.id']),
             StringColumn::new('status')
                 ->phone(PhoneSlot::Status)
@@ -95,6 +96,7 @@ abstract class BaseInvoiceGrid extends Grid
             // disputed, refused — without opening it. Empty when it never
             // went out electronically: a private client, or no platform.
             StringColumn::new('electronicInvoiceSubmissions')
+                ->cellClass('col-short')
                 ->label('invoice.grid.electronic_status')
                 ->searchable(false)
                 ->sortable(false)

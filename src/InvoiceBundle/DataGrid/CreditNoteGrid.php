@@ -66,9 +66,10 @@ final class CreditNoteGrid extends Grid
                 ->label('credit_note.grid.number')
                 ->naturalSort(),
             StringColumn::new('client')
+                ->cellClass('col-name')
                 ->phone(PhoneSlot::Title)
                 ->label('credit_note.grid.client')
-                ->searchable(false)
+                ->searchIn('client.name')
                 ->linkToRoute('_clients_view', ['id' => 'client.id']),
             // Not linked: the relation is nullable, and the grid builds a route
             // from the property path whether or not there is anything at the end
@@ -77,7 +78,7 @@ final class CreditNoteGrid extends Grid
             StringColumn::new('creditedInvoice')
                 ->cellClass('col-number')
                 ->label('credit_note.grid.credited_invoice')
-                ->searchable(false),
+                ->searchIn('creditedInvoice.invoiceId'),
             StringColumn::new('status')
                 ->phone(PhoneSlot::Status)
                 ->label('credit_note.grid.status')
