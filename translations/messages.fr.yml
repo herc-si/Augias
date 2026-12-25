@@ -812,7 +812,7 @@ bill:
         action:
             archive: 'La facture a été archivée'
             cancel: 'La facture a été annulée'
-            confirm: 'La facture a été confirmée'
+            confirm: "Document confirmé : il compte désormais dans vos achats."
             edit: 'La facture est repassée en brouillon'
             overdue: 'La facture a été marquée en retard'
             pay: 'La facture a été payée'
@@ -826,6 +826,7 @@ bill:
             pay: "La facture ne peut pas être payée"
             reopen: "La facture ne peut pas être réouverte"
     view:
+        draft: "Brouillon : tant que vous ne le confirmez pas, ce document ne compte ni dans vos livres ni dans les sommes à payer, et ne se rapproche pas de votre relevé bancaire."
         twin: "Le numéro %number% de ce fournisseur est déjà enregistré dans un autre achat. Si c'est la même facture, annulez l'un des deux, ou supprimez-le s'il est en brouillon."
         twin_open: "Voir l'autre achat"
         answer:
@@ -2781,11 +2782,15 @@ invoice:
             submit: Facturer
             title: Acomptes
         deduction: "Acompte déjà facturé — facture n° %invoice% du %date%"
+        deduction_with_detail: "Acompte déjà facturé — facture n° %invoice% du %date% (%detail%)"
         flash:
             final_exists: 'La facture de ce devis existe déjà : il ne reste rien à facturer en acompte.'
             percentage: "Indiquez un pourcentage supérieur à 0 et d'au plus %remaining% %, la part du devis qui n'est pas encore facturée en acompte."
         line: 'Acompte de %percentage% % sur le devis n° %quote%'
-        line_with_tax: 'Acompte de %percentage% % sur le devis n° %quote% (%tax%)'
+        line_with_detail: 'Acompte de %percentage% % sur le devis n° %quote% (%detail%)'
+        supply:
+            goods: 'fournitures'
+            services: 'prestations'
         subject: 'Acompte sur le devis n° %quote%'
         view:
             title: "Acompte sur le devis"

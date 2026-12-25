@@ -28,6 +28,9 @@ use Brick\Math\BigInteger;
 use Brick\Math\RoundingMode;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFunction;
+use function array_any;
+use function array_column;
+use function array_filter;
 use function array_map;
 use function array_values;
 use function count;
@@ -127,12 +130,12 @@ final readonly class DepositBilling
             }
 
             $first = $group[0];
-            $taxes = $this->taxNames($first);
+            $detail = $this->detail($first, array_column($groups, 0));
 
             $deposit = new Line();
             $deposit->setDescription($this->translator->trans(
-                count($groups) > 1 && '' !== $taxes ? 'invoice.deposit.line_with_tax' : 'invoice.deposit.line',
-                ['%percentage%' => $this->percentageLabel($percentage), '%quote%' => $quote->getQuoteId(), '%tax%' => $taxes],
+                '' === $detail ? 'invoice.deposit.line' : 'invoice.deposit.line_with_detail',
+                ['%percentage%' => $this->percentageLabel($percentage), '%quote%' => $quote->getQuoteId(), '%detail%' => $detail],
             ));
             $price = BigInteger::of((string) $amount->multipliedBy($share)->toScale(0, RoundingMode::HalfUp));
             $deposit->setPrice($price);
@@ -188,13 +191,13 @@ final readonly class DepositBilling
         $fixedDiscount = BigDecimal::zero();
 
         foreach ($this->issued($quote) as $deposit) {
-            foreach ($deposit->getLines() as $line) {
-                if ($line->isNote()) {
-                    continue;
-                }
+            $billed = array_values($deposit->getLines()->filter(static fn (Line $line): bool => ! $line->isNote())->toArray());
 
+            foreach ($billed as $line) {
                 $deduction = new Line();
-                $deduction->setDescription($this->translator->trans('invoice.deposit.deduction', [
+                $detail = $this->detail($line, $billed);
+                $deduction->setDescription($this->translator->trans('' === $detail ? 'invoice.deposit.deduction' : 'invoice.deposit.deduction_with_detail', [
+                    '%detail%' => $detail,
                     '%invoice%' => $deposit->getInvoiceId(),
                     '%date%' => $deposit->getInvoiceDate()->format('d/m/Y'),
                 ]));
@@ -289,12 +292,26 @@ final readonly class DepositBilling
         return array_values($groups);
     }
 
-    private function taxNames(QuoteLine $line): string
+    /**
+     * What tells a line from the others of its document, which all carry the
+     * same words: goods or services when there are both, and the taxes.
+     *
+     * @param list<Line|QuoteLine> $lines
+     */
+    private function detail(Line | QuoteLine $line, array $lines): string
     {
-        return implode(', ', array_map(
-            static fn (LineTax $tax): string => (string) $tax->getNameSnapshot(),
-            $line->getTaxes()->toArray(),
-        ));
+        if (count($lines) < 2) {
+            return '';
+        }
+
+        $supply = $line->getSupplyType();
+        $mixed = array_any($lines, static fn (Line | QuoteLine $other): bool => $other->getSupplyType() !== $supply);
+        $taxes = array_map(static fn (LineTax $tax): string => (string) $tax->getNameSnapshot(), $line->getTaxes()->toArray());
+
+        return implode(', ', array_filter([
+            $mixed ? $this->translator->trans('invoice.deposit.supply.' . $supply->value) : '',
+            ...$taxes,
+        ]));
     }
 
     /**
