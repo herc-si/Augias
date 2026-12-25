@@ -21,6 +21,7 @@ use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\UX\LiveComponent\Test\TestLiveComponent;
 
@@ -110,7 +111,10 @@ final class PhoneCardTest extends LiveComponentTest
 
         // Written as they are: saving works the total out from the lines, and there are none.
         $em->createQuery('UPDATE ' . Invoice::class . ' i SET i.total = :total, i.balance = :balance WHERE i.id = :id')
-            ->execute(['total' => $total, 'balance' => $balance, 'id' => $invoice->getId()->toBinary()]);
+            ->setParameter('total', $total)
+            ->setParameter('balance', $balance)
+            ->setParameter('id', $invoice->getId(), UlidType::NAME)
+            ->execute();
         $em->clear();
 
         $rendered = $this->createLiveComponent(DataGrid::class, ['name' => 'invoice_grid'], $this->client)->actingAs($this->getUser())->render();
