@@ -171,6 +171,12 @@
                     <span class="totals-label">{{ 'billing.subtotal'|trans }}</span>
                     <span class="totals-value">{{ creditNote.baseTotal|formatCurrency(currency) }}</span>
                 </div>
+                {% if creditNote.hasDiscount %}
+                    <div class="totals-row totals-row-discount">
+                        <span class="totals-label">{{ discount_label(creditNote) }}</span>
+                        <span class="totals-value">-{{ discount(creditNote)|formatCurrency(currency) }}</span>
+                    </div>
+                {% endif %}
                 <div class="totals-row">
                     <span class="totals-label">{{ 'billing.tax'|trans }}</span>
                     <span class="totals-value">{{ creditNote.tax|formatCurrency(currency) }}</span>

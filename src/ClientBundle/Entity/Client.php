@@ -88,7 +88,7 @@ use function trim;
 #[ORM\UniqueConstraint(columns: ['name', 'company_id'])]
 #[ORM\Entity(repositoryClass: ClientRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[UniqueEntity('name')]
+#[UniqueEntity('name', message: 'client.name.already_used')]
 #[ORM\AssociationOverrides([new ORM\AssociationOverride(name: 'company', inversedBy: 'clients')])]
 #[WithinPlanClientLimit]
 #[PrivateCustomerNeedsBooks]

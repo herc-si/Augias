@@ -1073,7 +1073,7 @@ client:
         currency_code:
             label: 'Currency code'
         feature_gated:
-            generic: 'This feature requires a higher plan. Upgrade now to unlock it.'
+            generic: 'Your documents are made out in your company''s currency.'
             upgrade: 'Upgrade Now'
             with_plan: 'This feature is available on the %plan% plan. Upgrade to unlock it.'
         info_description: 'The basic details of this record'
@@ -2521,6 +2521,9 @@ forgot_password:
         heading: 'Reset your password'
         title: 'Reset Password'
 form:
+    password:
+        hide: 'Hide'
+        show: 'Show'
     image_upload:
         placeholder: "Drag and drop an image or browse"
     address: Address
@@ -5248,6 +5251,7 @@ tax:
         description: 'Requires your company''s SIRET and intra-community VAT number, and your clients'' SIRET, as mandated by French electronic invoicing rules.'
         label: 'Electronic invoicing (France)'
     exclusive: Exclusive
+    flat_rate: 'Flat rate'
     form:
         category:
             label: "Category"
@@ -5281,6 +5285,7 @@ tax:
         tax:
             placeholder: 'No Tax'
     rates:
+        delete_confirm: 'Delete the selected rates? They will no longer be offered. Quotes and invoices already created keep their tax and totals; on a draft you edit, choose another rate.'
         add: 'Add Tax Rate'
         cancel: Cancel
         details: 'Tax Details'
@@ -5356,7 +5361,7 @@ users:
     role_description:
         owner: "Every right, including closing the company and handing it over."
         admin: "Everything but closing the company: settings, members, billing, accounting."
-        billing: "Clients, quotes, invoices, credit notes, payments and purchases. No settings, no accounting."
+        billing: "Clients, quotes, invoices, credit notes, payments and purchases. Reads the accounting without changing it. No settings."
         accountant: "Sees everything, keeps the books and exports the data. Creates and changes no document."
     permission_denied:
         company:

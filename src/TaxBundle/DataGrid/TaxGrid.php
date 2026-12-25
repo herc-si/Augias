@@ -24,6 +24,7 @@ use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
 use Augias\TaxBundle\Entity\Tax;
 use Augias\TaxBundle\Enum\TaxCategory;
+use Augias\TaxBundle\Enum\TaxType;
 use Augias\TaxBundle\Repository\TaxRepository;
 use Override;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -49,7 +50,8 @@ final class TaxGrid extends Grid
                 ->label('tax.grid.rate')
                 ->formatValue(static fn (string | float $value) => LocalisedNumber::percentage((string) $value)),
             StringColumn::new('type')
-                ->label('tax.grid.type'),
+                ->label('tax.grid.type')
+                ->formatValue(static fn (mixed $value): TranslatableMessage | string => ($type = TaxType::tryFrom((string) $value)) instanceof TaxType ? new TranslatableMessage($type->labelKey()) : (string) $value),
             StringColumn::new('category')
                 ->label('tax.grid.category')
                 ->formatValue(static fn (mixed $value) => $value instanceof TaxCategory ? new TranslatableMessage($value->labelKey()) : (string) $value)
@@ -67,10 +69,7 @@ final class TaxGrid extends Grid
             BatchAction::new('Delete')
                 ->icon('trash')
                 ->color('danger')
-                ->confirmMessage(<<<MSG
-Are you sure you want to delete the selected tax rates?\n
-Note, deleting a tax rate will remove it from all invoices and quotes that are using it and affect the totals.
-MSG)
+                ->confirmMessage('tax.rates.delete_confirm')
                 ->action(static function (TaxRepository $repository, array $selectedItems): void {
                     $repository->deleteTaxRates($selectedItems);
                 }),

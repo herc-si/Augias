@@ -106,6 +106,61 @@ final class CreditNoteFlowTest extends WebTestCase
     }
 
     /**
+     * The discount carried over from the invoice is printed: without it the
+     * subtotal and the tax did not add up to the amount (25/12/2026).
+     */
+    public function testShowsTheDiscountItCarries(): void
+    {
+        $creditNote = CreditNoteFactory::createOne([
+            'company' => $this->company,
+            'client' => $this->client(),
+            'creditNoteId' => 'AV-0002-2026',
+            'discount' => new Discount()->setType(Discount::TYPE_PERCENTAGE)->setValue(15.0),
+            'lines' => [
+                new CreditNoteLine()
+                    ->setDescription('Lamp')
+                    ->setPrice(7990)
+                    ->setQty(1)
+                    ->updateTotal(),
+            ],
+        ]);
+
+        $this->browser()
+            ->actingAs($this->createUser())
+            ->visit('/invoices/credit-notes/view/' . $creditNote->getId())
+            ->assertSuccessful()
+            ->assertSeeIn('.totals-row-discount', '(15%)')
+            ->assertSeeIn('.totals-row-discount', '11.99');
+    }
+
+    /**
+     * Settling an issued credit note offers what is left of it.
+     */
+    public function testOffersWhatIsLeftToSettle(): void
+    {
+        $creditNote = CreditNoteFactory::createOne([
+            'company' => $this->company,
+            'client' => $this->client(),
+            'creditNoteId' => 'AV-0003-2026',
+            'status' => CreditNoteStatus::Issued,
+            'discount' => new Discount(),
+            'lines' => [
+                new CreditNoteLine()
+                    ->setDescription('Lamp')
+                    ->setPrice(7990)
+                    ->setQty(1)
+                    ->updateTotal(),
+            ],
+        ]);
+
+        $this->browser()
+            ->actingAs($this->createUser())
+            ->visit('/invoices/credit-notes/view/' . $creditNote->getId())
+            ->assertSuccessful()
+            ->assertFieldEquals('credit_note_allocation[amount]', '79.90');
+    }
+
+    /**
      * Opened from an invoice, the totals are there before anything is touched:
      * they used to read zero until the first change on the form.
      */

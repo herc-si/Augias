@@ -29,6 +29,12 @@
             <td>{{ 'billing.subtotal'|trans }}</td>
             <td align="right">{{ creditNote.baseTotal|formatCurrency(currency) }}</td>
         </tr>
+        {% if creditNote.hasDiscount %}
+            <tr>
+                <td>{{ discount_label(creditNote) }}</td>
+                <td align="right">-{{ discount(creditNote)|formatCurrency(currency) }}</td>
+            </tr>
+        {% endif %}
         <tr>
             <td>{{ 'billing.tax'|trans }}</td>
             <td align="right">{{ creditNote.tax|formatCurrency(currency) }}</td>

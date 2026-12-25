@@ -15,6 +15,7 @@ namespace Augias\TaxBundle\Form\Type;
 
 use Augias\TaxBundle\Entity\Tax;
 use Augias\TaxBundle\Enum\TaxCategory;
+use Augias\TaxBundle\Enum\TaxType as TaxTypeEnum;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -39,7 +40,8 @@ class TaxType extends AbstractType
             ChoiceType::class,
             [
                 'label' => 'tax.form.type.label',
-                'choices' => array_map(ucwords(...), Tax::getTypes()),
+                'choices' => Tax::getTypes(),
+                'choice_label' => static fn (string $type): string => TaxTypeEnum::from($type)->labelKey(),
                 'help' => 'tax.rates.explanation',
                 'help_html' => true,
                 'placeholder' => 'tax.rates.type.select',

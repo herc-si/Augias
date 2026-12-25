@@ -14,6 +14,8 @@ category:
     constraint:
         at_least_one_usage: 'Choose at least one use: purchases or catalogue.'
 client:
+    name:
+        already_used: 'Another record already has this name. If two people share it, add something to tell them apart, such as the town.'
     constraint:
         contacts:
             min: 'You need to add at least one contact to this client'
@@ -39,6 +41,10 @@ credit_note:
         required: 'Without a specific invoice, give the period of the invoices concerned.'
     users:
         min: 'Choose at least one contact to send the credit note to.'
+custom_field:
+    visibility:
+        not_applicable: 'Visibility only applies to invoice and quote fields.'
+        required: 'Say whether this field is internal or visible to the client.'
 einvoicing:
     setup:
         identity:
