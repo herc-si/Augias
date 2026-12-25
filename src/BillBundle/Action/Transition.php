@@ -15,7 +15,7 @@ namespace Augias\BillBundle\Action;
 
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Enum\BillStatus;
-use Augias\BillBundle\Exception\InvalidTransitionException;
+use Augias\CoreBundle\Response\ActionUnavailableResponse;
 use Augias\CoreBundle\Response\FlashResponse;
 use Doctrine\Persistence\ManagerRegistry;
 use Generator;
@@ -36,7 +36,7 @@ final readonly class Transition
     public function __invoke(Request $request, string $action, Bill $bill): RedirectResponse
     {
         if (! $this->billStateMachine->can($bill, $action)) {
-            throw new InvalidTransitionException($action);
+            return new ActionUnavailableResponse($this->router->generate('_bills_view', ['id' => $bill->getId()]));
         }
 
         $marking = $this->billStateMachine->apply($bill, $action);

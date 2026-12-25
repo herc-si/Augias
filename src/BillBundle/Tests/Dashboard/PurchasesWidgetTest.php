@@ -15,7 +15,10 @@ namespace Augias\BillBundle\Tests\Dashboard;
 
 use Augias\BillBundle\Dashboard\PurchasesWidget;
 use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Entity\BillCreditAllocation;
 use Augias\BillBundle\Entity\BillPayment;
+use Augias\BillBundle\Enum\BillCreditKind;
+use Augias\BillBundle\Enum\BillKind;
 use Augias\BillBundle\Enum\BillPaymentMethod;
 use Augias\BillBundle\Enum\BillStatus;
 use Augias\ClientBundle\Entity\Client;
@@ -112,6 +115,23 @@ final class PurchasesWidgetTest extends KernelTestCase
         $this->payment($bill, 4_000);
 
         self::assertSame('6000', (string) $this->widget()->getData()['outstanding']['EUR']);
+    }
+
+    /**
+     * A credit note set against a purchase takes as much off what is owed: the
+     * total said 440.04 above a list where 350.04 was left (25/12/2026).
+     */
+    public function testCreditNotesSetAgainstAPurchaseAreSubtractedToo(): void
+    {
+        $bill = $this->bill(BillStatus::Pending, 10_000);
+        $this->payment($bill, 1_000);
+        $this->credit($bill, 2_000);
+        $this->credit($bill, 500);
+
+        $data = $this->widget()->getData();
+
+        self::assertSame('6500', (string) $data['outstanding']['EUR']);
+        self::assertSame('6500', $data['bills'][0]->getBalance()->getAmount(), 'The total agrees with the list.');
     }
 
     /**
@@ -246,6 +266,20 @@ final class PurchasesWidgetTest extends KernelTestCase
             ->setMethod(BillPaymentMethod::BankTransfer);
 
         $this->entityManager->persist($payment);
+        $this->entityManager->flush();
+        $this->entityManager->refresh($bill);
+    }
+
+    private function credit(Bill $bill, int $amount): void
+    {
+        $creditNote = $this->bill(BillStatus::Settled, $amount, $bill->getCurrencyCode());
+        $creditNote->setKind(BillKind::CreditNote);
+
+        $use = new BillCreditAllocation();
+        $use->setCompany($this->company);
+        $use->setCreditNote($creditNote)->setBill($bill)->setKind(BillCreditKind::Offset)->setAmount(BigInteger::of($amount));
+
+        $this->entityManager->persist($use);
         $this->entityManager->flush();
         $this->entityManager->refresh($bill);
     }

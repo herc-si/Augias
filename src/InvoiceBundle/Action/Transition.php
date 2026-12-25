@@ -13,11 +13,11 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Action;
 
+use Augias\CoreBundle\Response\ActionUnavailableResponse;
 use Augias\CoreBundle\Response\FlashResponse;
 use Augias\CoreBundle\Traits\SaveableTrait;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
-use Augias\InvoiceBundle\Exception\InvalidTransitionException;
 use Generator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -37,7 +37,7 @@ final class Transition
     public function __invoke(Request $request, string $action, Invoice $invoice): RedirectResponse
     {
         if (! $this->invoiceStateMachine->can($invoice, $action)) {
-            throw new InvalidTransitionException($action);
+            return new ActionUnavailableResponse($this->router->generate('_invoices_view', ['id' => $invoice->getId()]));
         }
 
         $marking = $this->invoiceStateMachine->apply($invoice, $action);

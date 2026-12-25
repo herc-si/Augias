@@ -13,17 +13,25 @@ declare(strict_types=1);
 
 namespace Augias\SupplierBundle\DataGrid;
 
+use Augias\BillBundle\Repository\BillRepository;
 use Augias\ClientBundle\DataGrid\BaseClientGrid;
+use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\DataGridBundle\Attributes\AsDataGrid;
 use Augias\DataGridBundle\GridBuilder\Action\EditAction;
 use Augias\DataGridBundle\GridBuilder\Action\ViewAction;
 use Augias\DataGridBundle\GridBuilder\Batch\BatchAction;
+use Augias\DataGridBundle\GridBuilder\Column\Column;
+use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Query;
 use Augias\DataGridBundle\Source\ORMSource;
+use Augias\MoneyBundle\Formatter\MoneyFormatterInterface;
 use Doctrine\ORM\EntityManagerInterface;
+use Money\Currency;
+use Money\Money;
 use Override;
 use Symfony\Component\Translation\TranslatableMessage;
+use function implode;
 
 /**
  * A filtered view of {@see \Augias\ClientBundle\Entity\Client} — every
@@ -36,6 +44,54 @@ use Symfony\Component\Translation\TranslatableMessage;
 #[AsDataGrid(name: 'supplier_grid', title: 'Suppliers')]
 final class SupplierGrid extends BaseClientGrid
 {
+    public function __construct(
+        string $locale,
+        private readonly BillRepository $bills,
+        private readonly MoneyFormatterInterface $moneyFormatter,
+    ) {
+        parent::__construct($locale);
+    }
+
+    /**
+     * The client's two balances are about sales: here they read as nothing
+     * owed to a supplier with bills to pay. What is owed takes their place.
+     *
+     * @return list<Column>
+     */
+    #[Override]
+    public function columns(): array
+    {
+        $columns = [];
+
+        foreach (parent::columns() as $column) {
+            if ('total' === $column->getField()) {
+                continue;
+            }
+
+            $columns[] = 'outstanding' === $column->getField() ? $this->owedColumn() : $column;
+        }
+
+        return $columns;
+    }
+
+    private function owedColumn(): Column
+    {
+        return StringColumn::new('owed')
+            ->label(new TranslatableMessage('supplier.grid.owed'))
+            ->cellClass('col-money')
+            ->sortable(false)
+            ->searchable(false)
+            ->formatValue(function (mixed $value, Client $supplier): string {
+                $amounts = [];
+
+                foreach ($this->bills->getOutstandingByCurrency($supplier) as $currency => $amount) {
+                    $amounts[] = $this->moneyFormatter->format(new Money((string) $amount, new Currency($currency)));
+                }
+
+                return [] === $amounts ? '—' : implode(' + ', $amounts);
+            });
+    }
+
     #[Override]
     public function query(EntityManagerInterface $entityManager, Query $query): Query
     {

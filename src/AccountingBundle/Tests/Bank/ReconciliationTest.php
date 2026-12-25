@@ -38,10 +38,12 @@ use Augias\PaymentBundle\Entity\PaymentMethod;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use function array_filter;
 use function explode;
 use function file_get_contents;
 use function hash;
+use function str_replace;
 
 /**
  * From a statement file to the books: import, what each line most likely
@@ -124,6 +126,60 @@ final class ReconciliationTest extends AccountingWidgetTestCase
 
         // The fixture is in euros; the account in dollars.
         $this->importer()->import($this->account(currency: 'USD'), (string) file_get_contents(__DIR__ . '/Fixtures/camt053.xml'));
+    }
+
+    /**
+     * Put under the wrong account, a statement's lines would be matched
+     * against payments they do not prove.
+     */
+    public function testAStatementOfAnotherAccountIsRefused(): void
+    {
+        $camt = (string) file_get_contents(__DIR__ . '/Fixtures/camt053.xml');
+        $account = $this->account()->setIban('FR14 2004 1010 0505 0001 3M02 606');
+
+        try {
+            $this->importer()->import($account, $camt);
+            self::fail('The statement names another account.');
+        } catch (UnreadableStatement $refused) {
+            self::assertSame('other_account', $refused->getMessage());
+        }
+
+        self::assertSame(2, $this->importer()->import($account->setIban('fr76 3000 6000 0112 3456 7890 189'), $camt)->imported);
+        self::assertSame(2, $this->importer()->import($this->account('Sans IBAN'), $camt)->imported, 'Nothing to compare with.');
+    }
+
+    /**
+     * Some banks put every account in one file: only this one's lines.
+     */
+    public function testAFileOfSeveralAccountsGivesOnlyTheLinesOfThisOne(): void
+    {
+        $camt = (string) file_get_contents(__DIR__ . '/Fixtures/camt053.xml');
+        $other = '<Stmt><Id>2</Id><Acct><Id><IBAN>FR1420041010050500013M02606</IBAN></Id></Acct><Ntry><Amt Ccy="EUR">7.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts>BOOK</Sts><BookgDt><Dt>2026-09-24</Dt></BookgDt></Ntry></Stmt></BkToCstmrStmt>';
+
+        $result = $this->importer()->import($this->account()->setIban('FR1420041010050500013M02606'), str_replace('</BkToCstmrStmt>', $other, $camt));
+
+        self::assertSame(1, $result->imported);
+    }
+
+    /**
+     * What is no statement at all is not told off for its CSV columns.
+     */
+    #[DataProvider('otherFiles')]
+    public function testAFileOfAnotherKindIsSaidToBeOne(string $content): void
+    {
+        $this->expectExceptionObject(new UnreadableStatement('format'));
+
+        $this->importer()->import($this->account(), $content);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function otherFiles(): iterable
+    {
+        yield 'another XML' => ['<?xml version="1.0"?><Document><BkToCstmrDbtCdtNtfctn/></Document>'];
+        yield 'a PDF' => ["%PDF-1.7\nstream"];
+        yield 'a picture' => ["\x89PNG\r\n\x1a\n\0\0\0\rIHDR"];
     }
 
     /**

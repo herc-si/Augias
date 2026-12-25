@@ -24,7 +24,9 @@ use function fgetcsv;
 use function fopen;
 use function fwrite;
 use function in_array;
+use function preg_match;
 use function rewind;
+use function str_contains;
 use function trim;
 
 /**
@@ -59,7 +61,9 @@ final class CsvParser implements StatementParser
 
     public function supports(string $content): bool
     {
-        return true;
+        // Anything that is text, short of what plainly is another format: "no
+        // such columns in the CSV" helps nobody who sent a PDF or a picture.
+        return ! str_contains($content, "\0") && 1 !== preg_match('/^\s*(?:<|%PDF)/', $content);
     }
 
     public function parse(string $content): array

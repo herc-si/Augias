@@ -14,12 +14,15 @@ declare(strict_types=1);
 namespace Augias\BillBundle\Repository;
 
 use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Entity\BillCreditAllocation;
 use Augias\BillBundle\Entity\BillPayment;
 use Augias\BillBundle\Enum\BillKind;
 use Augias\BillBundle\Enum\BillStatus;
+use Augias\ClientBundle\Entity\Client;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
 use Symfony\Bridge\Doctrine\Types\UlidType;
@@ -177,63 +180,35 @@ class BillRepository extends EntityRepository
     }
 
     /**
-     * What is still owed to suppliers, per currency, in minor units.
+     * What is still owed to suppliers, or to one of them, per currency, in
+     * minor units.
      *
-     * Two queries rather than one, and deliberately: a Bill has no balance
+     * Three queries rather than one, and deliberately: a Bill has no balance
      * column — what is left to pay is the total minus the payments recorded
-     * against it — and joining the payments in to subtract them would multiply
-     * each bill's row by its number of payments, inflating the total it was
-     * meant to reduce. Summing the two sides separately cannot fan out.
+     * against it and the credit notes set against it — and joining those in to
+     * subtract them would multiply each bill's row by their number, inflating
+     * the total they were meant to reduce. Summing each side separately cannot
+     * fan out.
      *
      * Bills are counted in their own currency and never converted; an exchange
      * rate invented here would be one the books never recorded.
      *
      * @return array<string, BigInteger>
      */
-    public function getOutstandingByCurrency(): array
+    public function getOutstandingByCurrency(?Client $supplier = null): array
     {
-        $statuses = [BillStatus::Overdue->value, BillStatus::Pending->value];
+        $entityManager = $this->getEntityManager();
 
-        $billed = $this->createQueryBuilder('b')
-            ->select('b.currencyCode AS currencyCode', 'SUM(b.totalAmount) AS total')
-            ->andWhere('b.status IN (:statuses)')
-            ->andWhere('b.kind = :purchase')
-            ->setParameter('statuses', $statuses)
-            ->setParameter('purchase', BillKind::Invoice->value)
-            ->groupBy('b.currencyCode')
-            ->getQuery()
-            ->getArrayResult();
-
-        $paid = $this->getEntityManager()
-            ->createQueryBuilder()
-            ->select('b.currencyCode AS currencyCode', 'SUM(p.amount) AS total')
-            ->from(BillPayment::class, 'p')
-            ->innerJoin('p.bill', 'b')
-            ->andWhere('b.status IN (:statuses)')
-            ->andWhere('b.kind = :purchase')
-            ->setParameter('statuses', $statuses)
-            ->setParameter('purchase', BillKind::Invoice->value)
-            ->groupBy('b.currencyCode')
-            ->getQuery()
-            ->getArrayResult();
-
-        $paidByCurrency = [];
-
-        foreach ($paid as $row) {
-            $paidByCurrency[(string) $row['currencyCode']] = BigInteger::of($row['total'] ?? 0);
-        }
+        $billed = $this->sumByCurrency($entityManager->createQueryBuilder()->select('SUM(b.totalAmount) AS total')->from(Bill::class, 'b'), $supplier);
+        $paid = $this->sumByCurrency($entityManager->createQueryBuilder()->select('SUM(p.amount) AS total')->from(BillPayment::class, 'p')->innerJoin('p.bill', 'b'), $supplier);
+        $credited = $this->sumByCurrency($entityManager->createQueryBuilder()->select('SUM(c.amount) AS total')->from(BillCreditAllocation::class, 'c')->innerJoin('c.bill', 'b'), $supplier);
 
         $outstanding = [];
 
-        foreach ($billed as $row) {
-            $currency = (string) $row['currencyCode'];
-
-            if ('' === $currency || null === $row['total']) {
-                continue;
-            }
-
-            $balance = BigInteger::of($row['total'])
-                ->minus($paidByCurrency[$currency] ?? BigInteger::zero());
+        foreach ($billed as $currency => $total) {
+            $balance = $total
+                ->minus($paid[$currency] ?? BigInteger::zero())
+                ->minus($credited[$currency] ?? BigInteger::zero());
 
             // Overpaid is not negative money owed. Bill::getBalance() takes the
             // same view one bill at a time, and the total has to agree with the
@@ -248,5 +223,35 @@ class BillRepository extends EntityRepository
         }
 
         return $outstanding;
+    }
+
+    /**
+     * @param QueryBuilder $sum a "total" over the purchases aliased "b"
+     *
+     * @return array<string, BigInteger> over the purchases still owed on
+     */
+    private function sumByCurrency(QueryBuilder $sum, ?Client $supplier): array
+    {
+        $sum->addSelect('b.currencyCode AS currencyCode')
+            ->andWhere('b.status IN (:statuses)')
+            ->andWhere('b.kind = :purchase')
+            ->setParameter('statuses', [BillStatus::Overdue->value, BillStatus::Pending->value])
+            ->setParameter('purchase', BillKind::Invoice->value)
+            ->groupBy('b.currencyCode');
+
+        if ($supplier instanceof Client) {
+            $sum->andWhere('b.supplier = :supplier')
+                ->setParameter('supplier', $supplier->getId(), UlidType::NAME);
+        }
+
+        $totals = [];
+
+        foreach ($sum->getQuery()->getArrayResult() as $row) {
+            if ('' !== (string) $row['currencyCode'] && null !== $row['total']) {
+                $totals[(string) $row['currencyCode']] = BigInteger::of($row['total']);
+            }
+        }
+
+        return $totals;
     }
 }

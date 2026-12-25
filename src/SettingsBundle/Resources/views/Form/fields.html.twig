@@ -11,11 +11,13 @@
 
 {#
  # Compact upgrade badge — clickable link to the SaaS plan picker / checkout that
- # carries the plan name as both the visible label and the hover tooltip. Used in
+ # carries the plan name as both the visible label and the hover tooltip; plain
+ # text for a member who may not change the plan. Used in
  # place of the previous static "Subscription Required" badge + bulky form-hint.
  #}
 {% macro feature_gated_badge(plan) %}
-    <a href="{{ path('saas_subscription_plans') }}"
+    {% set allowed = route_allowed('saas_subscription_plans') %}
+    <{{ allowed ? 'a' : 'span' }}{% if allowed %} href="{{ path('saas_subscription_plans') }}"{% endif %}
        class="badge bg-azure-lt text-decoration-none text-azure"
        title="{{ plan
             ? 'settings.upgrade.tooltip_plan'|trans({'%plan%': plan})
@@ -26,16 +28,17 @@
         {%- else -%}
             {{ 'settings.upgrade.label'|trans }}
         {%- endif -%}
-    </a>
+    </{{ allowed ? 'a' : 'span' }}>
 {% endmacro %}
 
 {% macro trial_restricted_badge() %}
-    <a href="{{ path('saas_subscription_checkout') }}"
+    {% set allowed = route_allowed('saas_subscription_checkout') %}
+    <{{ allowed ? 'a' : 'span' }}{% if allowed %} href="{{ path('saas_subscription_checkout') }}"{% endif %}
        class="badge bg-azure-lt text-decoration-none text-azure"
        title="{{ 'settings.upgrade.activate_tooltip'|trans }}">
         {{ ux_icon('tabler:arrow-up-circle', {width: 14, height: 14, class: 'me-1'}) }}
         {{ 'settings.upgrade.activate'|trans }}
-    </a>
+    </{{ allowed ? 'a' : 'span' }}>
 {% endmacro %}
 
 {# Trial-Restricted Form Row #}

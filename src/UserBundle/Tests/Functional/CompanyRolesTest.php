@@ -22,6 +22,10 @@ use Augias\CoreBundle\Company\ClosureReason;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\CoreBundle\Test\Traits\DoctrineTestTrait;
+use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
+use Augias\PaymentBundle\Test\Factory\PaymentFactory;
+use Augias\PaymentBundle\Test\Factory\PaymentMethodFactory;
 use Augias\UserBundle\Entity\Membership;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Entity\UserInvitation;
@@ -79,6 +83,26 @@ final class CompanyRolesTest extends WebTestCase
             ->assertStatus(403)
             ->visit('/profile/exports')
             ->assertStatus(403);
+    }
+
+    /**
+     * No page leads to one the role is refused: the payments list linked the
+     * method to its settings, the notification preferences the integrations.
+     */
+    public function testBillingIsShownNoLinkItWouldBeRefused(): void
+    {
+        $members = [[$this->member(CompanyRole::Billing), 0], [$this->member(CompanyRole::Admin), 1]];
+        $method = PaymentMethodFactory::createOne(['company' => $this->shop, 'name' => 'Bank transfer', 'gatewayName' => 'bank_transfer', 'enabled' => true]);
+        $invoice = InvoiceFactory::createOne(['company' => $this->shop, 'client' => $this->client, 'status' => InvoiceStatus::Pending]);
+        PaymentFactory::createOne(['company' => $this->shop, 'client' => $this->client, 'invoice' => $invoice, 'method' => $method]);
+
+        foreach ($members as [$member, $links]) {
+            $browser = $this->as($member)->visit('/payments/')->assertSuccessful()->assertSee('Bank transfer');
+            self::assertCount($links, $browser->crawler()->filter('td a[href^="/payments/methods"]'));
+
+            $browser->visit('/profile/notifications')->assertSuccessful();
+            self::assertCount($links, $browser->crawler()->filter('.integration-management-card a[href="/notifications/integrations"]'));
+        }
     }
 
     public function testOnlyTheOwnerClosesTheCompany(): void

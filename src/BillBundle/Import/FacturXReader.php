@@ -92,6 +92,7 @@ final class FacturXReader
                 state: $this->text($states[0] ?? null),
                 country: $this->text($country),
             ),
+            prepaid: $this->amount($prepaid),
         );
     }
 

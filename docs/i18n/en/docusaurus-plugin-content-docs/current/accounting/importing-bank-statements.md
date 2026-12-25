@@ -26,6 +26,8 @@ If your invoices already carry bank details, the form starts filled in with them
 
 Augias reports how many operations were added and how many it already knew. Importing the same statement twice, or two statements that overlap, adds nothing twice. An operation the bank announces but has not booked yet is left out: it comes with the statement it is booked in.
 
+When the account has an IBAN in Augias, a `CAMT.053` statement of another account is refused, and only this account's operations are taken from a file that holds several.
+
 :::tip
 Prefer `CAMT.053` or `OFX` when your bank offers them: they carry the bank's own reference for each operation and the name of the other party, which makes matching more reliable.
 :::
