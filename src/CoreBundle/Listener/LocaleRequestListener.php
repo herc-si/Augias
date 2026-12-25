@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Listener;
 
+use Augias\CoreBundle\Company\CompanySelector;
 use Augias\SettingsBundle\SystemConfig;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Enum\UserSettingType;
@@ -21,6 +22,8 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Translation\LocaleSwitcher;
+use Symfony\Component\Uid\Ulid;
 use Throwable;
 
 /**
@@ -30,12 +33,11 @@ use Throwable;
  * already resolved (session/%kernel.default_locale%) if neither is set.
  *
  * Runs after CompanyEventSubscriber (priority 7) so company context is
- * already resolved, and after LocaleAwareListener (priority 15) has synced
- * the Translator for this request - so a locale change (via the profile
- * form or the settings page) only takes full effect from the *next* request
- * onward. EditProfile compensates for its own save by seeding the session
- * value directly, so a user changing their own preference sees it applied
- * immediately.
+ * already resolved. That is also after LocaleAwareListener (priority 15) has
+ * given the translator the framework's locale, hence the switch made here:
+ * without it, dates changed language and words did not (trial of 25/12/2026).
+ *
+ * What clients read does not follow this: {@see \Augias\CoreBundle\Company\DocumentLanguage}.
  *
  * @see \Augias\CoreBundle\Tests\Listener\LocaleRequestListenerTest
  */
@@ -45,6 +47,8 @@ final readonly class LocaleRequestListener implements EventSubscriberInterface
         private Security $security,
         private UserSettingRepositoryInterface $userSettingRepository,
         private SystemConfig $systemConfig,
+        private CompanySelector $companySelector,
+        private LocaleSwitcher $localeSwitcher,
         private ?string $installed = null,
     ) {
     }
@@ -78,6 +82,7 @@ final readonly class LocaleRequestListener implements EventSubscriberInterface
         }
 
         $request->setLocale($locale);
+        $this->localeSwitcher->setLocale($locale);
         $request->getSession()->set('_locale', $locale);
     }
 
@@ -94,6 +99,12 @@ final readonly class LocaleRequestListener implements EventSubscriberInterface
 
     private function resolveSystemLocale(): ?string
     {
+        // With no company chosen (the sign-in page), the setting read would be
+        // that of any company at all.
+        if (! $this->companySelector->getCompany() instanceof Ulid) {
+            return null;
+        }
+
         try {
             return $this->systemConfig->get(SystemConfig::LOCALE_CONFIG_PATH);
         } catch (Throwable) {

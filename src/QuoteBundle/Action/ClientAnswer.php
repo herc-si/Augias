@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\QuoteBundle\Action;
 
 use Augias\CoreBundle\Activity\DocumentActivityRecorder;
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\CoreBundle\Enum\DocumentActivityType;
@@ -81,6 +82,7 @@ final readonly class ClientAnswer
         private Environment $twig,
         private BillingTemplateResolver $templateResolver,
         private DocumentStorage $documentStorage,
+        private DocumentLanguage $language,
         private MailerInterface $mailer,
         private TranslatorInterface $translator,
         private SystemConfig $config,
@@ -145,7 +147,7 @@ final readonly class ClientAnswer
         $pdf = null;
 
         if (self::ACCEPT === $answer && $this->pdfGenerator->canPrintPdf()) {
-            $pdf = $this->pdfGenerator->generate($this->twig->render($this->templateResolver->resolve($quote, BillingTemplateChannel::Pdf), ['quote' => $quote]));
+            $pdf = $this->pdfGenerator->generate($this->language->in($quote->getCompany(), fn (): string => $this->twig->render($this->templateResolver->resolve($quote, BillingTemplateChannel::Pdf), ['quote' => $quote])));
             $proof = $this->documentStorage->storeGenerated($pdf, sprintf('devis-%s-accepte.pdf', $quote->getQuoteId()), $quote->getCompany());
         }
 
@@ -193,7 +195,7 @@ final readonly class ClientAnswer
 
         $email = new QuoteAcceptedEmail($quote, $name, $this->clock->now(), $sha256, $pdf);
         $email->to(...$recipients);
-        $email->subject($this->translator->trans('quote.accepted_confirmation.subject', ['%id%' => $quote->getQuoteId(), '%company%' => (string) $this->config->get('system/company/company_name')], 'email'));
+        $email->subject($this->translator->trans('quote.accepted_confirmation.subject', ['%id%' => $quote->getQuoteId(), '%company%' => (string) $this->config->get('system/company/company_name')], 'email', $this->language->of($quote->getCompany())));
 
         try {
             $this->mailer->send($email);

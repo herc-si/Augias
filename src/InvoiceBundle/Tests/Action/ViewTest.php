@@ -15,6 +15,7 @@ namespace Augias\InvoiceBundle\Tests\Action;
 
 use Augias\ClientBundle\Entity\Contact;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Templates\BillingTemplateResolver;
@@ -69,6 +70,7 @@ final class ViewTest extends KernelTestCase
             $twig,
             self::getContainer()->get(BillingTemplateResolver::class),
             self::getContainer()->get(ElectronicInvoiceManager::class),
+            self::getContainer()->get(DocumentLanguage::class),
         );
 
         $client = ClientFactory::createOne([
@@ -134,6 +136,7 @@ final class ViewTest extends KernelTestCase
             $twig,
             self::getContainer()->get(BillingTemplateResolver::class),
             self::getContainer()->get(ElectronicInvoiceManager::class),
+            self::getContainer()->get(DocumentLanguage::class),
         );
 
         $client = ClientFactory::createOne([
@@ -208,6 +211,7 @@ final class ViewTest extends KernelTestCase
             $twig,
             self::getContainer()->get(BillingTemplateResolver::class),
             self::getContainer()->get(ElectronicInvoiceManager::class),
+            self::getContainer()->get(DocumentLanguage::class),
         );
 
         $client = ClientFactory::createOne([
@@ -311,6 +315,7 @@ final class ViewTest extends KernelTestCase
             $twig,
             self::getContainer()->get(BillingTemplateResolver::class),
             self::getContainer()->get(ElectronicInvoiceManager::class),
+            self::getContainer()->get(DocumentLanguage::class),
         );
 
         $client = ClientFactory::createOne([
@@ -378,6 +383,7 @@ final class ViewTest extends KernelTestCase
             $twig,
             self::getContainer()->get(BillingTemplateResolver::class),
             self::getContainer()->get(ElectronicInvoiceManager::class),
+            self::getContainer()->get(DocumentLanguage::class),
         );
 
         $client = ClientFactory::createOne([
@@ -441,6 +447,7 @@ final class ViewTest extends KernelTestCase
             $twig,
             self::getContainer()->get(BillingTemplateResolver::class),
             self::getContainer()->get(ElectronicInvoiceManager::class),
+            self::getContainer()->get(DocumentLanguage::class),
         );
 
         $client = ClientFactory::createOne([
@@ -526,6 +533,7 @@ final class ViewTest extends KernelTestCase
             $twig,
             self::getContainer()->get(BillingTemplateResolver::class),
             self::getContainer()->get(ElectronicInvoiceManager::class),
+            self::getContainer()->get(DocumentLanguage::class),
         );
 
         $contact = new Contact();
@@ -595,6 +603,7 @@ final class ViewTest extends KernelTestCase
             $twig,
             self::getContainer()->get(BillingTemplateResolver::class),
             self::getContainer()->get(ElectronicInvoiceManager::class),
+            self::getContainer()->get(DocumentLanguage::class),
         );
 
         $client = ClientFactory::createOne([

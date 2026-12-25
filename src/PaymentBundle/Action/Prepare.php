@@ -17,6 +17,7 @@ use const FILTER_VALIDATE_BOOLEAN;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Entity\Contact;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\CashRegisterGateInterface;
 use Augias\CoreBundle\Response\FlashResponse;
@@ -81,6 +82,7 @@ final class Prepare
         private readonly CompanySelector $companySelector,
         private readonly PublicDocumentLocator $documents,
         private readonly CashRegisterGateInterface $cashRegister,
+        private readonly DocumentLanguage $language,
         private readonly ?CreditNoteApplier $creditNoteApplier = null,
     ) {
     }
@@ -105,6 +107,10 @@ final class Prepare
                 && $this->authorization->isGranted('IS_AUTHENTICATED_REMEMBERED');
         } catch (AuthenticationCredentialsNotFoundException) {
             $isAuthenticated = false;
+        }
+
+        if (! $isAuthenticated) {
+            $this->language->speak($invoice->getCompany());
         }
 
         if (! $this->invoiceStateMachine->can($invoice, Graph::TRANSITION_PAY)) {

@@ -13,13 +13,16 @@ declare(strict_types=1);
 
 namespace Augias\QuoteBundle\Tests\Listener\Mailer;
 
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Contracts\PaidSubscriptionGateInterface;
+use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Templates\BillingTemplateRegistry;
 use Augias\CoreBundle\Templates\BillingTemplateResolver;
 use Augias\QuoteBundle\Email\QuoteEmail;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\QuoteBundle\Listener\Mailer\QuotePdfListener;
+use Augias\SettingsBundle\Repository\SettingsRepository;
 use Augias\SettingsBundle\SystemConfig;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery as M;
@@ -30,6 +33,7 @@ use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Event\MessageEvent;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Part\DataPart;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Twig\Environment;
 
 final class QuotePdfListenerTest extends TestCase
@@ -39,6 +43,7 @@ final class QuotePdfListenerTest extends TestCase
     public function testListener(): void
     {
         $quote = new Quote();
+        $quote->setCompany(new Company());
 
         $mailer = M::mock(MailerInterface::class);
         $mailer->shouldReceive('send');
@@ -57,7 +62,7 @@ final class QuotePdfListenerTest extends TestCase
             ->with('<p>Quote #1</p>')
             ->andReturn('PDF: Quote #1');
 
-        $listener = new QuotePdfListener($pdf, $twig, $this->createTemplateResolver());
+        $listener = new QuotePdfListener($pdf, $twig, $this->createTemplateResolver(), new DocumentLanguage(new LocaleSwitcher('en', []), new SystemConfig(null, $this->createStub(SettingsRepository::class)), 'en'));
 
         $message = new QuoteEmail($quote);
         $listener(new MessageEvent($message, Envelope::create($message), 'smtp'));

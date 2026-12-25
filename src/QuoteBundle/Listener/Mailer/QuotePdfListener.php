@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\QuoteBundle\Listener\Mailer;
 
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Templates\BillingTemplateChannel;
 use Augias\CoreBundle\Templates\BillingTemplateResolver;
@@ -34,6 +35,7 @@ readonly class QuotePdfListener implements EventSubscriberInterface
         private Generator $generator,
         private Environment $twig,
         private BillingTemplateResolver $templateResolver,
+        private DocumentLanguage $language,
     ) {
     }
 
@@ -47,7 +49,7 @@ readonly class QuotePdfListener implements EventSubscriberInterface
 
         if ($message instanceof QuoteEmail && $this->generator->canPrintPdf()) {
             $content = $this->generator->generate(
-                $this->twig->render($this->templateResolver->resolve($message->getQuote(), BillingTemplateChannel::Pdf), ['quote' => $message->getQuote()])
+                $this->language->in($message->getQuote()->getCompany(), fn (): string => $this->twig->render($this->templateResolver->resolve($message->getQuote(), BillingTemplateChannel::Pdf), ['quote' => $message->getQuote()]))
             );
 
             $message->attach($content, sprintf('quote_%s.pdf', $message->getQuote()->getQuoteId()), 'application/pdf');

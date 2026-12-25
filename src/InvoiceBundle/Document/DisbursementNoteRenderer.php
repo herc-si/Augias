@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Document;
 
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Response\PdfResponse;
 use Augias\InvoiceBundle\Entity\Invoice;
@@ -37,6 +38,7 @@ final readonly class DisbursementNoteRenderer
     public function __construct(
         private Generator $generator,
         private Environment $twig,
+        private DocumentLanguage $language,
     ) {
     }
 
@@ -50,7 +52,7 @@ final readonly class DisbursementNoteRenderer
      */
     public function render(Invoice $invoice): string
     {
-        return $this->generator->generate($this->twig->render(self::TEMPLATE, ['invoice' => $invoice]));
+        return $this->generator->generate($this->language->in($invoice->getCompany(), fn (): string => $this->twig->render(self::TEMPLATE, ['invoice' => $invoice])));
     }
 
     public function filename(Invoice $invoice): string

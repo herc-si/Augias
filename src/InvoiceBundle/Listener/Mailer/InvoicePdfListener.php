@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Listener\Mailer;
 
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Templates\BillingTemplateChannel;
 use Augias\CoreBundle\Templates\BillingTemplateResolver;
@@ -34,6 +35,7 @@ readonly class InvoicePdfListener implements EventSubscriberInterface
         private Generator $generator,
         private Environment $twig,
         private BillingTemplateResolver $templateResolver,
+        private DocumentLanguage $language,
     ) {
     }
 
@@ -47,7 +49,7 @@ readonly class InvoicePdfListener implements EventSubscriberInterface
 
         if ($message instanceof InvoiceEmail && $this->generator->canPrintPdf()) {
             $content = $this->generator->generate(
-                $this->twig->render($this->templateResolver->resolve($message->getInvoice(), BillingTemplateChannel::Pdf), ['invoice' => $message->getInvoice()])
+                $this->language->in($message->getInvoice()->getCompany(), fn (): string => $this->twig->render($this->templateResolver->resolve($message->getInvoice(), BillingTemplateChannel::Pdf), ['invoice' => $message->getInvoice()]))
             );
 
             $message->attach($content, sprintf('invoice_%s.pdf', $message->getInvoice()->getInvoiceId()), 'application/pdf');

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Export;
 
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Export\Attachment\ExportAttachment;
 use Augias\CoreBundle\Export\Attachment\ExportAttachmentProvider;
 use Augias\CoreBundle\Pdf\Generator;
@@ -46,6 +47,7 @@ final readonly class BillingDocumentsProvider implements ExportAttachmentProvide
         private Environment $twig,
         private BillingTemplateResolver $templates,
         private DocumentStorage $storage,
+        private DocumentLanguage $language,
     ) {
     }
 
@@ -64,7 +66,7 @@ final readonly class BillingDocumentsProvider implements ExportAttachmentProvide
                     if (IssuedDocumentRetentionListener::wasIssued($invoice)) {
                         yield new ExportAttachment(
                             'invoices/' . self::name($invoice->getInvoiceId()) . '.pdf',
-                            fn (): string => $this->pdf->generate($this->twig->render($this->templates->resolve($invoice, BillingTemplateChannel::Pdf), ['invoice' => $invoice]), protect: false),
+                            fn (): string => $this->pdf->generate($this->language->in($invoice->getCompany(), fn (): string => $this->twig->render($this->templates->resolve($invoice, BillingTemplateChannel::Pdf), ['invoice' => $invoice])), protect: false),
                         );
                     }
                 }
@@ -73,7 +75,7 @@ final readonly class BillingDocumentsProvider implements ExportAttachmentProvide
                     if ($creditNote->isIssued()) {
                         yield new ExportAttachment(
                             'credit-notes/' . self::name($creditNote->getCreditNoteId()) . '.pdf',
-                            fn (): string => $this->pdf->generate($this->twig->render('@AugiasInvoice/CreditNote/pdf.html.twig', ['creditNote' => $creditNote]), protect: false),
+                            fn (): string => $this->pdf->generate($this->language->in($creditNote->getCompany(), fn (): string => $this->twig->render('@AugiasInvoice/CreditNote/pdf.html.twig', ['creditNote' => $creditNote])), protect: false),
                         );
                     }
                 }

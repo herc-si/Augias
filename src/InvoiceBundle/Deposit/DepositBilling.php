@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\InvoiceBundle\Deposit;
 
 use Augias\CoreBundle\Billing\TotalCalculator;
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Entity\Discount;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\Line;
@@ -64,6 +65,7 @@ final readonly class DepositBilling
         private TaxSnapshotCopier $taxSnapshotCopier,
         private TotalCalculator $totalCalculator,
         private TranslatorInterface $translator,
+        private DocumentLanguage $language,
     ) {
     }
 
@@ -121,6 +123,7 @@ final readonly class DepositBilling
         $share = $percentage->dividedBy(100, 6, RoundingMode::HalfUp);
         $groups = $this->groups($quote);
         $position = 0;
+        $language = $this->language->of($quote->getCompany());
 
         foreach ($groups as $group) {
             $amount = BigDecimal::zero();
@@ -130,12 +133,13 @@ final readonly class DepositBilling
             }
 
             $first = $group[0];
-            $detail = $this->detail($first, array_column($groups, 0));
+            $detail = $this->detail($first, array_column($groups, 0), $language);
 
             $deposit = new Line();
             $deposit->setDescription($this->translator->trans(
                 '' === $detail ? 'invoice.deposit.line' : 'invoice.deposit.line_with_detail',
                 ['%percentage%' => $this->percentageLabel($percentage), '%quote%' => $quote->getQuoteId(), '%detail%' => $detail],
+                locale: $language,
             ));
             $price = BigInteger::of((string) $amount->multipliedBy($share)->toScale(0, RoundingMode::HalfUp));
             $deposit->setPrice($price);
@@ -164,7 +168,7 @@ final readonly class DepositBilling
             $invoice->setDiscount($sharedDiscount);
         }
 
-        $invoice->setSubject($this->translator->trans('invoice.deposit.subject', ['%quote%' => $quote->getQuoteId()]));
+        $invoice->setSubject($this->translator->trans('invoice.deposit.subject', ['%quote%' => $quote->getQuoteId()], locale: $language));
         // The draft came with the quote's totals: the form shows these before anything is typed.
         $this->totalCalculator->calculateTotals($invoice);
 
@@ -189,18 +193,19 @@ final readonly class DepositBilling
         }
 
         $fixedDiscount = BigDecimal::zero();
+        $language = $this->language->of($quote->getCompany());
 
         foreach ($this->issued($quote) as $deposit) {
             $billed = array_values($deposit->getLines()->filter(static fn (Line $line): bool => ! $line->isNote())->toArray());
 
             foreach ($billed as $line) {
                 $deduction = new Line();
-                $detail = $this->detail($line, $billed);
+                $detail = $this->detail($line, $billed, $language);
                 $deduction->setDescription($this->translator->trans('' === $detail ? 'invoice.deposit.deduction' : 'invoice.deposit.deduction_with_detail', [
                     '%detail%' => $detail,
                     '%invoice%' => $deposit->getInvoiceId(),
                     '%date%' => $deposit->getInvoiceDate()->format('d/m/Y'),
-                ]));
+                ], locale: $language));
                 $deduction->setPrice($line->getPrice());
                 $deduction->setQty($line->getQty()->toBigDecimal()->negated());
                 $deduction->setTotal(BigInteger::of((string) $this->net($line)->negated()->toScale(0, RoundingMode::HalfUp)));
@@ -298,7 +303,7 @@ final readonly class DepositBilling
      *
      * @param list<Line|QuoteLine> $lines
      */
-    private function detail(Line | QuoteLine $line, array $lines): string
+    private function detail(Line | QuoteLine $line, array $lines, string $language): string
     {
         if (count($lines) < 2) {
             return '';
@@ -309,7 +314,7 @@ final readonly class DepositBilling
         $taxes = array_map(static fn (LineTax $tax): string => (string) $tax->getNameSnapshot(), $line->getTaxes()->toArray());
 
         return implode(', ', array_filter([
-            $mixed ? $this->translator->trans('invoice.deposit.supply.' . $supply->value) : '',
+            $mixed ? $this->translator->trans('invoice.deposit.supply.' . $supply->value, locale: $language) : '',
             ...$taxes,
         ]));
     }

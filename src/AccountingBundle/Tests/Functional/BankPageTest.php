@@ -46,6 +46,7 @@ final class BankPageTest extends WebTestCase
 
     public function testFromAStatementFileToAPaidInvoice(): void
     {
+        self::getContainer()->get(SystemConfig::class)->set(SystemConfig::LOCALE_CONFIG_PATH, 'fr');
         $owner = $this->member(CompanyRole::Owner);
         $invoice = $this->owedInvoice();
 
@@ -93,6 +94,7 @@ final class BankPageTest extends WebTestCase
     public function testTheInvoicesAccountIsOfferedMarkedAndChosen(): void
     {
         $config = self::getContainer()->get(SystemConfig::class);
+        $config->set(SystemConfig::LOCALE_CONFIG_PATH, 'fr');
         $config->set(CompanyBankDetails::BANK_NAME, 'Crédit Agricole');
         $config->set(CompanyBankDetails::IBAN, 'FR76 3000 6000 0112 3456 7890 189');
         $config->set(CompanyBankDetails::BIC, 'AGRIFRPP');

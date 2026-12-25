@@ -17,6 +17,7 @@ namespace Augias\InvoiceBundle\Manager;
 use Augias\CoreBundle\Billing\DefaultTerms;
 use Augias\CoreBundle\Billing\PaymentTerm;
 use Augias\CoreBundle\Billing\TermsDocument;
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Enum\CustomFieldTarget;
 use Augias\CoreBundle\Service\CustomField\CustomFieldValueCopier;
 use Augias\InvoiceBundle\Entity\Invoice;
@@ -61,6 +62,7 @@ class InvoiceManager
         private readonly TaxSnapshotCopier $taxSnapshotCopier = new TaxSnapshotCopier(),
         private readonly ?DefaultTerms $defaultTerms = null,
         private readonly ?TranslatorInterface $translator = null,
+        private readonly ?DocumentLanguage $language = null,
     ) {
         $this->entityManager = $doctrine->getManager();
     }
@@ -101,7 +103,7 @@ class InvoiceManager
         $invoice->setRecurringInvoice($recurringInvoice);
 
         $now = CarbonImmutable::instance($this->clock->now());
-        $locale = $this->translator?->getLocale() ?? 'en';
+        $locale = $this->language?->of($recurringInvoice->getCompany()) ?? $this->translator?->getLocale() ?? 'en';
 
         /** @var Line $item */
         foreach ($invoice->getLines() as $item) {
