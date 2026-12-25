@@ -15,6 +15,7 @@ namespace Augias\CoreBundle\Action;
 
 use Augias\CoreBundle\Activity\DocumentActivityRecorder;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\CoreBundle\Enum\DocumentActivityType;
@@ -54,6 +55,7 @@ class ViewBilling
         private readonly BillingTemplateResolver $templateResolver,
         private readonly DocumentActivityRecorder $activity,
         private readonly PublicDocumentLocator $documents,
+        private readonly DocumentLanguage $language,
     ) {
     }
 
@@ -130,6 +132,9 @@ class ViewBilling
             }
         } catch (AuthenticationCredentialsNotFoundException) {
         }
+
+        // The client reads the company's language, on the page as on the PDF.
+        $this->language->speak($entity->getCompany());
 
         $entityId = $entity instanceof Invoice ? $entity->getInvoiceId() : $entity->getQuoteId();
 

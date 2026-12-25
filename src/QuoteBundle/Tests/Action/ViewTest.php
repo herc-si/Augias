@@ -16,6 +16,7 @@ namespace Augias\QuoteBundle\Tests\Action;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Entity\Contact;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Templates\BillingTemplateResolver;
@@ -59,6 +60,7 @@ final class ViewTest extends KernelTestCase
             new Generator('', new NullLogger()),
             $twig,
             self::getContainer()->get(BillingTemplateResolver::class),
+            self::getContainer()->get(DocumentLanguage::class),
         );
 
         $client = ClientFactory::createOne([
@@ -128,6 +130,7 @@ final class ViewTest extends KernelTestCase
             new Generator('', new NullLogger()),
             $twig,
             self::getContainer()->get(BillingTemplateResolver::class),
+            self::getContainer()->get(DocumentLanguage::class),
         );
 
         $client = ClientFactory::createOne([
@@ -189,6 +192,7 @@ final class ViewTest extends KernelTestCase
             new Generator('', new NullLogger()),
             $twig,
             self::getContainer()->get(BillingTemplateResolver::class),
+            self::getContainer()->get(DocumentLanguage::class),
         );
 
         $client = ClientFactory::createOne([
@@ -246,6 +250,7 @@ final class ViewTest extends KernelTestCase
             new Generator('', new NullLogger()),
             $twig,
             self::getContainer()->get(BillingTemplateResolver::class),
+            self::getContainer()->get(DocumentLanguage::class),
         );
 
         /** @var Client $client */
@@ -314,6 +319,7 @@ final class ViewTest extends KernelTestCase
             new Generator('', new NullLogger()),
             $twig,
             self::getContainer()->get(BillingTemplateResolver::class),
+            self::getContainer()->get(DocumentLanguage::class),
         );
 
         $contact = new Contact();

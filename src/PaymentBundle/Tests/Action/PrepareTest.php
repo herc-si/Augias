@@ -15,6 +15,7 @@ namespace Augias\PaymentBundle\Tests\Action;
 
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\CashRegisterGateInterface;
 use Augias\CoreBundle\Response\FlashResponse;
@@ -58,6 +59,7 @@ final class PrepareTest extends KernelTestCase
             self::getContainer()->get(CompanySelector::class),
             self::getContainer()->get(PublicDocumentLocator::class),
             self::getContainer()->get(CashRegisterGateInterface::class),
+            self::getContainer()->get(DocumentLanguage::class),
         );
 
         $action->setDoctrine(self::getContainer()->get('doctrine'));

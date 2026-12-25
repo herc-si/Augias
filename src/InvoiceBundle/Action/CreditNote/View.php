@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Action\CreditNote;
 
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Response\PdfResponse;
 use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoiceManagerInterface;
@@ -51,6 +52,7 @@ final readonly class View
         private CreditNoteAllocator $allocator,
         private FormFactoryInterface $formFactory,
         private RouterInterface $router,
+        private DocumentLanguage $language,
         private ?ElectronicInvoiceManagerInterface $electronicInvoiceManager = null,
     ) {
     }
@@ -72,7 +74,7 @@ final readonly class View
         if ('pdf' === $request->getRequestFormat() && $this->pdfGenerator->canPrintPdf()) {
             return new PdfResponse(
                 $this->pdfGenerator->generate(
-                    $this->twig->render('@AugiasInvoice/CreditNote/pdf.html.twig', ['creditNote' => $creditNote]),
+                    $this->language->in($creditNote->getCompany(), fn (): string => $this->twig->render('@AugiasInvoice/CreditNote/pdf.html.twig', ['creditNote' => $creditNote])),
                 ),
                 sprintf('credit_note_%s.pdf', $creditNote->getCreditNoteId()),
             );

@@ -22,6 +22,7 @@ use Augias\BillBundle\Repository\BillRepository;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Enum\SupplyType;
 use Augias\CoreBundle\Pdf\Generator;
@@ -65,6 +66,7 @@ final readonly class SubscriberPurchaseRecorder
         private Environment $twig,
         private BillingTemplateResolver $templates,
         private DocumentStorage $storage,
+        private DocumentLanguage $language,
     ) {
     }
 
@@ -157,7 +159,7 @@ final readonly class SubscriberPurchaseRecorder
         }
 
         try {
-            return $this->pdf->generate($this->twig->render($this->templates->resolve($invoice, BillingTemplateChannel::Pdf), ['invoice' => $invoice]));
+            return $this->pdf->generate($this->language->in($invoice->getCompany(), fn (): string => $this->twig->render($this->templates->resolve($invoice, BillingTemplateChannel::Pdf), ['invoice' => $invoice])));
         } catch (Throwable $e) {
             $this->logger->warning('Could not draw the subscription invoice for the subscriber\'s purchase.', ['exception' => $e, 'invoice' => $invoice->getInvoiceId()]);
 

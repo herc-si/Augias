@@ -25,6 +25,7 @@ use Augias\InvoiceBundle\Entity\RecurringOptions;
 use Augias\InvoiceBundle\Form\Type\RecurringInvoiceType;
 use Augias\InvoiceBundle\Manager\InvoiceManager;
 use Augias\InvoiceBundle\Twig\Extension\RecurringOptionsExtension;
+use Augias\SettingsBundle\SystemConfig;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -99,12 +100,10 @@ final class RecurringInvoiceFormTest extends KernelTestCase
         yield ['en', ScheduleRecurringType::WEEKLY, [0], ScheduleEndType::NEVER, 'Every Sunday, from December 23, 2026'];
     }
 
-    public function testTheDateOnTheLinesIsWrittenInTheLanguageOfTheInstance(): void
+    public function testTheDateOnTheLinesIsWrittenInTheLanguageOfTheCompany(): void
     {
         self::mockTime('2026-12-23 09:00:00');
-        $translator = self::getContainer()->get(TranslatorInterface::class);
-        self::assertInstanceOf(LocaleAwareInterface::class, $translator);
-        $translator->setLocale('fr');
+        self::getContainer()->get(SystemConfig::class)->set(SystemConfig::LOCALE_CONFIG_PATH, 'fr');
 
         $recurring = new RecurringInvoice();
         $recurring->setCompany($this->company);

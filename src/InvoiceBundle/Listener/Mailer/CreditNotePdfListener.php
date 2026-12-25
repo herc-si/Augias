@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Listener\Mailer;
 
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\InvoiceBundle\Email\CreditNoteEmail;
 use Mpdf\MpdfException;
@@ -33,6 +34,7 @@ final readonly class CreditNotePdfListener implements EventSubscriberInterface
     public function __construct(
         private Generator $generator,
         private Environment $twig,
+        private DocumentLanguage $language,
     ) {
     }
 
@@ -49,7 +51,7 @@ final readonly class CreditNotePdfListener implements EventSubscriberInterface
 
         $creditNote = $message->getCreditNote();
         $content = $this->generator->generate(
-            $this->twig->render('@AugiasInvoice/CreditNote/pdf.html.twig', ['creditNote' => $creditNote]),
+            $this->language->in($creditNote->getCompany(), fn (): string => $this->twig->render('@AugiasInvoice/CreditNote/pdf.html.twig', ['creditNote' => $creditNote])),
         );
 
         $message->attach($content, sprintf('credit_note_%s.pdf', $creditNote->getCreditNoteId()), 'application/pdf');

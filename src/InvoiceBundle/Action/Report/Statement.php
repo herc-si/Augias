@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\InvoiceBundle\Action\Report;
 
 use Augias\ClientBundle\Entity\Client;
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Response\PdfResponse;
 use Augias\InvoiceBundle\Report\ClientStatement;
@@ -40,6 +41,7 @@ final readonly class Statement
         private Generator $pdfGenerator,
         private ClockInterface $clock,
         private Environment $twig,
+        private DocumentLanguage $language,
     ) {
     }
 
@@ -69,7 +71,7 @@ final readonly class Statement
             $name = new AsciiSlugger()->slug((string) $client->getName())->lower()->toString();
 
             return new PdfResponse(
-                $this->pdfGenerator->generate($this->twig->render('@AugiasInvoice/Report/statement_pdf.html.twig', $context)),
+                $this->pdfGenerator->generate($this->language->in($client->getCompany(), fn (): string => $this->twig->render('@AugiasInvoice/Report/statement_pdf.html.twig', $context))),
                 sprintf('releve-%s-%s.pdf', '' === $name ? 'client' : $name, $year ?? $today->format('Y-m-d')),
             );
         }
