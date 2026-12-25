@@ -16,6 +16,7 @@ namespace Augias\InvoiceBundle\Action;
 
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Billing\DefaultLineTax;
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Response\PdfResponse;
 use Augias\CoreBundle\Templates\BillingTemplateChannel;
@@ -44,6 +45,7 @@ final readonly class View
         private Environment $twig,
         private BillingTemplateResolver $templateResolver,
         private ElectronicInvoiceManagerInterface $electronicInvoiceManager,
+        private DocumentLanguage $language,
         private ?CreditNoteApplier $creditNoteApplier = null,
         private ?DefaultLineTax $defaultLineTax = null,
     ) {
@@ -60,7 +62,7 @@ final readonly class View
     public function __invoke(Request $request, Invoice $invoice): array | Response
     {
         if ('pdf' === $request->getRequestFormat() && $this->pdfGenerator->canPrintPdf()) {
-            return new PdfResponse($this->pdfGenerator->generate($this->twig->render($this->templateResolver->resolve($invoice, BillingTemplateChannel::Pdf), ['invoice' => $invoice])), sprintf('invoice_%s.pdf', $invoice->getInvoiceId()));
+            return new PdfResponse($this->pdfGenerator->generate($this->language->in($invoice->getCompany(), fn (): string => $this->twig->render($this->templateResolver->resolve($invoice, BillingTemplateChannel::Pdf), ['invoice' => $invoice]))), sprintf('invoice_%s.pdf', $invoice->getInvoiceId()));
         }
 
         $client = $invoice->getClient();

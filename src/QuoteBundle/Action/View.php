@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\QuoteBundle\Action;
 
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Pdf\Generator;
 use Augias\CoreBundle\Response\PdfResponse;
 use Augias\CoreBundle\Templates\BillingTemplateChannel;
@@ -35,6 +36,7 @@ final readonly class View
         private Generator $pdfGenerator,
         private Environment $engine,
         private BillingTemplateResolver $templateResolver,
+        private DocumentLanguage $language,
     ) {
     }
 
@@ -46,7 +48,7 @@ final readonly class View
     public function __invoke(Request $request, Quote $quote): array | PdfResponse
     {
         if ('pdf' === $request->getRequestFormat() && $this->pdfGenerator->canPrintPdf()) {
-            return new PdfResponse($this->pdfGenerator->generate($this->engine->render($this->templateResolver->resolve($quote, BillingTemplateChannel::Pdf), ['quote' => $quote])), sprintf('quote_%s.pdf', $quote->getQuoteId()));
+            return new PdfResponse($this->pdfGenerator->generate($this->language->in($quote->getCompany(), fn (): string => $this->engine->render($this->templateResolver->resolve($quote, BillingTemplateChannel::Pdf), ['quote' => $quote]))), sprintf('quote_%s.pdf', $quote->getQuoteId()));
         }
 
         return [

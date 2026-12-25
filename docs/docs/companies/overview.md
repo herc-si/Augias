@@ -12,6 +12,8 @@ Dans Augias, une entreprise est un espace de travail indépendant. Tout ce que v
 
 Clients, contacts, devis, factures, factures récurrentes, avoirs, paiements, taux de taxe, moyens de paiement, paramètres et modèles appartiennent tous à une seule entreprise. Les données d'une entreprise ne sont jamais visibles depuis une autre, même pour un utilisateur membre des deux.
 
+Chaque entreprise a sa langue, réglée dans `Paramètres`, onglet `Société` : c'est celle des devis, des factures et des e-mails envoyés à ses clients. Chaque membre peut lire Augias en français ou en anglais, au choix dans son profil, sans rien changer à ces documents.
+
 Chaque entreprise a sa devise. Choisie à la création, elle sert de devise par défaut pour les factures, les devis et les paiements. Chaque client peut en avoir une autre.
 
 ## Utilisateurs et entreprises

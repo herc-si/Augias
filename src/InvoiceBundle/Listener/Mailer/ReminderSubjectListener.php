@@ -47,7 +47,7 @@ class ReminderSubjectListener implements EventSubscriberInterface
             ? 'invoice.reminder_subject.' . $message->getReminderType()->value
             : 'invoice.reminder_subject.manual';
 
-        $message->subject($this->translator->trans($key, ['%id%' => (string) $message->getInvoice()->getInvoiceId()], 'email'));
+        $message->subject($this->translator->trans($key, ['%id%' => (string) $message->getInvoice()->getInvoiceId()], 'email', $message->getLocale()));
     }
 
     public static function getSubscribedEvents(): array

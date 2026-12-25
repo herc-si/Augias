@@ -12,6 +12,8 @@ A company in Augias is a self-contained workspace. Everything you do in the app 
 
 Clients, contacts, quotes, invoices, recurring invoices, payments, tax rates, payment methods, settings, and templates are all scoped to a single company. Data from one company is never visible to another, even when the same user belongs to both.
 
+Each company has its own language, set in `Settings`, `Company` tab: quotes, invoices and e-mails to its clients are written in it. Each member may read Augias in French or English, as chosen in their profile, without changing anything in those documents.
+
 Each company has its own currency. It's set when you create the company and is used as the company-wide default for invoices, quotes, and payments. (Individual clients can override the currency on a per-client basis.)
 
 ## How users and companies relate

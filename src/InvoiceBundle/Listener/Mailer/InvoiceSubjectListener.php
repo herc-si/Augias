@@ -42,12 +42,12 @@ class InvoiceSubjectListener implements EventSubscriberInterface
 
             $message->subject('' !== $custom
                 ? \str_replace('{id}', $id, $custom)
-                : $this->translator->trans('invoice.subject', ['%id%' => $id, '%company%' => $this->companyName()], 'email'));
+                : $this->translator->trans('invoice.subject', ['%id%' => $id, '%company%' => $this->companyName()], 'email', $message->getLocale()));
         }
 
         // A credit note had no subject at all.
         if ($message instanceof CreditNoteEmail && null === $message->getSubject()) {
-            $message->subject($this->translator->trans('credit_note.subject', ['%id%' => $message->getCreditNote()->getCreditNoteId(), '%company%' => $this->companyName()], 'email'));
+            $message->subject($this->translator->trans('credit_note.subject', ['%id%' => $message->getCreditNote()->getCreditNoteId(), '%company%' => $this->companyName()], 'email', $message->getLocale()));
         }
     }
 

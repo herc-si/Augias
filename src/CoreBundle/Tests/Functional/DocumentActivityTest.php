@@ -18,6 +18,7 @@ use Augias\ClientBundle\Test\Factory\ContactFactory;
 use Augias\CoreBundle\Action\ViewBilling;
 use Augias\CoreBundle\Activity\DocumentActivityRecorder;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Company\PublicDocumentLocator;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\CoreBundle\Entity\Company;
@@ -283,6 +284,7 @@ final class DocumentActivityTest extends KernelTestCase
             $container->get(BillingTemplateResolver::class),
             $container->get(DocumentActivityRecorder::class),
             $container->get(PublicDocumentLocator::class),
+            $container->get(DocumentLanguage::class),
         );
     }
 }

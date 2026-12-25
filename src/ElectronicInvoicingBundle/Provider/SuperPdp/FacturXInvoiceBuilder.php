@@ -17,6 +17,7 @@ use const JSON_THROW_ON_ERROR;
 use Augias\ClientBundle\Entity\Address;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Company\CompanyBankDetails;
+use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Enum\SupplyType;
 use Augias\CoreBundle\Pdf\Generator;
@@ -116,6 +117,7 @@ final readonly class FacturXInvoiceBuilder
         private BillingTemplateResolver $templateResolver,
         private Generator $pdfGenerator,
         private CompanyBankDetails $bankDetails,
+        private DocumentLanguage $language,
     ) {
     }
 
@@ -128,9 +130,9 @@ final readonly class FacturXInvoiceBuilder
 
         // The credit note's own PDF: it says AVOIR and names the invoice it
         // corrects, which the invoice templates do not.
-        $html = $invoice instanceof CreditNote
+        $html = $this->language->in($invoice->getCompany(), fn (): string => $invoice instanceof CreditNote
             ? $this->twig->render('@AugiasInvoice/CreditNote/pdf.html.twig', ['creditNote' => $invoice])
-            : $this->twig->render($this->templateResolver->resolve($invoice, BillingTemplateChannel::Pdf), ['invoice' => $invoice]);
+            : $this->twig->render($this->templateResolver->resolve($invoice, BillingTemplateChannel::Pdf), ['invoice' => $invoice]));
 
         $pdfContent = $this->pdfGenerator->generate($html, protect: false);
 
