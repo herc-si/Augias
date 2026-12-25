@@ -18,6 +18,29 @@
 // offset need updating together, or content ends up misaligned.
 $swp-navbar-vertical-width: 17rem;
 
+@media (width < 992px) {
+    // Between the menu button and the account, the company's name takes what
+    // is left of the line and is cut there: wrapping, a long one sent the
+    // account below and filled a quarter of a phone.
+
+    .navbar.navbar-vertical .navbar-brand {
+        flex: 1 1 0;
+        justify-content: center;
+        min-width: 0;
+
+        > a {
+            min-width: 0;
+        }
+
+        small {
+            display: -webkit-box !important;
+            overflow: hidden;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+    }
+}
+
 @media (width >= 992px) {
 
     .navbar.navbar-vertical.navbar-expand-lg {

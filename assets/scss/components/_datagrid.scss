@@ -733,6 +733,27 @@
         white-space: nowrap;
     }
 
+    // A long client name must neither be squeezed into a dozen lines by the
+    // other columns nor push them out of the screen.
+
+    .col-name {
+        min-width: 8.5rem;
+        overflow-wrap: anywhere;
+
+        > a {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+        }
+    }
+
+    // A heading longer than anything under it takes two lines, not the room.
+
+    th.col-short {
+        white-space: normal;
+    }
+
     .col-id {
         font-family: var(--swp-font-mono);
         font-size: var(--swp-text-xs);

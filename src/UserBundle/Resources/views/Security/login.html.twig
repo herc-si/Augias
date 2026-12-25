@@ -41,7 +41,12 @@
         </span>
     </div>
 
-    {{ parent() }}
+    {# The platform writes these three in English in its template. #}
+    {{ parent()|replace({
+        'placeholder="your@email.com"': 'placeholder="' ~ 'security.login.email_placeholder'|trans|e('html') ~ '"',
+        'placeholder="Your password"': 'placeholder="' ~ 'security.login.password_placeholder'|trans|e('html') ~ '"',
+        '"Show password"': '"' ~ 'security.login.show_password'|trans|e('html') ~ '"',
+    })|raw }}
 
     {# The platform's form leaves its "forgot password" link commented out:
        without this one, a forgotten password had no way back in. #}

@@ -35,4 +35,18 @@ final class LoginTest extends WebTestCase
         $crawler = $client->request(Request::METHOD_GET, '/');
         self::assertStringContainsString('/login', (string) $crawler->getUri());
     }
+
+    /**
+     * The platform's template spells them out in English: replaced on the way,
+     * they would come back silently if it were worded otherwise.
+     */
+    public function testTheHintsOfTheFormAreOurs(): void
+    {
+        self::ensureKernelShutdown();
+        $crawler = self::createClient()->request(Request::METHOD_GET, '/login');
+
+        self::assertSame('you@example.com', $crawler->filter('input[type="email"]')->attr('placeholder'));
+        self::assertStringNotContainsString('your@email.com', $crawler->html());
+        self::assertSame('Show password', $crawler->filter('a[aria-label]')->attr('aria-label'));
+    }
 }

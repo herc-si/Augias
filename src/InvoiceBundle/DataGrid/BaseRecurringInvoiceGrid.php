@@ -58,9 +58,10 @@ abstract class BaseRecurringInvoiceGrid extends Grid
     {
         return [
             StringColumn::new('client')
+                ->cellClass('col-name')
                 ->phone(PhoneSlot::Title)
                 ->label('invoice.grid.client')
-                ->searchable(false)
+                ->searchIn('client.name')
                 ->linkToRoute('_clients_view', ['id' => 'client.id']),
             StringColumn::new('frequency')
                 ->phone(PhoneSlot::Detail)

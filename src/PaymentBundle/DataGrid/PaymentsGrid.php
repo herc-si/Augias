@@ -58,7 +58,7 @@ final class PaymentsGrid extends Grid
                 ->phone(PhoneSlot::Detail)
                 ->cellClass('col-number')
                 ->label('payment.grid.invoice_number')
-                ->searchable(false)
+                ->searchIn('invoice.invoiceId')
                 ->formatValue(static function (Invoice $invoice) {
                     try {
                         return $invoice->getInvoiceId();
@@ -68,9 +68,10 @@ final class PaymentsGrid extends Grid
                 })
                 ->linkToRoute('_invoices_view', ['id' => 'invoice.id']),
             StringColumn::new('client')
+                ->cellClass('col-name')
                 ->phone(PhoneSlot::Title)
                 ->label('payment.grid.client')
-                ->searchable(false)
+                ->searchIn('client.name')
                 ->linkToRoute('_clients_view', ['id' => 'client.id']),
             StringColumn::new('method')
                 ->phone(PhoneSlot::Detail)

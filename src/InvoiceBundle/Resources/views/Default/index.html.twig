@@ -282,7 +282,7 @@
         {# Invoice List Card #}
         <twig:Ui:Card>
             <twig:block name="header">
-                <div class="d-flex justify-content-between align-items-center w-100">
+                <div class="d-flex flex-wrap-reverse flex-md-nowrap justify-content-between align-items-center row-gap-2 w-100">
                     <ul class="nav nav-tabs card-header-tabs" data-bs-toggle="tabs" role="tablist" aria-label="{{ 'invoice.tabs.label'|trans }}">
                         <li class="nav-item" role="presentation">
                             <a href="{{ path('_invoices_index') }}" class="nav-link{{ not isArchived ? ' active' : '' }}" role="tab" aria-selected="{{ not isArchived ? 'true' : 'false' }}">
