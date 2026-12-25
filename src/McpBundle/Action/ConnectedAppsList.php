@@ -16,6 +16,7 @@ namespace Augias\McpBundle\Action;
 use Augias\CoreBundle\Entity\Company;
 use Augias\McpBundle\Entity\OAuthClient;
 use Augias\McpBundle\Repository\McpAccessTokenRepository;
+use Augias\McpBundle\Repository\McpToolCallRepository;
 use Augias\UserBundle\Entity\User;
 use DateTimeInterface;
 use Symfony\Bridge\Doctrine\Types\UlidType;
@@ -31,6 +32,7 @@ final readonly class ConnectedAppsList
 {
     public function __construct(
         private McpAccessTokenRepository $accessTokenRepository,
+        private McpToolCallRepository $toolCalls,
         private Security $security,
         private Environment $twig,
         private UrlGeneratorInterface $urlGenerator,
@@ -89,6 +91,7 @@ final readonly class ConnectedAppsList
         return new Response(
             $this->twig->render('@AugiasMcp/ConnectedApps/index.html.twig', [
                 'connected_apps' => array_values($byClient),
+                'calls' => $this->toolCalls->latestOf($user),
             ]),
         );
     }

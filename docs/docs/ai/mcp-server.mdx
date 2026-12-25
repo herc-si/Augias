@@ -260,6 +260,7 @@ L'agent agit toujours au nom de l'utilisateur qui a donné son accord, sur l'ent
 Connecté, ouvrez `/profile/connected-apps` pour :
 
 - voir chaque agent autorisé, l'entreprise à laquelle il est lié et ses portées ;
+- voir les 50 derniers appels faits en votre nom dans l'entreprise ouverte : la date, l'application, l'outil, et s'il a été refusé ou a échoué. Ni les paramètres ni les réponses ne sont conservés, et les appels sont effacés au bout d'un an ;
 - révoquer un agent. La révocation invalide aussitôt ses jetons d'accès et de renouvellement ; sa requête suivante échoue en `401 invalid_token`, et un nouveau consentement est nécessaire.
 
 Révoquer un agent ne supprime pas son enregistrement : il peut se reconnecter plus tard sans refaire l'enregistrement dynamique.

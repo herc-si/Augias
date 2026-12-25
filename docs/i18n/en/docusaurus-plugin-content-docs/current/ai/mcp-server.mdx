@@ -261,6 +261,7 @@ The agent always operates as the user who consented, on the company chosen at co
 Visit `/profile/connected-apps` while signed in to:
 
 - See every agent that has been authorized, the company it is bound to, and the scopes it holds.
+- See the last 50 calls made on your behalf in the open company: the date, the app, the tool, and whether it was refused or failed. Neither parameters nor answers are kept, and calls are deleted after a year.
 - Revoke an agent. Revocation immediately invalidates its access and refresh tokens; the next request from that agent will fail with `401 invalid_token` and the user will need to re-consent.
 
 Revoking an agent does not delete its registration, so the same agent can be reconnected later without going through dynamic registration again.
