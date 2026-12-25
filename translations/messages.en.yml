@@ -812,7 +812,7 @@ bill:
         action:
             archive: 'Bill has been archived'
             cancel: 'Bill has been cancelled'
-            confirm: 'Bill has been confirmed'
+            confirm: 'Document confirmed: it now counts in your purchases.'
             edit: 'Bill has been moved back to draft'
             overdue: 'Bill has been marked overdue'
             pay: 'Bill has been paid'
@@ -826,6 +826,7 @@ bill:
             pay: 'Bill cannot be paid'
             reopen: 'Bill cannot be re-opened'
     view:
+        draft: "Draft: until you confirm it, this document counts neither in your books nor in what you owe, and is not matched with your bank statement."
         twin: 'This supplier''s number %number% is already recorded in another purchase. If it is the same invoice, cancel one of the two, or delete it if it is a draft.'
         twin_open: 'See the other purchase'
         answer:
@@ -2781,11 +2782,15 @@ invoice:
             submit: Bill
             title: Deposits
         deduction: 'Deposit already billed — invoice no. %invoice% of %date%'
+        deduction_with_detail: "Deposit already billed — invoice no. %invoice% of %date% (%detail%)"
         flash:
             final_exists: 'The invoice of this quote already exists: nothing is left to bill as a deposit.'
             percentage: 'Enter a percentage above 0 and of at most %remaining% %, the share of the quote not billed as a deposit yet.'
         line: 'Deposit of %percentage% % on quote no. %quote%'
-        line_with_tax: 'Deposit of %percentage% % on quote no. %quote% (%tax%)'
+        line_with_detail: 'Deposit of %percentage% % on quote no. %quote% (%detail%)'
+        supply:
+            goods: 'goods'
+            services: 'services'
         subject: 'Deposit on quote no. %quote%'
         view:
             title: 'Deposit on quote'
