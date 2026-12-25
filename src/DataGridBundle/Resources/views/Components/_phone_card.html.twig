@@ -1,0 +1,51 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #
+ # One row of a list on a phone: who, how much, its number and dates, its
+ # status, and what is left to pay. Hidden on a wider screen, where the table
+ # shows the same cells.
+ #
+ # The cells come already escaped. Where the whole card opens the row, their
+ # own links are taken out: a client's name would open the client instead.
+ #}
+{% set slots = {title: [], amount: [], detail: [], status: [], note: []} %}
+{% for column in columns %}
+    {% set value = cells[column.getField()]|trim %}
+    {# A dash is a table's way of saying nothing; a card leaves the line out. #}
+    {% if value|striptags|trim not in ['', '-', '—'] and column.isOnPhoneFor(row) %}
+        {% set slot = column.getPhoneSlot().value %}
+        {% if url and slot != 'status' %}
+            {% set value = value|striptags %}
+        {% endif %}
+        {% set slots = slots|merge({(slot): slots[slot]|merge([{label: column.getPhoneLabel(), value: value}])}) %}
+    {% endif %}
+{% endfor %}
+{% macro item(item) %}{% if item.label %}{{ item.label|trans }} {% endif %}{{ item.value|raw }}{% endmacro %}
+<div class="datagrid-card-line">
+    <div class="datagrid-card-title">
+        {%- if url %}<a href="{{ url }}">{% endif -%}
+        {%- for item in slots.title %}{{ _self.item(item) }}{% else %}{{ slots.detail is not empty ? _self.item(slots.detail|first) }}{% endfor -%}
+        {%- if url %}</a>{% endif -%}
+    </div>
+    {% if slots.amount is not empty %}
+        <div class="datagrid-card-amount">{% for item in slots.amount %}{{ _self.item(item) }}{% endfor %}</div>
+    {% endif %}
+</div>
+{% if slots.detail is not empty or slots.status is not empty %}
+    <div class="datagrid-card-line">
+        <div class="datagrid-card-details">
+            {%- for item in slots.detail %}<span>{{ _self.item(item) }}</span>{% endfor -%}
+        </div>
+        {% if slots.status is not empty %}
+            <div class="datagrid-card-status">{% for item in slots.status %}{{ _self.item(item) }}{% endfor %}</div>
+        {% endif %}
+    </div>
+{% endif %}
+{% for item in slots.note %}
+    <div class="datagrid-card-note">{{ _self.item(item) }}</div>
+{% endfor %}

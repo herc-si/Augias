@@ -22,6 +22,7 @@ use Augias\DataGridBundle\GridBuilder\Action\EditAction;
 use Augias\DataGridBundle\GridBuilder\Action\ViewAction;
 use Augias\DataGridBundle\GridBuilder\Batch\BatchAction;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Query;
 use Augias\DataGridBundle\Source\ORMSource;
@@ -77,6 +78,7 @@ final class SupplierGrid extends BaseClientGrid
     private function owedColumn(): Column
     {
         return StringColumn::new('owed')
+            ->phone(PhoneSlot::Detail, 'datagrid.phone.owed')
             ->label(new TranslatableMessage('supplier.grid.owed'))
             ->cellClass('col-money')
             ->sortable(false)

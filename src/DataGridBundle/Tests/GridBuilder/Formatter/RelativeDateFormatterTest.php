@@ -158,4 +158,19 @@ final class RelativeDateFormatterTest extends TestCase
         self::assertStringContainsString('class="datagrid-relative-date"', $result);
         self::assertStringContainsString('3 days', $result);
     }
+
+    /**
+     * A day carries no time: counted from midnight, today was « 12 hours ago ».
+     */
+    public function testADayIsCountedInDays(): void
+    {
+        $column = RelativeDateColumn::new('receivedDate');
+        $today = CarbonImmutable::today();
+
+        self::assertStringContainsString('>today</time>', $this->formatter->format($column, $today));
+        self::assertStringContainsString('>yesterday</time>', $this->formatter->format($column, $today->subDay()));
+        self::assertStringContainsString('>tomorrow</time>', $this->formatter->format($column, $today->addDay()));
+        self::assertStringContainsString('>3 days ago</time>', $this->formatter->format($column, $today->subDays(3)));
+        self::assertStringContainsString('>3 days from now</time>', $this->formatter->format($column, $today->addDays(3)));
+    }
 }

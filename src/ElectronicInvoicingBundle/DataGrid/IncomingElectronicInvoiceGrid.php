@@ -19,6 +19,7 @@ use Augias\DataGridBundle\GridBuilder\Action\Action;
 use Augias\DataGridBundle\GridBuilder\Column\Column;
 use Augias\DataGridBundle\GridBuilder\Column\DateTimeColumn;
 use Augias\DataGridBundle\GridBuilder\Column\MoneyColumn;
+use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
 use Augias\DataGridBundle\GridBuilder\Filter\DateRangeFilter;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceReceipt;
@@ -48,11 +49,15 @@ final class IncomingElectronicInvoiceGrid extends Grid
     {
         return [
             StringColumn::new('sellerName')
+                ->phone(PhoneSlot::Title)
                 ->label('einvoicing.grid.seller_name'),
             StringColumn::new('invoiceNumber')
+                ->phone(PhoneSlot::Detail)
+                ->cellClass('col-number')
                 ->label('einvoicing.grid.invoice_number'),
             // A credit note never becomes a bill: said, so nobody waits for one.
             StringColumn::new('documentTypeCode')
+                ->phone(PhoneSlot::Detail)
                 ->label('einvoicing.grid.document_type')
                 ->searchable(false)
                 ->formatValue(static fn (?int $value): TranslatableMessage => new TranslatableMessage(
@@ -62,16 +67,19 @@ final class IncomingElectronicInvoiceGrid extends Grid
                 ->label('einvoicing.grid.provider')
                 ->formatValue(static fn (string $value): string => ucwords(str_replace('_', ' ', $value))),
             DateTimeColumn::new('issueDate')
+                ->phone(PhoneSlot::Detail)
                 ->label('einvoicing.grid.issue_date')
                 ->width('long')
                 ->filter(new DateRangeFilter('issueDate')),
             MoneyColumn::new('amount')
+                ->phone(PhoneSlot::Amount)
                 ->label('einvoicing.grid.amount')
                 ->searchable(false)
                 ->sortableField('totalAmount'),
             // The company's answer, once given — the rest of the lifecycle is
             // the platform's business, and "received" says nothing new here.
             StringColumn::new('statusCode')
+                ->phone(PhoneSlot::Status)
                 ->label('einvoicing.grid.response')
                 ->searchable(false)
                 ->formatValue(static fn (?string $value): TranslatableMessage => new TranslatableMessage(

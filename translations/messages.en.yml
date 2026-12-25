@@ -1887,7 +1887,9 @@ datagrid:
         subtitle: 'Choose a format to download the filtered results.'
     filter:
         choose: 'Choose a value'
+        from: 'From'
         remove: 'Click to remove'
+        to: 'To'
     filters: Filters
     flash:
         not_allowed: "Your role in this company does not allow this action."
@@ -1933,6 +1935,16 @@ datagrid:
         next: "Next page"
         previous: "Previous page"
     per_page: Show
+    phone:
+        due: 'due'
+        expires: 'expires'
+        invoiced: 'invoiced'
+        last_login: 'last sign-in'
+        last_used: 'last used'
+        left_to_pay: 'Left to pay'
+        next: 'next:'
+        owed: 'owed'
+        unpaid: 'Unpaid'
     search:
         label: Search
         placeholder: Search...

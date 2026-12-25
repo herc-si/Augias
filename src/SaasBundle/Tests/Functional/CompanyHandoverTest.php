@@ -32,6 +32,7 @@ use Augias\UserBundle\Enum\CompanyRole;
 use Augias\UserBundle\Manager\MembershipManager;
 use Augias\UserBundle\Test\Factory\UserFactory;
 use DateTimeImmutable;
+use DateTimeZone;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -219,7 +220,10 @@ final class CompanyHandoverTest extends WebTestCase
         self::assertSame(CompanyRole::Owner, $this->membership($this->manager)->getRole());
         self::assertSame(CompanyRole::Admin, $this->membership($this->accountant)->getRole());
         // Counted from the agency's end, not from today.
-        self::assertSame(new DateTimeImmutable('+25 days')->format('Y-m-d'), $this->coverage->getEndsAt()?->format('Y-m-d'));
+        // Both read in UTC: PostgreSQL gives it back in that zone, and late in
+        // the evening the day was not the same as in PHP's own.
+        $utc = new DateTimeZone('UTC');
+        self::assertSame(new DateTimeImmutable('+25 days')->setTimezone($utc)->format('Y-m-d'), $this->coverage->getEndsAt()?->setTimezone($utc)->format('Y-m-d'));
 
         $browser->followRedirect();
         self::assertResponseIsSuccessful();
