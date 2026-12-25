@@ -98,6 +98,7 @@ accounting:
             invalid_date: 'Date illisible dans le relevé : « %value% ».'
             csv_columns: "Colonnes introuvables dans le CSV : il faut une date, un libellé, et un montant ou des colonnes débit et crédit."
             currency: 'Ce relevé est en %statement%, le compte en %account%.'
+            other_account: "Ce relevé est celui du compte %statement%, pas du compte %account%. Importez-le dans le bon compte."
         refused:
             unknown_kind: 'Rapprochement inconnu.'
             not_found: 'Le document proposé a disparu entre-temps.'
@@ -764,6 +765,7 @@ bill:
         help: "Déposez le PDF Factur-X (ou le XML) de votre fournisseur : fournisseur, numéro, dates et montants sont repris de la facture elle-même, puis vous vérifiez avant de confirmer."
         help_pdf: "Un PDF ordinaire est lu aussi : son texte est envoyé au service d'IA de l'assistant, et compte pour une question."
         submit: Importer
+        prepaid: "La facture indique %amount% déjà versés. L'achat est enregistré pour son montant total : après l'avoir confirmé, enregistrez aussi ce paiement, pour ne pas le régler deux fois."
         already_recorded: "Cette facture est déjà enregistrée : voici l'achat existant, aucun autre n'a été créé."
         success_read: "Facture lue par l'assistant, en brouillon. Il peut se tromper : comparez le fournisseur, les dates et les montants avec le fichier joint, puis enregistrez."
         success: "Facture importée depuis son Factur-X, en brouillon : vérifiez-la puis enregistrez. Le fichier est joint."
@@ -2496,6 +2498,7 @@ feature:
     upgrade_to: 'Passer au plan %plan%'
     view_all_plans: 'Voir tous les plans'
 flash:
+    action_unavailable: "Cette action n'est plus possible : le document a changé d'état entre-temps. Voici où il en est."
     company_deleted: 'Société supprimée avec succès.'
     company_closure_scheduled: "La fermeture est programmée pour le %date%. D'ici là, la société est en lecture seule : téléchargez l'export complet de vos données."
     company_closure_cancelled: 'La fermeture a été annulée.'
@@ -5073,6 +5076,7 @@ supplier:
             label: 'Identifiant fiscal'
     grid:
         create: 'Ajouter un fournisseur'
+        owed: 'Reste à payer'
     menu:
         add: 'Ajouter un fournisseur'
         list: Fournisseurs

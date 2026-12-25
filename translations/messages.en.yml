@@ -98,6 +98,7 @@ accounting:
             invalid_date: 'Unreadable date in the statement: "%value%".'
             csv_columns: 'Columns not found in the CSV: it needs a date, a label, and an amount or debit and credit columns.'
             currency: 'This statement is in %statement%, the account in %account%.'
+            other_account: "This statement is for the account %statement%, not %account%. Import it into the right account."
         refused:
             unknown_kind: 'Unknown reconciliation.'
             not_found: 'The proposed document has gone in the meantime.'
@@ -764,6 +765,7 @@ bill:
         help: 'Drop your supplier''s Factur-X PDF (or its XML): supplier, number, dates and amounts are taken from the invoice itself, then you check before confirming.'
         help_pdf: 'An ordinary PDF is read too: its text is sent to the assistant''s AI service, and counts as one question.'
         submit: Import
+        prepaid: "The invoice says %amount% has already been paid. The purchase is recorded for its full amount: once it is confirmed, record that payment too, so as not to pay it twice."
         already_recorded: 'This invoice is already recorded: here is the existing purchase, no other was created.'
         success_read: 'Invoice read by the assistant, as a draft. It can be wrong: compare the supplier, the dates and the amounts with the attached file, then save.'
         success: 'Invoice imported from its Factur-X, as a draft: check it, then save. The file is attached.'
@@ -2496,6 +2498,7 @@ feature:
     upgrade_to: 'Upgrade to %plan%'
     view_all_plans: 'View all plans'
 flash:
+    action_unavailable: "This action is no longer possible: the document has moved on in the meantime. Here is where it stands."
     company_deleted: 'Company deleted successfully.'
     company_closure_scheduled: 'The closure is scheduled for %date%. Until then the company is read-only: download the full export of your data.'
     company_closure_cancelled: 'The closure was cancelled.'
@@ -5074,6 +5077,7 @@ supplier:
             label: 'Tax Identifier'
     grid:
         create: 'Add Supplier'
+        owed: 'Left to pay'
     menu:
         add: 'Add Supplier'
         list: Suppliers

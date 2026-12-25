@@ -13,7 +13,10 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Tests\Functional;
 
+use Augias\ClientBundle\Test\Factory\ClientFactory;
+use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Test\LiveComponentTest;
+use Augias\InvoiceBundle\Test\Factory\RecurringInvoiceFactory;
 
 /**
  * Recurring invoices have no sidebar entry — these tabs are the only way
@@ -29,6 +32,28 @@ final class RecurringInvoiceTabTest extends LiveComponentTest
     public function testTheRecurringListLinksBackToTheInvoiceList(): void
     {
         self::assertContains('/invoices/', $this->headerLinksOf('/invoices/recurring'));
+    }
+
+    /**
+     * The label of the discount took an invoice or a quote only: the page of
+     * a recurring invoice with a discount could not be opened (25/12/2026).
+     */
+    public function testARecurringInvoiceWithADiscountOpens(): void
+    {
+        $discount = new Discount();
+        $discount->setType(Discount::TYPE_PERCENTAGE);
+        $discount->setValue(10);
+        $invoice = RecurringInvoiceFactory::createOne([
+            'company' => $this->company,
+            'client' => ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR']),
+            'discount' => $discount,
+        ]);
+
+        $this->client->loginUser($this->getUser());
+        $crawler = $this->client->request('GET', '/invoices/recurring/view/' . $invoice->getId());
+
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertStringContainsString('10%', $crawler->filter('.totals-row-discount')->text());
     }
 
     /**

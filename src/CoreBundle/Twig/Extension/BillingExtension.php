@@ -15,7 +15,7 @@ namespace Augias\CoreBundle\Twig\Extension;
 
 use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Form\FieldRenderer;
-use Augias\InvoiceBundle\Entity\Invoice;
+use Augias\InvoiceBundle\Entity\BaseInvoice;
 use Augias\MoneyBundle\Calculator;
 use Augias\QuoteBundle\Entity\Quote;
 use Brick\Math\BigNumber;
@@ -54,7 +54,7 @@ class BillingExtension extends AbstractExtension
      * one — the documents showed the amount alone ("je vois la remise mais
      * pas le % mis", 06/10/2026).
      */
-    public function discountLabel(Invoice | Quote $document, string $domain = 'messages'): string
+    public function discountLabel(BaseInvoice | Quote $document, string $domain = 'messages'): string
     {
         $label = $document instanceof Quote ? 'quote.discount' : 'invoice.discount';
         $label = null === $this->translator ? $label : $this->translator->trans($label, [], $domain);

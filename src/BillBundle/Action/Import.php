@@ -18,6 +18,11 @@ use Augias\BillBundle\Import\UnreadableInvoice;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Repository\CompanyRepository;
+use Augias\MoneyBundle\Currency\CurrencyScale;
+use Augias\MoneyBundle\Formatter\MoneyFormatterInterface;
+use Brick\Math\RoundingMode;
+use Money\Currency;
+use Money\Money;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,6 +31,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use function file_get_contents;
 
 /**
@@ -44,6 +50,9 @@ final readonly class Import
         private CompanyRepository $companies,
         private CsrfTokenManagerInterface $csrf,
         private RouterInterface $router,
+        private TranslatorInterface $translator,
+        private MoneyFormatterInterface $moneyFormatter,
+        private CurrencyScale $scale = new CurrencyScale(),
     ) {
     }
 
@@ -87,6 +96,13 @@ final readonly class Import
         }
 
         $session->getFlashBag()->add($invoice->readByAssistant ? 'warning' : 'success', $invoice->readByAssistant ? 'bill.import.success_read' : 'bill.import.success');
+
+        // The bill is for the whole amount: said, or it would be paid in full.
+        if ($invoice->prepaid?->isPositive()) {
+            $session->getFlashBag()->add('warning', $this->translator->trans('bill.import.prepaid', [
+                '%amount%' => $this->moneyFormatter->format(new Money((string) $this->scale->toMinorUnit($invoice->prepaid, new Currency($invoice->currency))->toScale(0, RoundingMode::HalfEven), new Currency($invoice->currency))),
+            ]));
+        }
 
         return new RedirectResponse($this->router->generate('_bills_edit', ['id' => $imported->bill->getId()]));
     }

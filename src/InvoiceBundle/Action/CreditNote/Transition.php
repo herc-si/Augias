@@ -13,10 +13,10 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Action\CreditNote;
 
+use Augias\CoreBundle\Response\ActionUnavailableResponse;
 use Augias\CoreBundle\Response\FlashResponse;
 use Augias\CoreBundle\Traits\SaveableTrait;
 use Augias\InvoiceBundle\Entity\CreditNote;
-use Augias\InvoiceBundle\Exception\InvalidTransitionException;
 use Augias\InvoiceBundle\Model\CreditNoteGraph;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -38,7 +38,7 @@ final class Transition
     public function __invoke(Request $request, string $action, CreditNote $creditNote): RedirectResponse
     {
         if (! $this->creditNoteStateMachine->can($creditNote, $action)) {
-            throw new InvalidTransitionException($action);
+            return new ActionUnavailableResponse($this->router->generate('_credit_notes_view', ['id' => $creditNote->getId()]));
         }
 
         $this->creditNoteStateMachine->apply($creditNote, $action);

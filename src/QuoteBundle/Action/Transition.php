@@ -13,10 +13,10 @@ declare(strict_types=1);
 
 namespace Augias\QuoteBundle\Action;
 
+use Augias\CoreBundle\Response\ActionUnavailableResponse;
 use Augias\CoreBundle\Response\FlashResponse;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\QuoteBundle\Enum\QuoteStatus;
-use Augias\QuoteBundle\Exception\InvalidTransitionException;
 use Generator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,13 +31,10 @@ final readonly class Transition
     ) {
     }
 
-    /**
-     * @throws InvalidTransitionException
-     */
     public function __invoke(Request $request, string $action, Quote $quote): RedirectResponse
     {
         if (! $this->quoteStateMachine->can($quote, $action)) {
-            throw new InvalidTransitionException($action);
+            return new ActionUnavailableResponse($this->router->generate('_quotes_view', ['id' => $quote->getId()]));
         }
 
         $marking = $this->quoteStateMachine->apply($quote, $action);
