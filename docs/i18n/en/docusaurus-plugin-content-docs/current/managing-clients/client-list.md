@@ -8,7 +8,7 @@ sidebar_position: 1
 
 The `Clients` page (`Clients` in the sidebar, or `/clients`) is the entry point for everything client-related — viewing the list of clients you bill, finding a specific client, and archiving the ones you no longer work with.
 
-![The Clients list with stats row, Active/Archived tabs, and a populated grid](/img/managing-clients/client-list-active.png)
+![The Clients list with stats row, Active/Archived tabs, and a populated grid](/img/en/managing-clients/client-list-active.png)
 
 ## What's on the page
 

@@ -12,13 +12,13 @@ A recurring invoice is a saved template tied to one client. Augias generates a r
 
 Recurring invoices have no sidebar entry of their own. Open `Sales` → `Invoices`, click `Recurring` to the right of the list's tabs, then `Create Recurring Invoice` at the top right.
 
-![The Recurring Invoices list page with the Create Recurring Invoice button](/img/recurring-invoices/recurring-invoices-list-page.png)
+![The Recurring Invoices list page with the Create Recurring Invoice button](/img/en/recurring-invoices/recurring-invoices-list-page.png)
 
 ## Fill in the template
 
 The top of the form is the same as a one-off invoice — pick the client, choose the contacts to send to, and add line items.
 
-![The Create Recurring Invoice form](/img/recurring-invoices/create-recurring-invoice-form.png)
+![The Create Recurring Invoice form](/img/en/recurring-invoices/create-recurring-invoice-form.png)
 
 - **`Client`** *(required)* — the client this recurring invoice is for. Once selected, a `Send invoice to:` checkbox list appears so you can pick at least one contact to receive each generated invoice.
 - **`Discount`** *(optional)* — flat amount or percentage; applied to every generated invoice.
@@ -34,7 +34,7 @@ Line item descriptions support placeholders that are filled in when each invoice
 
 The `Recurring Schedule` section is where you say *when* invoices get generated. See [Understanding the schedule](./understanding-the-schedule.md) for the full breakdown — the short version is:
 
-![The Recurring Schedule section with Weekly selected](/img/recurring-invoices/schedule-weekly-options.png)
+![The Recurring Schedule section with Weekly selected](/img/en/recurring-invoices/schedule-weekly-options.png)
 
 - **`Start Date`** *(required)* — when the schedule begins. Defaults to today; can't be in the past.
 - **`Recurring Type`** *(required)* — `Daily`, `Weekly`, `Monthly`, or `Yearly`. Each type reveals its own follow-up field (days of the week, days of the month, months of the year).

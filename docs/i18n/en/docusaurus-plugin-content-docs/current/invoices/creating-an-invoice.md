@@ -8,7 +8,7 @@ sidebar_position: 1
 
 To create a new invoice, go to `Sales` → `Invoices` in the sidebar and click `Create Invoice`.
 
-![The invoice list with the Create Invoice button](/img/invoices/invoice-list.png)
+![The invoice list with the Create Invoice button](/img/en/invoices/invoice-list.png)
 
 ## Choose a client
 
@@ -17,7 +17,7 @@ The first step is selecting who the invoice is for. Augias offers two modes:
 - **Existing** — choose a client already in your contacts list from the dropdown.
 - **NewClient** — create a new client on the spot by entering their name, contact name, and email address. The new client is saved to your contacts automatically.
 
-![The create invoice form with NewClient mode selected, showing Client Name, First Name, Last Name, and Email fields](/img/invoices/create-invoice-new-client.png)
+![The create invoice form with NewClient mode selected, showing Client Name, First Name, Last Name, and Email fields](/img/en/invoices/create-invoice-new-client.png)
 
 ## Invoice details
 
@@ -33,7 +33,7 @@ With the client set, fill in the invoice header fields:
 
 The invoice has no number yet: it is given one when it is finalised, in the series set in the settings. A draft shows `Numbered when finalised`.
 
-![The create invoice form showing the header fields and an empty line items section](/img/invoices/create-invoice-form.png)
+![The create invoice form showing the header fields and an empty line items section](/img/en/invoices/create-invoice-form.png)
 
 ## Line items
 
@@ -65,7 +65,7 @@ Tax is applied per line item, not to the invoice as a whole. Different lines can
 
 Click **Terms & Notes** at the bottom of the form to expand this optional section.
 
-![The Terms & Notes section expanded, showing Terms and Notes text areas](/img/invoices/create-invoice-terms-notes.png)
+![The Terms & Notes section expanded, showing Terms and Notes text areas](/img/en/invoices/create-invoice-terms-notes.png)
 
 - **Terms** — payment terms or conditions. This text appears on the invoice and is visible to the client. A new invoice opens with your [default terms](./default-terms.md), worded for a business client or a private individual depending on the client you choose.
 - **Notes** — internal notes for your own records. Notes are **not** visible to the client and do not appear on the invoice or PDF.
@@ -74,7 +74,7 @@ Click **Terms & Notes** at the bottom of the form to expand this optional sectio
 
 Click the dropdown arrow next to `Save as Draft` to see all save options:
 
-![The save dropdown showing Save as Draft, Publish, and Save and Send options](/img/invoices/create-invoice-save-options.png)
+![The save dropdown showing Save as Draft, Publish, and Save and Send options](/img/en/invoices/create-invoice-save-options.png)
 
 | Option | What it does |
 | --- | --- |

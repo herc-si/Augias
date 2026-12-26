@@ -12,7 +12,7 @@ Two places to switch: at login (when you have more than one company), and any ti
 
 If you belong to a single company, login takes you straight to its dashboard. If you belong to two or more, login lands on the company picker.
 
-![The company picker shown after login](/img/companies/company-picker.png)
+![The company picker shown after login](/img/en/companies/company-picker.png)
 
 Click any card to enter that company. You stay signed in — there's no second login.
 
@@ -20,6 +20,6 @@ Click any card to enter that company. You stay signed in — there's no second l
 
 Click the company's name, at the top left. The menu lists every other company you belong to (the current one is excluded). Click any of them to switch.
 
-![The menu opened by the company's name, with the other companies](/img/companies/topbar-switch.png)
+![The menu opened by the company's name, with the other companies](/img/en/companies/topbar-switch.png)
 
 You'll land on the dashboard of the chosen company. Switching changes which company's data you're viewing — your user account and login session are unchanged.

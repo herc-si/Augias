@@ -14,7 +14,7 @@ Every client has exactly one credit balance, denominated in the client's currenc
 
 Open any client's view page (`/clients/view/{id}`) and look for the `Credit Balance` card sitting below the financial metrics row:
 
-![The Credit Balance card showing the current balance and an Add Credit button](/img/managing-clients/client-view-overview.png)
+![The Credit Balance card showing the current balance and an Add Credit button](/img/en/managing-clients/client-view-overview.png)
 
 The card always shows the client's current balance — `$0.00` (or the equivalent in the client's currency) when no credit has been added.
 
@@ -22,7 +22,7 @@ The card always shows the client's current balance — `$0.00` (or the equivalen
 
 Click `+ Add Credit` on the card to open the modal:
 
-![The Add Credit modal with an Amount field and the tip about negative amounts](/img/managing-clients/add-credit-modal.png)
+![The Add Credit modal with an Amount field and the tip about negative amounts](/img/en/managing-clients/add-credit-modal.png)
 
 - `Amount` *(required)* — the amount to add to the balance. The currency symbol shown is the client's currency.
 - The tip below the field reads: `To subtract an amount, add a '-' before the amount, E.G -20`.
