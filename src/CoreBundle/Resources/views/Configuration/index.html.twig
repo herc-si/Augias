@@ -21,36 +21,29 @@
         system: 'building', design: 'palette', email: 'mail',
         invoice: 'file-invoice', quote: 'file-text', credit_note: 'receipt-refund', accounting: 'calculator',
     } %}
-    {# Not in the menu, being the member's own rather than the company's, but looked for here.
-     # The anchor: on a phone, the navigation of the profile fills the first screen. #}
-    {% set links = {
-        connected_apps: {route: 'mcp_connected_apps_list', anchor: '#connected-apps', icon: 'plug-connected', label: 'mcp.connected_apps.title'},
-    } %}
     {% set groups = {
         company: ['tab:system', 'tab:design', 'tab:email', 'menu.top.users', 'billing', 'support'],
         documents: ['tab:invoice', 'tab:quote', 'tab:credit_note', 'payment.menu.methods', 'menu.top.tax', 'menu.top.einvoicing', 'menu.top.custom_fields'],
-        tools: ['tab:accounting', 'link:connected_apps', 'menu.top.integrations', 'menu.top.api', 'menu.top.access_log'],
+        tools: ['tab:accounting', 'menu.top.integrations', 'menu.top.api', 'menu.top.access_log'],
     } %}
     {# An entry no group names still shows, among the tools. #}
     {% set named = groups|reduce((carry, names) => carry|merge(names), ['menu.top.settings']) %}
     {% set groups = groups|merge({tools: groups.tools|merge(entries|keys|filter(name => name not in named))}) %}
 
     {% for group, names in groups %}
-        {% set shown = names|filter(name => name starts with 'tab:' ? entries['menu.top.settings'] is defined
-            : (name starts with 'link:' ? route_allowed(links[name|slice(5)].route) : entries[name] is defined)) %}
+        {% set shown = names|filter(name => name starts with 'tab:' ? entries['menu.top.settings'] is defined : entries[name] is defined) %}
         {% if shown is not empty %}
             <section class="config-group" aria-labelledby="config-{{ group }}">
                 <h3 class="config-group-title" id="config-{{ group }}">{{ ('configuration.group.' ~ group)|trans }}</h3>
                 <div class="card config-list">
                     {% for name in shown %}
                         {% set tab = name starts with 'tab:' ? name|slice(4) : null %}
-                        {% set link = name starts with 'link:' ? links[name|slice(5)] : null %}
-                        {% set item = tab or link ? null : entries[name] %}
-                        <a class="config-entry" href="{{ tab ? path('_settings', {section: tab}) : (link ? path(link.route) ~ link.anchor : item.uri) }}">
-                            {{ ux_icon('tabler:' ~ (tab ? tabs[tab] : (link ? link.icon : item.extra('icon'))), {width: 22, height: 22, class: 'config-entry-icon', 'aria-hidden': 'true'}) }}
+                        {% set item = tab ? null : entries[name] %}
+                        <a class="config-entry" href="{{ tab ? path('_settings', {section: tab}) : item.uri }}">
+                            {{ ux_icon('tabler:' ~ (tab ? tabs[tab] : item.extra('icon')), {width: 22, height: 22, class: 'config-entry-icon', 'aria-hidden': 'true'}) }}
                             <span class="config-entry-text">
-                                <span class="config-entry-label">{{ (tab ? 'settings.page.tab.' ~ tab : (link ? link.label : item.label))|trans }}</span>
-                                {% set key = 'configuration.description.' ~ (tab ?: (link ? name|slice(5) : name|split('.')|last)) %}
+                                <span class="config-entry-label">{{ (tab ? 'settings.page.tab.' ~ tab : item.label)|trans }}</span>
+                                {% set key = 'configuration.description.' ~ (tab ?: name|split('.')|last) %}
                                 {% if key|trans != key %}<span class="config-entry-description">{{ key|trans }}</span>{% endif %}
                                 {% if item and item.extra('plan_label') %}<span class="app-menu-plan">{{ 'Upgrade to %plan%'|trans({'%plan%': item.extra('plan_label')}) }}</span>{% endif %}
                             </span>

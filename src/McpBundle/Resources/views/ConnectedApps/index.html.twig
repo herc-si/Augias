@@ -64,7 +64,12 @@
                                     </div>
 
                                     <div class="mb-2 text-muted small">
-                                        {{ app.company.name }}
+                                        {% if app.all_companies %}
+                                            {{ 'mcp.connected_apps.all_companies'|trans }}
+                                        {% else %}
+                                            {{ app.company.name }}
+                                            {% if several_companies %}<br>{{ 'mcp.connected_apps.one_company'|trans }}{% endif %}
+                                        {% endif %}
                                     </div>
 
                                     <div class="text-muted small">
@@ -108,6 +113,7 @@
                             <tr>
                                 <th>{{ 'mcp.connected_apps.calls.date'|trans }}</th>
                                 <th>{{ 'mcp.connected_apps.calls.application'|trans }}</th>
+                                {% if several_companies %}<th>{{ 'mcp.connected_apps.calls.company'|trans }}</th>{% endif %}
                                 <th>{{ 'mcp.connected_apps.calls.tool'|trans }}</th>
                                 <th>{{ 'mcp.connected_apps.calls.result'|trans }}</th>
                             </tr>
@@ -117,6 +123,7 @@
                                 <tr>
                                     <td class="text-nowrap">{{ call.occurredAt|format_datetime('medium', 'short') }}</td>
                                     <td>{{ call.application }}</td>
+                                    {% if several_companies %}<td>{{ call.company.name }}</td>{% endif %}
                                     <td><code>{{ call.tool }}</code></td>
                                     <td>
                                         {% if call.failed %}

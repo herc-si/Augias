@@ -15,7 +15,7 @@
     <div class="page page-center">
         <div class="container container-tight py-4">
             <div class="text-center mb-4">
-                <span class="navbar-brand navbar-brand-autodark text-white h1">
+                <span class="navbar-brand navbar-brand-autodark h1">
                     {{ app_logo(showDefault: true, showOnlyAppIcon: true) }} {{ app_name }}
                 </span>
             </div>
@@ -43,16 +43,19 @@
                                 {% set company = companies|first %}
                                 <div class="form-control d-flex align-items-center" style="background-color: var(--tblr-bg-surface-secondary);">
                                     <strong>{{ company.name }}</strong>
-                                    <input type="hidden" name="company_id" value="{{ company.id }}">
+                                    <input type="hidden" name="company_id" value="all">
                                 </div>
+                                <span class="form-hint">{{ 'mcp.consent.company_later'|trans }}</span>
                             {% else %}
                                 <select class="form-select" name="company_id" required>
+                                    <option value="all" selected>{{ 'mcp.consent.all_companies'|trans }}</option>
                                     {% for company in companies %}
-                                        <option value="{{ company.id }}" {% if active_company_id and company.id == active_company_id %}selected{% endif %}>
-                                            {{ company.name }}
+                                        <option value="{{ company.id }}">
+                                            {{ 'mcp.consent.only_company'|trans({'%company%': company.name}) }}
                                         </option>
                                     {% endfor %}
                                 </select>
+                                <span class="form-hint">{{ 'mcp.consent.all_companies_help'|trans({'%companies%': companies|map(company => company.name)|join(', ')}) }}</span>
                             {% endif %}
                         </div>
 

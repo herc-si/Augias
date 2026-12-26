@@ -18,6 +18,7 @@ use Augias\McpBundle\Entity\ConsentGrant;
 use Augias\McpBundle\Entity\OAuthClient;
 use Augias\McpBundle\Repository\ConsentGrantRepository;
 use Augias\UserBundle\Entity\User;
+use Carbon\CarbonImmutable;
 
 final readonly class ConsentService
 {
@@ -53,7 +54,7 @@ final readonly class ConsentService
      *
      * @param list<string> $scopes
      */
-    public function remember(OAuthClient $client, User $user, Company $company, array $scopes, bool $remember): void
+    public function remember(OAuthClient $client, User $user, Company $company, array $scopes, bool $remember, bool $allCompanies = false): void
     {
         $grant = $this->repository->findGrant($client, $user, $company);
 
@@ -66,6 +67,9 @@ final readonly class ConsentService
 
         $merged = array_values(array_unique([...$grant->getScopes(), ...$scopes]));
         $grant->setScopes($merged);
+        $grant->setAllCompanies($allCompanies);
+        // Even when nothing else changes: tokens follow the latest agreement.
+        $grant->setUpdated(CarbonImmutable::now());
 
         // Only flip "remember" on → never off. If a user ticked remember last
         // time, we respect that; a fresh grant without the checkbox just
@@ -75,6 +79,20 @@ final readonly class ConsentService
         }
 
         $this->repository->save($grant);
+    }
+
+    /**
+     * The consent page was skipped: that agreement is the latest one again,
+     * and the one the token follows.
+     */
+    public function reaffirm(OAuthClient $client, User $user, Company $company): void
+    {
+        $grant = $this->repository->findGrant($client, $user, $company);
+
+        if ($grant instanceof ConsentGrant) {
+            $grant->setUpdated(CarbonImmutable::now());
+            $this->repository->save($grant);
+        }
     }
 
     public function revoke(OAuthClient $client, User $user, Company $company): void

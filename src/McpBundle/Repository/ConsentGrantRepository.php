@@ -32,11 +32,26 @@ final class ConsentGrantRepository extends EntityRepository
 
     public function findGrant(OAuthClient $client, User $user, Company $company): ?ConsentGrant
     {
-        return $this->findOneBy([
-            'client' => $client,
-            'user' => $user,
-            'company' => $company,
-        ]);
+        $filters = $this->getEntityManager()->getFilters();
+        $filtered = $filters->isEnabled('company');
+
+        // The company agreed for is not always the one open: hidden by the
+        // filter, its grant would be made a second time, and refused.
+        if ($filtered) {
+            $filters->suspend('company');
+        }
+
+        try {
+            return $this->findOneBy([
+                'client' => $client,
+                'user' => $user,
+                'company' => $company,
+            ]);
+        } finally {
+            if ($filtered) {
+                $filters->restore('company');
+            }
+        }
     }
 
     /**
@@ -48,7 +63,8 @@ final class ConsentGrantRepository extends EntityRepository
     {
         return $this->findOneBy(
             ['client' => $client, 'user' => $user],
-            ['created' => 'DESC'],
+            // The last agreement given, be it to a company agreed for before.
+            ['updated' => 'DESC', 'created' => 'DESC'],
         );
     }
 }

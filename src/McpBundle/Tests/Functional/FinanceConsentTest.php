@@ -101,6 +101,32 @@ final class FinanceConsentTest extends WebTestCase
     }
 
     /**
+     * What the page offers first covers every company of the person.
+     */
+    public function testTheAgreementCoversAllTheCompanies(): void
+    {
+        [$browser, $user] = $this->signedIn();
+        $client = $this->oauthClient();
+        $query = [
+            'response_type' => 'code',
+            'client_id' => $client->getIdentifier(),
+            'redirect_uri' => 'http://localhost/cb',
+            'scope' => 'mcp:read',
+            'state' => 'xyz',
+            'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', str_repeat('v', 64), true)), '+/', '-_'), '='),
+            'code_challenge_method' => 'S256',
+        ];
+
+        $page = $browser->request(Request::METHOD_GET, '/oauth/authorize', $query);
+        $browser->submit($page->filter('button[value="approve"]')->form());
+        self::assertSame(Response::HTTP_FOUND, $browser->getResponse()->getStatusCode());
+
+        $grants = self::getContainer()->get(ConsentGrantRepository::class);
+        self::assertInstanceOf(ConsentGrantRepository::class, $grants);
+        self::assertTrue($grants->findGrantForClientUser($client, $user)?->coversAllCompanies());
+    }
+
+    /**
      * @return array{KernelBrowser, User}
      */
     private function signedIn(): array

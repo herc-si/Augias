@@ -21,6 +21,7 @@ use Augias\McpBundle\OAuth\ServerFactoryInterface;
 use Augias\McpBundle\Repository\McpAccessTokenRepository;
 use Augias\McpBundle\Repository\OAuthClientRepository;
 use Augias\McpBundle\Security\McpOAuthAuthenticator;
+use Augias\McpBundle\Security\ReachableCompanies;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Test\Factory\UserFactory;
 use Carbon\CarbonImmutable;
@@ -95,6 +96,7 @@ final class CompanyRevalidationTest extends KernelTestCase
             $accessTokenRepo,
             $container->get(CompanySelector::class),
             $container->get(AuthorizationCheckerInterface::class),
+            self::getContainer()->get(ReachableCompanies::class),
         );
 
         $request = Request::create('/_mcp', Request::METHOD_POST, [], [], [], ['HTTP_AUTHORIZATION' => 'Bearer fake.jwt.token']);
@@ -144,6 +146,7 @@ final class CompanyRevalidationTest extends KernelTestCase
             $accessTokenRepo,
             $container->get(CompanySelector::class),
             $container->get(AuthorizationCheckerInterface::class),
+            self::getContainer()->get(ReachableCompanies::class),
         );
 
         $request = Request::create('/_mcp', Request::METHOD_POST, [], [], [], ['HTTP_AUTHORIZATION' => 'Bearer fake.jwt.token']);

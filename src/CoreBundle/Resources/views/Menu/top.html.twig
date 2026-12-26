@@ -50,6 +50,13 @@
                             {{ ux_icon('tabler:lock', {width: 16, height: 16}) }}
                             {{ 'layout.api_keys'|trans }}
                         </a>
+                        {# The anchor: on a phone, the navigation of the profile fills the first screen. #}
+                        {% if route_allowed('mcp_connected_apps_list') %}
+                        <a href="{{ path('mcp_connected_apps_list') }}#connected-apps" class="dropdown-item">
+                            {{ ux_icon('tabler:plug-connected', {width: 16, height: 16}) }}
+                            {{ 'layout.connected_apps'|trans }}
+                        </a>
+                        {% endif %}
                         {% if route_allowed('_export_list') %}
                         <a href="{{ path('_export_list') }}" class="dropdown-item">
                             {{ ux_icon('tabler:database-export', {width: 16, height: 16}) }}
