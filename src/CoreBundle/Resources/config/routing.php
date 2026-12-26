@@ -18,6 +18,7 @@ use Augias\CoreBundle\Action\Category\Add as CategoryAdd;
 use Augias\CoreBundle\Action\Category\Edit as CategoryEdit;
 use Augias\CoreBundle\Action\Category\Index as CategoryIndex;
 use Augias\CoreBundle\Action\Category\QuickAdd as CategoryQuickAdd;
+use Augias\CoreBundle\Action\Configuration;
 use Augias\CoreBundle\Action\CreateCompany;
 use Augias\CoreBundle\Action\CspReport;
 use Augias\CoreBundle\Action\DeleteCompany;
@@ -148,6 +149,11 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_document_activity_proof', '/activity/{id}/proof')
         ->controller(DownloadActivityProof::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_configuration', '/configuration')
+        ->controller(Configuration::class)
         ->methods(['GET']);
 
     $routingConfigurator

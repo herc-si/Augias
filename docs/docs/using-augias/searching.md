@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Rechercher
 
-La barre de recherche, en haut de chaque page, retrouve n'importe quelle fiche de votre compte : clients, contacts, factures, factures récurrentes, devis et paiements. Tapez quelques caractères : les résultats s'affichent groupés par type. `↵` (ou un clic sur une ligne) ouvre directement la fiche.
+La barre de recherche, en haut de chaque page (sur téléphone et tablette, en haut de `Menu`), retrouve n'importe quelle fiche de votre compte : clients, contacts, factures, factures récurrentes, devis et paiements. Tapez quelques caractères : les résultats s'affichent groupés par type. `↵` (ou un clic sur une ligne) ouvre directement la fiche.
 
 Le raccourci `Ctrl+K` (`Cmd+K` sur macOS) place le curseur dans la barre depuis n'importe où, et l'icône `?` au bout de la barre ouvre un rappel de la syntaxe.
 
@@ -81,4 +81,4 @@ L'indexation se fait dès l'enregistrement, ce cas devrait donc être rare. S'il
 
 ### Ma recherche libre ne renvoie rien
 
-Vérifiez que vous êtes dans la bonne entreprise (le sélecteur est en haut à droite). Les résultats se limitent à l'entreprise active : une fiche d'une autre entreprise n'apparaît qu'après être passé sur celle-ci.
+Vérifiez que vous êtes dans la bonne entreprise (son nom est affiché en haut à gauche). Les résultats se limitent à l'entreprise active : une fiche d'une autre entreprise n'apparaît qu'après être passé sur celle-ci.

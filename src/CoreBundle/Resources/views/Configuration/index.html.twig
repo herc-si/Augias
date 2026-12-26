@@ -1,0 +1,57 @@
+{#
+ # This file is part of Augias project.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{% extends '@AugiasCore/Layout/default.html.twig' %}
+
+{% block title %}
+    {{ ux_icon('tabler:settings', {width: 24, height: 24, class: 'me-2'}) }}{{ 'menu.top.system'|trans }}
+{% endblock title %}
+
+{% block content %}
+    {% set section = knp_menu_get('sidebar', ['menu.top.system']) %}
+    {% set entries = section.children %}
+    {# The tabs of the settings page come one by one: "Settings › Company" is one step away. #}
+    {% set tabs = {
+        system: 'building', design: 'palette', email: 'mail',
+        invoice: 'file-invoice', quote: 'file-text', credit_note: 'receipt-refund', accounting: 'calculator',
+    } %}
+    {% set groups = {
+        company: ['tab:system', 'tab:design', 'tab:email', 'menu.top.users', 'billing', 'support'],
+        documents: ['tab:invoice', 'tab:quote', 'tab:credit_note', 'payment.menu.methods', 'menu.top.tax', 'menu.top.einvoicing', 'menu.top.custom_fields'],
+        tools: ['tab:accounting', 'menu.top.integrations', 'menu.top.api', 'menu.top.access_log'],
+    } %}
+    {# An entry no group names still shows, among the tools. #}
+    {% set named = groups|reduce((carry, names) => carry|merge(names), ['menu.top.settings']) %}
+    {% set groups = groups|merge({tools: groups.tools|merge(entries|keys|filter(name => name not in named))}) %}
+
+    {% for group, names in groups %}
+        {% set shown = names|filter(name => name starts with 'tab:' ? entries['menu.top.settings'] is defined : entries[name] is defined) %}
+        {% if shown is not empty %}
+            <section class="config-group" aria-labelledby="config-{{ group }}">
+                <h3 class="config-group-title" id="config-{{ group }}">{{ ('configuration.group.' ~ group)|trans }}</h3>
+                <div class="card config-list">
+                    {% for name in shown %}
+                        {% set tab = name starts with 'tab:' ? name|slice(4) : null %}
+                        {% set item = tab ? null : entries[name] %}
+                        <a class="config-entry" href="{{ tab ? path('_settings', {section: tab}) : item.uri }}">
+                            {{ ux_icon('tabler:' ~ (tab ? tabs[tab] : item.extra('icon')), {width: 22, height: 22, class: 'config-entry-icon', 'aria-hidden': 'true'}) }}
+                            <span class="config-entry-text">
+                                <span class="config-entry-label">{{ (tab ? 'settings.page.tab.' ~ tab : item.label)|trans }}</span>
+                                {% set key = 'configuration.description.' ~ (tab ?: name|split('.')|last) %}
+                                {% if key|trans != key %}<span class="config-entry-description">{{ key|trans }}</span>{% endif %}
+                                {% if item and item.extra('plan_label') %}<span class="app-menu-plan">{{ 'Upgrade to %plan%'|trans({'%plan%': item.extra('plan_label')}) }}</span>{% endif %}
+                            </span>
+                            {{ ux_icon('tabler:chevron-right', {width: 18, height: 18, class: 'config-entry-chevron', 'aria-hidden': 'true'}) }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+    {% endfor %}
+{% endblock content %}

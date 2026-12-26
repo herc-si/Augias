@@ -78,7 +78,7 @@ Pour facturer :
 
 ## Pendant l'essai
 
-L'essai vous donne l'offre Découverte pendant 30 jours. Vous pouvez facturer normalement, avec une exception : la facturation électronique ne se connecte qu'une fois un moyen de paiement enregistré. Le nombre de jours restants est affiché dans `Système` → `Abonnement`. C'est aussi là que vous choisissez votre offre, voir [Votre abonnement](./subscription.md).
+L'essai vous donne l'offre Découverte pendant 30 jours. Vous pouvez facturer normalement, avec une exception : la facturation électronique ne se connecte qu'une fois un moyen de paiement enregistré. Le nombre de jours restants est affiché dans `Paramètres` → `Abonnement`. C'est aussi là que vous choisissez votre offre, voir [Votre abonnement](./subscription.md).
 
 ## Voir aussi
 

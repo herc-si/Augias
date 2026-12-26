@@ -19,6 +19,7 @@ use Augias\AccountingBundle\Service\CurrentCompany;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Enum\Menu\MenuPriority;
 use Augias\CoreBundle\Icon;
+use Augias\CoreBundle\Menu\SidebarSection;
 use Knp\Menu\ItemInterface;
 use SolidWorx\Platform\PlatformBundle\Attributes\Menu\MenuBuilder;
 
@@ -53,7 +54,7 @@ final readonly class AccountingMenu
     {
         $books = $this->companyBooks();
 
-        $section = $menu->addChild(
+        $section = SidebarSection::Management->in($menu)->addChild(
             'accounting.menu.main',
             [
                 'extras' => ['icon' => Icon::ACCOUNTING],

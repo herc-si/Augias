@@ -59,7 +59,7 @@ Connecting SUPER PDP is enough to receive. Sending and reporting are set apart, 
 | Report your sales to private individuals | Yes | No effect | On |
 
 - The three reports (sales to private individuals, sales to and purchases from businesses abroad) are switched on when the account is opened. You can switch them off until the date they become compulsory for your company: 1 September 2027 for a small or micro business, 1 September 2026 for a mid-sized or large company, as the company register gives it. After that date they stay on.
-- The assistant switches sending on. If you connect SUPER PDP from `System` → `Electronic Invoicing`, sending stays as it was.
+- The assistant switches sending on. If you connect SUPER PDP from `Settings` → `Electronic Invoicing`, sending stays as it was.
 - With sending off, the invoice is issued as usual and can go by email, but nothing is deposited. No error message appears.
 - An invoice issued before sending was switched on does not go by itself: open it, then `⋮ More Actions`, `Send Electronic Invoice`.
 - To stop everything, receiving included, delete the provider in `Electronic Invoicing`. Its access is withdrawn on SUPER PDP too.

@@ -45,8 +45,6 @@ class Icon
 
     final public const string BILL_ADD = 'receipt';
 
-    final public const string PRESTATION = 'briefcase';
-
     final public const string ACCOUNTING = 'calculator';
 
     final public const string LEDGER_REVENUE = 'book';

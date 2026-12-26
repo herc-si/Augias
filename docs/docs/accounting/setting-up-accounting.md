@@ -12,7 +12,7 @@ Ouvrez `Comptabilité` → `Vue d'ensemble` dans le menu latéral. Tant qu'aucun
 
 ## Choisir un régime
 
-Dans le menu latéral, dépliez `Système`, cliquez sur `Paramètres` et ouvrez l'onglet `Comptabilité`.
+Dans le menu latéral, ouvrez `Paramètres` → `Comptabilité`.
 
 Au départ, seul le `Régime fiscal` compte. Deux régimes sont proposés :
 

@@ -15,6 +15,7 @@ namespace Augias\ClientBundle\Menu;
 
 use Augias\CoreBundle\Enum\Menu\MenuPriority;
 use Augias\CoreBundle\Icon;
+use Augias\CoreBundle\Menu\SidebarSection;
 use Knp\Menu\ItemInterface;
 use SolidWorx\Platform\PlatformBundle\Attributes\Menu\MenuBuilder;
 use SolidWorx\Platform\PlatformBundle\Menu\Options;
@@ -26,16 +27,21 @@ final class ClientMenu
     {
         // Clients and suppliers are one record (see Client::$isClient /
         // $isSupplier), but looked for under their own names: one entry each,
-        // each list filtered to its side. A record that is both shows in both.
-        $menu->addChild(
+        // next to the documents they go with, each list filtered to its side.
+        // A record that is both shows in both.
+        SidebarSection::Sales->in($menu)->addChild(
             'client.menu.main',
             Options::create()
                 ->icon(Icon::CLIENT)
                 ->route('_clients_index')
                 ->build(),
         );
+    }
 
-        $menu->addChild(
+    #[MenuBuilder(name: 'sidebar', priority: MenuPriority::PRIORITY_SUPPLIER->value)]
+    public function suppliers(ItemInterface $menu): void
+    {
+        SidebarSection::Purchases->in($menu)->addChild(
             'supplier.menu.main',
             Options::create()
                 ->icon(Icon::SUPPLIER)

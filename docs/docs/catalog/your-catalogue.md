@@ -10,7 +10,7 @@ Enregistrez une fois les biens et services que vous vendez souvent : ils s'ajout
 
 ## Ajouter une fiche
 
-Ouvrez `Catalogue` → `Biens et services`, puis cliquez sur `Ajouter un bien ou un service`.
+Ouvrez `Catalogue`, puis cliquez sur `Ajouter un bien ou un service`.
 
 ### Identification
 
@@ -33,7 +33,7 @@ Dans un devis ou une facture, choisissez la fiche dans `Depuis le catalogue…`,
 
 ## Les catégories
 
-`Catalogue` → `Catégories` liste vos catégories ; `Ajouter une catégorie` en crée une. Pour chacune, vous choisissez où elle sert : `Catalogue`, pour ranger vos articles, et `Achats`, pour ventiler vos factures fournisseurs. « Matériel », que vous achetez et revendez, ne s'écrit ainsi qu'une fois.
+Le bouton `Catégories` de la page `Catalogue` ouvre la liste de vos catégories ; `Ajouter une catégorie` en crée une. Pour chacune, vous choisissez où elle sert : `Catalogue`, pour ranger vos articles, et `Achats`, pour ventiler vos factures fournisseurs. « Matériel », que vous achetez et revendez, ne s'écrit ainsi qu'une fois.
 
 ## Voir aussi
 

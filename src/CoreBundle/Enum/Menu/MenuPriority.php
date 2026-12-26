@@ -17,43 +17,43 @@ namespace Augias\CoreBundle\Enum\Menu;
 /**
  * Sidebar order, highest first:
  *
- *     Tableau de bord — Tiers — Facturation (menu.prestation) — Catalogue — Paiement — Comptabilité — Système
+ *     Tableau de bord
+ *     Ventes : Devis — Factures — Avoirs — Paiements — Clients
+ *     Achats : Factures d'achat — Fournisseurs
+ *     Gestion : Catalogue — Comptabilité — Rapports
+ *     Paramètres, at the foot
  *
  * The value is a *builder* priority, not a position: it decides the order the
  * menu builders run in, and items land in the sidebar in the order they are
- * added.
+ * added. The headings come with their first entry, so the entries of a section
+ * must keep consecutive priorities.
  *
- * That has one consequence worth stating plainly. Quotes, sales invoices and
- * purchase invoices no longer sit at the top level — they are children of the
- * Prestation section built by {@see \Augias\CoreBundle\Menu\PrestationMenu}.
- * Their three values below therefore only order them *within* that section, and
- * all three must stay lower than {@see self::PRIORITY_PRESTATION}, or their
- * builders would run before the section exists and they would fall back to the
- * top level.
+ * @see \Augias\CoreBundle\Menu\SidebarSection
  */
 enum MenuPriority: int
 {
     case PRIORITY_DASHBOARD = 100;
 
-    /** Clients and suppliers are one "Tiers" record — see Client::$isClient / $isSupplier. */
-    case PRIORITY_CLIENT = 90;
+    case PRIORITY_QUOTE = 90;
 
-    /** The section holding the three billing documents. */
-    case PRIORITY_PRESTATION = 80;
+    case PRIORITY_INVOICE = 89;
 
-    case PRIORITY_QUOTE = 79;
+    case PRIORITY_CREDIT_NOTE = 88;
 
-    case PRIORITY_INVOICE = 78;
+    case PRIORITY_PAYMENT = 87;
 
-    case PRIORITY_BILL = 77;
+    /** Clients and suppliers are one record — see Client::$isClient / $isSupplier. */
+    case PRIORITY_CLIENT = 86;
 
-    case PRIORITY_CREDIT_NOTE = 76;
+    case PRIORITY_BILL = 80;
+
+    case PRIORITY_SUPPLIER = 79;
 
     case PRIORITY_CATALOG = 70;
 
-    case PRIORITY_PAYMENT = 60;
+    case PRIORITY_ACCOUNTING = 69;
 
-    case PRIORITY_ACCOUNTING = 50;
+    case PRIORITY_REPORT = 68;
 
     case PRIORITY_SYSTEM = 10;
 }

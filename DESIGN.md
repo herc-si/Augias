@@ -322,8 +322,10 @@ The first-run onboarding wizard (`/onboarding`) follows the same system — Ink 
 
 ### Navigation
 
-- **Style:** Top horizontal nav (Tabler default). `surface` background, `text-secondary` for inactive links, `text-primary` weight 600 for the active link with a 2px primary underline beneath.
-- **Active company indicator:** Always visible in the top-left. Multi-tenant safety lives here.
+- **Computer:** a 17rem sidebar on `gray-800`, links in `gray-300`, the active one on `primary-light` with `primary-dark` text, weight 600. Daily entries are always in sight under three headings (Sales, Purchases, Management); only accounting opens. Whatever sets something up is behind one line at the foot, which leads to a page listing it all.
+- **Phone and tablet (below 992px):** a bar at the bottom with the four places opened most and `+`, on `surface`; the rest is in the sheet `Menu` opens. What stands at the bottom of the screen reads `--swp-bottom-bar` to stay above it.
+- **Same tree:** both are drawn from the menu builders, filtered by role. An entry is added once, through `SidebarSection`.
+- **Active company indicator:** Always visible in the top-left, and the way to another company. Multi-tenant safety lives here.
 
 ### Signature Component: Money Display
 

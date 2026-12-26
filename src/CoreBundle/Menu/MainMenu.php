@@ -34,24 +34,28 @@ class MainMenu
     #[MenuBuilder(name: 'sidebar', priority: MenuPriority::PRIORITY_SYSTEM->value)]
     public function sidebar(ItemInterface $menu): void
     {
+        // One line at the foot of the sidebar, leading to a page that lists
+        // them all (see Action\Configuration): twelve entries nobody opens
+        // daily do not belong among those everybody does. They stay in the
+        // tree, undrawn, so the line is lit on their pages and leads back.
         $section = $menu->addChild(
             'menu.top.system',
             [
-                'extras' => [
-                    'icon' => 'device-laptop',
-                ],
+                'route' => '_configuration',
+                'extras' => ['icon' => 'settings', 'foot' => true],
             ],
         );
+        $section->setDisplayChildren(false);
 
-        self::integrations($section);
-        $this->tax($section);
-        self::paymentMethods($section);
-        self::einvoicing($section);
-        self::api($section);
-        self::users($section);
-        self::accessLog($section);
         self::settings($section);
+        self::users($section);
+        self::paymentMethods($section);
+        $this->tax($section);
+        self::einvoicing($section);
         $this->addCustomFields($section);
+        self::integrations($section);
+        self::api($section);
+        self::accessLog($section);
     }
 
     public static function user(ItemInterface $item, User $user): ItemInterface

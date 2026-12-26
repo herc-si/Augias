@@ -1339,6 +1339,29 @@ company:
             text: "Ses données, factures comprises, seront alors supprimées définitivement. Vous devez conserver vos factures pendant 10 ans : exportez vos données avant cette date, ou renouvelez l'abonnement."
             renew: "Renouveler l'abonnement"
         cannot_cancel: "Cette suppression suit la fin de l'abonnement : c'est en le renouvelant qu'on l'annule."
+configuration:
+    description:
+        access_log: "Les fiches que vous avez ouvertes"
+        accounting: "Régime, activité et déclarations"
+        api: "Relier Augias à un autre logiciel"
+        billing: "Offre, moyen de paiement et factures"
+        credit_note: "Numérotation et textes des avoirs"
+        custom_fields: "Vos propres champs sur les fiches et les documents"
+        design: "Modèle, couleur et pied de page de vos documents"
+        einvoicing: "Envoyer et recevoir par une plateforme agréée"
+        email: "Expéditeur et envoi de vos e-mails"
+        integrations: "Où recevoir vos notifications"
+        invoice: "Numérotation, conditions et rappels de paiement"
+        methods: "Virement, carte, PayPal : ce que vos clients peuvent utiliser"
+        quote: "Numérotation et conditions des devis"
+        support: "Demander de l'aide"
+        system: "Nom, adresse, identifiants, logo et coordonnées bancaires"
+        tax: "Les taux de TVA de vos documents"
+        users: "Qui a accès à cette société, et avec quel rôle"
+    group:
+        company: "Votre société"
+        documents: "Documents et paiements"
+        tools: "Comptabilité et outils"
 contact:
     email: E-mail
     firstName: Prénom
@@ -2989,7 +3012,7 @@ invoice:
     menu:
         create: 'Créer une facture'
         list: 'Liste des factures'
-        main: 'Factures de vente'
+        main: Factures
         recurring:
             create: 'Créer une récurrente'
             list: Récurrentes
@@ -3283,7 +3306,15 @@ layout:
         logo: Tabler
         open_create_menu: 'Ouvrir le menu de création'
         open_user_menu: 'Ouvrir le menu utilisateur'
-        toggle_navigation: 'Basculer la navigation'
+        main_menu: 'Menu principal'
+    create:
+        bill: "Nouvelle facture d'achat"
+        client: "Nouveau client"
+        invoice: "Nouvelle facture"
+        quote: "Nouveau devis"
+        supplier: "Nouveau fournisseur"
+    home: Accueil
+    menu: Menu
     data_export: 'Export de données'
     profile: Profil
     switch_company: 'Changer de société'
@@ -3358,7 +3389,10 @@ mcp:
 menu:
     button:
         create: Créer
-    prestation: Facturation
+    section:
+        management: Gestion
+        purchases: Achats
+        sales: Ventes
     top:
         access_log: "Journal d'accès"
         api: 'Jetons API'
@@ -3370,7 +3404,7 @@ menu:
         logout: Déconnexion
         profile: Profil
         settings: Paramètres
-        system: Système
+        system: Paramètres
         tax: 'Taux de taxe'
         users: Utilisateurs
 name: Nom

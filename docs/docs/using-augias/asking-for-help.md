@@ -14,7 +14,7 @@ La fonction n'existe que si l'exploitant du service la propose. Elle est réserv
 
 ## Envoyer une demande
 
-1. Dans le menu latéral, ouvrez `Système`, puis `Support`.
+1. Dans le menu latéral, ouvrez `Paramètres`, puis `Support`.
 2. Dans `Votre problème`, décrivez ce que vous essayez de faire et ce qui se passe. N'y mettez pas de mot de passe.
 3. Choisissez la `Durée de l'accès`. L'accès se referme de lui-même au terme de cette durée, comptée à partir de l'envoi.
 4. Cliquez sur `Envoyer la demande`.

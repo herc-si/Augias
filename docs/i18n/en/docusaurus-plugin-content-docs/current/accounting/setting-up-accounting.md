@@ -12,7 +12,7 @@ Open `Accounting` → `Overview` in the sidebar. Until a regime is chosen the pa
 
 ## Choose a regime
 
-In the sidebar, expand `System`, click `Settings`, and open the `Accounting` tab.
+In the sidebar, open `Settings` → `Accounting`.
 
 `Tax regime` is the only field that matters to begin with. One regime ships today:
 

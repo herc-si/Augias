@@ -12,9 +12,9 @@ There are three places to start the create-company form. The form itself is the 
 
 On your first login (or whenever you sign in without belonging to any company), Augias opens `Getting started`. Its first step asks for the company's name and currency. The next one, `Your company`, asks for its SIREN, SIRET, VAT regime and address. The full walk-through is in [Creating your account](../getting-started/signing-up.md#the-setup).
 
-## From the topbar
+## From the company's name
 
-Once you're inside a company, open the company dropdown in the top right (the button labelled with the current company name) and click `+ Add Company`.
+Once you're inside a company, click its name, at the top left, then `Add Company`.
 
 ![The company dropdown with the Add Company entry](/img/companies/topbar-add-company.png)
 

@@ -29,7 +29,7 @@ Only invoices with a **Pending** or **Overdue** status receive automated reminde
 
 ## Enabling reminders
 
-Go to `System` → `Settings` → `Invoices` tab and scroll down to the **Payment Reminders** section.
+Go to `Settings` → `Invoices` tab and scroll down to the **Payment Reminders** section.
 
 ![The Payment Reminders settings panel showing the master toggle, Pre-Due Reminder section, and Days Before Due Date field](/img/invoices/payment-reminders-settings.png)
 

@@ -33,7 +33,7 @@ The account is yours:
 
 If you already have a Stripe account you want to keep, or if you installed Augias yourself, paste a key. On the hosted service, first click `I already have a Stripe key`.
 
-1. Open `System` → `Payment Methods`.
+1. Open `Settings` → `Payment Methods`.
 2. In the `Payment Gateways` column, under `Online payment gateways`, pick `Stripe Checkout`, then `Configure`.
 3. Give it a `Display name`, which your client reads when paying, for example "Card".
 4. Paste your Stripe account's `Secret key` (`sk_live_…`), from the Stripe dashboard, or a restricted key (`rk_live_…`) with write access to Checkout Sessions. The help link in the window says where to find it.
@@ -47,7 +47,7 @@ You need a PayPal Business account.
 
 1. Open the [PayPal developer dashboard](https://developer.paypal.com/dashboard/applications/live) and sign in with that account.
 2. In `Apps & Credentials`, on the `Live` tab, create an application, then copy its `Client ID` and secret key.
-3. In Augias, open `System` → `Payment Methods`, pick `PayPal`, then `Configure`.
+3. In Augias, open `Settings` → `Payment Methods`, pick `PayPal`, then `Configure`.
 4. Give it a `Display name`, for example "PayPal", then paste the `Client ID` and the `Secret key`.
 5. Leave `Test (sandbox) mode` off, tick `Enabled`, then `Save Payment Method`.
 

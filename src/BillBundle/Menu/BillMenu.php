@@ -15,7 +15,7 @@ namespace Augias\BillBundle\Menu;
 
 use Augias\CoreBundle\Enum\Menu\MenuPriority;
 use Augias\CoreBundle\Icon;
-use Augias\CoreBundle\Menu\PrestationMenu;
+use Augias\CoreBundle\Menu\SidebarSection;
 use Knp\Menu\ItemInterface;
 use SolidWorx\Platform\PlatformBundle\Attributes\Menu\MenuBuilder;
 
@@ -24,7 +24,7 @@ final class BillMenu
     #[MenuBuilder(name: 'sidebar', priority: MenuPriority::PRIORITY_BILL->value)]
     public function sidebar(ItemInterface $menu): void
     {
-        PrestationMenu::section($menu)->addChild(
+        SidebarSection::Purchases->in($menu)->addChild(
             'bill.menu.main',
             [
                 'route' => '_bills_index',

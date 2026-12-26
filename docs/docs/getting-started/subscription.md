@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # Votre abonnement
 
-Sur le service hébergé, chaque entreprise a son abonnement. Il se gère dans `Système` → `Abonnement`.
+Sur le service hébergé, chaque entreprise a son abonnement. Il se gère dans `Paramètres` → `Abonnement`.
 
 ## La page Abonnement
 

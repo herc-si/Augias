@@ -25,8 +25,8 @@ use Zenstruck\Browser\Test\HasBrowser;
 use function sprintf;
 
 /**
- * The top bar, where companies are switched, is hidden on a phone: the
- * user menu of the sidebar, shown there, offers the other companies.
+ * The name of the company in use, in sight on every screen, opens the list of
+ * the others.
  */
 #[Group('functional')]
 final class MobileCompanySwitchTest extends WebTestCase
@@ -50,6 +50,6 @@ final class MobileCompanySwitchTest extends WebTestCase
             ->visit('/select-company/' . $this->company->getId())
             ->visit('/dashboard')
             ->assertSuccessful()
-            ->assertSeeElement(sprintf('aside .navbar-nav.d-lg-none a[href="/select-company/%s"]', $other->getId()));
+            ->assertSeeElement(sprintf('aside .app-company-switch a[href="/select-company/%s"]', $other->getId()));
     }
 }

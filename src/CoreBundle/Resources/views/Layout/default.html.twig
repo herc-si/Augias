@@ -2,6 +2,7 @@
 # This file is part of Augias package.
 #
 # (c) Pierre du Plessis <open-source@solidworx.co>
+# (c) HERC SI <opensource@herc-si.fr>
 #
 # This source file is subject to the MIT license that is bundled
 # with this source code in the file LICENSE.
@@ -22,45 +23,18 @@
 {% endblock body_bottom %}
 
 {% block body %}
-    <aside class="navbar navbar-vertical navbar-expand-lg navbar-dark" data-bs-theme="dark">
+    {# Built once for the page: the sidebar, the bar of a phone and the way back all read it. #}
+    {% set menu = knp_menu_get('sidebar') %}
+    <aside class="navbar navbar-vertical navbar-expand-lg navbar-dark app-sidebar" data-bs-theme="dark">
         <div class="container-fluid">
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="{{ 'layout.aria.toggle_navigation'|trans }}">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="navbar-brand">
-                <a href="{{ path('_dashboard') }}" aria-label="{{ company_name() }}" class="d-flex align-items-center text-decoration-none link-white">
-                    {{ app_logo(showDefault: true) }}
-                    <small class="d-flex flex-column text-wrap lh-sm text-start">
-                        {{ company_name() }}
-                    </small>
-                </a>
-            </div>
+            {{ include('@AugiasCore/Layout/_company_switch.html.twig') }}
 
             <div class="navbar-nav flex-row d-lg-none">
                 <div class="nav-item dropdown">
                     <a href="#" class="nav-link d-flex lh-1 text-reset p-0 px-2" data-bs-toggle="dropdown" aria-label="{{ 'layout.aria.open_user_menu'|trans }}">
                         {{ include('@AugiasCore/Layout/_user_avatar.html.twig') }}
-                        <div class="d-none d-xl-block ps-2">
-                            <div>{{ app.user.email }}</div>
-                        </div>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-                        {# The top bar, where companies are switched, is hidden below lg: the switch lives here there. #}
-                        {% if not is_custom_domain() %}
-                            <h6 class="dropdown-header">{{ 'layout.switch_company'|trans }}</h6>
-                            {% for company in app.user.companies|filter(v => not v.id.equals(company_id())) %}
-                                <a href="{{ path('_switch_company', {'id': company.id}) }}" class="dropdown-item d-flex align-items-center gap-2">
-                                    {{ ux_icon('tabler:building', {width: 16, height: 16}) }}
-                                    {{ company }}
-                                </a>
-                            {% endfor %}
-                            <a href="{{ path('_create_company') }}" class="dropdown-item d-flex align-items-center gap-2">
-                                {{ ux_icon('tabler:plus', {width: 16, height: 16}) }}
-                                {{ 'layout.add_company'|trans }}
-                            </a>
-                            <div class="dropdown-divider"></div>
-                        {% endif %}
                         <a href="{{ path('_profile') }}" class="dropdown-item d-flex align-items-center gap-2">
                             {{ ux_icon('tabler:user', {width: 16, height: 16}) }}
                             {{ 'layout.profile'|trans }}
@@ -74,17 +48,7 @@
                 </div>
             </div>
 
-            <div class="collapse navbar-collapse" id="sidebar-menu">
-                <div class="d-flex flex-column">
-                    {{ render_menu('sidebar') }}
-
-                    {% if block('sidebar') is defined %}
-                        <nav class="mt-2">
-                            {{ block('sidebar') }}
-                        </nav>
-                    {% endif %}
-                </div>
-            </div>
+            {{ include('@AugiasCore/Layout/_menu.html.twig') }}
         </div>
     </aside>
     {{ block('header') }}
@@ -133,6 +97,8 @@
             </div>
         </div>
     </div>
+
+    {{ include('@AugiasCore/Layout/_bottom_bar.html.twig') }}
 
     {# The assistant, docked on the right of every page. #}
     {% if assistant_available() and route_allowed('_assistant_messages') and not support_visit() %}

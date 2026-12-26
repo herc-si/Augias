@@ -10,7 +10,7 @@ Save the goods and services you often sell once: they then go onto your quote an
 
 ## Add an item
 
-Open `Catalogue` → `Goods and services`, then click `Add an item`.
+Open `Catalogue`, then click `Add an item`.
 
 ### Identification
 
@@ -33,7 +33,7 @@ In a quote or an invoice, pick the item in `From the catalogue…`, above the li
 
 ## Categories
 
-`Catalogue` → `Categories` lists your categories; `Add a category` creates one. For each, you choose where it applies: `Catalogue`, to sort your items, and `Purchases`, to break down your supplier invoices. "Equipment" that you buy and resell is thus written only once.
+The `Categories` button on the `Catalogue` page opens the list of your categories; `Add a category` creates one. For each, you choose where it applies: `Catalogue`, to sort your items, and `Purchases`, to break down your supplier invoices. "Equipment" that you buy and resell is thus written only once.
 
 ## See also
 
