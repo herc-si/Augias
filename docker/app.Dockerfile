@@ -66,7 +66,14 @@ WORKDIR /app
 # Dockerfile; it is how the project is wired.
 COPY --from=vendor /app /app
 
-RUN bun install --frozen-lockfile && bun run build
+# The platform brings its own copy of Encore, which does not hear the
+# "production" given to ours: without NODE_ENV (set by the build script) it
+# falls back to a development build, five times the size, and says nothing.
+# A phone paid for it on every page (26/12/2026), hence the check.
+RUN bun install --frozen-lockfile && bun run build \
+    && if grep -lq 'sourceMappingURL=data:' public/static/app.*.js; then \
+        echo "The front end came out as a development build." >&2; exit 1; \
+    fi
 
 # -------------------------------------------------------------------- runtime
 FROM base AS app
