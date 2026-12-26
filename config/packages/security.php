@@ -163,6 +163,10 @@ $main = $firewalls['main'];
 // rather than replaced by the company picker, see the handler.
 if (isset($main['two_factor']) && is_array($main['two_factor'])) {
     $main['two_factor']['authentication_required_handler'] = KeepTargetPathWhenTwoFactorRequired::class;
+    // And reopened after the code: the platform always leads to the default
+    // page, and only this one looks at what was kept. On '/', someone with a
+    // single company went to the dashboard and never saw it.
+    $main['two_factor']['default_target_path'] = '_select_company';
 }
 
 unset($firewalls['main']);
