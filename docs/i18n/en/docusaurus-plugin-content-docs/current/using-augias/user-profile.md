@@ -45,7 +45,7 @@ In the profile navigation, choose `API Keys` to create, view, and revoke persona
 
 ## Connected apps
 
-In the profile navigation, choose `Connected Apps` to see and revoke OAuth applications that have been granted access to your account.
+In the profile navigation, choose `Connected apps (MCP)` to copy the address your AI assistant needs, and to see and revoke OAuth applications that have been granted access to your account.
 
 ## Data export
 
