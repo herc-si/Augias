@@ -1,0 +1,63 @@
+{#
+ # This file is part of Augias project.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{#
+ # The sidebar of a computer, from `menu`: headings with their entries always in
+ # sight, one that opens (accounting), and the settings kept at the foot.
+ # On a phone or a tablet, see _bottom_bar.html.twig.
+ #}
+{% macro entry(item) %}
+    {% if item.uri is not empty %}
+        <li>{{ include('@AugiasCore/Layout/_menu_entry.html.twig', {item: item}) }}</li>
+    {% elseif item.hasChildren %}
+        {% set open = item is knp_menu_ancestor %}
+        {% set id = 'menu-' ~ item.name|replace({'.': '-', '_': '-'}) %}
+        <li>
+            <button type="button" class="app-menu-link{{ open ? '' : ' collapsed' }}" data-bs-toggle="collapse" data-bs-target="#{{ id }}" aria-controls="{{ id }}" aria-expanded="{{ open ? 'true' : 'false' }}">
+                {% if item.extra('icon') %}
+                    {{ ux_icon('tabler:' ~ item.extra('icon'), {width: 20, height: 20, 'aria-hidden': 'true'}) }}
+                {% endif %}
+                <span class="app-menu-label">{{ item.label|trans }}</span>
+                {{ ux_icon('tabler:chevron-down', {width: 16, height: 16, class: 'app-menu-chevron', 'aria-hidden': 'true'}) }}
+            </button>
+            <ul id="{{ id }}" class="app-menu-list collapse{{ open ? ' show' }}">
+                {% for child in item.children %}
+                    <li>{{ include('@AugiasCore/Layout/_menu_entry.html.twig', {item: child, nested: true}) }}</li>
+                {% endfor %}
+            </ul>
+        </li>
+    {% endif %}
+{% endmacro %}
+
+{% set entries = menu.children|filter(item => item.displayed) %}
+<nav class="app-menu" aria-label="{{ 'layout.aria.main_menu'|trans }}">
+    <div class="app-menu-scroll">
+        <ul class="app-menu-list">
+            {% for item in entries|filter(item => not item.extra('foot')) %}
+                {% if item.extra('heading') %}
+                    <li>
+                        <div class="app-menu-heading" id="heading-{{ item.name|replace({'.': '-'}) }}">{{ item.label|trans }}</div>
+                        <ul class="app-menu-list" aria-labelledby="heading-{{ item.name|replace({'.': '-'}) }}">
+                            {% for child in item.children %}
+                                {{ _self.entry(child) }}
+                            {% endfor %}
+                        </ul>
+                    </li>
+                {% else %}
+                    {{ _self.entry(item) }}
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+    <ul class="app-menu-list app-menu-foot">
+        {% for item in entries|filter(item => item.extra('foot')) %}
+            {{ _self.entry(item) }}
+        {% endfor %}
+    </ul>
+</nav>

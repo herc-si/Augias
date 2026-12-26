@@ -1,0 +1,70 @@
+/**
+ * Settings page: every screen that sets something up, by group.
+ */
+
+.config-group {
+    margin-bottom: var(--swp-space-6);
+}
+
+.config-group-title {
+    margin-bottom: var(--swp-space-3);
+    font-size: 1.125rem;
+    font-weight: var(--swp-font-semibold);
+}
+
+.config-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    padding: var(--swp-space-2);
+}
+
+.config-entry {
+    display: flex;
+    align-items: center;
+    gap: var(--swp-space-3);
+    min-height: 3.75rem;
+    padding: var(--swp-space-2) var(--swp-space-3);
+    border-radius: var(--swp-radius-md);
+    color: var(--swp-text-primary);
+    text-decoration: none;
+
+    &:hover {
+        background: var(--swp-surface-hover);
+        color: var(--swp-text-primary);
+        text-decoration: none;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--swp-ring-primary);
+    }
+}
+
+.config-entry-icon {
+    flex: none;
+    color: var(--swp-primary);
+}
+
+.config-entry-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.config-entry-label,
+.config-entry-description {
+    display: block;
+}
+
+.config-entry-label {
+    font-weight: 500;
+}
+
+.config-entry-description {
+    color: var(--swp-text-secondary);
+    font-size: 0.8125rem;
+}
+
+.config-entry-chevron {
+    flex: none;
+    color: var(--swp-gray-400);
+}

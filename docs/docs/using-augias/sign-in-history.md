@@ -23,7 +23,7 @@ Si vous ne reconnaissez pas une ligne, changez votre mot de passe et vérifiez v
 
 ## Les connexions de votre entreprise
 
-Le propriétaire et les administrateurs voient les connexions de tous les membres : `Système` → `Utilisateurs`, bouton `Connexions`. La colonne `Compte` indique de qui il s'agit.
+Le propriétaire et les administrateurs voient les connexions de tous les membres : `Paramètres` → `Utilisateurs`, bouton `Connexions`. La colonne `Compte` indique de qui il s'agit.
 
 Une tentative sur une adresse qui ne correspond à aucun compte n'apparaît pas ici : elle n'appartient à personne.
 

@@ -41,6 +41,7 @@ final class RoutePermissionMap
         '_2fa_list' => null,
         '_access_log' => null,
         '_change_password' => null,
+        '_configuration' => null, // Lists what the member may open, see RoleMenuFilter.
         '_create_company' => null,
         '_csp_report' => null, // Browsers reporting a refused script, see CspReport.
         '_dashboard' => null,

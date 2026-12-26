@@ -11,33 +11,6 @@
     <header class="navbar navbar-expand-sm d-none d-lg-flex d-print-none">
         <div class="container-xl">
             <div class="navbar-nav flex-row order-md-last">
-                {% if not is_custom_domain() %}
-                    <div class="nav-item dropdown">
-                        <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-label="{{ 'layout.aria.open_user_menu'|trans }}">
-                            {{ app_logo(25) }}
-                            {{ company_name() }}
-                        </button>
-                        <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-                            {% set availableCompanies = app.user.companies|filter(v => not v.id.equals(company_id())) %}
-                            {% for company in availableCompanies %}
-                                <a href="{{ path('_switch_company', {'id': company.id}) }}" class="dropdown-item">
-                                    {{ company }}
-                                </a>
-                            {% endfor %}
-
-                            {% if availableCompanies|length > 0 %}
-                                <div class="dropdown-divider">
-                                </div>
-                            {% endif %}
-
-                            <a href="{{ path('_create_company') }}" class="dropdown-item">
-                                {{ ux_icon('tabler:plus', {width: 16, height: 16}) }}
-                                {{ 'layout.add_company'|trans }}
-                            </a>
-                        </div>
-                    </div>
-                {% endif %}
-
                 {% if assistant_available() and route_allowed('_assistant_messages') and not support_visit() %}
                     <div class="nav-item ms-3">
                         <button type="button" class="btn btn-outline-primary" data-assistant-toggle aria-controls="assistant-panel" aria-expanded="false" title="{{ 'assistant.open'|trans }}">
@@ -55,30 +28,7 @@
                         {{ 'menu.button.create'|trans }}
                     </button>
                     <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-                        {% if route_allowed('_clients_add') %}
-                        <a href="{{ path('_clients_add') }}" class="dropdown-item">
-                            {{ ux_icon('tabler:user-plus', {width: 16, height: 16}) }}
-                            {{ 'dashboard.create.client'|trans }}
-                        </a>
-                        {% endif %}
-                        {% if route_allowed('_suppliers_add') %}
-                        <a href="{{ path('_suppliers_add') }}" class="dropdown-item">
-                            {{ ux_icon('tabler:building-store', {width: 16, height: 16}) }}
-                            {{ 'dashboard.create.supplier'|trans }}
-                        </a>
-                        {% endif %}
-                        {% if route_allowed('_quotes_create') %}
-                        <a href="{{ path('_quotes_create') }}" class="dropdown-item">
-                            {{ ux_icon('tabler:file-text', {width: 16, height: 16}) }}
-                            {{ 'dashboard.create.quote'|trans }}
-                        </a>
-                        {% endif %}
-                        {% if route_allowed('_invoices_create') %}
-                        <a href="{{ path('_invoices_create') }}" class="dropdown-item">
-                            {{ ux_icon('tabler:file-invoice', {width: 16, height: 16}) }}
-                            {{ 'dashboard.create.invoice'|trans }}
-                        </a>
-                        {% endif %}
+                        {{ include('@AugiasCore/Layout/_create_entries.html.twig', {class: 'dropdown-item'}) }}
                     </div>
                 </div>
                 {% endif %}
@@ -115,55 +65,7 @@
                    database search otherwise. Qualifiers (status:, amount:…) and their guide are
                    Meilisearch's, so they are only offered with it. #}
                 {% set advancedSearch = toggle('meilisearch_search') %}
-                    <div class="global-search w-100"
-                         data-controller="global-search"
-                         data-global-search-advanced-value="{{ advancedSearch ? 'true' : 'false' }}"
-                         data-global-search-url-value="{{ path('_search') }}"
-                         data-global-search-no-results-value="{{ 'search.no_results'|trans }}"
-                         data-global-search-labels-value="{{ {
-                             clients: 'search.groups.clients'|trans,
-                             contacts: 'search.groups.contacts'|trans,
-                             invoices: 'search.groups.invoices'|trans,
-                             recurring_invoices: 'search.groups.recurring_invoices'|trans,
-                             quotes: 'search.groups.quotes'|trans,
-                             payments: 'search.groups.payments'|trans,
-                         }|json_encode|e('html_attr') }}"
-                         data-global-search-suggestions-url-value="{{ path('_search_suggestions') }}">
-                        <div class="search-chips-bar" data-global-search-target="chips"></div>
-                        <div class="global-search-input-wrapper">
-                            <span class="global-search-icon">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                            </span>
-                            <input
-                                type="search"
-                                class="global-search-input"
-                                placeholder="{{ 'search.placeholder'|trans }}"
-                                autocomplete="off"
-                                data-global-search-target="input"
-                                data-action="input->global-search#onInput keydown->global-search#onKeydown"
-                            >
-                            <span class="global-search-actions">
-                                {% if advancedSearch %}
-                                <button type="button" class="search-help-trigger" data-bs-toggle="modal" data-bs-target="#searchHelpModal" aria-label="{{ 'search.guide'|trans }}" title="{{ 'search.guide'|trans }}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                                </button>
-                                {% endif %}
-                                <span class="global-search-shortcut d-none d-xl-flex">
-                                    <kbd>Ctrl</kbd><kbd>K</kbd>
-                                </span>
-                            </span>
-                        </div>
-                        <div class="search-suggestions" data-global-search-target="suggestions"></div>
-                        <div class="search-dropdown" data-global-search-target="dropdown">
-                            <div class="search-spinner d-none" data-global-search-target="spinner">
-                                <div class="spinner-border spinner-border-sm text-secondary" role="status">
-                                    <span class="visually-hidden">{{ 'search.searching'|trans }}</span>
-                                </div>
-                                <span>{{ 'search.searching'|trans }}</span>
-                            </div>
-                            <div class="search-results" data-global-search-target="results"></div>
-                        </div>
-                    </div>
+                    {{ include('@AugiasCore/Layout/_search.html.twig', {advancedSearch: advancedSearch}) }}
             </div>
         </div>
 

@@ -24,7 +24,7 @@ The confirmation dialog shows the addresses before anything is sent.
 The email includes a link the client can use to view and pay the invoice online, and the invoice PDF is attached automatically.
 
 :::info
-The email subject is configurable. Go to `System` → `Settings` → `Invoices` to change the default subject. Use the `{id}` placeholder to include the invoice number — for example, `Invoice #{id} from Acme Corp`.
+The email subject is configurable. Go to `Settings` → `Invoices` to change the default subject. Use the `{id}` placeholder to include the invoice number — for example, `Invoice #{id} from Acme Corp`.
 
 You can also set a BCC address on the same settings page to receive a copy of every invoice email.
 :::

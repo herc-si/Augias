@@ -10,7 +10,7 @@ Make your invoices, quotes and credit notes look like your company: a design, yo
 
 ## Your logo and details
 
-The logo, company name, address, email and phone number shown on documents come from the `System` tab of the settings. Upload your logo there. It appears on invoices, quotes, credit notes and disbursement notes.
+The logo, company name, address, email and phone number shown on documents come from the `Company` tab of the settings. Upload your logo there. It appears on invoices, quotes, credit notes and disbursement notes.
 
 ## Choose a design
 

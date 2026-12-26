@@ -12,9 +12,9 @@ Le formulaire de création d'une entreprise s'ouvre depuis trois endroits. C'est
 
 À votre première connexion (ou chaque fois que vous vous connectez sans appartenir à aucune entreprise), Augias ouvre la `Mise en route`. Sa première étape, `Votre société`, demande le nom et la devise de l'entreprise. La suivante, `Votre entreprise`, demande son SIREN, son SIRET, son régime de TVA et son adresse. Le parcours complet est décrit dans [Créer votre compte](../getting-started/signing-up.md#la-mise-en-route).
 
-## Depuis la barre du haut
+## Depuis le nom de l'entreprise
 
-Une fois dans une entreprise, ouvrez le menu des entreprises en haut à droite (le bouton qui porte le nom de l'entreprise en cours) et cliquez sur `Ajouter une société`.
+Une fois dans une entreprise, cliquez sur son nom, en haut à gauche, puis sur `Ajouter une société`.
 
 ![Le menu des entreprises avec l'entrée d'ajout](/img/companies/topbar-add-company.png)
 

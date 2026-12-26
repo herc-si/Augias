@@ -16,7 +16,7 @@ namespace Augias\InvoiceBundle\Menu;
 
 use Augias\CoreBundle\Enum\Menu\MenuPriority;
 use Augias\CoreBundle\Icon;
-use Augias\CoreBundle\Menu\PrestationMenu;
+use Augias\CoreBundle\Menu\SidebarSection;
 use Knp\Menu\ItemInterface;
 use SolidWorx\Platform\PlatformBundle\Attributes\Menu\MenuBuilder;
 
@@ -27,9 +27,8 @@ final class InvoiceMenu
     {
         // Flat link rather than a dropdown of its own: the list page already
         // carries a primary "create" button, so a submenu only added a click to
-        // reach the list, which is the far more frequent destination. It sits
-        // under Facturation alongside quotes and purchase invoices.
-        PrestationMenu::section($menu)->addChild(
+        // reach the list, which is the far more frequent destination.
+        SidebarSection::Sales->in($menu)->addChild(
             'invoice.menu.main',
             [
                 'route' => '_invoices_index',

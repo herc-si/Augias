@@ -1,0 +1,92 @@
+{#
+ # This file is part of Augias project.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{#
+ # A phone and a tablet: the four places opened most, and the way to create,
+ # under the thumb; everything else, and the search, in the sheet « Menu »
+ # opens. Built from the same `menu` as the sidebar, so a role sees the same.
+ #}
+{% set groups = menu.children|filter(item => item.displayed and item.extra('heading')) %}
+{% set canCreate = route_allowed('_invoices_create') %}
+{% set entries = {} %}
+{% for group in groups %}
+    {% for item in group.children %}
+        {% set entries = entries|merge({(item.name): item}) %}
+    {% endfor %}
+{% endfor %}
+
+{% macro link(item, label) %}
+    {% set lit = item is knp_menu_current or item is knp_menu_ancestor %}
+    <a href="{{ item.uri }}" class="app-bottom-bar-item{{ lit ? ' active' }}"{{ lit ? ' aria-current="page"' }}>
+        {{ ux_icon('tabler:' ~ item.extra('icon'), {width: 24, height: 24, 'aria-hidden': 'true'}) }}
+        <span>{{ label|trans }}</span>
+    </a>
+{% endmacro %}
+
+<nav class="app-bottom-bar d-lg-none d-print-none" aria-label="{{ 'layout.aria.main_menu'|trans }}">
+    {{ _self.link(menu.children['dashboard.title'], 'layout.home') }}
+    {% if entries['invoice.menu.main'] is defined %}{{ _self.link(entries['invoice.menu.main'], 'invoice.menu.main') }}{% endif %}
+    {% if canCreate %}
+        <button type="button" class="app-bottom-bar-item" data-bs-toggle="offcanvas" data-bs-target="#create-sheet" aria-controls="create-sheet" aria-label="{{ 'layout.aria.open_create_menu'|trans }}">
+            <span class="app-bottom-bar-create">{{ ux_icon('tabler:plus', {width: 24, height: 24, 'aria-hidden': 'true'}) }}</span>
+        </button>
+    {% endif %}
+    {% if entries['client.menu.main'] is defined %}{{ _self.link(entries['client.menu.main'], 'client.menu.main') }}{% endif %}
+    <button type="button" class="app-bottom-bar-item" data-bs-toggle="offcanvas" data-bs-target="#menu-sheet" aria-controls="menu-sheet">
+        {{ ux_icon('tabler:menu-2', {width: 24, height: 24, 'aria-hidden': 'true'}) }}
+        <span>{{ 'layout.menu'|trans }}</span>
+    </button>
+</nav>
+
+{% if canCreate %}
+    <div class="offcanvas offcanvas-bottom app-sheet d-lg-none d-print-none" id="create-sheet" tabindex="-1" aria-label="{{ 'menu.button.create'|trans }}">
+        <div class="offcanvas-body">
+            {{ include('@AugiasCore/Layout/_create_entries.html.twig', {class: 'app-sheet-row', size: 24}) }}
+        </div>
+    </div>
+{% endif %}
+
+<div class="offcanvas offcanvas-bottom app-sheet d-lg-none d-print-none" id="menu-sheet" tabindex="-1" aria-label="{{ 'layout.menu'|trans }}">
+    <div class="offcanvas-body">
+        {{ include('@AugiasCore/Layout/_search.html.twig', {advancedSearch: false}) }}
+        {% for group in groups %}
+            <h2 class="app-sheet-heading">{{ group.label|trans }}</h2>
+            <div class="app-sheet-grid">
+                {% for item in loop.last ? group.children|merge(menu.children|filter(i => i.extra('foot'))) : group.children %}
+                    {% set lit = item is knp_menu_current or item is knp_menu_ancestor %}
+                    {% set id = 'sheet-' ~ item.name|replace({'.': '-', '_': '-'}) %}
+                    {% if item.uri is not empty %}
+                        <a href="{{ item.uri }}" class="app-sheet-tile{{ lit ? ' active' }}"{{ lit ? ' aria-current="page"' }}>
+                            {{ ux_icon('tabler:' ~ item.extra('icon'), {width: 24, height: 24, 'aria-hidden': 'true'}) }}
+                            <span>{{ item.label|trans }}</span>
+                            {% if item.extra('plan_label') %}<span class="app-menu-plan">{{ 'Upgrade to %plan%'|trans({'%plan%': item.extra('plan_label')}) }}</span>{% endif %}
+                        </a>
+                    {% elseif item.hasChildren %}
+                        <button type="button" class="app-sheet-tile{{ lit ? ' active' }}" data-bs-toggle="collapse" data-bs-target="#{{ id }}" aria-controls="{{ id }}" aria-expanded="false">
+                            {{ ux_icon('tabler:' ~ item.extra('icon'), {width: 24, height: 24, 'aria-hidden': 'true'}) }}
+                            <span>{{ item.label|trans }}</span>
+                        </button>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% for item in group.children|filter(i => i.uri is empty and i.hasChildren) %}
+                <div class="collapse" id="sheet-{{ item.name|replace({'.': '-', '_': '-'}) }}">
+                    <div class="app-sheet-list">
+                        {% for child in item.children %}
+                            <a href="{{ child.uri }}" class="app-sheet-row{{ child is knp_menu_current ? ' active' }}"{{ child is knp_menu_current ? ' aria-current="page"' }}>
+                                {{ ux_icon('tabler:' ~ child.extra('icon'), {width: 20, height: 20, 'aria-hidden': 'true'}) }}
+                                {{ child.label|trans }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+</div>

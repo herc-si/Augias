@@ -23,7 +23,7 @@ If you don't recognise a row, change your password and check your [two-factor au
 
 ## Your company's sign-ins
 
-The owner and administrators see the sign-ins of every member: `System` → `Users`, `Sign-ins` button. The `Account` column says whose they are.
+The owner and administrators see the sign-ins of every member: `Settings` → `Users`, `Sign-ins` button. The `Account` column says whose they are.
 
 An attempt on an address that matches no account does not show here: it belongs to no one.
 

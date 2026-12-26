@@ -23,7 +23,7 @@ Une entreprise a toujours un seul propriétaire : celui qui l'a créée, jusqu'�
 
 Le propriétaire et les administrateurs peuvent inviter.
 
-1. Ouvrez `Système` → `Utilisateurs`, puis cliquez sur `Inviter un utilisateur`.
+1. Ouvrez `Paramètres` → `Utilisateurs`, puis cliquez sur `Inviter un utilisateur`.
 2. Saisissez l'`Adresse e-mail` de la personne et choisissez son `Rôle dans l'entreprise`.
 3. Cliquez sur `Envoyer l'invitation`.
 

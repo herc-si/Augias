@@ -17,6 +17,7 @@ use Augias\AccountingBundle\AccountingSettings;
 use Augias\AccountingBundle\Enum\ActivityNature;
 use Augias\AccountingBundle\Menu\AccountingMenu;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Menu\SidebarSection;
 use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\CoreBundle\Test\Traits\DoctrineTestTrait;
 use Augias\SettingsBundle\SystemConfig;
@@ -110,7 +111,7 @@ final class AccountingMenuTest extends KernelTestCase
         $provider = self::getContainer()->get(Provider::class);
         self::assertInstanceOf(Provider::class, $provider);
 
-        $accounting = $provider->get('sidebar')->getChild('accounting.menu.main');
+        $accounting = $provider->get('sidebar')->getChild(SidebarSection::Management->value)?->getChild('accounting.menu.main');
         self::assertInstanceOf(ItemInterface::class, $accounting);
 
         return $accounting;

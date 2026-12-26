@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Searching
 
-The search bar at the top of every Augias page is a single entry point for finding any record across your account — clients, contacts, invoices, recurring invoices, quotes, and payments. Type a few characters, and matching records group by type in a dropdown. Hit `↵` (or click a row) to jump straight to a record.
+The search bar at the top of every Augias page (on a phone or a tablet, at the top of `Menu`) is a single entry point for finding any record across your account — clients, contacts, invoices, recurring invoices, quotes, and payments. Type a few characters, and matching records group by type in a dropdown. Hit `↵` (or click a row) to jump straight to a record.
 
 You can focus the search bar from anywhere with the keyboard shortcut `Ctrl+K` (or `Cmd+K` on macOS), and there's a `?` icon at the right edge of the bar that opens a quick syntax reference modal.
 
@@ -81,4 +81,4 @@ Indexing happens immediately on save, so this should be rare. If it does happen 
 
 ### My free-text search returns nothing
 
-Double-check you're in the right company (the company switcher is in the top right of the navigation). Search results are scoped to the active company only — a record on a different company won't appear until you switch to that company.
+Double-check you're in the right company (its name is shown at the top left). Search results are scoped to the active company only — a record on a different company won't appear until you switch to that company.

@@ -10,7 +10,7 @@ Les identifiants fiscaux de l'entreprise sont les vôtres : SIREN, SIRET, numér
 
 ## Ouvrir les réglages
 
-Dans le menu latéral, ouvrez **Système** → **Paramètres**. Le cadre **Identifiants fiscaux de la société** se trouve en bas de l'onglet **Société**.
+Dans le menu latéral, ouvrez **Paramètres** → **Société**. Le cadre **Identifiants fiscaux de la société** se trouve en bas de la page.
 
 ## Renseigner les identifiants
 

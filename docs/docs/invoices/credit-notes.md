@@ -33,7 +33,7 @@ Elle ne se saisit pas : le formulaire l'indique sur une ligne, `Remise de la fac
 
 Un avoir dit toujours ce qu'il corrige : une facture, ou, pour une remise globale, l'ensemble des factures sur lesquelles elle porte.
 
-1. Dans le menu latéral, ouvrez `Facturation` → `Avoirs`, puis cliquez sur `Créer un avoir`.
+1. Dans le menu latéral, ouvrez `Ventes` → `Avoirs`, puis cliquez sur `Créer un avoir`.
 2. Choisissez le client, puis le `Motif` : `Annulation`, `Retour`, `Ristourne`, `Geste commercial` ou `Correction d'erreur`.
 3. Dans `Facture concernée`, choisissez la facture corrigée. Seules les factures émises du client sont proposées : en attente, en retard ou payées.
 
@@ -114,7 +114,7 @@ Si vous ne l'avez pas envoyé à l'émission, ouvrez l'avoir et cliquez sur `Env
 
 ## Retrouver les avoirs
 
-- `Facturation` → `Avoirs`, dans le menu latéral, liste tous les avoirs avec leur statut : `Brouillon`, `Émis` ou `Soldé`.
+- `Ventes` → `Avoirs`, dans le menu latéral, liste tous les avoirs avec leur statut : `Brouillon`, `Émis` ou `Soldé`.
 - L'onglet `Avoirs` de la fiche d'un client liste les siens.
 
 ## Voir aussi

@@ -1089,7 +1089,7 @@ tbody tr:hover .datagrid-more-btn,
 
 .datagrid-bulk-bar {
     position: fixed;
-    bottom: 24px;
+    bottom: calc(var(--swp-bottom-bar, 0px) + 24px);
     left: 50%;
     transform: translateX(-50%) translateY(100px);
     z-index: 9999; // Very high to ensure visibility above everything
