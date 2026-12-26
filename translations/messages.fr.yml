@@ -77,9 +77,9 @@ accounting:
             currency: Devise
             submit: 'Ajouter le compte'
         delete:
-            submit: 'Supprimer ce compte'
+            submit: 'Supprimer le compte %account%'
             confirm: 'Supprimer le compte %account% ? Vos factures et vos livres ne changent pas.'
-            kept: 'Des relevés ont été importés dans ce compte : il est conservé, avec ses opérations.'
+            kept: 'Des relevés ont été importés dans ce compte : il ne peut pas être supprimé, il est conservé, avec ses opérations.'
         on_invoices:
             badge: 'Sur vos factures'
             help: 'Le compte dont l''IBAN est imprimé sur vos factures (Paramètres › Société).'
