@@ -25,6 +25,8 @@
     {# In the head, where this block sits: what makes the app installable.
        Its own block, for a page that is another app: the operator console. #}
     {% block web_manifest %}<link rel="manifest" href="{{ path('_web_manifest') }}">{% endblock %}
+    {# Asked before a form being filled in is left: assets/unsaved-form.ts #}
+    <meta name="unsaved-form" content="{{ 'layout.unsaved_form'|trans }}">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     {{ encore_entry_link_tags('app') }}
 {% endblock stylesheets %}

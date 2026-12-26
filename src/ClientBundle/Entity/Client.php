@@ -206,9 +206,10 @@ class Client implements Stringable, Journalled
     // PostgreSQL does. Ids are ULIDs, so ordering by id is insertion order — what MySQL and
     // SQLite happened to give already, which is why this only ever surfaced on PostgreSQL.
     #[ORM\OrderBy(['id' => 'ASC'])]
-    #[Assert\Count(
-        min: 1,
-        minMessage: 'client.constraint.contacts.min',
+    #[Assert\When(
+        // A supplier only, a shop for one, may have nobody to name.
+        expression: 'this.isClient() or not this.isSupplier()',
+        constraints: [new Assert\Count(min: 1, minMessage: 'client.constraint.contacts.min', groups: ['form'])],
         // Only validate from the form.
         // API validation should not happen, since you should be able to
         // create clients without contacts

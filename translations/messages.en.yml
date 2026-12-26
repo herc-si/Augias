@@ -1075,6 +1075,7 @@ client:
             individual: 'Private individual'
         address_description: 'Add billing or shipping addresses'
         contact_description: 'Add at least one contact person'
+        contact_description_supplier: 'Optional for a supplier: leave blank if there is nobody to name.'
         currency:
             empty_value: 'System Default'
         currency_code:
@@ -3306,6 +3307,7 @@ label:
     status: Status
     'yes': 'Yes'
 layout:
+    unsaved_form: 'What you typed is not saved. Leave this page?'
     add_company: 'Add Company'
     api_keys: 'API Keys'
     connected_apps: "AI assistants (MCP)"

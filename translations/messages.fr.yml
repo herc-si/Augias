@@ -1075,6 +1075,7 @@ client:
             individual: 'Particulier'
         address_description: 'Ajoutez des adresses de facturation ou de livraison'
         contact_description: 'Ajoutez au moins un contact'
+        contact_description_supplier: 'Facultatif pour un fournisseur : laissez vide si vous n''avez personne à indiquer.'
         currency:
             empty_value: 'Par défaut du système'
         currency_code:
@@ -3306,6 +3307,7 @@ label:
     status: Statut
     'yes': Oui
 layout:
+    unsaved_form: 'Ce que vous avez saisi n''est pas enregistré. Quitter cette page ?'
     add_company: 'Ajouter une société'
     api_keys: 'Clés API'
     connected_apps: "Assistants IA (MCP)"

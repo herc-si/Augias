@@ -33,6 +33,8 @@ A client must have **at least one contact person**. The card is marked `Required
 - `Last name` *(optional)*
 - `Email` *(required)*
 
+On a record ticked `Supplier` only, the contact is optional: leave its fields blank if there is nobody to name, for a shop for instance. Once you start filling it in, the first name and the e-mail are asked for.
+
 Below the standard fields, every contact has an `Additional Contact Details` section. This is where you record extra ways to reach the contact — phone, mobile, etc. Each row is a `Type` + `Value` pair. The available types and their validation rules are described in [Viewing a client → Contacts](./viewing-a-client.md#contacts).
 
 To add another contact while creating the client, click `+ Add Contact` at the bottom of the section. To remove a row before saving, click its `Delete` button. After save, contacts can also be added or edited from the client view page.

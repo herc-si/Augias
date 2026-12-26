@@ -8,9 +8,13 @@
  # with this source code in the file LICENSE.
  #}
 
+{# A shop has no contact to name. Left blank, it is dropped on saving, so the
+ # browser must not ask for it: the server says what is missing. #}
+{% set supplierOnly = form.isSupplier.vars.checked and not form.isClient.vars.checked %}
 <div {{ attributes.defaults({class: 'form-page'}) }}>
     {{ form_start(form, {
         attr: {
+            'novalidate': supplierOnly,
             'data-action': 'live#action:prevent',
             'data-live-action-param': 'save',
             'class': 'client-form'
@@ -143,15 +147,15 @@
             {# Section 2: Contacts #}
             <section class="form-page-section" id="client-contacts-collection">
                 <div class="section-header">
-                    <div class="section-icon section-icon-required">
+                    <div class="section-icon{{ supplierOnly ? '' : ' section-icon-required' }}">
                         {{ ux_icon('tabler:users', {width: 20, height: 20}) }}
                     </div>
                     <div class="section-header-text">
                         <h2 class="section-title">
                             {{ 'client.contact.info'|trans }}
-                            <span class="badge bg-primary-lt ms-1">{{ 'required'|trans }}</span>
+                            <span class="badge {{ supplierOnly ? 'bg-secondary-lt' : 'bg-primary-lt' }} ms-1">{{ (supplierOnly ? 'optional' : 'required')|trans }}</span>
                         </h2>
-                        <p class="section-description">{{ 'client.form.contact_description'|trans }}</p>
+                        <p class="section-description">{{ (supplierOnly ? 'client.form.contact_description_supplier' : 'client.form.contact_description')|trans }}</p>
                     </div>
                 </div>
 
