@@ -511,6 +511,7 @@ assistant:
         invoice_terms_individual: 'Invoice terms (individuals)'
         is_client: 'Client'
         is_company: 'Company'
+        homonym: 'Same name as an existing record'
         is_supplier: 'Supplier'
         issue_date: 'Invoice date'
         kind: 'Document type'

@@ -38,6 +38,7 @@ use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use function array_key_last;
 use function array_map;
+use function array_shift;
 use function file_put_contents;
 use function is_array;
 use function json_decode;
@@ -349,6 +350,43 @@ final class AssistantPanelTest extends WebTestCase
 
         // Who did what is kept; what was asked and answered is not.
         self::assertSame(['activated', 'question', 'deactivated'], $this->journal());
+    }
+
+    /**
+     * Rémi's trial of 26/12/2026: the history kept only what was said, so
+     * « Non » had the whole request before made a second time.
+     */
+    public function testTheNextQuestionKnowsWhatWasMade(): void
+    {
+        $client = $this->client();
+        $client->disableReboot();
+        $sent = [];
+        $call = static fn (string $id, string $name, string $arguments): array => ['content' => null, 'tool_calls' => [['id' => $id, 'type' => 'function', 'function' => ['name' => $name, 'arguments' => $arguments]]]];
+        $replies = [
+            $call('call_1', 'create_product', '{"name":"Conseil","sale_price":8000}'),
+            $call('call_2', 'create_product', '{"name":"Audit","sale_price":9000}'),
+            ['content' => 'Fait. Autre chose ?'],
+            ['content' => 'Entendu.'],
+        ];
+        self::getContainer()->set(AssistantClient::class, new AssistantClient(new MockHttpClient(static function (string $method, string $url, array $options) use (&$sent, &$replies): JsonMockResponse {
+            $sent[] = json_decode((string) $options['body'], true);
+
+            return new JsonMockResponse(['choices' => [['message' => ['role' => 'assistant'] + (array) array_shift($replies)]]]);
+        }), 'https://ai.example/v1', 'key', 'mistral-small'));
+        $token = $this->token($client);
+
+        $client->request('POST', '/assistant/messages', ['question' => 'Ajoute Conseil et Audit', '_token' => $token]);
+        self::assertStringNotContainsString('Déjà fait', $sent[0]['messages'][0]['content']);
+        $client->request('POST', '/assistant/messages', ['confirm' => $this->state($client)['action']['id'] ?? '', '_token' => $token]);
+        $client->request('POST', '/assistant/messages', ['question' => 'Non', '_token' => $token]);
+
+        self::assertResponseIsSuccessful();
+        self::assertCount(4, $sent);
+        $system = $sent[3]['messages'][0]['content'];
+        self::assertStringContainsString('Déjà fait dans cette conversation', $system);
+        self::assertStringContainsString('create_product : name Conseil', $system);
+        self::assertStringContainsString('create_product : name Audit', $system);
+        self::assertStringNotContainsString('Déjà fait', (string) $client->getResponse()->getContent());
     }
 
     private function token(KernelBrowser $client): string

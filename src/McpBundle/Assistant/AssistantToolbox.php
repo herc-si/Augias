@@ -18,6 +18,9 @@ use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
 use Augias\BillBundle\Mcp\PurchaseTools;
+use Augias\ClientBundle\Entity\Client;
+use Augias\InvoiceBundle\Entity\Invoice;
+use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\InvoiceBundle\Mcp\CreditNoteTools;
 use Augias\InvoiceBundle\Mcp\InvoiceWriteTools;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
@@ -25,6 +28,8 @@ use Augias\McpBundle\Mcp\Tool\DocumentEditTools;
 use Augias\McpBundle\Mcp\Tool\ResourceWriteTools;
 use Augias\McpBundle\Security\McpOAuthAuthenticator;
 use Augias\McpBundle\Security\McpScope;
+use Augias\QuoteBundle\Entity\Quote;
+use Augias\QuoteBundle\Enum\QuoteStatus;
 use Augias\QuoteBundle\Mcp\QuoteWriteTools;
 use Augias\SettingsBundle\Mcp\CompanySetupTools;
 use Doctrine\ORM\EntityManagerInterface;
@@ -35,14 +40,17 @@ use Mcp\Exception\RegistryException;
 use Mcp\Exception\ToolCallException;
 use Mcp\Schema\Tool;
 use Mcp\Server\Builder;
+use Psr\Clock\ClockInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionAttribute;
 use ReflectionMethod;
+use Stringable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Uid\Ulid;
 use Throwable;
 use function array_diff;
 use function array_diff_key;
@@ -139,6 +147,15 @@ final class AssistantToolbox
     /** What create_resource and update_resource may touch here. */
     private const array RESOURCES = ['client', 'contact'];
 
+    /**
+     * Said in a client's data to create it although another one has its name:
+     * two people may share one, but only the person can tell. Shown on the card.
+     */
+    public const string HOMONYM = 'homonym';
+
+    /** Seconds during which a draft with the same client and lines is taken for the same request made twice. */
+    private const int SAME_DRAFT_FOR = 3600;
+
     /** The kinds of document deleted here, in draft. */
     private const array DELETABLE = ['invoice', 'quote', 'credit_note', 'bill'];
 
@@ -196,6 +213,7 @@ final class AssistantToolbox
         private readonly CompanySetupTools $settings,
         private readonly EntityManagerInterface $entityManager,
         private readonly UrlGeneratorInterface $urls,
+        private readonly ClockInterface $clock,
     ) {
         $this->handler = new ReferenceHandler($tools);
     }
@@ -500,7 +518,13 @@ final class AssistantToolbox
         if ($name === 'create_resource' && is_string($arguments['resource'] ?? null)) {
             $data = $this->decodedArguments(['properties' => ['data' => ['type' => 'object']]], ['data' => $arguments['data'] ?? []])['data'];
 
-            return $this->resources->creationProblem($arguments['resource'], self::clientDefaults($arguments['resource'], is_array($data) ? $data : []));
+            $data = is_array($data) ? $data : [];
+            $homonym = ($data[self::HOMONYM] ?? false) === true;
+            unset($data[self::HOMONYM]);
+
+            // The one already there first: what a new one would lack is beside the point.
+            return ($arguments['resource'] === 'client' && ! $homonym ? $this->clientOfThatName($data['name'] ?? null) : null)
+                ?? $this->resources->creationProblem($arguments['resource'], self::clientDefaults($arguments['resource'], $data));
         }
 
         // Only what can be undone: a cancelled quote is reopened as a draft
@@ -575,10 +599,107 @@ final class AssistantToolbox
         if ($name === 'create_quote' || $name === 'create_invoice') {
             $decoded = $this->decodedArguments(['properties' => ['lines' => ['type' => 'array'], 'contact_ids' => ['type' => 'array'], 'invoice_taxes' => ['type' => 'array']]], $arguments);
 
-            return $name === 'create_quote' ? $this->quotes->creationProblem($decoded) : $this->invoices->creationProblem($decoded);
+            return ($name === 'create_quote' ? $this->quotes->creationProblem($decoded) : $this->invoices->creationProblem($decoded))
+                ?? $this->draftJustMade($name, $decoded);
         }
 
         return null;
+    }
+
+    /**
+     * What was made by a change, in a line for the model to read in the
+     * requests that follow: the history only keeps what was said, and « non »
+     * to « voulez-vous que je l'envoie ? » had the client and the quote of
+     * the request before made again (Rémi, 26/12/2026). Null when it failed.
+     *
+     * @param array<string, mixed> $arguments
+     */
+    public static function made(string $name, array $arguments, string $outcome): ?string
+    {
+        if (str_starts_with($outcome, 'Error:')) {
+            return null;
+        }
+
+        $result = json_decode(str_replace(self::AMOUNTS_NOTE . "\n", '', $outcome), true);
+        $result = is_array($result) ? $result : [];
+        $facts = [];
+
+        foreach (['resource' => $arguments, 'kind' => $arguments, 'name' => $result, 'quote_number' => $result, 'invoice_number' => $result, 'bill_number' => $result, 'credit_note_number' => $result, 'total' => $result, 'status' => $result, 'id' => $result + $arguments] as $key => $from) {
+            if (is_scalar($from[$key] ?? null) && (string) $from[$key] !== '') {
+                // On one line, and short: a name is data, never more.
+                $facts[] = $key . ' ' . mb_substr((string) preg_replace('/\s+/u', ' ', (string) $from[$key]), 0, 80);
+            }
+        }
+
+        if (is_scalar($result['client']['name'] ?? null)) {
+            $facts[] = 'client ' . mb_substr((string) preg_replace('/\s+/u', ' ', (string) $result['client']['name']), 0, 80);
+        }
+
+        return $name . ($facts === [] ? '' : ' : ' . implode(', ', $facts));
+    }
+
+    /**
+     * Why a client is not created straight away, when one has that name.
+     */
+    private function clientOfThatName(mixed $name): ?string
+    {
+        if (! is_string($name) || trim($name) === '') {
+            return null;
+        }
+
+        /** @var list<Client> $clients */
+        $clients = $this->entityManager->getRepository(Client::class)->createQueryBuilder('c')
+            ->where('LOWER(c.name) = :name')
+            ->setParameter('name', mb_strtolower(trim($name)))
+            ->orderBy('c.id', 'DESC')
+            ->setMaxResults(5)
+            ->getQuery()
+            ->getResult();
+
+        if ($clients === []) {
+            return null;
+        }
+
+        $found = array_map(static fn (Client $client): string => $client->getId()?->toRfc4122() . ' (created ' . $client->getCreated()?->format('d/m/Y H:i') . ')', $clients);
+
+        return 'a client of that name exists already: ' . implode(', ', $found) . '. Use its id. If several have it, ask the person which one. Only if the person says it is somebody else of the same name, call create_resource again with "' . self::HOMONYM . '": true in data.';
+    }
+
+    /**
+     * Why a quote or an invoice is not made, when the same one was just
+     * drafted: same client, same lines. A copy that is wanted has its own tool.
+     *
+     * @param array<string, mixed> $arguments
+     */
+    private function draftJustMade(string $name, array $arguments): ?string
+    {
+        $lines = is_array($arguments['lines'] ?? null) ? $arguments['lines'] : [];
+        [$class, $status, $kind] = $name === 'create_quote' ? [Quote::class, QuoteStatus::Draft, 'quote'] : [Invoice::class, InvoiceStatus::Draft, 'invoice'];
+        $wanted = array_map(static fn (mixed $line): string => is_array($line) ? self::lineKey($line['description'] ?? '', $line['price'] ?? 0, $line['qty'] ?? 1) : '', $lines);
+
+        /** @var list<Quote|Invoice> $drafts */
+        $drafts = $this->entityManager->getRepository($class)->findBy(['client' => Ulid::fromString((string) $arguments['client_id']), 'status' => $status], ['id' => 'DESC'], 20);
+
+        foreach ($drafts as $draft) {
+            $made = [];
+
+            foreach ($draft->getLines() as $line) {
+                $made[] = self::lineKey($line->getDescription(), $line->getPrice(), $line->getQty());
+            }
+
+            if ($made === array_values($wanted) && $this->clock->now()->getTimestamp() - (int) $draft->getCreated()?->getTimestamp() < self::SAME_DRAFT_FOR) {
+                return 'this ' . $kind . ' was just made, with the same client and lines, and is still a draft: id ' . $draft->getId()?->toRfc4122() . '. Do not make it again: go on with that one (update_' . $kind . ' to change it). If the person asks for a second one, use clone_' . $kind . '.';
+            }
+        }
+
+        return null;
+    }
+
+    private static function lineKey(mixed $description, mixed $price, mixed $quantity): string
+    {
+        $number = static fn (mixed $value): string => rtrim(rtrim(sprintf('%.6F', (float) (is_scalar($value) || $value instanceof Stringable ? (string) $value : 0)), '0'), '.');
+
+        return mb_strtolower(trim(is_scalar($description) ? (string) $description : '')) . '|' . $number($price) . '|' . $number($quantity);
     }
 
     /**
@@ -665,6 +786,11 @@ final class AssistantToolbox
         if (! $this->entityManager->isOpen()) {
             // An earlier tool of the request was refused by the database: nothing more can be saved or read safely.
             return 'Error: an earlier change of this request failed, so nothing more can be done now. Tell the person what was made and ask them to ask again for the rest.';
+        }
+
+        // Said for the check and the card, not a field of the client.
+        if ($name === 'create_resource' && is_array($arguments['data'] ?? null)) {
+            unset($arguments['data'][self::HOMONYM]);
         }
 
         try {

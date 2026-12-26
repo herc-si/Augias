@@ -492,6 +492,47 @@ final class AssistantTest extends KernelTestCase
      * person confirms, the rest of the request is made without asking
      * again — sending apart, confirmed on its own.
      */
+    /**
+     * « Non » to « voulez-vous que je l'envoie ? » had the client and the
+     * quote just made proposed again, and made twice (Rémi, 26/12/2026).
+     */
+    public function testAClientOfTheSameNameIsNotCreatedAgainUnlessThePersonSaysSo(): void
+    {
+        $existing = ClientFactory::createOne(['company' => $this->company, 'name' => 'Fabien', 'isCompany' => false]);
+        $toolbox = $this->toolbox();
+        $arguments = $toolbox->prepared('create_resource', ['resource' => 'client', 'data' => ['name' => 'fabien ', 'currency_code' => 'EUR', 'siret' => '44306184100047']]);
+
+        self::assertStringContainsString($existing->getId()->toRfc4122(), (string) $toolbox->refusal('create_resource', $arguments));
+        self::assertStringStartsWith('Error:', $toolbox->run('create_resource', $arguments));
+
+        // Another person of that name: allowed, and said on the card.
+        $arguments['data']['homonym'] = true;
+        self::assertNull($toolbox->refusal('create_resource', $arguments));
+        self::assertStringNotContainsString('Error:', $toolbox->run('create_resource', $arguments));
+
+        $arguments['data']['name'] = 'Fabienne';
+        unset($arguments['data']['homonym']);
+        $arguments['data']['siret'] = '21380037800019';
+        self::assertNull($toolbox->refusal('create_resource', $arguments));
+    }
+
+    public function testTheQuoteOrInvoiceJustDraftedIsNotMadeAgain(): void
+    {
+        $client = ClientFactory::createOne(['company' => $this->company, 'name' => 'Fabien', 'isCompany' => false]);
+        $toolbox = $this->toolbox();
+        $arguments = ['client_id' => $client->getId()->toRfc4122(), 'lines' => [['description' => 'Formation sur PC', 'price' => 3000, 'qty' => 2]]];
+
+        foreach (['quote', 'invoice'] as $kind) {
+            self::assertStringNotContainsString('Error:', $toolbox->run('create_' . $kind, $arguments));
+            self::assertStringContainsString('was just made', (string) $toolbox->refusal('create_' . $kind, $arguments));
+            self::assertStringContainsString('clone_' . $kind, $toolbox->run('create_' . $kind, $arguments));
+
+            $other = $arguments;
+            $other['lines'][0]['qty'] = 3;
+            self::assertNull($toolbox->refusal('create_' . $kind, $other));
+        }
+    }
+
     public function testOneConfirmationCoversTheRestOfTheRequest(): void
     {
         $assistant = $this->assistant([

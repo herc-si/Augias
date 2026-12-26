@@ -145,7 +145,7 @@ final class AssistantMessagesAction extends AbstractController
         ignore_user_abort(true);
 
         try {
-            $answer = $this->assistant->ask($question, (string) $company->getName(), $history);
+            $answer = $this->assistant->ask($question, (string) $company->getName(), $history, $this->conversation->done($company));
             $this->journal->record(AssistantEventKind::Question);
             $this->record($company, $answer);
         } catch (AssistantUnavailable) {
@@ -185,6 +185,7 @@ final class AssistantMessagesAction extends AbstractController
             return $this->state($company, null, Response::HTTP_FORBIDDEN);
         }
 
+        $done = $this->conversation->done($company);
         $this->conversation->release();
         ignore_user_abort(true);
 
@@ -203,9 +204,15 @@ final class AssistantMessagesAction extends AbstractController
             $this->logger->warning('A change the person confirmed was refused.', ['tool' => $proposal->tool, 'reason' => mb_substr($outcome, 0, 500)]);
         }
         $this->journal->record(AssistantEventKind::Confirmed, $proposal->tool, $failed);
+        $made = AssistantToolbox::made($proposal->tool, $proposal->arguments, $outcome);
+
+        if ($made !== null) {
+            $this->conversation->made($company, [$made]);
+            $this->conversation->release();
+        }
 
         try {
-            $this->record($company, $this->assistant->resume($proposal, $outcome, (string) $company->getName()));
+            $this->record($company, $this->assistant->resume($proposal, $outcome, (string) $company->getName(), $done));
         } catch (AssistantUnavailable) {
             // Made or refused all the same: said plainly, without the model.
             $this->conversation->answer($company, $this->translator->trans($failed ? 'assistant.action_failed' : 'assistant.action_done'));
@@ -244,6 +251,8 @@ final class AssistantMessagesAction extends AbstractController
 
     private function record(Company $company, AssistantAnswer $answer): void
     {
+        $this->conversation->made($company, $answer->made);
+
         if ($answer->proposal !== null) {
             $this->conversation->propose($company, $answer->proposal, $this->preview->describe($answer->proposal->tool, $answer->proposal->arguments), $answer->text);
 

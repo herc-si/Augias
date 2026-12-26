@@ -511,6 +511,7 @@ assistant:
         invoice_terms_individual: 'Conditions des factures (particuliers)'
         is_client: 'Client'
         is_company: 'Entreprise'
+        homonym: 'Même nom qu’une fiche existante'
         is_supplier: 'Fournisseur'
         issue_date: 'Date de la facture'
         kind: 'Type de document'
