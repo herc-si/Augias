@@ -489,6 +489,7 @@ assistant:
         changes: 'Changes'
         city: 'City'
         client_id: 'Client'
+        existing_client: 'Existing client'
         new_client: 'New client'
         contact_ids: 'Contacts'
         country: 'Country'

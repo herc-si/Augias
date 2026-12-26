@@ -133,7 +133,9 @@ final readonly class ActionPreview
                 default => $this->value((string) $key, $value, $currency),
             };
 
-            $details[] = ['label' => $this->label((string) $key), 'value' => $text];
+            // Told apart from the card that also creates the client.
+            $field = $key === 'client_id' && in_array($tool, ['create_quote', 'create_invoice'], true) ? 'existing_client' : (string) $key;
+            $details[] = ['label' => $this->label($field), 'value' => $text];
         }
 
         return ['title' => $this->translator->trans('assistant.action.' . $this->action($tool, $arguments)), 'details' => $details];

@@ -58,7 +58,7 @@ final class ActionPreviewTest extends KernelTestCase
         }
 
         self::assertSame('Create a quote', $preview['title']);
-        self::assertSame(['Client', 'Lines', 'Subject'], array_column($preview['details'], 'label'));
+        self::assertSame(['Existing client', 'Lines', 'Subject'], array_column($preview['details'], 'label'));
         self::assertSame('Dupont SARL', $preview['details'][0]['value']);
         self::assertSame("3 × Conseil — 80,00\u{a0}€\n1 × Déplacement — 45,50\u{a0}€", str_replace("\u{202f}", "\u{a0}", $preview['details'][1]['value']));
     }

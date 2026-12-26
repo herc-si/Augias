@@ -559,6 +559,30 @@ final class AssistantTest extends KernelTestCase
         self::assertStringContainsString('exists already', $this->toolbox()->run($proposal->tool, $proposal->arguments));
     }
 
+    /**
+     * The client is there already: only the quote is confirmed (Rémi, 26/12/2026).
+     */
+    public function testAQuoteForAClientAlreadyThereIsConfirmedAlone(): void
+    {
+        $id = ClientFactory::createOne(['company' => $this->company, 'name' => 'Fabien', 'isCompany' => false, 'currencyCode' => 'EUR'])->getId()->toRfc4122();
+        $lines = '"lines":[{"description":"Formation sur PC","price":3000,"qty":2}]';
+
+        $proposal = $this->assistant([
+            ['tool_calls' => [['id' => 'call_1', 'type' => 'function', 'function' => ['name' => 'create_quote', 'arguments' => '{"new_client":{"name":"Fabien","currency_code":"EUR"},' . $lines . '}']]]],
+            ['tool_calls' => [['id' => 'call_2', 'type' => 'function', 'function' => ['name' => 'create_quote', 'arguments' => '{"client_id":"' . $id . '",' . $lines . '}']]]],
+        ])->ask('Crée un client Fabien et un devis de formation, 2 heures à 30 €', 'Augias')->proposal;
+
+        self::assertStringContainsString($id, (string) json_encode($this->sent[1]['messages']));
+        self::assertNotNull($proposal);
+
+        $card = self::getContainer()->get(ActionPreview::class)->describe($proposal->tool, $proposal->arguments);
+        self::assertSame('Create a quote', $card['title']);
+        self::assertSame(['label' => 'Existing client', 'value' => 'Fabien'], $card['details'][0]);
+
+        self::assertStringNotContainsString('Error:', $this->toolbox()->run($proposal->tool, $proposal->arguments));
+        self::assertSame(1, self::getContainer()->get('doctrine')->getManager()->getRepository(\Augias\ClientBundle\Entity\Client::class)->count(['name' => 'Fabien']));
+    }
+
     public function testNoClientIsMadeWhenItsInvoiceWouldBeRefused(): void
     {
         $toolbox = $this->toolbox();
