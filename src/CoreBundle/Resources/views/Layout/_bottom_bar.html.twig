@@ -68,25 +68,36 @@
                             {% if item.extra('plan_label') %}<span class="app-menu-plan">{{ 'Upgrade to %plan%'|trans({'%plan%': item.extra('plan_label')}) }}</span>{% endif %}
                         </a>
                     {% elseif item.hasChildren %}
-                        <button type="button" class="app-sheet-tile{{ lit ? ' active' }}" data-bs-toggle="collapse" data-bs-target="#{{ id }}" aria-controls="{{ id }}" aria-expanded="false">
+                        <button type="button" class="app-sheet-tile{{ lit ? ' active' }}" data-bs-toggle="offcanvas" data-bs-target="#{{ id }}" aria-controls="{{ id }}">
                             {{ ux_icon('tabler:' ~ item.extra('icon'), {width: 24, height: 24, 'aria-hidden': 'true'}) }}
                             <span>{{ item.label|trans }}</span>
                         </button>
                     {% endif %}
                 {% endfor %}
             </div>
-            {% for item in group.children|filter(i => i.uri is empty and i.hasChildren) %}
-                <div class="collapse" id="sheet-{{ item.name|replace({'.': '-', '_': '-'}) }}">
-                    <div class="app-sheet-list">
-                        {% for child in item.children %}
-                            <a href="{{ child.uri }}" class="app-sheet-row{{ child is knp_menu_current ? ' active' }}"{{ child is knp_menu_current ? ' aria-current="page"' }}>
-                                {{ ux_icon('tabler:' ~ child.extra('icon'), {width: 20, height: 20, 'aria-hidden': 'true'}) }}
-                                {{ child.label|trans }}
-                            </a>
-                        {% endfor %}
-                    </div>
-                </div>
-            {% endfor %}
         {% endfor %}
     </div>
 </div>
+
+{# What a tile opens has a sheet of its own: unfolded under the tiles, the list
+ # fell below the bottom of most phones, and the tile seemed to do nothing. #}
+{% for item in entries|filter(i => i.uri is empty and i.hasChildren) %}
+    {% set id = 'sheet-' ~ item.name|replace({'.': '-', '_': '-'}) %}
+    <div class="offcanvas offcanvas-bottom app-sheet d-lg-none d-print-none" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-title">
+        <div class="offcanvas-body">
+            <div class="app-sheet-header">
+                <button type="button" class="app-sheet-back" data-bs-toggle="offcanvas" data-bs-target="#menu-sheet" aria-controls="menu-sheet">
+                    {{ ux_icon('tabler:chevron-left', {width: 20, height: 20, 'aria-hidden': 'true'}) }}
+                    {{ 'layout.menu'|trans }}
+                </button>
+                <h2 class="app-sheet-title" id="{{ id }}-title">{{ item.label|trans }}</h2>
+            </div>
+            {% for child in item.children %}
+                <a href="{{ child.uri }}" class="app-sheet-row{{ child is knp_menu_current ? ' active' }}"{{ child is knp_menu_current ? ' aria-current="page"' }}>
+                    {{ ux_icon('tabler:' ~ child.extra('icon'), {width: 24, height: 24, 'aria-hidden': 'true'}) }}
+                    {{ child.label|trans }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+{% endfor %}
