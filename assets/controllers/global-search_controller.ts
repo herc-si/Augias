@@ -18,6 +18,8 @@ interface SearchResult {
     url: string;
     status?: string;
     meta?: string;
+    statusLabel?: string | null;
+    statusColor?: string | null;
 }
 
 interface Qualifier {
@@ -120,6 +122,8 @@ export default class GlobalSearchController extends Controller<HTMLElement> {
     private resultItems: HTMLElement[] = [];
     private chips: string[] = [];
     private suggestionsVisible = false;
+    private shownQuery = '';
+    private openWhenShown = false;
     private readonly handleOutsideClick: (event: MouseEvent) => void;
     private readonly handleGlobalKeydown: (event: KeyboardEvent) => void;
 
@@ -144,6 +148,7 @@ export default class GlobalSearchController extends Controller<HTMLElement> {
     }
 
     onInput(): void {
+        this.openWhenShown = false;
         this.checkForSuggestions();
         this.checkForChipCreation();
 
@@ -202,6 +207,9 @@ export default class GlobalSearchController extends Controller<HTMLElement> {
                 } else if (this.selectedIndex >= 0 && this.resultItems[this.selectedIndex]) {
                     const link = this.resultItems[this.selectedIndex].querySelector('a') as HTMLAnchorElement | null;
                     if (link) window.location.href = link.href;
+                } else {
+                    // Nothing picked, as on a phone, which has no arrow keys: the first result.
+                    this.openFirst();
                 }
                 break;
             case 'Backspace':
@@ -209,6 +217,16 @@ export default class GlobalSearchController extends Controller<HTMLElement> {
                     this.removeChip(this.chips.length - 1);
                 }
                 break;
+        }
+    }
+
+    /** Opens the first result, once the results are those of what is typed. */
+    private openFirst(): void {
+        if (this.shownQuery === this.buildQuery()) {
+            const link = this.resultItems[0]?.querySelector('a');
+            if (link) window.location.href = link.href;
+        } else {
+            this.openWhenShown = true;
         }
     }
 
@@ -526,6 +544,11 @@ export default class GlobalSearchController extends Controller<HTMLElement> {
 
             const data = await response.json() as Record<string, SearchResult[]>;
             this.renderResults(data);
+            this.shownQuery = query;
+            if (this.openWhenShown) {
+                this.openWhenShown = false;
+                this.openFirst();
+            }
         } catch (err) {
             if ((err as Error).name !== 'AbortError') {
                 this.renderError();
@@ -630,9 +653,9 @@ export default class GlobalSearchController extends Controller<HTMLElement> {
 
             if (result.status) {
                 const badge = document.createElement('span');
-                const colorClass = STATUS_COLORS[result.status] ?? 'secondary';
+                const colorClass = result.statusColor ?? STATUS_COLORS[result.status] ?? 'secondary';
                 badge.className = `badge bg-${colorClass}-lt search-result-badge`;
-                badge.textContent = result.status;
+                badge.textContent = result.statusLabel ?? result.status;
                 aside.appendChild(badge);
             }
 

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -13,6 +14,9 @@ declare(strict_types=1);
 
 namespace Augias\ClientBundle\Tests\Twig\Components;
 
+use Augias\ClientBundle\Entity\Address;
+use Augias\ClientBundle\Entity\Client;
+use Augias\ClientBundle\Entity\Contact;
 use Augias\ClientBundle\Registry\CompanyRegistry;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\ClientBundle\Tests\Registry\CompanyRegistryTest;
@@ -25,6 +29,7 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Uid\Ulid;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[CoversClass(ClientForm::class)]
 final class ClientFormTest extends LiveComponentTest
@@ -36,6 +41,20 @@ final class ClientFormTest extends LiveComponentTest
             ->actingAs($this->getUser());
 
         $this->assertMatchesHtmlSnapshot($this->replaceChecksum($component->render()->toString()));
+    }
+
+    /**
+     * A record not saved yet does not survive a new render, and the page of
+     * a new supplier turned into "Add a client" at the first field typed.
+     */
+    public function testThePageOfANewSupplierKeepsItsTitle(): void
+    {
+        $supplier = new Client()->addContact(new Contact())->addAddress(new Address())->setIsClient(false)->setIsSupplier(true);
+        $component = $this->createLiveComponent(ClientForm::class, ['client' => $supplier])->actingAs($this->getUser());
+        $title = self::getContainer()->get(TranslatorInterface::class)->trans('supplier.menu.add');
+
+        self::assertStringContainsString($title, $component->render()->crawler()->filter('h1')->text());
+        self::assertStringContainsString($title, $component->refresh()->render()->crawler()->filter('h1')->text());
     }
 
     /**

@@ -70,6 +70,21 @@ final class CompanyRolesTest extends WebTestCase
             ->assertStatus(403);
     }
 
+    /**
+     * An empty list offers to add the first record, except to who may not.
+     */
+    public function testAnEmptyListOffersNothingTheRoleIsRefused(): void
+    {
+        foreach ([[CompanyRole::Accountant, 0], [CompanyRole::Billing, 1]] as [$role, $links]) {
+            $browser = $this->as($this->member($role));
+
+            foreach (['/quotes/' => '/quotes/create', '/bills/' => '/bills/add', '/suppliers/' => '/suppliers/add'] as $list => $add) {
+                $browser->visit($list)->assertSuccessful();
+                self::assertCount($links, $browser->crawler()->filter(sprintf('.datagrid-empty a[href="%s"]', $add)), $list);
+            }
+        }
+    }
+
     public function testBillingChangesDocumentsButNotTheSettings(): void
     {
         $billing = $this->member(CompanyRole::Billing);
