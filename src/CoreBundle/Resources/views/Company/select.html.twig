@@ -9,7 +9,7 @@
 
 {% extends "@AugiasCore/Layout/default_no_nav.html.twig" %}
 
-{% block page_title %}{{ 'company.select.welcome_back'|trans({'%name%': app.user.firstName}) }}{% endblock page_title %}
+{% block page_title %}{{ (app.user.firstName ? 'company.select.welcome_back' : 'company.select.welcome_back_nameless')|trans({'%name%': app.user.firstName}) }}{% endblock page_title %}
 
 {% block content %}
     <div class="company-select-page">
@@ -39,7 +39,7 @@
                     <span class="avatar avatar-md rounded-circle bg-primary-lt">
                         {{ ux_icon('tabler:users', {width: 24, height: 24, class: 'text-primary'}) }}
                     </span>
-                    <h2 class="h3 mb-0">{{ 'company.select.welcome_back'|trans({'%name%': app.user.firstName}) }}</h2>
+                    <h2 class="h3 mb-0">{{ (app.user.firstName ? 'company.select.welcome_back' : 'company.select.welcome_back_nameless')|trans({'%name%': app.user.firstName}) }}</h2>
                 </div>
                 <p class="text-secondary mb-0">{{ 'company.select.subtitle'|trans }}</p>
             </div>

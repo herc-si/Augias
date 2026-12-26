@@ -22,6 +22,7 @@ use Augias\McpBundle\Repository\McpAccessTokenRepository;
 use Augias\McpBundle\Repository\OAuthClientRepository;
 use Augias\McpBundle\Security\Attribute as McpAttribute;
 use Augias\McpBundle\Security\McpOAuthAuthenticator;
+use Augias\McpBundle\Security\ReachableCompanies;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Test\Factory\UserFactory;
 use Carbon\CarbonImmutable;
@@ -170,6 +171,7 @@ final class SubscriptionGateTest extends KernelTestCase
             $accessTokenRepo,
             $container->get(CompanySelector::class),
             $authorizationChecker,
+            self::getContainer()->get(ReachableCompanies::class),
         );
     }
 

@@ -8,7 +8,7 @@ sidebar_position: 3
 
 Once a recurring invoice exists, you control its lifecycle from the view page — the main button at the top right is the primary action, and the `⋮` `⋮ More Actions` dropdown next to it holds the rest.
 
-![A recurring invoice's view page with the actions dropdown open](/img/recurring-invoices/recurring-invoice-actions-menu.png)
+![A recurring invoice's view page with the actions dropdown open](/img/en/recurring-invoices/recurring-invoice-actions-menu.png)
 
 ## States
 
@@ -29,7 +29,7 @@ A draft recurring invoice has an `Activate` button at the top right. Click it to
 
 While a recurring invoice is `Active`, the `⋮ More Actions` dropdown includes a `Pause` option. Pausing stops invoice generation immediately; the schedule, line items, and end condition are kept exactly as they were.
 
-![A paused recurring invoice with the Resume button](/img/recurring-invoices/recurring-invoice-paused.png)
+![A paused recurring invoice with the Resume button](/img/en/recurring-invoices/recurring-invoice-paused.png)
 
 While the recurring invoice is `Paused`, the main button at the top right changes to `Resume`. Clicking it puts the schedule back in `Active`. Generation picks up from the next matching date — there's no catch-up for missed dates while paused.
 

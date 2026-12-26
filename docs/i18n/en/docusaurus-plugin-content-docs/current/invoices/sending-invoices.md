@@ -12,7 +12,7 @@ Once an invoice is ready, you can deliver it to your client by email, download i
 
 Click `Send` in the invoice toolbar to email the invoice to the client.
 
-![The pending invoice toolbar showing the Send button](/img/invoices/invoice-view-pending.png)
+![The pending invoice toolbar showing the Send button](/img/en/invoices/invoice-view-pending.png)
 
 Clicking `Send` does two things:
 
@@ -47,7 +47,7 @@ Anyone with this link can open the invoice, so only give it to the client. If yo
 
 Click the `PDF` button in the invoice toolbar to download the invoice as a PDF file.
 
-![The invoice PDF showing the company name, invoice number, client details, line items, and a PENDING watermark](/img/invoices/invoice-pdf.png)
+![The invoice PDF showing the company name, invoice number, client details, line items, and a PENDING watermark](/img/en/invoices/invoice-pdf.png)
 
 The PDF includes:
 

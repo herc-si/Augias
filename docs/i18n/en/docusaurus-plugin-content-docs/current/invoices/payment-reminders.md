@@ -31,7 +31,7 @@ Only invoices with a **Pending** or **Overdue** status receive automated reminde
 
 Go to `Settings` → `Invoices` tab and scroll down to the **Payment Reminders** section.
 
-![The Payment Reminders settings panel showing the master toggle, Pre-Due Reminder section, and Days Before Due Date field](/img/invoices/payment-reminders-settings.png)
+![The Payment Reminders settings panel showing the master toggle, Pre-Due Reminder section, and Days Before Due Date field](/img/en/invoices/payment-reminders-settings.png)
 
 Toggle **Enable Automatic Reminders** on to activate the full reminder schedule. When this is off, no automated reminders are sent for any invoice — including pre-due ones.
 
@@ -52,7 +52,7 @@ Set `Days Before Due Date` to `0` to disable the pre-due reminder without turnin
 
 The three overdue reminders fire at fixed intervals and cannot be individually disabled or rescheduled.
 
-![The Overdue Reminder Schedule section showing the fixed day-1, 7, and 14 intervals and the escalating-tone and how-it-works info boxes](/img/invoices/overdue-reminder-schedule.png)
+![The Overdue Reminder Schedule section showing the fixed day-1, 7, and 14 intervals and the escalating-tone and how-it-works info boxes](/img/en/invoices/overdue-reminder-schedule.png)
 
 - **Day 1** — a polite follow-up sent the day after the due date passes.
 - **Day 7** — a firmer reminder sent one week overdue.
@@ -72,11 +72,11 @@ You can send a reminder to a client at any time, regardless of where the invoice
 2. Click the **`⋮ More Actions`** button in the toolbar.
 3. Select **Send Reminder** from the dropdown.
 
-![The More Actions dropdown on an invoice view page with Send Reminder highlighted](/img/invoices/send-reminder-menu.png)
+![The More Actions dropdown on an invoice view page with Send Reminder highlighted](/img/en/invoices/send-reminder-menu.png)
 
 A confirmation modal appears showing the invoice number and the email addresses the reminder will be sent to.
 
-![The Send Payment Reminder confirmation modal showing the recipient address and Send Reminder button](/img/invoices/send-reminder-modal.png)
+![The Send Payment Reminder confirmation modal showing the recipient address and Send Reminder button](/img/en/invoices/send-reminder-modal.png)
 
 Click **Send Reminder** to dispatch the email immediately.
 

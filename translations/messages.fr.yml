@@ -1315,6 +1315,7 @@ company:
         create_new_help: 'Configurez un autre espace de travail pour gérer une autre activité'
         subtitle: 'Sélectionnez une société pour continuer'
         welcome_back: 'Bon retour, %name%'
+        welcome_back_nameless: 'Bon retour'
     subscription_ended:
         email:
             scheduled:
@@ -1345,7 +1346,6 @@ configuration:
         accounting: "Régime, activité et déclarations"
         api: "Relier Augias à un autre logiciel"
         billing: "Offre, moyen de paiement et factures"
-        connected_apps: "Relier Claude ou un autre assistant IA à Augias"
         credit_note: "Numérotation et textes des avoirs"
         custom_fields: "Vos propres champs sur les fiches et les documents"
         design: "Modèle, couleur et pied de page de vos documents"
@@ -3302,6 +3302,7 @@ label:
 layout:
     add_company: 'Ajouter une société'
     api_keys: 'Clés API'
+    connected_apps: "Assistants IA (MCP)"
     breadcrumb: 'Fil d’Ariane'
     aria:
         logo: Tabler
@@ -3355,16 +3356,19 @@ mcp:
             date: "Date"
             done: "Effectué"
             failed: "Refusé ou échoué"
-            help: "Les 50 derniers appels faits en votre nom dans cette entreprise par vos applications connectées. Ni leurs paramètres ni leurs réponses ne sont conservés ; les appels sont effacés au bout d'un an."
+            company: "Entreprise"
+            help: "Les 50 derniers appels faits en votre nom par vos applications connectées. Ni leurs paramètres ni leurs réponses ne sont conservés ; les appels sont effacés au bout d'un an."
             result: "Résultat"
             title: "Derniers appels"
             tool: "Outil"
         connect:
             address: "Adresse du serveur MCP"
-            consent: "L'assistant ouvre ensuite Augias pour vous demander votre accord : vous choisissez l'entreprise et ce qu'il a le droit de faire. Selon votre offre, l'accès MCP peut ne pas être inclus."
+            consent: "L'assistant ouvre ensuite Augias pour vous demander votre accord : vous choisissez ce qu'il a le droit de faire. Une seule connexion suffit pour toutes vos entreprises. Selon votre offre, l'accès MCP peut ne pas être inclus."
             help: "Dans les réglages de votre assistant (Claude, Cursor, Codex…), ajoutez un connecteur personnalisé et collez-y cette adresse. Aucune clé n'est nécessaire."
             title: "Relier un assistant IA"
         empty: "Vous n'avez encore connecté aucun agent IA."
+        all_companies: "Toutes vos entreprises"
+        one_company: "Pour relier toutes vos entreprises, révoquez cette application puis reconnectez-la."
         last_used: 'Dernière utilisation'
         never_used: 'Jamais utilisé'
         revoke: Révoquer
@@ -3373,11 +3377,15 @@ mcp:
     consent:
         authorize: Autoriser
         cancel: Annuler
-        company: Société
+        company: Entreprise
+        all_companies: "Toutes mes entreprises"
+        all_companies_help: "%companies%, et celles que vous ajouterez. L'assistant devra dire à chaque action pour laquelle."
+        only_company: "Seulement %company%"
+        company_later: "Si vous ajoutez une entreprise plus tard, l'assistant y aura accès aussi."
         heading: '%client% souhaite accéder à votre compte Augias'
         permissions: 'Autorisations demandées'
         redirect: 'Rappel : %uri%'
-        remember: 'Ne plus me demander pour cette application + société'
+        remember: "Ne plus me demander pour cette application"
         revoke_hint: 'Vous pouvez révoquer cette application à tout moment depuis votre'
         revoke_hint_link: 'applications connectées'
         scope:
@@ -4020,6 +4028,9 @@ profile:
             token_usage: 'Utilisez ce jeton dans l''en-tête X-API-TOKEN pour les requêtes API.'
             token_value: 'Valeur du jeton'
         history:
+            of_token: 'Requêtes API du jeton « %name% »'
+            of_token_help: 'Les requêtes faites avec ce jeton, de la plus récente à la plus ancienne.'
+            loading: 'Chargement…'
             actions:
                 close: Fermer
             last_calls_shown: 'Seuls les 100 derniers appels sont affichés'

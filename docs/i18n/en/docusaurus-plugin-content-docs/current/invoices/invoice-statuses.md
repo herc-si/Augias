@@ -24,7 +24,7 @@ Every invoice in Augias has a status that reflects where it is in the billing li
 
 A draft invoice is saved but not visible to the client. You can edit every field — line items, dates, discounts, terms — without any restriction.
 
-![A draft invoice view showing the Publish button in the toolbar](/img/invoices/invoice-view-draft.png)
+![A draft invoice view showing the Publish button in the toolbar](/img/en/invoices/invoice-view-draft.png)
 
 **Available actions:** Edit, Publish, Clone, Cancel.
 
@@ -34,7 +34,7 @@ The `Publish` button (with a dropdown arrow) transitions the invoice to **Pendin
 
 A pending invoice has been published and the client is expected to pay. The invoice date, amount, and client are locked for editing.
 
-![A pending invoice view showing Record a payment and Send buttons and the Pending status badge](/img/invoices/invoice-view-pending.png)
+![A pending invoice view showing Record a payment and Send buttons and the Pending status badge](/img/en/invoices/invoice-view-pending.png)
 
 **Available actions:** Record a payment, Send, Clone, Send Reminder, Edit, Cancel.
 
@@ -51,7 +51,7 @@ Automated payment reminders only run for invoices with a **Pending** or **Overdu
 
 An overdue invoice is a pending invoice whose due date has passed. The status badge turns red and the due date is highlighted in the Invoice Summary panel.
 
-![An overdue invoice view with the red Overdue status badge and highlighted due date](/img/invoices/invoice-view-overdue.png)
+![An overdue invoice view with the red Overdue status badge and highlighted due date](/img/en/invoices/invoice-view-overdue.png)
 
 **Available actions:** Record a payment, Send, Clone, Send Reminder, Edit, Cancel.
 
@@ -61,7 +61,7 @@ The available actions are identical to **Pending**. Automated reminders continue
 
 A paid invoice is closed. The Invoice Summary shows the payment date and the outstanding balance.
 
-![A paid invoice view with the green Paid status badge and paid date shown in the Invoice Summary](/img/invoices/invoice-view-paid.png)
+![A paid invoice view with the green Paid status badge and paid date shown in the Invoice Summary](/img/en/invoices/invoice-view-paid.png)
 
 **Available actions:** Clone, Download PDF, Print.
 

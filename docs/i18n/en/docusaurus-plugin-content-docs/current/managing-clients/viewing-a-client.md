@@ -10,7 +10,7 @@ The client view page (`/clients/view/{id}`) is the single place where everything
 
 You land on this page after creating a client, and from anywhere a client name is shown as a link.
 
-![The client view page with hero, financial metrics, credit card, and the Info tab showing contacts and addresses](/img/managing-clients/client-view-overview.png)
+![The client view page with hero, financial metrics, credit card, and the Info tab showing contacts and addresses](/img/en/managing-clients/client-view-overview.png)
 
 ## Page header
 

@@ -22,7 +22,7 @@ Send quotes and invoices, issue and receive French electronic invoices (Factur-X
   <a href="https://github.com/herc-si/Augias"><img src="https://img.shields.io/badge/Star-on%20GitHub-181717?style=for-the-badge&logo=github" alt="Star on GitHub" /></a>
 </p>
 
-<img src="docs/static/img/dashboard.png" alt="Augias Dashboard" width="100%" />
+<img src="docs/static/img/en/dashboard.png" alt="Augias Dashboard" width="100%" />
 
 </div>
 
@@ -134,9 +134,9 @@ Both versions ship the same codebase and feature set. Pick whichever fits your w
 
 | | |
 | :---: | :---: |
-| <img src="docs/static/img/dashboard.png" alt="Dashboard" /><br/>**Dashboard** | <img src="docs/static/img/managing-clients/client-view-overview.png" alt="Client View" /><br/>**Client View** |
-| <img src="docs/static/img/invoices/invoice-list.png" alt="Invoice List" /><br/>**Invoice List** | <img src="docs/static/img/invoices/create-invoice-form.png" alt="Invoice Editor" /><br/>**Invoice Editor** |
-| <img src="docs/static/img/recurring-invoices/recurring-invoices-list-page.png" alt="Recurring Invoices" /><br/>**Recurring Invoices** | <img src="docs/static/img/payments.png" alt="Payments" /><br/>**Payments** |
+| <img src="docs/static/img/en/dashboard.png" alt="Dashboard" /><br/>**Dashboard** | <img src="docs/static/img/en/managing-clients/client-view-overview.png" alt="Client View" /><br/>**Client View** |
+| <img src="docs/static/img/en/invoices/invoice-list.png" alt="Invoice List" /><br/>**Invoice List** | <img src="docs/static/img/en/invoices/create-invoice-form.png" alt="Invoice Editor" /><br/>**Invoice Editor** |
+| <img src="docs/static/img/en/recurring-invoices/recurring-invoices-list-page.png" alt="Recurring Invoices" /><br/>**Recurring Invoices** | <img src="docs/static/img/en/payments.png" alt="Payments" /><br/>**Payments** |
 
 ---
 

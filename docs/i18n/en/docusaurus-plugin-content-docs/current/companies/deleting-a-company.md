@@ -24,7 +24,7 @@ You can only close the company that's currently active. If the one you want to c
 4. Type the company name exactly as shown into the `Company Name` input. The button stays disabled until the typed name matches.
 5. Click `Close Company` in the modal.
 
-![The Close Company confirmation modal, with the warning, the link to the full export and the Company Name field](/img/companies/delete-company-modal.png)
+![The Close Company confirmation modal, with the warning, the link to the full export and the Company Name field](/img/en/companies/delete-company-modal.png)
 
 You land on the **Data Export** page, which shows the closure date.
 

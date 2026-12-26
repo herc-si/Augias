@@ -79,6 +79,25 @@ class McpAccessToken implements AccessTokenEntityInterface
      */
     private array $scopeEntities = [];
 
+    /**
+     * Every company of the person, those to come included; the company above
+     * is then only the one the connection was made from.
+     */
+    #[ORM\Column(name: 'all_companies', type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $allCompanies = false;
+
+    public function coversAllCompanies(): bool
+    {
+        return $this->allCompanies;
+    }
+
+    public function setAllCompanies(bool $allCompanies): self
+    {
+        $this->allCompanies = $allCompanies;
+
+        return $this;
+    }
+
     public function getId(): ?Ulid
     {
         return $this->id;

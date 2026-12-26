@@ -14,7 +14,10 @@ declare(strict_types=1);
 namespace Augias\McpBundle\Security;
 
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Entity\Company;
 use Augias\McpBundle\Entity\McpAccessToken;
+use Augias\McpBundle\Mcp\CompanyChoiceHandler;
+use Augias\McpBundle\Mcp\JsonRpcMessages;
 use Augias\McpBundle\OAuth\ServerFactoryInterface;
 use Augias\McpBundle\Repository\McpAccessTokenRepository;
 use League\OAuth2\Server\Exception\OAuthServerException;
@@ -34,6 +37,10 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 use Symfony\Component\Security\Http\EntryPoint\AuthenticationEntryPointInterface;
+use Symfony\Component\Uid\Ulid;
+use function in_array;
+use function is_array;
+use function is_string;
 
 /**
  * Bearer tokens on /_mcp. Every 401 names where the OAuth metadata is
@@ -51,6 +58,9 @@ final class McpOAuthAuthenticator extends AbstractAuthenticator implements Authe
 
     public const string ATTR_COMPANY_ID = 'mcp_oauth_company_id';
 
+    /** The companies the assistant may choose from, when there are several. */
+    public const string ATTR_COMPANIES = 'mcp_oauth_companies';
+
     private readonly PsrHttpFactory $psrHttpFactory;
 
     public function __construct(
@@ -58,6 +68,7 @@ final class McpOAuthAuthenticator extends AbstractAuthenticator implements Authe
         private readonly McpAccessTokenRepository $accessTokenRepository,
         private readonly CompanySelector $companySelector,
         private readonly AuthorizationCheckerInterface $authorizationChecker,
+        private readonly ReachableCompanies $reachableCompanies,
         Psr17Factory $psr17Factory = new Psr17Factory(),
     ) {
         $this->psrHttpFactory = new PsrHttpFactory($psr17Factory, $psr17Factory, $psr17Factory, $psr17Factory);
@@ -99,14 +110,16 @@ final class McpOAuthAuthenticator extends AbstractAuthenticator implements Authe
             throw new CustomUserMessageAuthenticationException('Access token revoked or not found.');
         }
 
-        if (! $token->getUser()->getCompanies()->contains($token->getCompany())) {
+        $company = $token->coversAllCompanies() ? $this->companyAsked($request, $token) : $token->getCompany();
+
+        if (! $company instanceof Company || ! $token->getUser()->getCompanies()->contains($company)) {
             throw new CustomUserMessageAuthenticationException('User no longer has access to the company this token was issued for.');
         }
 
         $request->attributes->set(self::ATTR_ACCESS_TOKEN_ID, $jti);
         $request->attributes->set(self::ATTR_ACCESS_TOKEN, $token);
         $request->attributes->set(self::ATTR_SCOPES, \is_array($scopes) ? $scopes : []);
-        $request->attributes->set(self::ATTR_COMPANY_ID, $token->getCompany()->getId()->toRfc4122());
+        $request->attributes->set(self::ATTR_COMPANY_ID, $company->getId()->toRfc4122());
 
         return new SelfValidatingPassport(new UserBadge($userId));
     }
@@ -119,10 +132,7 @@ final class McpOAuthAuthenticator extends AbstractAuthenticator implements Authe
             return null;
         }
 
-        $companyId = $accessToken->getCompany()
-            ->getId();
-
-        $this->companySelector->switchCompany($companyId);
+        $this->companySelector->switchCompany(Ulid::fromString((string) $request->attributes->get(self::ATTR_COMPANY_ID)));
 
         $this->accessTokenRepository->touch($accessToken);
 
@@ -133,6 +143,41 @@ final class McpOAuthAuthenticator extends AbstractAuthenticator implements Authe
         }
 
         return null;
+    }
+
+    /**
+     * The company the request is for, on a connection that covers them all:
+     * the one its tool call names, otherwise the one it was made from. Chosen
+     * here, before anything is read, so that all the rest works as if the
+     * token were that company's; a call that names none, or an unknown one,
+     * is refused in {@see CompanyChoiceHandler} and touches nothing.
+     */
+    private function companyAsked(Request $request, #[SensitiveParameter] McpAccessToken $token): ?Company
+    {
+        $companies = $this->reachableCompanies->of($token->getUser());
+        $home = $token->getCompany();
+
+        // None left with MCP: let the access check say why, on the first of
+        // theirs.
+        if ([] === $companies) {
+            $all = $token->getUser()->getCompanies();
+
+            return $all->contains($home) ? $home : ($all->first() ?: null);
+        }
+
+        $request->attributes->set(self::ATTR_COMPANIES, $companies);
+
+        foreach (JsonRpcMessages::of($request->getContent()) as $message) {
+            $arguments = is_array($message['params'] ?? null) ? $message['params']['arguments'] ?? null : null;
+            $name = 'tools/call' === ($message['method'] ?? null) && is_array($arguments) ? $arguments[CompanyChoiceHandler::ARGUMENT] ?? null : null;
+            $named = is_string($name) ? $this->reachableCompanies->named($companies, $name) : null;
+
+            if ($named instanceof Company) {
+                return $named;
+            }
+        }
+
+        return in_array($home, $companies, true) ? $home : $companies[0];
     }
 
     /**

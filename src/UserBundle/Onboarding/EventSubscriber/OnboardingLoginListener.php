@@ -31,6 +31,8 @@ use function count;
  *
  * This listener runs only once per login, avoiding the performance overhead of checking
  * onboarding status on every request.
+ *
+ * @see \Augias\ApiBundle\Tests\Functional\ApiDuringSetupTest
  */
 final readonly class OnboardingLoginListener implements EventSubscriberInterface
 {
@@ -51,6 +53,12 @@ final readonly class OnboardingLoginListener implements EventSubscriberInterface
 
     public function onLoginSuccess(LoginSuccessEvent $event): void
     {
+        // A token on the API or the MCP server signs in on every request, and
+        // expects its answer: a program has no setup to be sent to.
+        if ('main' !== $event->getFirewallName()) {
+            return;
+        }
+
         $user = $event->getUser();
 
         // Only handle User entities

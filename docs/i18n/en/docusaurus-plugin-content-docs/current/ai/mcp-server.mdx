@@ -11,7 +11,7 @@ import TabItem from '@theme/TabItem';
 
 Augias ships with a built-in [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) server. Once you connect an AI agent to it, the agent can read your invoices, quotes, clients, and payments — and, if you grant write access, create and update them on your behalf.
 
-Every connection is bound to a single company at consent time and authenticated with OAuth 2.1. An agent connected to Company A can never see Company B's data, even if you belong to both.
+Every connection belongs to a person and is authenticated with OAuth 2.1. It covers all their companies, or a single one if they prefer. The address to copy is in your account menu, at the top right: `AI assistants (MCP)`.
 
 ## Endpoint URL
 
@@ -139,13 +139,17 @@ If your client cannot perform DCR or OAuth, it cannot use this server — there 
 After connecting, ask the agent something like *"List my unpaid invoices"* or *"Show this month's revenue"* to verify everything works.
 :::
 
-## Picking a company
+## Several companies
 
-If you belong to multiple companies, the consent screen shows a company picker. The choice is locked into the access token — to point the same agent at a different company, revoke it from `Profile → Connected apps (MCP)` and reconnect.
+A single connection is enough for all your companies. On the consent screen, keep `All my companies`: the connection covers the ones you belong to and the ones you add later. You can also limit it to one.
 
-:::tip
-You can connect the same agent to multiple companies by registering it more than once under different names — for example `augias-acme` and `augias-personal`. Each registration gets its own consent and its own token, so the agent can act against either company by picking the matching connection.
-:::
+The assistant then has to say, for each action, which company it is for. If it does not, Augias refuses the action and gives it the list: nothing is done in a company picked at random. So name the company in your request, for example *"List the unpaid invoices of Martin Plomberie"*.
+
+A connection made before this was possible stays bound to a single company. To extend it, revoke it from `Profile → Connected apps (MCP)`, then connect the assistant again.
+
+## Several people in the company
+
+A connection belongs to a person, not to the company. Each member therefore links their own assistant, with the same address and their Augias account. The assistant can never do more than the person's role in the company concerned: that of a member who only consults can only read. A member removed from the company loses access through their assistant at once.
 
 ## Available tools
 

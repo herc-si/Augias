@@ -160,5 +160,6 @@ final class McpAccessTokenRepository extends EntityRepository implements AccessT
         }
 
         $accessToken->setCompany($grant->getCompany());
+        $accessToken->setAllCompanies($grant->coversAllCompanies());
     }
 }

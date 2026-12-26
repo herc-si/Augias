@@ -16,18 +16,18 @@ Prefer a flexible query language over fixed endpoints? See the [GraphQL API](./g
 
 Sign in to Augias and open `API Keys` from your profile menu, your avatar at the top right (or visit `/profile/api` directly). Click `Create Token` at the top right of the list.
 
-![The API Tokens page with the stats row, info banner, Create Token button, and one existing token](/img/api/api-tokens-page.png)
+![The API Tokens page with the stats row, info banner, Create Token button, and one existing token](/img/en/api/api-tokens-page.png)
 
 In the `Create New API Token` dialog, fill in:
 
 - **`Name`** *(required)* — a label for the token. Pick something that identifies where it will be used, e.g. `Reporting integration` or `Zapier`.
 - **`Description`** *(optional)* — a longer note describing the token's purpose.
 
-![The Create New API Token dialog with Name and Description fields](/img/api/create-token-modal.png)
+![The Create New API Token dialog with Name and Description fields](/img/en/api/create-token-modal.png)
 
 Click `Save`. The dialog updates to show the generated token value:
 
-![The success state with the token value, copy button, and warning that the token will not be shown again](/img/api/token-created-modal.png)
+![The success state with the token value, copy button, and warning that the token will not be shown again](/img/en/api/token-created-modal.png)
 
 :::warning
 The token is shown **only once**, immediately after creation. Click the `Copy` button and store it in a password manager or your integration's secret store before clicking `I have copied the token`. If you lose it, revoke the token and create a new one — there is no way to retrieve the original value later.
@@ -50,7 +50,7 @@ The list is searchable and sortable. The token value itself is never shown again
 
 Every successful API request authenticated with a token is recorded against that token. Click `View History` on a token's row in the list to open a modal with the captured requests.
 
-![The API Request History modal listing recent calls with method, endpoint, status, IP address, and user agent](/img/api/token-history-modal.png)
+![The API Request History modal listing recent calls with method, endpoint, status, IP address, and user agent](/img/en/api/token-history-modal.png)
 
 Each row records:
 

@@ -15,7 +15,6 @@ namespace Augias\McpBundle\Action;
 
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Company\UserEligibleCompanies;
-use Augias\CoreBundle\Contracts\PaidSubscriptionGateInterface;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Feature\UpgradePromptProvider;
 use Augias\McpBundle\Entity\OAuthClient;
@@ -25,6 +24,7 @@ use Augias\McpBundle\OAuth\PendingAuthorization;
 use Augias\McpBundle\OAuth\ScopeEntity;
 use Augias\McpBundle\OAuth\ServerFactoryInterface;
 use Augias\McpBundle\Security\McpScope;
+use Augias\McpBundle\Security\ReachableCompanies;
 use Augias\UserBundle\Entity\User;
 use InvalidArgumentException;
 use League\OAuth2\Server\AuthorizationServer;
@@ -33,7 +33,6 @@ use League\OAuth2\Server\RequestTypes\AuthorizationRequestInterface;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
-use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Bridge\PsrHttpMessage\Factory\HttpFoundationFactory;
 use Symfony\Bridge\PsrHttpMessage\Factory\PsrHttpFactory;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -50,6 +49,9 @@ use Twig\Environment;
 #[Route(path: '/oauth/authorize', name: 'mcp_oauth_authorize', methods: ['GET', 'POST'])]
 final readonly class Authorize
 {
+    /** The choice of the consent page that names no company. */
+    private const string ALL_COMPANIES = 'all';
+
     private const string CONSENT_CSRF_TOKEN_ID = 'mcp_oauth_consent';
 
     private PsrHttpFactory $psrHttpFactory;
@@ -65,9 +67,8 @@ final readonly class Authorize
         private LoggerInterface $logger,
         private CsrfTokenManagerInterface $csrfTokenManager,
         private UrlGeneratorInterface $urlGenerator,
-        private FeatureGate $featureGate,
         private UpgradePromptProvider $upgradePromptProvider,
-        private PaidSubscriptionGateInterface $paidSubscriptionGate,
+        private ReachableCompanies $reachableCompanies,
         private Psr17Factory $psr17Factory = new Psr17Factory(),
     ) {
         $this->psrHttpFactory = new PsrHttpFactory($psr17Factory, $psr17Factory, $psr17Factory, $psr17Factory);
@@ -96,7 +97,7 @@ final readonly class Authorize
         // gated tenants (whose plan does not include `mcp_access`) get a
         // friendly error instead of an OAuth-protocol error string. Single
         // pass over the user's companies — if none have the feature we deny.
-        $companies = $this->filterCompaniesWithMcpAccess($companies);
+        $companies = $this->reachableCompanies->withMcpAccess($companies);
 
         if ($companies === []) {
             return $this->renderUpgradeRequired();
@@ -144,12 +145,13 @@ final readonly class Authorize
 
         $activeCompanyId = $this->companySelector->getCompany()?->toRfc4122();
 
-        // Single-company users with prior consent for the same scopes skip
-        // the consent page. Multi-company users always see the picker so they
-        // can pick which tenant this token should be bound to.
+        // With prior consent for the same scopes, given for the only company or
+        // for the one open, the consent page is skipped.
         $priorCompany = $this->resolvePriorConsentCompany($client, $user, $companies, $activeCompanyId, $requestedScopeValues);
 
         if ($priorCompany instanceof Company) {
+            $this->consentService->reaffirm($client, $user, $priorCompany);
+
             return $this->approveAndComplete($server, $authRequest, $user, $client, $priorCompany, $requestedScopeValues);
         }
 
@@ -158,7 +160,6 @@ final readonly class Authorize
                 'client' => $client,
                 'user' => $user,
                 'companies' => $companies,
-                'active_company_id' => $activeCompanyId,
                 'requested_scopes' => $requestedScopeValues,
                 'supports_write' => \in_array(McpScope::Write->value, $requestedScopeValues, true),
                 'supports_finance' => \in_array(McpScope::Finance->value, $requestedScopeValues, true),
@@ -292,7 +293,13 @@ final readonly class Authorize
             return $this->renderError('invalid_request', 'A company must be selected.', Response::HTTP_BAD_REQUEST);
         }
 
-        $company = $this->findEligibleCompany($companies, $companyId);
+        $allCompanies = self::ALL_COMPANIES === $companyId;
+
+        // Agreed for all of them, the connection still starts from one: the
+        // company open, or the first.
+        $company = $allCompanies
+            ? $this->findEligibleCompany($companies, $this->companySelector->getCompany()?->toRfc4122() ?? '') ?? $companies[0]
+            : $this->findEligibleCompany($companies, $companyId);
 
         if (! $company instanceof Company) {
             return $this->renderError('access_denied', 'Invalid company selected.', Response::HTTP_FORBIDDEN);
@@ -315,7 +322,7 @@ final readonly class Authorize
         // the bound company. The "remember" checkbox only controls whether
         // subsequent authorise requests skip the consent UI for this grant.
         $remember = $request->request->get('remember') === '1';
-        $this->consentService->remember($client, $user, $company, $grantedScopeValues, $remember);
+        $this->consentService->remember($client, $user, $company, $grantedScopeValues, $remember, $allCompanies);
 
         return $this->approveAndComplete($server, $authRequest, $user, $client, $company, $grantedScopeValues);
     }
@@ -365,23 +372,5 @@ final readonly class Authorize
             ]),
             Response::HTTP_FORBIDDEN,
         );
-    }
-
-    /**
-     * @param list<Company> $companies
-     *
-     * @return list<Company>
-     */
-    private function filterCompaniesWithMcpAccess(array $companies): array
-    {
-        return array_values(array_filter(
-            $companies,
-            // MCP is a paid-plan feature. The feature gate alone allows trial tenants
-            // on a higher plan, so on SaaS a paid subscription is additionally required.
-            // On self-hosted NullPaidSubscriptionGate returns true, leaving the
-            // historical feature-only behaviour intact.
-            fn (Company $company): bool => $this->featureGate->isEnabled('mcp_access', $company)
-                && $this->paidSubscriptionGate->isPaid($company),
-        ));
     }
 }
