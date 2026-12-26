@@ -42,7 +42,9 @@ use function is_numeric;
 use function is_scalar;
 use function is_string;
 use function mb_strimwidth;
+use function preg_match;
 use function sprintf;
+use function str_contains;
 
 /**
  * What a proposed change will do, in words the person can check before
@@ -103,11 +105,52 @@ final readonly class ActionPreview
     }
 
     /**
+     * The whole of a card: a change alone as describe() puts it, several
+     * one below the other, each with its details.
+     *
+     * @param list<array{tool: string, arguments: array<string, mixed>}> $steps
+     *
+     * @return array{title: string, details: list<array{label: string, value: string}>}
+     */
+    public function describeAll(array $steps): array
+    {
+        $names = [];
+        $details = [];
+        $previews = [];
+
+        foreach ($steps as $index => $step) {
+            $arguments = $step['arguments'];
+
+            if (is_array($arguments['lines'] ?? null)) {
+                $arguments['lines'] = AssistantToolbox::plannedLines($arguments['lines'], $steps);
+            }
+
+            // The currency of a client made on the same card.
+            $reference = is_string($arguments['client_id'] ?? null) && preg_match('/^@(\d+)$/', $arguments['client_id'], $match) === 1 ? (int) $match[1] - 1 : null;
+            $currency = $reference !== null ? ($steps[$reference]['arguments']['data']['currency_code'] ?? null) : null;
+
+            $preview = $this->describe($step['tool'], AssistantToolbox::resolved($arguments, $names), is_string($currency) ? $currency : null, $reference !== null);
+            $name = $step['arguments']['data']['name'] ?? $step['arguments']['name'] ?? $step['arguments']['subject'] ?? null;
+            $names[$index + 1] = is_string($name) && $name !== '' ? $name : $preview['title'];
+            $previews[] = $preview;
+            $details[] = [
+                'label' => ($index + 1) . '. ' . $preview['title'],
+                'value' => implode("\n", array_map(static fn (array $detail): string => $detail['label'] . (str_contains($detail['value'], "\n") ? " :\n" : ' : ') . $detail['value'], $preview['details'])),
+            ];
+        }
+
+        return \count($previews) === 1 ? $previews[0] : [
+            'title' => $this->translator->trans('assistant.action.several', ['%count%' => \count($previews)]),
+            'details' => $details,
+        ];
+    }
+
+    /**
      * @param array<string, mixed> $arguments
      *
      * @return array{title: string, details: list<array{label: string, value: string}>}
      */
-    public function describe(string $tool, array $arguments): array
+    public function describe(string $tool, array $arguments, ?string $currency = null, bool $newClient = false): array
     {
         // Which draft goes, or is issued: its number, when it has one, says little.
         if ($tool === 'delete_document') {
@@ -118,7 +161,7 @@ final readonly class ActionPreview
             return $this->withTotal($tool, CreditNote::class, $arguments['credit_note_id'] ?? null);
         }
 
-        $currency = $this->currency($arguments);
+        $currency ??= $this->currency($arguments);
         $details = [];
 
         foreach ($arguments as $key => $value) {
@@ -133,7 +176,9 @@ final readonly class ActionPreview
                 default => $this->value((string) $key, $value, $currency),
             };
 
-            $details[] = ['label' => $this->label((string) $key), 'value' => $text];
+            // Told apart from the card that also creates the client.
+            $field = $key === 'client_id' && in_array($tool, ['create_quote', 'create_invoice'], true) ? ($newClient ? 'new_client' : 'existing_client') : (string) $key;
+            $details[] = ['label' => $this->label($field), 'value' => $text];
         }
 
         return ['title' => $this->translator->trans('assistant.action.' . $this->action($tool, $arguments)), 'details' => $details];

@@ -17,33 +17,29 @@ use function is_array;
 use function is_string;
 
 /**
- * A tool that writes, asked for by the model and waiting for the person to
- * confirm it, with all the model needs to carry on once it is settled: the
- * conversation so far and the results of the other tools it asked for at
- * the same time (null in place of this one's).
+ * The changes one request asks for, planned by the model and waiting for the
+ * person to confirm them all at once, with the conversation it carries on
+ * from: each change's answer in it reads « Planned as @1, … » until its
+ * result takes that place.
  */
 final readonly class AssistantProposal
 {
     /**
-     * @param array<string, mixed>                                      $arguments
-     * @param list<array<string, mixed>>                                $messages  the conversation as sent to the model, the system prompt left out
-     * @param list<array{id: string, name: string, content: ?string}>   $results   one per tool asked for in the same turn, in order
+     * @param list<array{tool: string, arguments: array<string, mixed>}> $steps    in the order they are made, « @1 » standing for the id of what the first one makes
+     * @param list<array<string, mixed>>                                 $messages the conversation as sent to the model, the system prompt left out
      */
     public function __construct(
-        public string $callId,
-        public string $tool,
-        public array $arguments,
+        public array $steps,
         public array $messages,
-        public array $results,
     ) {
     }
 
     /**
-     * @return array{callId: string, tool: string, arguments: array<string, mixed>, messages: list<array<string, mixed>>, results: list<array{id: string, name: string, content: ?string}>}
+     * @return array{steps: list<array{tool: string, arguments: array<string, mixed>}>, messages: list<array<string, mixed>>}
      */
     public function toArray(): array
     {
-        return ['callId' => $this->callId, 'tool' => $this->tool, 'arguments' => $this->arguments, 'messages' => $this->messages, 'results' => $this->results];
+        return ['steps' => $this->steps, 'messages' => $this->messages];
     }
 
     /**
@@ -51,17 +47,21 @@ final readonly class AssistantProposal
      */
     public static function fromArray(array $data): ?self
     {
-        if (! is_string($data['callId'] ?? null) || ! is_string($data['tool'] ?? null) || ! is_array($data['arguments'] ?? null) || ! is_array($data['messages'] ?? null) || ! is_array($data['results'] ?? null)) {
+        if (! is_array($data['steps'] ?? null) || $data['steps'] === [] || ! is_array($data['messages'] ?? null)) {
             return null;
         }
 
-        /** @var array<string, mixed> $arguments */
-        $arguments = $data['arguments'];
+        foreach ($data['steps'] as $step) {
+            if (! is_array($step) || ! is_string($step['tool'] ?? null) || ! is_array($step['arguments'] ?? null)) {
+                return null;
+            }
+        }
+
+        /** @var list<array{tool: string, arguments: array<string, mixed>}> $steps */
+        $steps = $data['steps'];
         /** @var list<array<string, mixed>> $messages */
         $messages = $data['messages'];
-        /** @var list<array{id: string, name: string, content: ?string}> $results */
-        $results = $data['results'];
 
-        return new self($data['callId'], $data['tool'], $arguments, $messages, $results);
+        return new self($steps, $messages);
     }
 }

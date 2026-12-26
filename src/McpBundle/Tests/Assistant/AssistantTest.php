@@ -193,10 +193,10 @@ final class AssistantTest extends KernelTestCase
     }
 
     /**
-     * Never on the strength of an earlier confirmation, the rest of the
-     * same request included: each deletion has its own card.
+     * « Une confirmation par demande, si double, triple » (Rémi, 26/12/2026):
+     * the deletions asked for together are on one card, each written on it.
      */
-    public function testEachDeletionHasItsOwnCard(): void
+    public function testDeletionsAskedForTogetherAreOnOneCard(): void
     {
         $this->asTheAssistant();
         $ids = [];
@@ -206,16 +206,20 @@ final class AssistantTest extends KernelTestCase
         }
 
         $delete = static fn (int $i): array => ['tool_calls' => [['id' => 'call_' . $i, 'type' => 'function', 'function' => ['name' => 'delete_resource', 'arguments' => (string) json_encode(['resource' => 'client', 'id' => $ids[$i]])]]]];
-        $assistant = $this->assistant([$delete(0), $delete(1)]);
+        $proposal = $this->assistant([$delete(0), $delete(1), ['content' => 'Deux fiches à supprimer.']])->ask('Supprime les clients A et B', 'Augias')->proposal;
 
-        $first = $assistant->ask('Supprime les clients A et B', 'Augias');
-        self::assertNotNull($first->proposal);
+        self::assertNotNull($proposal);
         self::assertContains('delete_resource', array_column(array_column($this->sent[0]['tools'], 'function'), 'name'));
+        self::assertSame($ids, array_column(array_column($proposal->steps, 'arguments'), 'id'));
 
-        $second = $assistant->resume($first->proposal, $this->toolbox()->run('delete_resource', $first->proposal->arguments), 'Augias');
-        self::assertNotNull($second->proposal);
-        self::assertSame($ids[1], $second->proposal->arguments['id']);
-        self::assertNotNull(self::getContainer()->get('doctrine')->getManager()->getRepository(\Augias\ClientBundle\Entity\Client::class)->find($ids[1]));
+        $card = self::getContainer()->get(ActionPreview::class)->describeAll($proposal->steps);
+        self::assertStringContainsString('A', $card['details'][0]['value']);
+        self::assertStringContainsString('B', $card['details'][1]['value']);
+
+        $repository = self::getContainer()->get('doctrine')->getManager()->getRepository(\Augias\ClientBundle\Entity\Client::class);
+        self::assertSame(2, $repository->count(['name' => ['A', 'B']]));
+        $this->toolbox()->runAll($proposal->steps);
+        self::assertSame(0, $repository->count(['name' => ['A', 'B']]));
     }
 
     public function testACreditNoteIsDraftedThenIssuedOnItsOwnConfirmation(): void
@@ -239,7 +243,6 @@ final class AssistantTest extends KernelTestCase
         $manager->flush();
         self::assertSame(0, $notes->count([]));
 
-        self::assertTrue($toolbox->runsOnceApproved('create_credit_note'));
         self::assertStringNotContainsString('Error:', $toolbox->run('create_credit_note', $arguments));
         $note = $notes->findOneBy([]);
         self::assertInstanceOf(CreditNote::class, $note);
@@ -254,8 +257,10 @@ final class AssistantTest extends KernelTestCase
         self::assertStringContainsString('more than what is left to credit', (string) $toolbox->refusal('issue_credit_note', $id));
         self::assertStringNotContainsString('Error:', $toolbox->run('update_credit_note', $id + ['changes' => ['lines' => [['description' => 'Remise', 'price' => 2000, 'qty' => 1]]]]));
 
-        self::assertFalse($toolbox->runsOnceApproved('issue_credit_note'));
-        self::assertFalse($toolbox->runsOnceApproved('send_credit_note'));
+        $draft = [['tool' => 'create_credit_note', 'arguments' => []]];
+        self::assertFalse($toolbox->sharesCard('issue_credit_note', $draft));
+        self::assertFalse($toolbox->sharesCard('send_credit_note', $draft));
+        self::assertTrue($toolbox->sharesCard('create_invoice', $draft));
         $preview = self::getContainer()->get(ActionPreview::class)->describe('issue_credit_note', $id);
         self::assertSame('Draft credit note — Dupont SARL', $preview['details'][0]['value']);
         self::assertStringContainsString('20.00', $preview['details'][1]['value']);
@@ -351,33 +356,31 @@ final class AssistantTest extends KernelTestCase
                 ['id' => 'call_1', 'type' => 'function', 'function' => ['name' => 'create_product', 'arguments' => '{"name":"Conseil","sale_price":8000,"unit":"hour"}']],
                 ['id' => 'call_2', 'type' => 'function', 'function' => ['name' => 'create_product', 'arguments' => '{"name":"Audit","sale_price":50000}']],
             ]],
+            ['content' => 'Voilà les deux.'],
             ['content' => '« Conseil » est au catalogue, à 80,00 € de l\'heure.'],
         ]);
 
         $answer = $assistant->ask('Ajoute Conseil à 80 € de l\'heure', 'Augias');
 
-        // Nothing written yet: a proposal, and the model was asked only once.
+        // Nothing written yet: a proposal of both, once the model has nothing to add.
         self::assertNotNull($answer->proposal);
-        self::assertSame('create_product', $answer->proposal->tool);
-        self::assertSame(8000, $answer->proposal->arguments['sale_price']);
-        self::assertCount(1, $this->sent);
+        self::assertSame('create_product', $answer->proposal->steps[0]['tool']);
+        self::assertSame(8000, $answer->proposal->steps[0]['arguments']['sale_price']);
+        self::assertCount(2, $this->sent);
         self::assertSame(0, $this->products('Conseil'));
 
-        $toolbox = $this->toolbox();
-        $outcome = $toolbox->run($answer->proposal->tool, $answer->proposal->arguments);
-        self::assertStringNotContainsString('Error:', $outcome);
+        $outcomes = array_column($this->toolbox()->runAll($answer->proposal->steps), 'outcome');
         self::assertSame(1, $this->products('Conseil'));
+        self::assertSame(1, $this->products('Audit'));
 
-        $after = $assistant->resume($answer->proposal, $outcome, 'Augias');
+        $after = $assistant->resume($answer->proposal, $outcomes, 'Augias');
         self::assertSame('« Conseil » est au catalogue, à 80,00 € de l\'heure.', $after->text);
 
-        // The model got both results, in the order it asked: this one's, and the second put off.
+        // The model got both results, in the order it asked.
         $messages = $this->sent[array_key_last($this->sent)]['messages'];
         $tools = array_values(array_filter($messages, static fn (array $m): bool => $m['role'] === 'tool'));
         self::assertSame(['call_1', 'call_2'], array_column($tools, 'tool_call_id'));
-        self::assertSame($outcome, $tools[0]['content']);
-        self::assertStringContainsString('one change at a time', $tools[1]['content']);
-        self::assertSame(0, $this->products('Audit'));
+        self::assertSame($outcomes, array_column($tools, 'content'));
     }
 
     /**
@@ -400,7 +403,7 @@ final class AssistantTest extends KernelTestCase
         self::assertSame('call_1', $refused['tool_call_id']);
         self::assertStringStartsWith('Error: Validation failed', $refused['content']);
         self::assertNotNull($answer->proposal);
-        self::assertSame('call_2', $answer->proposal->callId);
+        self::assertCount(1, $answer->proposal->steps);
         self::assertSame(0, self::getContainer()->get('doctrine')->getManager()->getRepository(\Augias\ClientBundle\Entity\Client::class)->count(['name' => 'Burger Queen']));
     }
 
@@ -492,22 +495,174 @@ final class AssistantTest extends KernelTestCase
      * person confirms, the rest of the request is made without asking
      * again — sending apart, confirmed on its own.
      */
+    /**
+     * « Non » to « voulez-vous que je l'envoie ? » had the client and the
+     * quote just made proposed again, and made twice (Rémi, 26/12/2026).
+     */
+    public function testAClientOfTheSameNameIsNotCreatedAgainUnlessThePersonSaysSo(): void
+    {
+        $existing = ClientFactory::createOne(['company' => $this->company, 'name' => 'Fabien', 'isCompany' => false]);
+        $toolbox = $this->toolbox();
+        $arguments = $toolbox->prepared('create_resource', ['resource' => 'client', 'data' => ['name' => 'fabien ', 'currency_code' => 'EUR', 'siret' => '44306184100047']]);
+
+        self::assertStringContainsString($existing->getId()->toRfc4122(), (string) $toolbox->refusal('create_resource', $arguments));
+        self::assertStringStartsWith('Error:', $toolbox->run('create_resource', $arguments));
+
+        // Another person of that name: allowed, and said on the card.
+        $arguments['data']['homonym'] = true;
+        self::assertNull($toolbox->refusal('create_resource', $arguments));
+        self::assertStringNotContainsString('Error:', $toolbox->run('create_resource', $arguments));
+
+        $arguments['data']['name'] = 'Fabienne';
+        unset($arguments['data']['homonym']);
+        $arguments['data']['siret'] = '21380037800019';
+        self::assertNull($toolbox->refusal('create_resource', $arguments));
+    }
+
+    /**
+     * « La confirmation n'affiche que la fiche Fabien et pas le devis », and
+     * « facture, produit, catalogue, etc., une confirmation par demande »
+     * (Rémi, 26/12/2026): everything on one card, then made at once.
+     */
+    public function testEverythingARequestMakesIsOnOneCard(): void
+    {
+        $call = static fn (string $name, array $arguments): array => ['tool_calls' => [['id' => 'call_' . bin2hex(random_bytes(3)), 'type' => 'function', 'function' => ['name' => $name, 'arguments' => (string) json_encode($arguments)]]]];
+        $assistant = $this->assistant([
+            $call('create_category', ['name' => 'Formations']),
+            $call('create_product', ['name' => 'Formation sur PC', 'sale_price' => 3000, 'category_id' => '@1']),
+            $call('create_resource', ['resource' => 'client', 'data' => ['name' => 'Fabien', 'currency_code' => 'EUR', 'is_company' => true, 'siret' => '44306184100047']]),
+            // The same one again: told it is planned.
+            $call('create_resource', ['resource' => 'client', 'data' => ['name' => 'Fabien', 'currency_code' => 'EUR', 'siret' => '44306184100047']]),
+            $call('create_quote', ['client_id' => '@3', 'lines' => [['product_id' => '@2', 'qty' => 2]]]),
+            $call('create_invoice', ['client_id' => '@3', 'lines' => [['description' => 'Déplacement', 'price' => 1500, 'qty' => 1]]]),
+            ['content' => 'Tout est créé !'],
+            ['content' => 'Fabien, son devis et sa facture sont faits.'],
+        ]);
+        $manager = self::getContainer()->get('doctrine')->getManager();
+        $clients = $manager->getRepository(\Augias\ClientBundle\Entity\Client::class);
+
+        $answer = $assistant->ask('Crée la catégorie, le produit, le client, son devis et sa facture', 'Augias');
+        $proposal = $answer->proposal;
+
+        self::assertNotNull($proposal);
+        self::assertSame(['create_category', 'create_product', 'create_resource', 'create_quote', 'create_invoice'], array_column($proposal->steps, 'tool'));
+        self::assertStringContainsString('already planned as @3', (string) json_encode($this->sent[4]['messages']));
+        // Nothing is made yet: what it says of it is not shown.
+        self::assertSame('', $answer->text);
+
+        $card = self::getContainer()->get(ActionPreview::class)->describeAll($proposal->steps);
+        self::assertSame('5 changes to confirm', $card['title']);
+        self::assertSame('4. Create a quote', $card['details'][3]['label']);
+        self::assertStringContainsString('New client : Fabien', $card['details'][3]['value']);
+        self::assertMatchesRegularExpression('/2 × Formation sur PC — .*30[.,]00/u', $card['details'][3]['value']);
+        self::assertStringContainsString('Formations', $card['details'][1]['value']);
+        self::assertStringNotContainsString('@', (string) json_encode($card));
+
+        // Checked, not made.
+        $manager->flush();
+        self::assertSame(0, $clients->count(['name' => 'Fabien']));
+
+        $changes = $this->toolbox()->runAll($proposal->steps);
+        self::assertStringNotContainsString('Error:', implode("\n", array_column($changes, 'outcome')));
+        $client = $clients->findOneBy(['name' => 'Fabien']);
+        self::assertNotNull($client);
+        $quote = $manager->getRepository(Quote::class)->findOneBy(['client' => $client]);
+        self::assertSame('Formation sur PC', $quote?->getLines()->first()->getDescription());
+        self::assertSame(1, $manager->getRepository(Invoice::class)->count(['client' => $client]));
+        self::assertStringContainsString('client Fabien (id ' . $client->getId()?->toRfc4122() . ')', (string) AssistantToolbox::made('create_quote', $changes[3]['arguments'], $changes[3]['outcome']));
+
+        // The model then reads what each gave, in place of « Planned ».
+        $after = $assistant->resume($proposal, array_column($changes, 'outcome'), 'Augias');
+        self::assertSame('Fabien, son devis et sa facture sont faits.', $after->text);
+        self::assertStringNotContainsString('Planned as', (string) json_encode(end($this->sent)['messages'] ?? []));
+    }
+
+    public function testAChangeThatNeedsAFailedOneIsNotTried(): void
+    {
+        $changes = $this->toolbox()->runAll([
+            ['tool' => 'create_resource', 'arguments' => ['resource' => 'client', 'data' => ['name' => 'Sans SIRET', 'currency_code' => 'EUR', 'is_company' => true]]],
+            ['tool' => 'create_quote', 'arguments' => ['client_id' => '@1', 'lines' => [['description' => 'Audit', 'price' => 8000, 'qty' => 1]]]],
+            ['tool' => 'create_product', 'arguments' => ['name' => 'Conseil', 'sale_price' => 8000]],
+        ]);
+
+        self::assertStringStartsWith('Error: Validation failed', $changes[0]['outcome']);
+        self::assertStringContainsString('needs @1', $changes[1]['outcome']);
+        self::assertSame(1, $this->products('Conseil'));
+    }
+
+    /**
+     * The client is there already: only the quote is confirmed (Rémi, 26/12/2026).
+     */
+    public function testAQuoteForAClientAlreadyThereIsConfirmedAlone(): void
+    {
+        $id = ClientFactory::createOne(['company' => $this->company, 'name' => 'Fabien', 'isCompany' => false, 'currencyCode' => 'EUR'])->getId()->toRfc4122();
+        $lines = '"lines":[{"description":"Formation sur PC","price":3000,"qty":2}]';
+
+        $proposal = $this->assistant([
+            ['tool_calls' => [['id' => 'call_1', 'type' => 'function', 'function' => ['name' => 'create_resource', 'arguments' => '{"resource":"client","data":{"name":"Fabien","currency_code":"EUR"}}']]]],
+            ['tool_calls' => [['id' => 'call_2', 'type' => 'function', 'function' => ['name' => 'create_quote', 'arguments' => '{"client_id":"' . $id . '",' . $lines . '}']]]],
+        ])->ask('Crée un client Fabien et un devis de formation, 2 heures à 30 €', 'Augias')->proposal;
+
+        self::assertStringContainsString($id, (string) json_encode($this->sent[1]['messages']));
+        self::assertNotNull($proposal);
+
+        $card = self::getContainer()->get(ActionPreview::class)->describe($proposal->steps[0]['tool'], $proposal->steps[0]['arguments']);
+        self::assertSame('Create a quote', $card['title']);
+        self::assertSame(['label' => 'Existing client', 'value' => 'Fabien'], $card['details'][0]);
+
+        self::assertStringNotContainsString('Error:', $this->toolbox()->run($proposal->steps[0]['tool'], $proposal->steps[0]['arguments']));
+        self::assertSame(1, self::getContainer()->get('doctrine')->getManager()->getRepository(\Augias\ClientBundle\Entity\Client::class)->count(['name' => 'Fabien']));
+    }
+
+    public function testAnInvoiceForAPlannedClientIsCheckedBeforeTheCard(): void
+    {
+        $toolbox = $this->toolbox();
+        $steps = [['tool' => 'create_resource', 'arguments' => ['resource' => 'client', 'data' => ['name' => 'Fabien', 'currency_code' => 'EUR', 'is_company' => true, 'siret' => '44306184100047']]]];
+        $lines = [['description' => 'Audit', 'price' => 8000, 'qty' => 1]];
+
+        self::assertNull($toolbox->planningProblem('create_invoice', ['client_id' => '@1', 'lines' => $lines], $steps));
+        self::assertStringContainsString('requires a "price"', (string) $toolbox->planningProblem('create_invoice', ['client_id' => '@1', 'lines' => [['description' => 'Audit', 'qty' => 1]]], $steps));
+        self::assertStringContainsString('nothing is planned as @2', (string) $toolbox->planningProblem('create_invoice', ['client_id' => '@2', 'lines' => $lines], $steps));
+        self::assertSame(0, self::getContainer()->get('doctrine')->getManager()->getRepository(\Augias\ClientBundle\Entity\Client::class)->count(['name' => 'Fabien']));
+    }
+
+    public function testTheQuoteOrInvoiceJustDraftedIsNotMadeAgain(): void
+    {
+        $client = ClientFactory::createOne(['company' => $this->company, 'name' => 'Fabien', 'isCompany' => false]);
+        $toolbox = $this->toolbox();
+        $arguments = ['client_id' => $client->getId()->toRfc4122(), 'lines' => [['description' => 'Formation sur PC', 'price' => 3000, 'qty' => 2]]];
+
+        foreach (['quote', 'invoice'] as $kind) {
+            self::assertStringNotContainsString('Error:', $toolbox->run('create_' . $kind, $arguments));
+            self::assertStringContainsString('was just made', (string) $toolbox->refusal('create_' . $kind, $arguments));
+            self::assertStringContainsString('clone_' . $kind, $toolbox->run('create_' . $kind, $arguments));
+
+            $other = $arguments;
+            $other['lines'][0]['qty'] = 3;
+            self::assertNull($toolbox->refusal('create_' . $kind, $other));
+        }
+    }
+
     public function testOneConfirmationCoversTheRestOfTheRequest(): void
     {
         $assistant = $this->assistant([
             ['tool_calls' => [['id' => 'call_1', 'type' => 'function', 'function' => ['name' => 'create_product', 'arguments' => '{"name":"Conseil","sale_price":8000}']]]],
             ['tool_calls' => [['id' => 'call_2', 'type' => 'function', 'function' => ['name' => 'create_product', 'arguments' => '{"name":"Audit","sale_price":50000}']]]],
             ['tool_calls' => [['id' => 'call_3', 'type' => 'function', 'function' => ['name' => 'send_invoice', 'arguments' => '{"invoice_id":"01a21859-6b1c-460b-4949-c0019c343150"}']]]],
+            ['content' => 'Deux articles à ajouter.'],
+            ['tool_calls' => [['id' => 'call_4', 'type' => 'function', 'function' => ['name' => 'send_invoice', 'arguments' => '{"invoice_id":"01a21859-6b1c-460b-4949-c0019c343150"}']]]],
             ['content' => 'Conseil et Audit sont ajoutés. Voulez-vous que j’envoie la facture ?'],
         ]);
 
         $answer = $assistant->ask('Ajoute Conseil et Audit, puis envoie la facture', 'Augias');
         self::assertNotNull($answer->proposal);
 
-        $toolbox = $this->toolbox();
-        $after = $assistant->resume($answer->proposal, $toolbox->run($answer->proposal->tool, $answer->proposal->arguments), 'Augias');
+        self::assertCount(2, $answer->proposal->steps);
+        self::assertStringContainsString('Not planned: this is confirmed apart', (string) json_encode($this->sent[3]['messages']));
 
-        // Audit made on the same confirmation; the sending asked for in words, not shown to confirm.
+        $after = $assistant->resume($answer->proposal, array_column($this->toolbox()->runAll($answer->proposal->steps), 'outcome'), 'Augias');
+
+        // Both made on the one confirmation; the sending asked for in words, not shown to confirm.
         self::assertSame(1, $this->products('Conseil'));
         self::assertSame(1, $this->products('Audit'));
         self::assertNull($after->proposal);
@@ -539,18 +694,19 @@ final class AssistantTest extends KernelTestCase
         self::assertSame(0, $manager->getRepository(Bill::class)->count([]));
         self::assertSame(0, $manager->getRepository(\Augias\ClientBundle\Entity\Client::class)->count(['name' => 'Papeterie Martin']));
 
-        $outcome = $toolbox->run('create_bill', $answer->proposal->arguments);
+        $outcome = $toolbox->run('create_bill', $answer->proposal->steps[0]['arguments']);
         self::assertStringContainsString('120,00 €', $outcome);
         $bill = $manager->getRepository(Bill::class)->findOneBy(['billNumber' => 'F-118']);
         self::assertInstanceOf(Bill::class, $bill);
         $id = (string) $bill->getId()?->toRfc4122();
 
-        self::assertFalse($toolbox->runsOnceApproved('apply_bill_transition'));
-        self::assertFalse($toolbox->runsOnceApproved('record_bill_payment'));
+        $entered = [['tool' => 'create_bill', 'arguments' => []]];
+        self::assertFalse($toolbox->sharesCard('apply_bill_transition', $entered));
+        self::assertFalse($toolbox->sharesCard('record_bill_payment', $entered));
 
         // Refused before the person is asked.
-        self::assertStringContainsString('already recorded', (string) $toolbox->refusal('create_bill', $answer->proposal->arguments));
-        self::assertNotNull($toolbox->refusal('create_bill', ['allow_duplicate' => true] + $answer->proposal->arguments));
+        self::assertStringContainsString('already recorded', (string) $toolbox->refusal('create_bill', $answer->proposal->steps[0]['arguments']));
+        self::assertNotNull($toolbox->refusal('create_bill', ['allow_duplicate' => true] + $answer->proposal->steps[0]['arguments']));
         self::assertStringContainsString('unknown arguments: number', (string) $toolbox->refusal('create_bill', ['supplier_name' => 'Papeterie Martin', 'total_amount' => 12000, 'number' => 'F-118']));
         self::assertNotNull($toolbox->refusal('apply_bill_transition', ['bill_id' => $id, 'transition' => 'cancel']));
         // A draft is paid as well: the card says it is confirmed on the way.
@@ -576,9 +732,9 @@ final class AssistantTest extends KernelTestCase
         ])->ask('Annule le devis de Jean Toto', 'Augias');
 
         self::assertNotNull($answer->proposal);
-        self::assertSame('apply_quote_transition', $answer->proposal->tool);
+        self::assertSame('apply_quote_transition', $answer->proposal->steps[0]['tool']);
 
-        $outcome = $this->toolbox()->run($answer->proposal->tool, $answer->proposal->arguments);
+        $outcome = $this->toolbox()->run($answer->proposal->steps[0]['tool'], $answer->proposal->steps[0]['arguments']);
         self::assertStringNotContainsString('Error:', $outcome);
 
         $stored = self::getContainer()->get('doctrine')->getManager()->getRepository(Quote::class)->find($quote->getId());
@@ -595,12 +751,13 @@ final class AssistantTest extends KernelTestCase
             $call('call_1', $toto->getId()->toRfc4122(), 'cancel'),
             $call('call_2', $toto->getId()->toRfc4122(), 'reopen'),
             $call('call_3', $francis->getId()->toRfc4122(), 'cancel'),
+            ['content' => 'Deux devis à annuler.'],
             ['content' => 'Les deux devis sont annulés.'],
         ]);
 
         $answer = $assistant->ask('Annule les devis de Toto et Francis', 'Augias');
         self::assertNotNull($answer->proposal);
-        $after = $assistant->resume($answer->proposal, $this->toolbox()->run($answer->proposal->tool, $answer->proposal->arguments), 'Augias');
+        $after = $assistant->resume($answer->proposal, array_column($this->toolbox()->runAll($answer->proposal->steps), 'outcome'), 'Augias');
 
         self::assertNull($after->proposal);
         $repository = self::getContainer()->get('doctrine')->getManager()->getRepository(Quote::class);
@@ -629,25 +786,22 @@ final class AssistantTest extends KernelTestCase
         ]);
 
         self::assertNotNull($answer->proposal);
-        self::assertSame('send_invoice', $answer->proposal->tool);
+        self::assertSame('send_invoice', $answer->proposal->steps[0]['tool']);
     }
 
-    public function testAModelGoingRoundInCirclesIsAskedAgain(): void
+    public function testACardHoldsOnlySoManyChanges(): void
     {
-        $replies = [['tool_calls' => [['id' => 'call_0', 'type' => 'function', 'function' => ['name' => 'create_product', 'arguments' => '{"name":"P0","sale_price":100}']]]]];
-        for ($i = 1; $i <= Assistant::MAX_APPROVED_CHANGES + 1; ++$i) {
-            $replies[] = ['tool_calls' => [['id' => 'call_' . $i, 'type' => 'function', 'function' => ['name' => 'create_product', 'arguments' => '{"name":"P' . $i . '","sale_price":100}']]]];
+        $calls = [];
+        for ($i = 0; $i <= Assistant::MAX_CHANGES; ++$i) {
+            $calls[] = ['id' => 'call_' . $i, 'type' => 'function', 'function' => ['name' => 'create_product', 'arguments' => '{"name":"P' . $i . '","sale_price":100}']];
         }
 
-        $assistant = $this->assistant($replies);
-        $answer = $assistant->ask('?', 'Augias');
+        // The model does not answer afterwards: what is planned is shown all the same.
+        $answer = $this->assistant([['tool_calls' => $calls]])->ask('?', 'Augias');
+
         self::assertNotNull($answer->proposal);
-
-        $after = $assistant->resume($answer->proposal, $this->toolbox()->run($answer->proposal->tool, $answer->proposal->arguments), 'Augias');
-
-        self::assertSame(1, $this->products('P' . Assistant::MAX_APPROVED_CHANGES));
-        self::assertSame(0, $this->products('P' . (Assistant::MAX_APPROVED_CHANGES + 1)));
-        self::assertNotNull($after->proposal);
+        self::assertCount(Assistant::MAX_CHANGES, $answer->proposal->steps);
+        self::assertSame(0, $this->products('P0'));
     }
 
     /**
@@ -746,7 +900,7 @@ final class AssistantTest extends KernelTestCase
 
         $this->asTheAssistant();
         self::assertTrue($this->toolbox()->isWrite('update_company_settings'));
-        self::assertFalse($this->toolbox()->runsOnceApproved('update_company_settings'));
+        self::assertFalse($this->toolbox()->sharesCard('update_company_settings', [['tool' => 'create_quote', 'arguments' => []]]));
         self::assertNotNull($this->toolbox()->refusal('update_company_settings', ['iban' => 'FR76 0000']));
         self::assertNotNull($this->toolbox()->refusal('update_company_settings', ['siret' => '12345678900012']));
         self::assertNull($this->toolbox()->refusal('update_company_settings', ['currency' => 'EUR']));
