@@ -73,8 +73,13 @@ accounting:
             prefilled: 'Rempli avec les coordonnées bancaires de vos factures (Paramètres › Société).'
             title: 'Ajouter un compte bancaire'
             name: 'Nom du compte'
+            no_iban: 'Aucun IBAN enregistré'
             currency: Devise
             submit: 'Ajouter le compte'
+        delete:
+            submit: 'Supprimer ce compte'
+            confirm: 'Supprimer le compte %account% ? Vos factures et vos livres ne changent pas.'
+            kept: 'Des relevés ont été importés dans ce compte : il est conservé, avec ses opérations.'
         on_invoices:
             badge: 'Sur vos factures'
             help: 'Le compte dont l''IBAN est imprimé sur vos factures (Paramètres › Société).'
@@ -83,6 +88,7 @@ accounting:
             submit: 'Mettre sur mes factures'
         flash:
             account_added: 'Le compte bancaire a été ajouté.'
+            account_deleted: 'Le compte bancaire a été supprimé.'
             on_invoices: 'Ce compte figure désormais sur vos factures. Vérifiez le BIC.'
             imported: 'Relevé %format% importé : %imported% opération(s) ajoutée(s), %duplicates% déjà connue(s).'
             no_file: 'Choisissez un fichier de relevé (5 Mo au plus).'

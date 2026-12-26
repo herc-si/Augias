@@ -50,13 +50,19 @@ final readonly class Index
     public function __invoke(Request $request, ?string $account = null): array
     {
         $accounts = $this->accounts->findAllOrdered();
+        $onInvoices = $this->bankDetails->get();
         $current = null;
+        $onInvoicesKnown = false;
 
         foreach ($accounts as $candidate) {
-            if (null === $account || (string) $candidate->getId() === $account) {
-                $current = $candidate;
+            // The account the invoices print: marked among the accounts, or
+            // offered to fill the form with when none has its IBAN yet.
+            $printed = null !== $onInvoices && BankDetails::compact($candidate->getIban()) === $onInvoices->iban;
+            $onInvoicesKnown = $onInvoicesKnown || $printed;
 
-                break;
+            // With none asked for, the one in use opens, before the first by name.
+            if (null === $account ? ($printed || ! $current instanceof BankAccount) : (string) $candidate->getId() === $account) {
+                $current = $candidate;
             }
         }
 
@@ -74,22 +80,12 @@ final readonly class Index
             }
         }
 
-        // The account the invoices print: marked among the accounts, or offered
-        // to fill the form with when none of them has its IBAN yet.
-        $onInvoices = $this->bankDetails->get();
-        $onInvoicesKnown = false;
-
-        foreach ($accounts as $candidate) {
-            if (null !== $onInvoices && BankDetails::compact($candidate->getIban()) === $onInvoices->iban) {
-                $onInvoicesKnown = true;
-            }
-        }
-
         return [
             'onInvoices' => $onInvoices,
             'prefill' => $onInvoicesKnown ? null : $onInvoices,
             'accounts' => $accounts,
             'account' => $current,
+            'hasLines' => $current instanceof BankAccount && $this->transactions->count(['bankAccount' => $current]) > 0,
             'status' => $status,
             'lines' => $lines,
             'suggestions' => $suggestions,

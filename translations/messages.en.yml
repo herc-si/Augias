@@ -73,8 +73,13 @@ accounting:
             prefilled: 'Filled in with the bank details of your invoices (Settings › Company).'
             title: 'Add a bank account'
             name: 'Account name'
+            no_iban: 'No IBAN recorded'
             currency: Currency
             submit: 'Add the account'
+        delete:
+            submit: 'Delete this account'
+            confirm: 'Delete the account %account%? Your invoices and books do not change.'
+            kept: 'Statements were imported into this account: it is kept, with its operations.'
         on_invoices:
             badge: 'On your invoices'
             help: 'The account whose IBAN your invoices print (Settings › Company).'
@@ -83,6 +88,7 @@ accounting:
             submit: 'Put on my invoices'
         flash:
             account_added: 'The bank account was added.'
+            account_deleted: 'The bank account was deleted.'
             on_invoices: 'This account is now on your invoices. Check the BIC.'
             imported: '%format% statement imported: %imported% operation(s) added, %duplicates% already known.'
             no_file: 'Choose a statement file (5 MB at most).'

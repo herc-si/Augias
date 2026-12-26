@@ -30,7 +30,8 @@
             {% for candidate in accounts %}
                 <li class="nav-item">
                     <a class="nav-link{{ account and candidate.id.equals(account.id) ? ' active' }}" href="{{ path('_accounting_bank', {'account': candidate.id}) }}">
-                        {{ candidate.name }}
+                        {{ candidate.name }}{% if candidate.ibanEnding %} <span class="text-secondary ms-1">…{{ candidate.ibanEnding }}</span>{% endif %}
+
                         {% if onInvoices and candidate.iban == onInvoices.iban %}
                             <span class="badge bg-green-lt ms-2" title="{{ 'accounting.bank.on_invoices.help'|trans }}">{{ 'accounting.bank.on_invoices.badge'|trans }}</span>
                         {% endif %}
@@ -128,6 +129,24 @@
         {% endif %}
 
         <div class="{{ account ? 'col-lg-4' : 'col-lg-6' }}">
+            {% if account %}
+                <div class="mb-3">
+                    <twig:Ui:Card title="{{ account.name }}">
+                        <div class="text-secondary small">IBAN</div>
+                        <div class="text-break mb-3">{{ account.groupedIban ?? 'accounting.bank.account.no_iban'|trans }}</div>
+                        {% if canWrite and route_allowed('_accounting_bank_account_delete') %}
+                            {% if hasLines %}
+                                <p class="small text-secondary mb-0">{{ 'accounting.bank.delete.kept'|trans }}</p>
+                            {% else %}
+                                <form method="post" action="{{ path('_accounting_bank_account_delete', {'id': account.id}) }}" data-controller="confirm" data-action="confirm#ask" data-confirm-message-value="{{ 'accounting.bank.delete.confirm'|trans({'%account%': (account.name ~ ' ' ~ account.groupedIban)|trim}) }}">
+                                    <input type="hidden" name="_token" value="{{ token }}">
+                                    <button class="btn btn-outline-danger w-100">{{ ux_icon('tabler:trash', {width: 18, height: 18}) }} {{ 'accounting.bank.delete.submit'|trans }}</button>
+                                </form>
+                            {% endif %}
+                        {% endif %}
+                    </twig:Ui:Card>
+                </div>
+            {% endif %}
             {% if account and canWrite %}
                 {% if account.iban and (onInvoices is null or account.iban != onInvoices.iban) and route_allowed('_accounting_bank_account_on_invoices') %}
                     <div class="mb-3">

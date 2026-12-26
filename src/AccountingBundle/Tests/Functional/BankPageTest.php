@@ -87,6 +87,56 @@ final class BankPageTest extends WebTestCase
     }
 
     /**
+     * Two accounts of the same bank carry the same name: their IBAN tells them
+     * apart, the one on the invoices opens first, and the replaced one can go
+     * (Rémi, 26/12/2026). One with a statement in it stays.
+     */
+    public function testAnAccountWithoutStatementsIsDeletedAndTheOthersAreKept(): void
+    {
+        $config = self::getContainer()->get(SystemConfig::class);
+        $config->set(SystemConfig::LOCALE_CONFIG_PATH, 'fr');
+        $config->set(CompanyBankDetails::IBAN, 'FR59 1695 8000 0100 0000 0000 058');
+        $owner = $this->member(CompanyRole::Owner);
+
+        $browser = $this->browser()->actingAs($owner)->visit('/accounting/bank')->assertSuccessful();
+        $token = $browser->crawler()->filter('form[action="/accounting/bank-accounts"] input[name=_token]')->attr('value');
+
+        foreach (['FR76 3000 6000 0112 3456 7890 189', 'FR59 1695 8000 0100 0000 0000 058'] as $iban) {
+            $browser->post('/accounting/bank-accounts', ['body' => ['_token' => $token, 'name' => 'Banque', 'iban' => $iban, 'currency' => 'EUR']])
+                ->assertSuccessful();
+        }
+
+        $browser->visit('/accounting/bank')
+            ->assertSeeIn('.nav-tabs', '…0189')
+            ->assertSeeIn('.nav-tabs .active', '…0058')
+            ->assertSee('FR59 1695 8000 0100 0000 0000 058');
+
+        $used = (string) $browser->crawler()->filter('form[action$="/delete"]')->attr('action');
+        $file = (string) tempnam(sys_get_temp_dir(), 'stmt');
+        file_put_contents($file, "Date;Libellé;Montant\n24/09/2026;VIR ACME;120,00\n");
+        $browser->attachFile('statement', $file)
+            ->click('Importer')
+            ->assertSee('1 opération(s) ajoutée(s)')
+            ->assertElementCount('form[action$="/delete"]', 0)
+            ->post($used, ['body' => ['_token' => $token]])
+            ->assertSuccessful()
+            ->assertSee('Des relevés ont été importés dans ce compte')
+            ->assertSeeIn('.nav-tabs', '…0058');
+
+        $replaced = (string) $browser->crawler()->filter('.nav-tabs a:not(.active)')->attr('href');
+        $browser->visit($replaced)->assertSuccessful();
+        $delete = (string) $browser->crawler()->filter('form[action$="/delete"]')->attr('action');
+
+        $browser->post($delete, ['body' => ['_token' => 'wrong']])
+            ->assertSeeIn('.nav-tabs', '…0189')
+            ->post($delete, ['body' => ['_token' => $token]])
+            ->assertSuccessful()
+            ->assertSee('Le compte bancaire a été supprimé.')
+            ->assertNotSeeIn('.nav-tabs', '…0189')
+            ->assertSeeIn('.nav-tabs', '…0058');
+    }
+
+    /**
      * The bank details of the invoices and the accounts of the bank page are
      * entered once: the first fills the form for the second, an account can
      * become the one the invoices print, and the page says which one it is.
