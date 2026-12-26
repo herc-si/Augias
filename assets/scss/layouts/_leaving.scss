@@ -1,0 +1,35 @@
+/**
+ * Augias — Leaving a page
+ *
+ * The thin bar at the top of the screen while the next page is on its way
+ * (assets/app.ts), and the mark a finger leaves on what it presses: a phone has
+ * no hover to answer with.
+ */
+
+.is-leaving::before {
+    content: '';
+    position: fixed;
+    inset: env(safe-area-inset-top, 0) 0 auto;
+    z-index: 2001; // Above the label of a test instance
+    height: 4px;
+    background: var(--swp-azure); // Seen on the dark bar of a phone and on a white page alike
+    transform-origin: 0 50%;
+    animation: app-leaving 8s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+    pointer-events: none;
+}
+
+@keyframes app-leaving {
+
+    from { transform: scaleX(0.08); }
+
+    to { transform: scaleX(0.95); }
+}
+
+@media (hover: none) {
+
+    tr[data-href]:active,
+    .app-bottom-bar a:active,
+    .app-bottom-bar button:active {
+        opacity: 0.6;
+    }
+}
