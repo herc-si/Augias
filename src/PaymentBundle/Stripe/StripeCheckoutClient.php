@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Augias\PaymentBundle\Stripe;
 
 use RuntimeException;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use function http_build_query;
@@ -22,12 +23,17 @@ use function is_array;
 use function is_string;
 use function rawurlencode;
 use function sprintf;
+use function trim;
 
 /**
  * The three calls a hosted payment needs, with the company's key: open a
  * Checkout Session, read it back, close it. Stripe's REST API called
  * directly, as StripeApi does for the subscriptions: the stripe/stripe-php
  * installed is far behind the API.
+ *
+ * For a connected account, the platform's key acts in its name
+ * (Stripe-Account): the payment is a direct charge, made on the company's
+ * account, which pays Stripe's fees; no application fee is taken.
  *
  * @see \Augias\PaymentBundle\Tests\Stripe\StripeCaptureActionTest
  */
@@ -39,6 +45,8 @@ final readonly class StripeCheckoutClient
 
     public function __construct(
         private HttpClientInterface $httpClient,
+        #[Autowire(env: 'AUGIAS_STRIPE_CONNECT_KEY')]
+        private string $platformKey = '',
     ) {
     }
 
@@ -116,6 +124,17 @@ final readonly class StripeCheckoutClient
     {
         $options['auth_bearer'] = $keys->secretKey;
         $options['headers'] = [...($options['headers'] ?? []), 'Stripe-Version' => self::API_VERSION];
+
+        if ($keys->connectedAccount !== null) {
+            $platformKey = trim($this->platformKey);
+
+            if ($platformKey === '') {
+                throw new RuntimeException('Stripe Connect is no longer set up on this deployment.');
+            }
+
+            $options['auth_bearer'] = $platformKey;
+            $options['headers']['Stripe-Account'] = $keys->connectedAccount;
+        }
 
         try {
             $response = $this->httpClient->request($method, self::BASE_URI . $path, $options);

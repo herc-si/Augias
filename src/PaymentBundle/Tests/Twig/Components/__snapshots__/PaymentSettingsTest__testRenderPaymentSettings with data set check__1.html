@@ -1,5 +1,5 @@
 <html><body>
-<div id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="PaymentSettings" data-live-url-value="/_components/PaymentSettings" data-live-query-mapping-value='{"method":{"name":"method"}}' data-live-props-value='{"method":"check","showDeleteConfirmation":false,"connectionTestResult":null,"formName":"payment_methods","payment_methods":{"name":"Cheque","enabled":"1","_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
+<div id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="PaymentSettings" data-live-url-value="/_components/PaymentSettings" data-live-query-mapping-value='{"method":{"name":"method"}}' data-live-props-value='{"method":"check","showDeleteConfirmation":false,"ownStripeKey":false,"connectionTestResult":null,"formName":"payment_methods","payment_methods":{"name":"Cheque","enabled":"1","_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
     
 
 
@@ -48,7 +48,8 @@
 </div>
             </div>
         
-        <form name="payment_methods" method="post" data-model="on(change)|*" data-action="live#action:prevent" data-live-action-param="save">
+        
+                <form name="payment_methods" method="post" data-model="on(change)|*" data-action="live#action:prevent" data-live-action-param="save">
                         
 
                         <section class="mb-4">
@@ -61,7 +62,7 @@
                 <div class="mb-3">    
                                 <label class="control-label required form-label required" for="payment_methods_name">Display name</label><input type="text" id="payment_methods_name" name="payment_methods[name]" data-required="required" maxlength="125" placeholder="e.g. Card" aria-describedby="payment_methods_name_help" class="form-control" value="Cheque"><div class="form-text text-muted mb-0" id="payment_methods_name_help">The name this method goes by in Augias. For an online payment, your client reads it when paying: for example "Card" or "PayPal".</div>
 </div>
-                                                <div class="form-switch-field">
+                                                                    <div class="form-switch-field">
             <div class="form-switch-wrapper"><div class="form-check form-switch">
 <input type="checkbox" id="payment_methods_enabled" name="payment_methods[enabled]" aria-describedby="payment_methods_enabled_help" class="form-check-input" value="1" checked>
         <label class="switch-custom form-check-label checkbox-switch" for="payment_methods_enabled">Enabled</label>
@@ -69,12 +70,12 @@
 <div class="form-text text-muted mb-0" id="payment_methods_enabled_help">Turn this on to make the payment method available. Leave it off while you finish setting it up.</div>
 </div>
     
-            </section>
+                            </section>
 
                         
             <input type="hidden" id="payment_methods__token" name="payment_methods[_token]" data-controller="csrf-protection">
         </form>
-
+        
         
                 </div>
                     
@@ -85,11 +86,11 @@
                         <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16m-10 4v6m4-6v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"></path></svg>
                         Delete
                     </button>
-                                <button type="submit" class="btn btn-primary btn-save" data-action="live#action" data-live-action-param="save" data-loading="addAttribute(disabled)" aria-label="Save payment method">
+                                                <button type="submit" class="btn btn-primary btn-save" data-action="live#action" data-live-action-param="save" data-loading="addAttribute(disabled)" aria-label="Save payment method">
                     <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M6 4h10l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"></path><path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0-4 0m4-10v4H8V4"></path></g></svg>
                     Save Payment Method
                 </button>
-            </div>
+                            </div>
                     </div>
         
                     </div>

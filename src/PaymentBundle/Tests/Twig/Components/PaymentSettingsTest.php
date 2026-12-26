@@ -20,13 +20,18 @@ use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Factory\PaymentFactories;
 use Augias\PaymentBundle\Gateway\ConnectionTest;
 use Augias\PaymentBundle\PayPal\PayPalClient;
+use Augias\PaymentBundle\Repository\PaymentMethodRepository;
 use Augias\PaymentBundle\Stripe\StripeCheckoutClient;
+use Augias\PaymentBundle\Stripe\StripeConnectClient;
+use Augias\PaymentBundle\Stripe\StripeConnector;
 use Augias\PaymentBundle\Twig\Components\PaymentSettings;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
+use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Translation\IdentityTranslator;
 
 final class PaymentSettingsTest extends LiveComponentTest
 {
@@ -116,6 +121,48 @@ final class PaymentSettingsTest extends LiveComponentTest
         self::assertInstanceOf(PaymentMethod::class, $saved);
         self::assertSame('Carte bancaire', $saved->getName());
         self::assertSame('rk_live_saved', $saved->getConfig()['secret_key'] ?? null);
+    }
+
+    /**
+     * Turned on by hand before Stripe agrees, it would send the clients to a
+     * page that cannot open; and the account's id is not the user's to set.
+     */
+    public function testAnAccountWaitingOnStripeCannotBeTurnedOnByHand(): void
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $method = new PaymentMethod();
+        $method->setName('Carte bancaire')->setGatewayName(StripeConnector::GATEWAY_NAME)->setFactoryName('augias_stripe')->setConfig([StripeConnector::CONFIG_ACCOUNT => 'acct_1'])->setEnabled(false);
+        $method->setCompany($em->getReference(Company::class, $this->company->getId()));
+        $em->persist($method);
+        $em->flush();
+
+        $component = $this->createLiveComponent(name: PaymentSettings::class, data: ['method' => StripeConnector::GATEWAY_NAME], client: $this->client)->actingAs($this->getUser());
+        self::assertStringContainsString('data-stripe-connect="pending"', $component->render()->toString());
+        $component->set('payment_methods', ['name' => 'Carte', 'enabled' => true])->call('save');
+
+        $em->clear();
+        $saved = $em->getRepository(PaymentMethod::class)->findOneBy(['gatewayName' => StripeConnector::GATEWAY_NAME]);
+        self::assertInstanceOf(PaymentMethod::class, $saved);
+        self::assertSame('Carte', $saved->getName());
+        self::assertFalse($saved->isEnabled());
+        self::assertSame('acct_1', StripeConnector::accountOf($saved));
+    }
+
+    public function testACompanyMayStillTypeItsOwnStripeKey(): void
+    {
+        $container = self::getContainer();
+        $container->set(StripeConnector::class, new StripeConnector(
+            new StripeConnectClient(new MockHttpClient(), 'rk_test_platform'),
+            $container->get(PaymentMethodRepository::class),
+            $container->get(EntityManagerInterface::class),
+            $container->get(RouterInterface::class),
+            new IdentityTranslator(),
+        ));
+
+        $component = $this->createLiveComponent(name: PaymentSettings::class, data: ['method' => 'stripe_checkout'], client: $this->client)->actingAs($this->getUser());
+
+        self::assertStringNotContainsString('payment_methods[config][secret_key]', $component->render()->toString());
+        self::assertStringContainsString('payment_methods[config][secret_key]', $component->call('useOwnStripeKey')->render()->toString());
     }
 
     public function testSavePaymentSettings(): void

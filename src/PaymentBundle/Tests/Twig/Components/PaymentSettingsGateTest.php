@@ -20,6 +20,8 @@ use Augias\PaymentBundle\Gateway\GatewayMetadataProvider;
 use Augias\PaymentBundle\PayPal\PayPalClient;
 use Augias\PaymentBundle\Repository\PaymentMethodRepository;
 use Augias\PaymentBundle\Stripe\StripeCheckoutClient;
+use Augias\PaymentBundle\Stripe\StripeConnectClient;
+use Augias\PaymentBundle\Stripe\StripeConnector;
 use Augias\PaymentBundle\Twig\Components\PaymentSettings;
 use Augias\SaasBundle\Feature\Feature;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,7 +30,9 @@ use PHPUnit\Framework\TestCase;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Translation\IdentityTranslator;
 
 #[CoversClass(PaymentSettings::class)]
 final class PaymentSettingsGateTest extends TestCase
@@ -68,6 +72,13 @@ final class PaymentSettingsGateTest extends TestCase
             new GatewayMetadataProvider(),
             $gate,
             new ConnectionTest(new StripeCheckoutClient($http), new PayPalClient($http)),
+            new StripeConnector(
+                new StripeConnectClient($http),
+                $this->createStub(PaymentMethodRepository::class),
+                $this->createStub(EntityManagerInterface::class),
+                $this->createStub(UrlGeneratorInterface::class),
+                new IdentityTranslator(),
+            ),
         );
     }
 }

@@ -3967,6 +3967,32 @@ payment:
         pending: Pending
         this_month: 'This Month'
         total_received: 'Total Received'
+    stripe_connect:
+        elsewhere:
+            open: 'See my Stripe account'
+            text: 'Your Stripe account is already connected to Augias.'
+        flash:
+            failed: 'Stripe does not answer as expected for now. Try again in a few minutes.'
+            pending: 'Stripe has not opened card payments yet: something is missing, or it is checking what you gave.'
+            ready: 'Your Stripe account is ready: your clients can pay their invoices by card.'
+        method_name: 'Bank card'
+        offered:
+            account: 'You open your account on Stripe''s site, then come back here. No key to copy.'
+            button: 'Continue with Stripe'
+            fees: 'The money goes straight to your Stripe account, then to your bank. Stripe takes its fees on each payment; Augias takes no commission.'
+            need: 'Have your phone, your SIRET, your identity document and your IBAN ready.'
+            title: 'Get paid by card'
+        own_key: 'I already have a Stripe key'
+        pending:
+            check: 'Check again'
+            resume: 'Continue on Stripe'
+            text: 'Your account is created, but Stripe does not take cards for it yet: something is missing, or it is checking your details. Your clients do not see this payment method yet.'
+            title: 'One more step at Stripe'
+        ready:
+            dashboard: 'Open my Stripe dashboard'
+            text: 'Your clients can pay their invoices by card. Refunds, payouts and disputes are handled in your Stripe dashboard.'
+            title: 'Your Stripe account is connected'
+        test_mode: 'This installation is connected to Stripe in test mode: no real payment will go through.'
 payment_made: 'Payment has been received'
 pdf:
     additional_information: 'Additional information'

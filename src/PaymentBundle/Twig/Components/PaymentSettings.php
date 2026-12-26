@@ -23,6 +23,8 @@ use Augias\PaymentBundle\Gateway\ConnectionTest;
 use Augias\PaymentBundle\Gateway\GatewayInfo;
 use Augias\PaymentBundle\Gateway\GatewayMetadataProvider;
 use Augias\PaymentBundle\Repository\PaymentMethodRepository;
+use Augias\PaymentBundle\Stripe\StripeConnector;
+use Augias\PaymentBundle\Stripe\StripeGatewayFactory;
 use Augias\SaasBundle\Feature\Feature;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
@@ -62,6 +64,7 @@ final class PaymentSettings extends AbstractController
         private readonly GatewayMetadataProvider $metadata,
         private readonly FeatureGate $featureGate,
         private readonly ConnectionTest $connectionTest,
+        private readonly StripeConnector $stripeConnector,
     ) {
     }
 
@@ -70,6 +73,13 @@ final class PaymentSettings extends AbstractController
 
     #[LiveProp(writable: true)]
     public ?bool $showDeleteConfirmation = false;
+
+    /**
+     * The company has a Stripe key of its own and wants to type it, rather
+     * than connect an account.
+     */
+    #[LiveProp]
+    public bool $ownStripeKey = false;
 
     /**
      * What the last « Test the connection » found: level, message, parameters.
@@ -107,6 +117,54 @@ final class PaymentSettings extends AbstractController
         }
 
         $this->connectionTestResult = $this->connectionTest->run($factory, [...($this->paymentMethod()->getConfig() ?? []), ...$typed])->toArray();
+    }
+
+    /**
+     * Where the company stands with the Stripe account it opens from Augias:
+     * offered, connected already (on another method), waiting on Stripe or
+     * ready. Null when that is not what this screen is about.
+     */
+    #[ExposeInTemplate]
+    public function stripeConnect(): ?string
+    {
+        $method = $this->paymentMethod();
+
+        if ($method->getFactoryName() !== StripeGatewayFactory::NAME) {
+            return null;
+        }
+
+        if (StripeConnector::accountOf($method) !== null) {
+            return StripeConnector::isReady($method) ? 'ready' : 'pending';
+        }
+
+        if ($this->ownStripeKey || ! $this->stripeConnector->isAvailable()) {
+            return null;
+        }
+
+        // The account could not be opened: the method waits for another try.
+        if ($method->getGatewayName() === StripeConnector::GATEWAY_NAME) {
+            return 'offered';
+        }
+
+        if ($method->getId() instanceof Ulid) {
+            return null;
+        }
+
+        $connected = $this->stripeConnector->method();
+
+        return $connected instanceof PaymentMethod && StripeConnector::accountOf($connected) !== null ? 'elsewhere' : 'offered';
+    }
+
+    #[ExposeInTemplate]
+    public function stripeConnectIsLive(): bool
+    {
+        return $this->stripeConnector->isLive();
+    }
+
+    #[LiveAction]
+    public function useOwnStripeKey(): void
+    {
+        $this->ownStripeKey = true;
     }
 
     #[ExposeInTemplate]
@@ -162,6 +220,12 @@ final class PaymentSettings extends AbstractController
             throw $this->createNotFoundException(sprintf('Payment gateway form for "%s" not found', $factory));
         }
 
+        // A connected account has no key to type, and its id is not the
+        // user's to change.
+        if (StripeConnector::accountOf($paymentMethod) !== null) {
+            $config = null;
+        }
+
         return $this->createForm(
             PaymentMethodType::class,
             $paymentMethod,
@@ -214,6 +278,12 @@ final class PaymentSettings extends AbstractController
             }
 
             $paymentMethod->setGatewayName($gatewayName);
+        }
+
+        // Not before Stripe takes cards for it: the clients would be sent to
+        // a payment page that cannot open.
+        if (StripeConnector::accountOf($paymentMethod) !== null && ! StripeConnector::isReady($paymentMethod)) {
+            $paymentMethod->setEnabled(false);
         }
 
         $this->entityManager->persist($paymentMethod);
