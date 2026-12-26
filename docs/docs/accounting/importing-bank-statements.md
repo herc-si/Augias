@@ -16,6 +16,10 @@ Dans la carte `Ajouter un compte bancaire`, donnez un nom au compte, éventuelle
 
 Si vos factures portent déjà des coordonnées bancaires, le formulaire s'ouvre prérempli avec elles. Le compte imprimé sur vos factures est marqué `Sur vos factures`, et un autre peut prendre sa place avec `Mettre sur mes factures` : voir [Coordonnées bancaires](../companies/bank-details.md).
 
+Deux comptes de la même banque se distinguent par les quatre derniers caractères de leur IBAN, affichés dans l'onglet ; l'IBAN complet figure dans la carte du compte. La page s'ouvre sur le compte imprimé sur vos factures.
+
+Si vous avez changé de compte, ajoutez le nouveau, puis ouvrez l'onglet de l'ancien et cliquez sur `Supprimer ce compte`. Un compte dans lequel des relevés ont été importés ne se supprime pas : il est conservé avec ses opérations.
+
 ## Importer un relevé
 
 1. Sur le site de votre banque, téléchargez un relevé dans l'un de ces formats :

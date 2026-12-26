@@ -16,6 +16,10 @@ In the `Add a bank account` card, give the account a name, optionally its IBAN, 
 
 If your invoices already carry bank details, the form starts filled in with them. The account your invoices print is marked `On your invoices`, and another one can take its place with `Put on my invoices`: see [Bank details](../companies/bank-details.md).
 
+Two accounts at the same bank are told apart by the last four characters of their IBAN, shown on the tab; the full IBAN is in the account's card. The page opens on the account your invoices print.
+
+If you have changed accounts, add the new one, then open the tab of the old one and click `Delete this account`. An account statements were imported into cannot be deleted: it is kept with its operations.
+
 ## Import a statement
 
 1. On your bank's website, download a statement in one of these formats:

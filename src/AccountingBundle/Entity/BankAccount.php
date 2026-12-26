@@ -22,8 +22,11 @@ use Symfony\Bridge\Doctrine\IdGenerator\UlidGenerator;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Validator\Constraints as Assert;
+use function implode;
 use function str_replace;
+use function str_split;
 use function strtoupper;
+use function substr;
 use function trim;
 
 /**
@@ -88,6 +91,18 @@ class BankAccount
         $this->iban = null === $iban || '' === trim($iban) ? null : strtoupper(str_replace(' ', '', $iban));
 
         return $this;
+    }
+
+    /** The IBAN as a bank prints it, in groups of four. */
+    public function getGroupedIban(): ?string
+    {
+        return null === $this->iban ? null : implode(' ', str_split($this->iban, 4));
+    }
+
+    /** What tells two accounts of the same bank apart, once named after it. */
+    public function getIbanEnding(): ?string
+    {
+        return null === $this->iban ? null : substr($this->iban, -4);
     }
 
     public function getCurrencyCode(): string
