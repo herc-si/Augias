@@ -104,13 +104,14 @@ final class NavigationTest extends WebTestCase
     }
 
     /**
-     * It was only in the profile, under a name that did not say MCP, and the
-     * address to give an assistant was on no page.
+     * The connection is the person's, for all their companies: it is in the
+     * menu of their account, not among the settings of the company.
      */
-    public function testAnAiAssistantIsLinkedFromTheSettings(): void
+    public function testAnAiAssistantIsLinkedFromTheAccountMenu(): void
     {
         $page = $this->client->request('GET', '/configuration');
-        self::assertContains('/profile/connected-apps#connected-apps', $this->entries($page));
+        self::assertNotContains('/profile/connected-apps#connected-apps', $this->entries($page));
+        self::assertCount(1, $page->filter('header a[href="/profile/connected-apps#connected-apps"]'));
 
         $page = $this->client->request('GET', '/profile/connected-apps');
         self::assertResponseIsSuccessful();

@@ -73,6 +73,15 @@ final readonly class ConnectedAppsRevoke
             return new RedirectResponse($this->urlGenerator->generate('mcp_connected_apps_list'));
         }
 
+        // Everywhere: the connection may have been made from another company
+        // than the one open.
+        $filters = $this->entityManager->getFilters();
+        $filtered = $filters->isEnabled('company');
+
+        if ($filtered) {
+            $filters->suspend('company');
+        }
+
         $this->entityManager->createQueryBuilder()
             ->update(McpAccessToken::class, 't')
             ->set('t.revoked', 'true')
@@ -103,6 +112,10 @@ final readonly class ConnectedAppsRevoke
             ->setParameter('user', $user->getId(), UlidType::NAME)
             ->getQuery()
             ->execute();
+
+        if ($filtered) {
+            $filters->restore('company');
+        }
 
         return new RedirectResponse($this->urlGenerator->generate('mcp_connected_apps_list'));
     }

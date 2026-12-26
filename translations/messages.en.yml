@@ -1345,7 +1345,6 @@ configuration:
         accounting: "Regime, activity and declarations"
         api: "Connect Augias to other software"
         billing: "Plan, payment method and invoices"
-        connected_apps: "Link Claude or another AI assistant to Augias"
         credit_note: "Numbering and texts of credit notes"
         custom_fields: "Your own fields on records and documents"
         design: "Template, colour and footer of your documents"
@@ -3302,6 +3301,7 @@ label:
 layout:
     add_company: 'Add Company'
     api_keys: 'API Keys'
+    connected_apps: "AI assistants (MCP)"
     breadcrumb: 'Breadcrumb'
     aria:
         logo: Tabler
@@ -3355,16 +3355,19 @@ mcp:
             date: "Date"
             done: "Done"
             failed: "Refused or failed"
-            help: "The last 50 calls your connected apps made on your behalf in this company. Neither their parameters nor their answers are kept; calls are deleted after a year."
+            company: "Company"
+            help: "The last 50 calls your connected apps made on your behalf. Neither their parameters nor their answers are kept; calls are deleted after a year."
             result: "Result"
             title: "Latest calls"
             tool: "Tool"
         connect:
             address: "MCP server address"
-            consent: "The assistant then opens Augias to ask for your agreement: you choose the company and what it may do. Depending on your plan, MCP access may not be included."
+            consent: "The assistant then opens Augias to ask for your agreement: you choose what it may do. A single connection is enough for all your companies. Depending on your plan, MCP access may not be included."
             help: "In your assistant's settings (Claude, Cursor, Codex…), add a custom connector and paste this address. No key is needed."
             title: "Link an AI assistant"
         empty: "You haven't connected any AI agents yet."
+        all_companies: "All your companies"
+        one_company: "To link all your companies, revoke this app, then connect it again."
         last_used: 'Last used'
         never_used: 'Never used'
         revoke: Revoke
@@ -3374,10 +3377,14 @@ mcp:
         authorize: Authorize
         cancel: Cancel
         company: Company
+        all_companies: "All my companies"
+        all_companies_help: "%companies%, and those you add later. The assistant has to say which one each action is for."
+        only_company: "Only %company%"
+        company_later: "If you add a company later, the assistant will have access to it too."
         heading: '%client% wants to access your Augias account'
         permissions: 'Permissions requested'
         redirect: 'Callback: %uri%'
-        remember: "Don't ask me again for this app + company"
+        remember: "Don't ask me again for this app"
         revoke_hint: 'You can revoke this app at any time from your'
         revoke_hint_link: 'connected apps'
         scope:

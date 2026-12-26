@@ -11,7 +11,7 @@ import TabItem from '@theme/TabItem';
 
 Augias intègre un serveur [Model Context Protocol](https://modelcontextprotocol.io/) (MCP). Un agent d'IA qui s'y connecte peut lire vos factures, devis, clients et paiements et, si vous lui donnez l'accès en écriture, en créer et en modifier pour vous.
 
-Chaque connexion est liée à une seule entreprise au moment du consentement et authentifiée par OAuth 2.1. Un agent connecté à l'entreprise A ne voit jamais les données de l'entreprise B, même si vous êtes membre des deux.
+Chaque connexion appartient à une personne et est authentifiée par OAuth 2.1. Elle couvre toutes ses entreprises, ou une seule si elle le préfère. L'adresse à copier se trouve dans le menu de votre compte, en haut à droite : `Assistants IA (MCP)`.
 
 ## Adresse du serveur
 
@@ -138,13 +138,17 @@ Un client incapable d'enregistrement dynamique ou d'OAuth ne peut pas utiliser c
 Une fois connecté, demandez à l'agent quelque chose comme *« Liste mes factures impayées »* ou *« Montre le chiffre d'affaires de ce mois »* pour vérifier que tout fonctionne.
 :::
 
-## Choisir l'entreprise
+## Plusieurs entreprises
 
-Si vous êtes membre de plusieurs entreprises, l'écran de consentement propose de choisir. Le choix est inscrit dans le jeton d'accès : pour faire travailler le même agent sur une autre entreprise, révoquez-le dans `Profil → Applications connectées (MCP)` et reconnectez-le.
+Une seule connexion suffit pour toutes vos entreprises. Sur l'écran de consentement, gardez `Toutes mes entreprises` : la connexion couvre celles dont vous êtes membre et celles que vous ajouterez. Vous pouvez aussi la limiter à une seule.
 
-:::tip
-Vous pouvez connecter le même agent à plusieurs entreprises en l'enregistrant plusieurs fois sous des noms différents, par exemple `augias-acme` et `augias-perso`. Chaque enregistrement a son consentement et son jeton : l'agent agit sur l'une ou l'autre entreprise selon la connexion choisie.
-:::
+L'assistant doit alors dire, à chaque action, pour quelle entreprise il agit. S'il ne le précise pas, Augias refuse l'action et lui donne la liste : rien n'est fait dans une entreprise choisie au hasard. Nommez donc l'entreprise dans votre demande, par exemple *« Liste les factures impayées de Martin Plomberie »*.
+
+Une connexion faite avant cette possibilité reste liée à une seule entreprise. Pour l'étendre, révoquez-la dans `Profil → Applications connectées (MCP)`, puis reconnectez l'assistant.
+
+## À plusieurs dans l'entreprise
+
+Une connexion appartient à une personne, pas à l'entreprise. Chaque membre relie donc son propre assistant, avec la même adresse et son compte Augias. L'assistant ne peut jamais faire plus que le rôle de la personne dans l'entreprise concernée : celui d'un membre qui ne fait que consulter ne peut que lire. Un membre retiré de l'entreprise perd aussitôt l'accès par son assistant.
 
 ## Outils disponibles
 

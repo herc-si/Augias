@@ -15,6 +15,7 @@ namespace Augias\McpBundle\Mcp\Listener;
 
 use Augias\McpBundle\Entity\McpAccessToken;
 use Augias\McpBundle\Entity\McpToolCall;
+use Augias\McpBundle\Mcp\JsonRpcMessages;
 use Augias\McpBundle\Repository\McpToolCallRepository;
 use Augias\McpBundle\Security\McpOAuthAuthenticator;
 use Augias\UserBundle\Entity\User;
@@ -28,14 +29,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
+use Symfony\Component\Uid\Ulid;
 use WeakMap;
-use function array_filter;
-use function array_is_list;
-use function array_values;
 use function is_array;
 use function is_int;
 use function is_string;
-use function json_decode;
 use function microtime;
 use function round;
 use function str_starts_with;
@@ -78,7 +76,7 @@ final class McpAuditListener
             return;
         }
 
-        $messages = self::messages($request->getContent());
+        $messages = JsonRpcMessages::of($request->getContent());
         $method = $messages[0]['method'] ?? null;
         $calls = [];
 
@@ -131,17 +129,19 @@ final class McpAuditListener
             return;
         }
 
-        $this->journal($token, $state['calls'], $event->getResponse());
+        $company = $request->attributes->get(McpOAuthAuthenticator::ATTR_COMPANY_ID);
+
+        $this->journal($token, $state['calls'], $event->getResponse(), is_string($company) ? Ulid::fromString($company) : null);
     }
 
     /**
      * @param list<array{id: mixed, tool: string}> $calls
      */
-    private function journal(McpAccessToken $token, array $calls, Response $response): void
+    private function journal(McpAccessToken $token, array $calls, Response $response, ?Ulid $company): void
     {
         $answers = [];
 
-        foreach (self::messages((string) $response->getContent()) as $answer) {
+        foreach (JsonRpcMessages::of((string) $response->getContent()) as $answer) {
             $id = $answer['id'] ?? null;
 
             if (is_int($id) || is_string($id)) {
@@ -156,27 +156,11 @@ final class McpAuditListener
                     || isset($answer['error'])
                     || (is_array($answer['result'] ?? null) && true === ($answer['result']['isError'] ?? false));
 
-                $this->toolCalls->record($token, $call['tool'], $failed, $this->clock->now());
+                $this->toolCalls->record($token, $call['tool'], $failed, $this->clock->now(), $company);
             }
         } catch (DbalException $exception) {
             // The tool has run: its answer matters more than this line.
             $this->logger->error('mcp.journal_failed', ['exception' => $exception]);
         }
-    }
-
-    /**
-     * The JSON-RPC messages of a body: one, or a batch.
-     *
-     * @return list<array<array-key, mixed>>
-     */
-    private static function messages(string $body): array
-    {
-        $parsed = json_decode($body, true);
-
-        if (! is_array($parsed)) {
-            return [];
-        }
-
-        return array_values(array_filter(array_is_list($parsed) ? $parsed : [$parsed], is_array(...)));
     }
 }

@@ -19,6 +19,7 @@ use Augias\McpBundle\Repository\McpAccessTokenRepository;
 use Augias\McpBundle\Repository\McpToolCallRepository;
 use Augias\UserBundle\Entity\User;
 use DateTimeInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -33,6 +34,7 @@ final readonly class ConnectedAppsList
     public function __construct(
         private McpAccessTokenRepository $accessTokenRepository,
         private McpToolCallRepository $toolCalls,
+        private EntityManagerInterface $entityManager,
         private Security $security,
         private Environment $twig,
         private UrlGeneratorInterface $urlGenerator,
@@ -47,6 +49,14 @@ final readonly class ConnectedAppsList
             return new RedirectResponse($this->urlGenerator->generate('_login_main'));
         }
 
+        // The person's own, whichever company is open.
+        $filters = $this->entityManager->getFilters();
+        $filtered = $filters->isEnabled('company');
+
+        if ($filtered) {
+            $filters->suspend('company');
+        }
+
         $tokens = $this->accessTokenRepository->createQueryBuilder('t')
             ->select('t, c, co')
             ->join('t.oauthClient', 'c')
@@ -59,20 +69,27 @@ final readonly class ConnectedAppsList
             ->getQuery()
             ->getResult();
 
-        // Group by (client, company) — the same OAuth client can be authorised
-        // for multiple tenants, and each pair is revoked independently.
-        /** @var array<string, array{client: OAuthClient, scopes: list<string>, company: Company, last_used: DateTimeInterface|null, token_count: int}> $byClient */
+        $calls = $this->toolCalls->latestOf($user);
+
+        if ($filtered) {
+            $filters->restore('company');
+        }
+
+        // Group by (client, company), or by client for a connection that
+        // covers them all.
+        /** @var array<string, array{client: OAuthClient, scopes: list<string>, company: Company, all_companies: bool, last_used: DateTimeInterface|null, token_count: int}> $byClient */
         $byClient = [];
 
         foreach ($tokens as $token) {
             $company = $token->getCompany();
-            $groupKey = $token->getOAuthClient()->getIdentifier() . ':' . ($company->getId()?->toRfc4122() ?? '');
+            $groupKey = $token->getOAuthClient()->getIdentifier() . ':' . ($token->coversAllCompanies() ? '' : $company->getId()->toRfc4122());
 
             if (! isset($byClient[$groupKey])) {
                 $byClient[$groupKey] = [
                     'client' => $token->getOAuthClient(),
                     'scopes' => $token->getScopeValues(),
                     'company' => $company,
+                    'all_companies' => $token->coversAllCompanies(),
                     'last_used' => $token->getLastUsedAt() ?? $token->getCreated(),
                     'token_count' => 0,
                 ];
@@ -91,7 +108,8 @@ final readonly class ConnectedAppsList
         return new Response(
             $this->twig->render('@AugiasMcp/ConnectedApps/index.html.twig', [
                 'connected_apps' => array_values($byClient),
-                'calls' => $this->toolCalls->latestOf($user),
+                'calls' => $calls,
+                'several_companies' => $user->getCompanies()->count() > 1,
             ]),
         );
     }

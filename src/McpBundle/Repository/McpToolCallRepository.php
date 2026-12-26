@@ -38,13 +38,13 @@ final class McpToolCallRepository extends EntityRepository
      * Straight to the table: the tool may have failed halfway, and a flush
      * would save what it had started to change, or find the manager closed.
      */
-    public function record(McpAccessToken $token, string $tool, bool $failed, DateTimeImmutable $at): void
+    public function record(McpAccessToken $token, string $tool, bool $failed, DateTimeImmutable $at, ?Ulid $company = null): void
     {
         $this->getEntityManager()->getConnection()->insert(
             McpToolCall::TABLE_NAME,
             [
                 'id' => new Ulid(),
-                'company_id' => $token->getCompany()->getId(),
+                'company_id' => $company ?? $token->getCompany()->getId(),
                 'user_id' => $token->getUser()->getId(),
                 'application' => mb_substr($token->getOAuthClient()->getName(), 0, 191),
                 'tool' => mb_substr($tool, 0, 64),
@@ -62,13 +62,16 @@ final class McpToolCallRepository extends EntityRepository
     }
 
     /**
-     * What this person's applications last did in the company open.
+     * What this person's applications last did: in the company open, or in
+     * all of theirs once the company filter is suspended.
      *
      * @return list<McpToolCall>
      */
     public function latestOf(User $user, int $limit = 50): array
     {
         return $this->createQueryBuilder('c')
+            ->addSelect('co')
+            ->join('c.company', 'co')
             ->andWhere('c.user = :user')
             ->setParameter('user', $user->getId(), UlidType::NAME)
             ->orderBy('c.occurredAt', 'DESC')
