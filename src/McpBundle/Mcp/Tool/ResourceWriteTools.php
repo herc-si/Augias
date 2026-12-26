@@ -163,6 +163,17 @@ final readonly class ResourceWriteTools
     }
 
     /**
+     * The client these fields describe, not saved: to check the document
+     * made with it before either is.
+     *
+     * @param array<string, mixed> $data
+     */
+    public function unsavedClient(array $data): Client
+    {
+        return $this->buildClient($data, $this->requireActiveCompany());
+    }
+
+    /**
      * Update scalar fields on an existing record. "company" cannot be changed.
      *
      * @param string               $resource Resource name (client, contact, tax)

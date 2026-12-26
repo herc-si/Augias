@@ -135,12 +135,13 @@ final readonly class InvoiceWriteTools
      * it: the assistant asks before showing the person a change to confirm.
      *
      * @param array<string, mixed> $arguments the tool's arguments, by name
+     * @param Client|null          $client    the one it is for, when it is made at the same time and not saved yet
      */
-    public function creationProblem(array $arguments): ?string
+    public function creationProblem(array $arguments, ?Client $client = null): ?string
     {
         try {
             $this->newInvoice(
-                (string) ($arguments['client_id'] ?? ''),
+                $client ?? (string) ($arguments['client_id'] ?? ''),
                 \is_array($arguments['lines'] ?? null) ? $arguments['lines'] : [],
                 isset($arguments['invoice_date']) ? (string) $arguments['invoice_date'] : null,
                 isset($arguments['due']) ? (string) $arguments['due'] : null,
@@ -169,7 +170,7 @@ final readonly class InvoiceWriteTools
      * @param bool                       $linkContacts false for a check: a contact keeps the invoices it is on, and would save this one
      */
     private function newInvoice(
-        string $client_id,
+        string | Client $client_id,
         array $lines,
         ?string $invoice_date,
         ?string $due,
@@ -184,10 +185,10 @@ final readonly class InvoiceWriteTools
     ): Invoice {
         $this->planLimits->assertCanCreateInvoice();
 
-        $client = $this->clientRepository->find(UlidParser::parse($client_id, 'client_id'));
+        $client = $client_id instanceof Client ? $client_id : $this->clientRepository->find(UlidParser::parse($client_id, 'client_id'));
 
         if (! $client instanceof Client) {
-            throw new ToolCallException(sprintf('Client %s not found.', $client_id));
+            throw new ToolCallException(sprintf('Client %s not found.', $client_id instanceof Client ? '' : $client_id));
         }
 
         $invoice = new Invoice();

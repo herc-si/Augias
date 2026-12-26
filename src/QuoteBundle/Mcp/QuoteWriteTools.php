@@ -141,12 +141,13 @@ final readonly class QuoteWriteTools
      * (Rémi, 26/11/2026: a quote confirmed three times, refused each time).
      *
      * @param array<string, mixed> $arguments the tool's arguments, by name
+     * @param Client|null          $client    the one it is for, when it is made at the same time and not saved yet
      */
-    public function creationProblem(array $arguments): ?string
+    public function creationProblem(array $arguments, ?Client $client = null): ?string
     {
         try {
             $this->newQuote(
-                (string) ($arguments['client_id'] ?? ''),
+                $client ?? (string) ($arguments['client_id'] ?? ''),
                 \is_array($arguments['lines'] ?? null) ? $arguments['lines'] : [],
                 isset($arguments['due']) ? (string) $arguments['due'] : null,
                 isset($arguments['discount_type']) ? (string) $arguments['discount_type'] : null,
@@ -174,7 +175,7 @@ final readonly class QuoteWriteTools
      * @param bool                       $linkContacts false for a check: a contact keeps the quotes it is on, and would save this one
      */
     private function newQuote(
-        string $client_id,
+        string | Client $client_id,
         array $lines,
         ?string $due,
         ?string $discount_type,
@@ -188,10 +189,10 @@ final readonly class QuoteWriteTools
     ): Quote {
         $this->planLimits->assertFeature(Feature::Quotes, 'Quotes');
 
-        $client = $this->clientRepository->find(UlidParser::parse($client_id, 'client_id'));
+        $client = $client_id instanceof Client ? $client_id : $this->clientRepository->find(UlidParser::parse($client_id, 'client_id'));
 
         if (! $client instanceof Client) {
-            throw new ToolCallException(sprintf('Client %s not found.', $client_id));
+            throw new ToolCallException(sprintf('Client %s not found.', $client_id instanceof Client ? '' : $client_id));
         }
 
         $quote = new Quote();

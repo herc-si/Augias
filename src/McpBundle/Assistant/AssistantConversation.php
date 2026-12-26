@@ -41,6 +41,9 @@ final readonly class AssistantConversation
     /** Questions and answers kept for the model to follow the thread. */
     public const int HISTORY = 12;
 
+    /** Changes made in the conversation, kept for the model not to make them again. */
+    public const int DONE = 20;
+
     /** A question still pending after this long was dropped by its request. */
     public const int PENDING_FOR = 120;
 
@@ -63,6 +66,35 @@ final readonly class AssistantConversation
             is_array($messages) ? $messages : [],
             static fn (mixed $m): bool => is_array($m) && in_array($m['role'] ?? null, ['user', 'assistant'], true) && is_string($m['content'] ?? null),
         ));
+    }
+
+    /**
+     * The changes made in this conversation, see AssistantToolbox::made().
+     *
+     * @return list<string>
+     */
+    public function done(Company $company): array
+    {
+        $stored = $this->session()->get($this->key($company), []);
+        $done = is_array($stored) ? ($stored['done'] ?? []) : [];
+
+        return array_values(array_filter(is_array($done) ? $done : [], is_string(...)));
+    }
+
+    /**
+     * Writes down what a change made, before the model is asked to go on:
+     * kept even if it does not answer.
+     *
+     * @param list<string> $changes
+     */
+    public function made(Company $company, array $changes): void
+    {
+        $stored = $this->session()->get($this->key($company), []);
+        $stored = is_array($stored) ? $stored : [];
+
+        if ($changes !== []) {
+            $this->session()->set($this->key($company), ['done' => array_slice([...$this->done($company), ...$changes], -self::DONE)] + $stored);
+        }
     }
 
     public function isPending(Company $company): bool
@@ -199,6 +231,7 @@ final readonly class AssistantConversation
             'messages' => array_slice($messages, -self::HISTORY),
             'pending' => $pendingSince,
             'action' => $action,
+            'done' => $this->done($company),
         ]);
     }
 
