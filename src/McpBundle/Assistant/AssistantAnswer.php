@@ -15,20 +15,18 @@ namespace Augias\McpBundle\Assistant;
 
 /**
  * What the assistant answered, which tools it ran to get there, and the
- * action it proposes, if it wants to change something.
+ * changes it proposes, if it wants to make some.
  */
 final readonly class AssistantAnswer
 {
     /**
      * @param list<string> $toolsUsed
-     * @param list<string> $made      the changes made to get there, see AssistantToolbox::made()
      */
     public function __construct(
         public string $text,
         public array $toolsUsed,
         public bool $gaveUp = false,
         public ?AssistantProposal $proposal = null,
-        public array $made = [],
     ) {
     }
 }

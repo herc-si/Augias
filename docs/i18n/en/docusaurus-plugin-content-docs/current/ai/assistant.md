@@ -76,7 +76,7 @@ Ask for what you want done, for example "Add Consulting to the catalogue at €8
 - `Cancel` does nothing.
 - Asking something else leaves the proposed change unmade.
 
-The assistant makes one change at a time. It can:
+One request, one card: if you ask for several things at once (a category, an item, a client and their quote, for example), the card lists them all with their details, and one confirmation makes them all. Nothing is created before. The assistant can:
 
 - create, change or duplicate a quote or an invoice, turn a quote into an invoice, create a deposit invoice: documents it creates stay drafts;
 - add or change a catalogue item or a category;
@@ -88,9 +88,9 @@ The assistant makes one change at a time. It can:
 - delete a draft (invoice, quote, credit note, purchase), or a client or supplier **with no document at all**;
 - change the company's contact details (e-mail, phone, address), its currency, IBAN, BIC and bank name, the default terms of invoices and quotes, the usual markup. The SIRET, VAT number, logo, regime, VAT, numbering and electronic invoicing are set on their own screens: the assistant gives you the link.
 
-When you ask for a quote or an invoice for a new client, one card shows both the client to create and the document, with its lines and their prices. If a client already has that name, the assistant uses that record; tell it if this is someone else. Nor does it make again a quote or an invoice identical to a draft less than an hour old: ask it to duplicate the draft if you want a copy.
+If a client already has that name, the assistant uses that record; tell it if this is someone else. Nor does it make again a quote or an invoice identical to a draft less than an hour old: ask it to duplicate the draft if you want a copy.
 
-One confirmation covers the whole request, except for sending, a payment, issuing a credit note, confirming a purchase, a deletion or a change to the company's settings: each is confirmed on its own. A deletion is final: the card says which document or record it is. A purchase whose invoice is [already recorded](../accounting/supplier-invoices.md#an-invoice-already-recorded) is refused.
+Sending, a payment, issuing a credit note, confirming a purchase, a deletion or a change to the company's settings are not mixed with other changes: they have a card of their own. Several of the same kind, such as three reminders or three drafts to delete, go on one card. A deletion is final: the card says which documents or records it is about. A purchase whose invoice is [already recorded](../accounting/supplier-invoices.md#an-invoice-already-recorded) is refused.
 
 It deletes nothing else, does not set off or refund a credit note, does not answer your suppliers, and does not touch tax rates or the books: it explains how to do it in Augias. A member whose role does not allow changing documents, such as an accountant, cannot have the assistant change anything, even by confirming. Only the owner and administrators can have it change the company's settings.
 

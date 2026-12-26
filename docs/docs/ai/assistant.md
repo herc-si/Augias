@@ -76,7 +76,7 @@ Demandez ce que vous voulez faire, par exemple « Ajoute au catalogue Conseil à
 - `Annuler` ne fait rien.
 - Poser une autre question abandonne la modification proposée.
 
-L'assistant ne fait qu'une modification à la fois. Il peut :
+Une demande, une seule carte : si vous demandez plusieurs choses à la fois (une catégorie, un article, un client et son devis, par exemple), la carte les liste toutes, avec leurs détails, et une confirmation les fait toutes. Rien n'est créé avant. L'assistant peut :
 
 - créer, modifier ou dupliquer un devis ou une facture, transformer un devis en facture, créer une facture d'acompte : les documents créés restent en brouillon ;
 - ajouter ou modifier un article du catalogue, une catégorie ;
@@ -88,9 +88,9 @@ L'assistant ne fait qu'une modification à la fois. Il peut :
 - supprimer un brouillon (facture, devis, avoir, achat), ou un client ou un fournisseur **sans aucun document** ;
 - modifier les coordonnées de l'entreprise (e-mail, téléphone, adresse), sa devise, son IBAN, son BIC et le nom de sa banque, les conditions par défaut des factures et des devis, la marge habituelle. Le SIRET, le numéro de TVA, le logo, le régime, la TVA, la numérotation et la facturation électronique se règlent dans leurs écrans : l'assistant vous en donne le lien.
 
-Quand vous demandez un devis ou une facture pour un nouveau client, une seule carte montre la fiche à créer et le document, avec ses lignes et leurs prix. Si un client porte déjà ce nom, l'assistant reprend sa fiche ; dites-lui s'il s'agit d'une autre personne. Il ne refait pas non plus un devis ou une facture identique à un brouillon de moins d'une heure : demandez-lui de le dupliquer si vous voulez une copie.
+Si un client porte déjà ce nom, l'assistant reprend sa fiche ; dites-lui s'il s'agit d'une autre personne. Il ne refait pas non plus un devis ou une facture identique à un brouillon de moins d'une heure : demandez-lui de le dupliquer si vous voulez une copie.
 
-Une confirmation vaut pour toute la demande, sauf pour un envoi, un paiement, l'émission d'un avoir, la validation d'un achat, une suppression ou un changement des réglages de l'entreprise : chacun se confirme à part. Une suppression est définitive : la carte indique le document ou la fiche concernée. Un achat dont la facture est [déjà enregistrée](../accounting/supplier-invoices.md#une-facture-déjà-enregistrée) est refusé.
+Un envoi, un paiement, l'émission d'un avoir, la validation d'un achat, une suppression ou un changement des réglages de l'entreprise ne se mélangent pas aux autres modifications : ils ont leur propre carte. Plusieurs du même genre, comme trois relances ou trois brouillons à supprimer, vont sur une seule carte. Une suppression est définitive : la carte indique chaque document ou fiche concernés. Un achat dont la facture est [déjà enregistrée](../accounting/supplier-invoices.md#une-facture-déjà-enregistrée) est refusé.
 
 Il ne supprime rien d'autre, n'impute et ne rembourse pas un avoir, ne répond pas à vos fournisseurs et ne touche ni aux taux de taxe, ni aux livres comptables : il vous explique comment le faire dans Augias. Un membre dont le rôle ne permet pas de modifier les documents, comme un comptable, ne peut rien faire faire à l'assistant, même en confirmant. Seuls le propriétaire et les administrateurs peuvent lui faire changer les réglages de l'entreprise.
 

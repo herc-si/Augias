@@ -199,6 +199,7 @@ final class AssistantPanelTest extends WebTestCase
         $client = $this->client();
         $this->configure([
             ['content' => null, 'tool_calls' => [['id' => 'call_1', 'type' => 'function', 'function' => ['name' => 'create_product', 'arguments' => '{"name":"Conseil","sale_price":8000,"unit":"hour"}']]]],
+            'One item to add.',
             '"Conseil" is in the catalogue.',
         ]);
         $token = $this->token($client);
@@ -365,6 +366,7 @@ final class AssistantPanelTest extends WebTestCase
         $replies = [
             $call('call_1', 'create_product', '{"name":"Conseil","sale_price":8000}'),
             $call('call_2', 'create_product', '{"name":"Audit","sale_price":9000}'),
+            ['content' => 'Deux articles.'],
             ['content' => 'Fait. Autre chose ?'],
             ['content' => 'Entendu.'],
         ];
@@ -381,8 +383,8 @@ final class AssistantPanelTest extends WebTestCase
         $client->request('POST', '/assistant/messages', ['question' => 'Non', '_token' => $token]);
 
         self::assertResponseIsSuccessful();
-        self::assertCount(4, $sent);
-        $system = $sent[3]['messages'][0]['content'];
+        self::assertCount(5, $sent);
+        $system = $sent[4]['messages'][0]['content'];
         self::assertStringContainsString('Déjà fait dans cette conversation', $system);
         self::assertStringContainsString('create_product : name Conseil', $system);
         self::assertStringContainsString('create_product : name Audit', $system);

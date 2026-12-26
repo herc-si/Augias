@@ -169,18 +169,21 @@ final class AssistantMessagesAction extends AbstractController
         }
 
         if (! $confirmed) {
-            $this->journal->record(AssistantEventKind::Cancelled, $proposal->tool);
+            foreach ($proposal->steps as $step) {
+                $this->journal->record(AssistantEventKind::Cancelled, $step['tool']);
+            }
+
             // Said with what it was: the model reads this in the history,
             // and took a request cancelled as one still to do (Rémi,
             // 26/11/2026: the next quote went to the name asked before).
-            $this->conversation->answer($company, $this->translator->trans('assistant.cancelled', ['%action%' => $this->summary($this->preview->describe($proposal->tool, $proposal->arguments))]));
+            $this->conversation->answer($company, $this->translator->trans('assistant.cancelled', ['%action%' => $this->summary($this->preview->describeAll($proposal->steps))]));
 
             return $this->state($company);
         }
 
         if (! $company->isAssistantEnabled()) {
             // Turned off since it was proposed: nothing is made.
-            $this->conversation->answer($company, $this->translator->trans('assistant.abandoned', ['%action%' => $this->summary($this->preview->describe($proposal->tool, $proposal->arguments))]));
+            $this->conversation->answer($company, $this->translator->trans('assistant.abandoned', ['%action%' => $this->summary($this->preview->describeAll($proposal->steps))]));
 
             return $this->state($company, null, Response::HTTP_FORBIDDEN);
         }
@@ -190,29 +193,35 @@ final class AssistantMessagesAction extends AbstractController
         ignore_user_abort(true);
 
         try {
-            $outcome = $this->toolbox->run($proposal->tool, $proposal->arguments);
+            $changes = $this->toolbox->runAll($proposal->steps);
         } catch (Throwable $e) {
             $this->failed($company, $e);
 
             return $this->state($company);
         }
-        $failed = str_starts_with($outcome, 'Error:');
-        $this->logger->info('Assistant made a confirmed change.', ['tool' => $proposal->tool, 'failed' => $failed]);
 
-        if ($failed) {
-            // Why it was refused once confirmed: what to check before proposing next time.
-            $this->logger->warning('A change the person confirmed was refused.', ['tool' => $proposal->tool, 'reason' => mb_substr($outcome, 0, 500)]);
-        }
-        $this->journal->record(AssistantEventKind::Confirmed, $proposal->tool, $failed);
-        $made = AssistantToolbox::made($proposal->tool, $proposal->arguments, $outcome);
+        $failed = false;
+        $made = [];
 
-        if ($made !== null) {
-            $this->conversation->made($company, [$made]);
-            $this->conversation->release();
+        foreach ($changes as $change) {
+            $refused = str_starts_with($change['outcome'], 'Error:');
+            $failed = $failed || $refused;
+            $made[] = AssistantToolbox::made($change['tool'], $change['arguments'], $change['outcome']);
+            $this->logger->info('Assistant made a confirmed change.', ['tool' => $change['tool'], 'failed' => $refused]);
+            $this->journal->record(AssistantEventKind::Confirmed, $change['tool'], $refused);
+
+            if ($refused) {
+                // Why it was refused once confirmed: what to check before proposing next time.
+                $this->logger->warning('A change the person confirmed was refused.', ['tool' => $change['tool'], 'reason' => mb_substr($change['outcome'], 0, 500)]);
+            }
         }
+
+        // Written down before the model is asked to go on: kept even if it does not answer.
+        $this->conversation->made($company, array_values(array_filter($made, is_string(...))));
+        $this->conversation->release();
 
         try {
-            $this->record($company, $this->assistant->resume($proposal, $outcome, (string) $company->getName(), $done));
+            $this->record($company, $this->assistant->resume($proposal, array_column($changes, 'outcome'), (string) $company->getName(), $done));
         } catch (AssistantUnavailable) {
             // Made or refused all the same: said plainly, without the model.
             $this->conversation->answer($company, $this->translator->trans($failed ? 'assistant.action_failed' : 'assistant.action_done'));
@@ -251,10 +260,8 @@ final class AssistantMessagesAction extends AbstractController
 
     private function record(Company $company, AssistantAnswer $answer): void
     {
-        $this->conversation->made($company, $answer->made);
-
         if ($answer->proposal !== null) {
-            $this->conversation->propose($company, $answer->proposal, $this->preview->describe($answer->proposal->tool, $answer->proposal->arguments), $answer->text);
+            $this->conversation->propose($company, $answer->proposal, $this->preview->describeAll($answer->proposal->steps), $answer->text);
 
             return;
         }
