@@ -64,6 +64,19 @@ final class NavigationTest extends WebTestCase
     }
 
     /**
+     * Unfolded under the tiles, the list fell below the bottom of a phone.
+     */
+    public function testAccountingOpensInASheetOfItsOwn(): void
+    {
+        $page = $this->client->request('GET', '/invoices/');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(['#sheet-accounting-menu-main'], $page->filter('#menu-sheet button.app-sheet-tile[data-bs-toggle="offcanvas"]')->extract(['data-bs-target']));
+        self::assertCount(1, $page->filter('#sheet-accounting-menu-main a[href="/accounting/"]'));
+        self::assertCount(1, $page->filter('#sheet-accounting-menu-main button[data-bs-target="#menu-sheet"]'));
+    }
+
+    /**
      * An entry added to the settings later must not be left off the page.
      */
     public function testTheSettingsPageListsEveryEntry(): void

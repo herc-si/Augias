@@ -12,7 +12,7 @@ The menu stays on the left. What you use every day is in sight, in three groups:
 
 - `Sales`: quotes, invoices, credit notes, payments and clients;
 - `Purchases`: purchase invoices and suppliers;
-- `Management`: catalogue, accounting and reports. `Accounting` opens with a click on your books, the bank and the declarations.
+- `Management`: catalogue, accounting and reports. `Accounting` opens with a click on your books, the bank and the declarations. On a phone, it has a panel of its own, with a way back to the menu.
 
 At the top of the menu is the name of the company you are working on: click it to [switch to another](../companies/switching-between-companies.md). At the bottom, `Settings`.
 

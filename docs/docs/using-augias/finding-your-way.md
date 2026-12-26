@@ -12,7 +12,7 @@ Le menu reste affiché à gauche. Ce qui sert tous les jours est visible d'embl�
 
 - `Ventes` : devis, factures, avoirs, paiements et clients ;
 - `Achats` : factures d'achat et fournisseurs ;
-- `Gestion` : catalogue, comptabilité et rapports. `Comptabilité` s'ouvre d'un clic sur vos livres, la banque et les déclarations.
+- `Gestion` : catalogue, comptabilité et rapports. `Comptabilité` s'ouvre d'un clic sur vos livres, la banque et les déclarations. Sur téléphone, elle a son propre panneau, avec un retour vers le menu.
 
 En haut du menu, le nom de l'entreprise sur laquelle vous travaillez : cliquez dessus pour [en changer](../companies/switching-between-companies.md). En bas, `Paramètres`.
 
