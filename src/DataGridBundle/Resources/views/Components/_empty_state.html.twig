@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -15,7 +16,8 @@
  #   icon          tabler icon name for the medallion  (default: tabler:database-off)
  #   title         heading                             (required)
  #   message       supporting line                     (optional - omitted if empty)
- #   action_route  route name for the primary CTA      (optional - CTA hidden if empty)
+ #   action_route  route name for the primary CTA      (optional - CTA hidden if empty,
+ #                                                     or closed to the member's role)
  #   action_label  CTA label                           (default: action.create)
  #   action_icon   CTA icon                            (default: tabler:plus)
  #}
@@ -27,7 +29,7 @@
     {% if message is defined and message %}
         <p class="datagrid-empty-message">{{ message|trans }}</p>
     {% endif %}
-    {% if action_route is defined and action_route %}
+    {% if action_route is defined and action_route and route_allowed(action_route) %}
         <div class="datagrid-empty-action">
             <a href="{{ path(action_route) }}" class="btn btn-primary">
                 {{ ux_icon(action_icon|default('tabler:plus'), {width: 18, height: 18}) }}

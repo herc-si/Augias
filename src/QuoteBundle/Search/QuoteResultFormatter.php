@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -16,6 +17,7 @@ namespace Augias\QuoteBundle\Search;
 use Augias\CoreBundle\Search\QualifiedResultFormatterInterface;
 use Augias\CoreBundle\Search\SearchResult;
 use Augias\MoneyBundle\Formatter\MoneyFormatterInterface;
+use Augias\QuoteBundle\Enum\QuoteStatus;
 use Augias\SettingsBundle\SystemConfig;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -52,6 +54,8 @@ final readonly class QuoteResultFormatter implements QualifiedResultFormatterInt
 
     public function format(array $hit): SearchResult
     {
+        $status = QuoteStatus::tryFrom($hit['status'] ?? '');
+
         return new SearchResult(
             type: 'quote',
             id: $hit['id'],
@@ -65,6 +69,8 @@ final readonly class QuoteResultFormatter implements QualifiedResultFormatterInt
                     new Currency($hit['client']['currencyCode'] ?? $this->systemConfig->getCurrency()->getCode()),
                 ))
                 : null,
+            statusLabel: $status?->getLabel(),
+            statusColor: $status?->getColor(),
         );
     }
 }
