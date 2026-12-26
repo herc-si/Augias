@@ -77,9 +77,9 @@ accounting:
             currency: Currency
             submit: 'Add the account'
         delete:
-            submit: 'Delete this account'
+            submit: 'Delete the account %account%'
             confirm: 'Delete the account %account%? Your invoices and books do not change.'
-            kept: 'Statements were imported into this account: it is kept, with its operations.'
+            kept: 'Statements were imported into this account: it cannot be deleted, it is kept, with its operations.'
         on_invoices:
             badge: 'On your invoices'
             help: 'The account whose IBAN your invoices print (Settings › Company).'

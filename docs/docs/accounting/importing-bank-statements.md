@@ -18,7 +18,7 @@ Si vos factures portent déjà des coordonnées bancaires, le formulaire s'ouvre
 
 Deux comptes de la même banque se distinguent par les quatre derniers caractères de leur IBAN, affichés dans l'onglet ; l'IBAN complet figure dans la carte du compte. La page s'ouvre sur le compte imprimé sur vos factures.
 
-Si vous avez changé de compte, ajoutez le nouveau, puis ouvrez l'onglet de l'ancien et cliquez sur `Supprimer ce compte`. Un compte dans lequel des relevés ont été importés ne se supprime pas : il est conservé avec ses opérations.
+Si vous avez changé de compte, ajoutez le nouveau, puis ouvrez l'onglet de l'ancien et cliquez sur `Supprimer le compte`, tout en bas de la page. Un compte dans lequel des relevés ont été importés ne se supprime pas : il est conservé avec ses opérations.
 
 ## Importer un relevé
 
