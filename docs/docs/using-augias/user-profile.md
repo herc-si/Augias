@@ -45,7 +45,7 @@ Dans la navigation du profil, `Clés API` permet de créer, consulter et révoqu
 
 ## Applications connectées
 
-Dans la navigation du profil, `Applications connectées` liste les applications OAuth qui ont accès à votre compte, et permet de leur retirer cet accès.
+Dans la navigation du profil, `Applications connectées (MCP)` donne l'adresse à coller dans votre assistant IA, liste les applications OAuth qui ont accès à votre compte, et permet de leur retirer cet accès.
 
 ## Export de données
 

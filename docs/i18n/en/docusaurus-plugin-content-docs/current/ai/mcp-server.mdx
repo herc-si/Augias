@@ -22,6 +22,8 @@ The MCP server is always served at the path `/_mcp` on your Augias instance.
 | Cloud SaaS   | `https://augias.app/_mcp`                |
 | Self-hosted  | `https://<your-augias-host>/_mcp`        |
 
+Your exact address is shown, with a button to copy it, in `Settings → Connected apps (MCP)`.
+
 :::info
 The transport is **Streamable HTTP** (the standard remote-MCP transport), not stdio. Any agent that supports remote MCP servers with OAuth can connect — no proxy or wrapper script is required.
 :::
@@ -41,7 +43,7 @@ You don't paste API keys anywhere. The first time an agent connects, it walks yo
    - **Which scopes** to grant — `mcp:read` is always enabled; `mcp:write` is opt-in and only shown if the agent asked for it; `Read the books and figures` (`mcp:finance`) is a box of its own, **unticked** when the page opens.
 4. After you approve, the agent receives an access token (valid for 24 hours) and a refresh token (valid for 90 days, rotated on each use). Tokens are bound to the company and scopes you chose; nothing about that binding can be changed later without re-consenting.
 
-You can review and revoke any connected agent at any time from `Profile → Connected apps` (`/profile/connected-apps`).
+You can review and revoke any connected agent at any time from `Profile → Connected apps (MCP)` (`/profile/connected-apps`).
 
 ## Connecting your agent
 
@@ -139,7 +141,7 @@ After connecting, ask the agent something like *"List my unpaid invoices"* or *"
 
 ## Picking a company
 
-If you belong to multiple companies, the consent screen shows a company picker. The choice is locked into the access token — to point the same agent at a different company, revoke it from `Profile → Connected apps` and reconnect.
+If you belong to multiple companies, the consent screen shows a company picker. The choice is locked into the access token — to point the same agent at a different company, revoke it from `Profile → Connected apps (MCP)` and reconnect.
 
 :::tip
 You can connect the same agent to multiple companies by registering it more than once under different names — for example `augias-acme` and `augias-personal`. Each registration gets its own consent and its own token, so the agent can act against either company by picking the matching connection.
@@ -306,21 +308,21 @@ You belong to multiple companies and didn't pick one. Re-trigger the connection 
 <details>
 <summary>Tools that change data return "insufficient scope"</summary>
 
-The agent only requested — or you only granted — `mcp:read`. Revoke the connection from `Profile → Connected apps` and reconnect, making sure the agent requests `mcp:write` and you tick the write checkbox on the consent screen.
+The agent only requested — or you only granted — `mcp:read`. Revoke the connection from `Profile → Connected apps (MCP)` and reconnect, making sure the agent requests `mcp:write` and you tick the write checkbox on the consent screen.
 
 </details>
 
 <details>
 <summary>The agent says it needs the `mcp:finance` scope</summary>
 
-The `Read the books and figures` box was not ticked at consent, or the agent was connected before it existed. Revoke the connection from `Profile → Connected apps`, reconnect the agent and tick that box.
+The `Read the books and figures` box was not ticked at consent, or the agent was connected before it existed. Revoke the connection from `Profile → Connected apps (MCP)`, reconnect the agent and tick that box.
 
 </details>
 
 <details>
 <summary>Requests started returning `401 invalid_token`</summary>
 
-The token expired or was revoked. Most agents refresh automatically; if not, reconnect from the agent's MCP settings. Check `Profile → Connected apps` to confirm the agent hasn't been revoked.
+The token expired or was revoked. Most agents refresh automatically; if not, reconnect from the agent's MCP settings. Check `Profile → Connected apps (MCP)` to confirm the agent hasn't been revoked.
 
 </details>
 

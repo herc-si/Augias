@@ -1345,6 +1345,7 @@ configuration:
         accounting: "Regime, activity and declarations"
         api: "Connect Augias to other software"
         billing: "Plan, payment method and invoices"
+        connected_apps: "Link Claude or another AI assistant to Augias"
         credit_note: "Numbering and texts of credit notes"
         custom_fields: "Your own fields on records and documents"
         design: "Template, colour and footer of your documents"
@@ -3358,12 +3359,17 @@ mcp:
             result: "Result"
             title: "Latest calls"
             tool: "Tool"
+        connect:
+            address: "MCP server address"
+            consent: "The assistant then opens Augias to ask for your agreement: you choose the company and what it may do. Depending on your plan, MCP access may not be included."
+            help: "In your assistant's settings (Claude, Cursor, Codex…), add a custom connector and paste this address. No key is needed."
+            title: "Link an AI assistant"
         empty: "You haven't connected any AI agents yet."
         last_used: 'Last used'
         never_used: 'Never used'
         revoke: Revoke
         scopes: Scopes
-        title: 'Connected apps'
+        title: 'Connected apps (MCP)'
     consent:
         authorize: Authorize
         cancel: Cancel
@@ -4073,7 +4079,7 @@ profile:
     nav:
         api_keys: 'API Keys'
         change_password: 'Change Password'
-        connected_apps: 'Connected Apps'
+        connected_apps: 'Connected apps (MCP)'
         data_export: 'Data Export'
         login_history: 'Sign-in history'
         notifications: Notifications

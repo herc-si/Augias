@@ -14,11 +14,32 @@
 {% block title %}{{ 'mcp.connected_apps.title'|trans({}) }}{% endblock %}
 
 {% block profile_content %}
-    <div class="page-header">
+    <div class="page-header" id="connected-apps">
         <h2 class="page-title">
             {{ ux_icon('tabler:plug-connected', {width: 24, height: 24, class: 'me-2'}) }}
             {{ 'mcp.connected_apps.title'|trans({}) }}
         </h2>
+    </div>
+
+    {% set server = url('_mcp_endpoint') %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">{{ 'mcp.connected_apps.connect.title'|trans }}</h3>
+        </div>
+        <div class="card-body">
+            <p>{{ 'mcp.connected_apps.connect.help'|trans }}</p>
+            <label class="form-label" for="mcp-server-address">{{ 'mcp.connected_apps.connect.address'|trans }}</label>
+            <div class="input-group">
+                <input type="text" readonly class="form-control font-monospace" id="mcp-server-address" value="{{ server }}">
+                <button type="button" class="btn btn-primary"
+                    {{ stimulus_controller('copy-link', {url: server, copied: 'invoice.payment_details.copied'|trans, prompt: 'mcp.connected_apps.connect.address'|trans}) }}
+                    {{ stimulus_action('copy-link', 'copy') }}>
+                    {{ ux_icon('tabler:copy', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
+                    <span aria-live="polite" {{ stimulus_target('copy-link', 'label') }}>{{ 'invoice.payment_details.copy'|trans }}</span>
+                </button>
+            </div>
+            <p class="text-secondary mt-3 mb-0">{{ 'mcp.connected_apps.connect.consent'|trans }}</p>
+        </div>
     </div>
 
     {% if connected_apps is empty %}
