@@ -82,6 +82,25 @@ class ErrorRecord
     #[ORM\Column(name: 'last_seen_at', type: Types::DATETIME_IMMUTABLE)]
     private DateTimeImmutable $lastSeenAt;
 
+    /**
+     * Someone looked into it. Written by the operator console; the journal
+     * itself never touches these four.
+     */
+    #[ORM\Column(name: 'reviewed_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $reviewedAt = null;
+
+    #[ORM\Column(name: 'reviewed_by', type: Types::STRING, length: 180, nullable: true)]
+    private ?string $reviewedBy = null;
+
+    /**
+     * How many occurrences there were then: one more, and the error is back.
+     */
+    #[ORM\Column(name: 'reviewed_occurrences', type: Types::INTEGER, nullable: true)]
+    private ?int $reviewedOccurrences = null;
+
+    #[ORM\Column(name: 'review_note', type: Types::TEXT, nullable: true)]
+    private ?string $reviewNote = null;
+
     private function __construct()
     {
         $this->id = new Ulid();
@@ -141,5 +160,25 @@ class ErrorRecord
     public function getLastSeenAt(): DateTimeImmutable
     {
         return $this->lastSeenAt;
+    }
+
+    public function getReviewedAt(): ?DateTimeImmutable
+    {
+        return $this->reviewedAt;
+    }
+
+    public function getReviewedBy(): ?string
+    {
+        return $this->reviewedBy;
+    }
+
+    public function getReviewedOccurrences(): ?int
+    {
+        return $this->reviewedOccurrences;
+    }
+
+    public function getReviewNote(): ?string
+    {
+        return $this->reviewNote;
     }
 }

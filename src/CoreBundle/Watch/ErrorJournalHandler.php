@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Watch;
 
+use Mcp\Exception\ToolCallException;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
@@ -35,7 +36,8 @@ use function substr;
  *
  * Left out, because they are not the application failing: an HTTP error
  * under 500 (a page not found, an access refused), which Symfony logs at the
- * error level too, and deprecation notices.
+ * error level too, an MCP tool refusing what an assistant asked (a tool that
+ * breaks throws anything else), and deprecation notices.
  */
 final class ErrorJournalHandler extends AbstractProcessingHandler
 {
@@ -61,6 +63,10 @@ final class ErrorJournalHandler extends AbstractProcessingHandler
         $exception = $exception instanceof Throwable ? $exception : null;
 
         if ($exception instanceof HttpExceptionInterface && $exception->getStatusCode() < 500) {
+            return;
+        }
+
+        if ($exception instanceof ToolCallException) {
             return;
         }
 

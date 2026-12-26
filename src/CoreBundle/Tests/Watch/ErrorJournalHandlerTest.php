@@ -18,6 +18,7 @@ use Augias\CoreBundle\Watch\ErrorJournalHandler;
 use Doctrine\DBAL\Connection;
 use InvalidArgumentException;
 use LogicException;
+use Mcp\Exception\ToolCallException;
 use Monolog\Level;
 use Monolog\Logger;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -80,6 +81,7 @@ final class ErrorJournalHandlerTest extends TestCase
     {
         $this->logger->error('Uncaught', ['exception' => new NotFoundHttpException('No route')]);
         $this->logger->error('Uncaught', ['exception' => new AccessDeniedHttpException()]);
+        $this->logger->error('Error while executing tool', ['exception' => new ToolCallException('This purchase is paid.')]);
         $this->logger->warning('Below the error level');
         (new Logger('deprecation', $this->logger->getHandlers()))->error('Deprecated');
 
