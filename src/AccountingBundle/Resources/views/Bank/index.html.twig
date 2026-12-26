@@ -28,8 +28,8 @@
     {% if accounts is not empty %}
         <ul class="nav nav-tabs mb-3">
             {% for candidate in accounts %}
-                <li class="nav-item">
-                    <a class="nav-link{{ account and candidate.id.equals(account.id) ? ' active' }}" href="{{ path('_accounting_bank', {'account': candidate.id}) }}">
+                <li class="nav-item mw-100">
+                    <a class="nav-link flex-wrap{{ account and candidate.id.equals(account.id) ? ' active' }}" href="{{ path('_accounting_bank', {'account': candidate.id}) }}">
                         {{ candidate.name }}{% if candidate.ibanEnding %} <span class="text-secondary text-nowrap ms-1">…{{ candidate.ibanEnding }}</span>{% endif %}
 
                         {% if onInvoices and candidate.iban == onInvoices.iban %}
