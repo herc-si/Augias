@@ -23,13 +23,16 @@ use Augias\ClientBundle\Tests\Registry\CompanyRegistryTest;
 use Augias\ClientBundle\Twig\Components\ClientForm;
 use Augias\CoreBundle\Test\LiveComponentTest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use function str_contains;
 
 #[CoversClass(ClientForm::class)]
 final class ClientFormTest extends LiveComponentTest
@@ -55,6 +58,36 @@ final class ClientFormTest extends LiveComponentTest
 
         self::assertStringContainsString($title, $component->render()->crawler()->filter('h1')->text());
         self::assertStringContainsString($title, $component->refresh()->render()->crawler()->filter('h1')->text());
+    }
+
+    /**
+     * A shop has nobody to name: the contact left blank is not asked for. One
+     * begun is, and so is that of a client (Rémi, 26/12/2026).
+     */
+    #[TestWith([true, false, '', false])]
+    #[TestWith([true, false, 'Luc', true])]
+    #[TestWith([true, true, '', true])]
+    #[TestWith([false, true, '', true])]
+    public function testOnlyASupplierMayHaveNoContact(bool $supplier, bool $client, string $firstName, bool $contactAskedFor): void
+    {
+        $component = $this->createLiveComponent(ClientForm::class, ['client' => new Client()->addContact(new Contact())->addAddress(new Address())])->actingAs($this->getUser());
+        $refusal = '';
+
+        try {
+            $component->submitForm(['client' => [
+                'name' => 'Quincaillerie du Centre',
+                'isCompany' => '1',
+                'isClient' => $client ? '1' : null,
+                'isSupplier' => $supplier ? '1' : null,
+                'contacts' => [['firstName' => $firstName, 'lastName' => '', 'email' => '']],
+            ]], 'save');
+        } catch (UnprocessableEntityHttpException $e) {
+            // The test form has no CSRF token: it is always refused, at least for that.
+            $refusal = $e->getMessage();
+        }
+
+        self::assertStringContainsString('CSRF', $refusal);
+        self::assertSame($contactAskedFor, str_contains($refusal, 'contacts'), $refusal);
     }
 
     /**

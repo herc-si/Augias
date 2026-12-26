@@ -22,6 +22,7 @@ import Clipboard from '@stimulus-components/clipboard';
 
 import { startStimulusApp } from '@symfony/stimulus-bridge';
 import PasswordStrength from './controllers/password-strength-controller';
+import { watchUnsavedForms } from './unsaved-form';
 
 export const app = startStimulusApp(require.context(
     '@symfony/stimulus-bridge/lazy-controller-loader!./controllers',
@@ -46,12 +47,19 @@ if (instanceLabel) {
     document.title = `[${instanceLabel}] ${document.title}`;
 }
 
+// Before the bar below: a page the reader chose to stay on is not leaving.
+watchUnsavedForms();
+
 // A tap must be seen to be taken: over a phone network the next page can need a
 // second, during which the current one would not move. A download leaves the
 // page in place, so the bar also stops by itself.
 const leaving = 'is-leaving';
 let leavingTimer = 0;
-window.addEventListener('beforeunload', () => {
+window.addEventListener('beforeunload', (event) => {
+    if (event.defaultPrevented) {
+        return;
+    }
+
     document.documentElement.classList.add(leaving);
     window.clearTimeout(leavingTimer);
     leavingTimer = window.setTimeout(() => document.documentElement.classList.remove(leaving), 8000);

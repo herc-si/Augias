@@ -33,6 +33,8 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\LiveComponent\LiveCollectionTrait;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
+use function array_any;
+use function array_filter;
 
 /**
  * @see \Augias\ClientBundle\Tests\Twig\Components\ClientFormTest
@@ -161,9 +163,30 @@ class ClientForm extends AbstractController
         );
     }
 
+    /**
+     * The page opens with a contact to fill in. A supplier may have none, a
+     * shop for one: left wholly blank, it is not a contact missing its e-mail.
+     */
+    private function dropBlankContactsOfASupplier(): void
+    {
+        $contacts = $this->formValues['contacts'] ?? null;
+
+        if (! is_array($contacts) || ! (bool) ($this->formValues['isSupplier'] ?? false) || (bool) ($this->formValues['isClient'] ?? false)) {
+            return;
+        }
+
+        $this->formValues['contacts'] = array_filter($contacts, $this->isFilledIn(...));
+    }
+
+    private function isFilledIn(mixed $value): bool
+    {
+        return is_array($value) ? array_any($value, $this->isFilledIn(...)) : trim((string) $value) !== '';
+    }
+
     #[LiveAction]
     public function save(): RedirectResponse | null
     {
+        $this->dropBlankContactsOfASupplier();
         $this->submitForm();
 
         if (! $this->getForm()->isValid()) {

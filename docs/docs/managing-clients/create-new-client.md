@@ -38,6 +38,8 @@ Un client a **au moins un contact**. Pour chacun :
 - `Nom` *(facultatif)*
 - `E-mail` *(obligatoire)*
 
+Pour une fiche cochée `Fournisseur` seulement, le contact est facultatif : laissez ses champs vides si vous n'avez personne à indiquer, pour un magasin par exemple. Si vous commencez à le remplir, le prénom et l'e-mail sont demandés.
+
 Sous ces champs, `Coordonnées supplémentaires` permet d'ajouter d'autres moyens de joindre le contact (téléphone, mobile…), chacun sous la forme `Type` + `Valeur`. Les types disponibles et leurs règles sont décrits dans [Consulter un client → Contacts](./viewing-a-client.md#contacts).
 
 Cliquez sur `Ajouter un contact` pour en ajouter un autre, et sur `Supprimer` pour retirer une ligne avant d'enregistrer. Après l'enregistrement, les contacts se gèrent aussi depuis la fiche du client.
