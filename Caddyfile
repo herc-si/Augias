@@ -70,9 +70,15 @@
 		}
 	}
 
-	# Static asset caching
-	@static path /css/* /js/* /static/* /images/* /fonts/* /build/* *.ico *.png *.jpg *.svg *.woff *.woff2
-	header @static Cache-Control "public, max-age=31536000, immutable" defer
+	# The built assets carry a hash in their name: a browser keeps them without
+	# ever asking again. Only files that exist, so that a missing one is not
+	# remembered as missing; and nothing else, the other files keep their name
+	# when they change.
+	@static {
+		path /static/*
+		file
+	}
+	header @static Cache-Control "public, max-age=31536000, immutable"
 
 	# Compression
 	encode zstd br gzip

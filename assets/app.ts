@@ -46,6 +46,19 @@ if (instanceLabel) {
     document.title = `[${instanceLabel}] ${document.title}`;
 }
 
+// A tap must be seen to be taken: over a phone network the next page can need a
+// second, during which the current one would not move. A download leaves the
+// page in place, so the bar also stops by itself.
+const leaving = 'is-leaving';
+let leavingTimer = 0;
+window.addEventListener('beforeunload', () => {
+    document.documentElement.classList.add(leaving);
+    window.clearTimeout(leavingTimer);
+    leavingTimer = window.setTimeout(() => document.documentElement.classList.remove(leaving), 8000);
+});
+// Coming back with the browser's button shows the page as it was left.
+window.addEventListener('pageshow', () => document.documentElement.classList.remove(leaving));
+
 // Registered only where the browser allows it: HTTPS, or localhost.
 if ('serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register('/sw.js');

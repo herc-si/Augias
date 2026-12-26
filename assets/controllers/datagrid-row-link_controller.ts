@@ -3,8 +3,9 @@ import { Controller } from '@hotwired/stimulus';
 /**
  * Opens a list's row wherever it is clicked. What is clickable in the row
  * keeps its own job, and text being selected is not a click.
+ *
+ * Not lazy: until it is there, a tap on a row does nothing.
  */
-/* stimulusFetch: 'lazy' */
 export default class DatagridRowLink extends Controller<HTMLElement> {
     open(event: MouseEvent): void {
         const target = event.target as HTMLElement;
