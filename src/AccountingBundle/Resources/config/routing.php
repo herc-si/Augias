@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 
 use Augias\AccountingBundle\Action\Bank\AddAccount as BankAddAccount;
+use Augias\AccountingBundle\Action\Bank\DeleteAccount as BankDeleteAccount;
 use Augias\AccountingBundle\Action\Bank\Import as BankImport;
 use Augias\AccountingBundle\Action\Bank\Index as BankIndex;
 use Augias\AccountingBundle\Action\Bank\Reconcile as BankReconcile;
@@ -125,6 +126,10 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_accounting_bank_account_on_invoices', '/bank-accounts/{id}/on-invoices')
         ->controller(BankUseOnInvoices::class)
+        ->methods(['POST']);
+    $routingConfigurator
+        ->add('_accounting_bank_account_delete', '/bank-accounts/{id}/delete')
+        ->controller(BankDeleteAccount::class)
         ->methods(['POST']);
 
     $routingConfigurator
