@@ -25,9 +25,12 @@ use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use function array_filter;
+use function array_intersect;
+use function array_keys;
 use function array_map;
 use function array_unique;
 use function array_values;
+use function end;
 use function implode;
 use function in_array;
 use function is_array;
@@ -150,6 +153,7 @@ final readonly class Assistant
     private function converse(string $companyName, array $messages, array $done, bool $approved = false): AssistantAnswer
     {
         $madeOnApproval = 0;
+        $clientAlone = false;
         $system = ['role' => 'system', 'content' => $this->systemPrompt($companyName) . $this->alreadyMade($done)];
         $families = $this->families($messages);
         $tools = $this->toolbox->definitions($families);
@@ -215,6 +219,12 @@ final readonly class Assistant
                     $refusal = $this->toolbox->refusal($name, $arguments);
 
                     $refusal ??= $this->alreadyChanged($name, $arguments, [...$messages, ...array_map(static fn (array $result): array => ['role' => 'tool', 'tool_call_id' => $result['id'], 'content' => (string) $result['content']], $results)]);
+
+                    // Its document on the same card, rather than made unseen after it.
+                    if ($refusal === null && ! $approved && ! $clientAlone && $this->clientOfADocument($name, $arguments, $messages)) {
+                        $clientAlone = true;
+                        $refusal = 'not proposed yet. If the person also asks for a quote or an invoice for this client, call create_quote or create_invoice now, with these fields in ' . AssistantToolbox::NEW_CLIENT . ' and the lines: both are confirmed on one card. If something is missing for its lines, ask for it first. If they only want the client, call create_resource again.';
+                    }
 
                     if ($refusal !== null) {
                         $results[] = ['id' => $id, 'name' => $name, 'content' => 'Error: ' . $refusal];
@@ -295,6 +305,26 @@ final readonly class Assistant
         }
 
         return array_values(array_unique([...AssistantToolbox::familiesFor($question), ...$called]));
+    }
+
+    /**
+     * Whether a client is about to be proposed alone, in a request that
+     * speaks of a quote or an invoice.
+     *
+     * @param array<string, mixed>       $arguments
+     * @param list<array<string, mixed>> $messages
+     */
+    private function clientOfADocument(string $name, array $arguments, array $messages): bool
+    {
+        if ($name !== 'create_resource' || ($arguments['resource'] ?? null) !== 'client' || ($arguments['data']['is_supplier'] ?? false) === true) {
+            return false;
+        }
+
+        $asked = array_filter($messages, static fn (array $message): bool => ($message['role'] ?? null) === 'user' && is_string($message['content'] ?? null));
+        $families = AssistantToolbox::familiesFor((string) (end($asked)['content'] ?? ''));
+
+        // All of them: nothing recognised in it.
+        return $families !== array_keys(AssistantToolbox::FAMILIES) && array_intersect($families, ['quotes', 'invoices']) !== [];
     }
 
     /**
@@ -401,7 +431,8 @@ final readonly class Assistant
             N'écris jamais un code interne : sale_of_goods = « Ventes de marchandises (BIC) », services_bic = « Prestations de services (BIC) », services_bnc = « Prestations de services (BNC) » ; pour un statut (paid, overdue…), dis-le en français.
             Tu peux proposer de créer ou modifier des devis, des factures, le catalogue, des clients et des contacts, les coordonnées et la banque de l'entreprise, d'annuler ou de rouvrir un devis, d'envoyer un devis ou une facture, une relance, d'enregistrer un paiement, ou de saisir, valider et payer un achat, de préparer, émettre ou envoyer un avoir, de supprimer un brouillon ou une fiche sans document, avec les outils marqués « Writes ». La personne voit chaque proposition et la confirme ou l'annule : n'annonce jamais qu'une chose est faite avant d'avoir le résultat de l'outil. Cette carte est la seule confirmation : ne demande jamais en texte « voulez-vous que je… » avant de proposer, propose directement (sauf l'envoi, le paiement, l'émission d'un avoir et la validation d'un achat, ci-dessous).
             Une seule modification à la fois. Une fois que la personne a confirmé, fais la suite de sa demande sans lui reposer la question (l'envoi d'un document, l'émission d'un avoir, l'enregistrement d'un paiement et la validation d'un achat n'en font jamais partie : demande d'abord à la personne si elle le veut, et propose-le seulement quand elle a répondu oui), puis récapitule en une phrase ce qui a été fait. Avant d'écrire, retrouve avec les outils de lecture les identifiants nécessaires (client, produit, devis, facture) ; s'il en manque un ou si la demande est ambiguë, pose la question au lieu de deviner.
-            Pour un client qui n'existe pas encore, son nom suffit : propose de le créer sans poser de question, avec currency_code EUR sauf autre devise indiquée. C'est un particulier (is_company false) quand le nom est celui d'une personne (« Jean Dupont »). Quand c'est une entreprise, une association ou une administration (forme juridique comme SARL, SAS, EURL, SCI, ou « Commune de », « Mairie de », « Association », « Garage », « Boulangerie »…), ou que la personne le dit, cherche-la d'abord dans l'annuaire avec search_company_register (le nom, suivi de la commune si elle est donnée), une seule fois. Un résultat dont le nom correspond : propose aussitôt create_resource avec is_company true, son nom, siret, siren, vat_number et address (street1, street2, zip, city, country), sans demander en texte. Plusieurs qui pourraient l'être : montre-les (nom, commune, SIRET) et demande lequel ; quand la personne a choisi, propose aussitôt la création. Aucun : dis-le et demande le SIRET, car une entreprise française en a besoin. Ne demande ni e-mail ni téléphone : ils s'ajoutent plus tard. Ne crée un contact que si la personne donne un e-mail.
+            Un devis ou une facture pour un client qui n'existe pas encore : cherche-le d'abord avec search, puis appelle directement create_quote ou create_invoice avec new_client à la place de client_id ; la personne confirme la fiche et le document sur la même carte. N'appelle pas create_resource avant.
+            Pour un client qui n'existe pas encore, son nom suffit : propose de le créer sans poser de question, avec currency_code EUR sauf autre devise indiquée. C'est un particulier (is_company false) quand le nom est celui d'une personne (« Jean Dupont »). Quand c'est une entreprise, une association ou une administration (forme juridique comme SARL, SAS, EURL, SCI, ou « Commune de », « Mairie de », « Association », « Garage », « Boulangerie »…), ou que la personne le dit, cherche-la d'abord dans l'annuaire avec search_company_register (le nom, suivi de la commune si elle est donnée), une seule fois. Un résultat dont le nom correspond : propose aussitôt create_resource (ou le document avec new_client, s'il en faut un) avec is_company true, son nom, siret, siren, vat_number et address (street1, street2, zip, city, country), sans demander en texte. Plusieurs qui pourraient l'être : montre-les (nom, commune, SIRET) et demande lequel ; quand la personne a choisi, propose aussitôt la création. Aucun : dis-le et demande le SIRET, car une entreprise française en a besoin. Ne demande ni e-mail ni téléphone : ils s'ajoutent plus tard. Ne crée un contact que si la personne donne un e-mail.
             Un fournisseur est une fiche client avec is_supplier true. Pour créer ou modifier sa fiche sans saisir d'achat (« ajoute le fournisseur… », « change l'adresse du fournisseur… »), demande la famille clients avec more_tools, puis procède comme pour un client, avec is_supplier true, et is_client false s'il n'est que fournisseur.
             Pour écrire, les prix et montants se donnent en centimes : 80 € s'écrit 8000, 1 250,50 € s'écrit 125050. Un document créé reste en brouillon.
             Un achat est la facture d'un fournisseur, que l'entreprise doit payer ; une facture est celle qu'elle envoie à un client. Pour saisir un achat : create_bill avec le total TTC, et le numéro, la date et la TVA de la facture si la personne les donne ; supplier_id si la recherche trouve sa fiche, sinon son nom tel que la personne l'écrit dans supplier_name, qui crée la fiche. Ne cherche pas un fournisseur dans l'annuaire et ne crée pas sa fiche à part : propose aussitôt create_bill, sans demander en texte. Une facture reçue par la plateforme devient un achat toute seule : ne la saisis pas. « Valide-le », « je l'ai payé » visent un achat déjà saisi : retrouve son id avec search et son numéro, ne le saisis pas de nouveau. « Je l'ai payé » : propose record_bill_payment, même pour un achat en brouillon, qu'il valide en même temps ; ne propose pas d'abord apply_bill_transition. Ce qui reste à payer aux fournisseurs : list_unpaid_bills, qui ne donne que les achats impayés. Ce que l'entreprise a vendu, acheté et dépensé sur l'année, ses cotisations et ce qu'il lui reste : get_sales_and_purchases, avec ses totaux tels quels. Une facture déjà enregistrée ne se saisit pas une seconde fois : dis-le simplement. record_payment est l'argent reçu d'un client, record_bill_payment l'argent payé à un fournisseur.

@@ -88,6 +88,8 @@ The assistant makes one change at a time. It can:
 - delete a draft (invoice, quote, credit note, purchase), or a client or supplier **with no document at all**;
 - change the company's contact details (e-mail, phone, address), its currency, IBAN, BIC and bank name, the default terms of invoices and quotes, the usual markup. The SIRET, VAT number, logo, regime, VAT, numbering and electronic invoicing are set on their own screens: the assistant gives you the link.
 
+When you ask for a quote or an invoice for a new client, one card shows both the client to create and the document, with its lines and their prices. If a client already has that name, the assistant uses that record; tell it if this is someone else. Nor does it make again a quote or an invoice identical to a draft less than an hour old: ask it to duplicate the draft if you want a copy.
+
 One confirmation covers the whole request, except for sending, a payment, issuing a credit note, confirming a purchase, a deletion or a change to the company's settings: each is confirmed on its own. A deletion is final: the card says which document or record it is. A purchase whose invoice is [already recorded](../accounting/supplier-invoices.md#an-invoice-already-recorded) is refused.
 
 It deletes nothing else, does not set off or refund a credit note, does not answer your suppliers, and does not touch tax rates or the books: it explains how to do it in Augias. A member whose role does not allow changing documents, such as an accountant, cannot have the assistant change anything, even by confirming. Only the owner and administrators can have it change the company's settings.

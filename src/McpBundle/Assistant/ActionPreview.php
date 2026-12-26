@@ -183,6 +183,10 @@ final readonly class ActionPreview
      */
     private function action(string $tool, array $arguments): string
     {
+        if (isset($arguments['new_client'])) {
+            return $tool . '_with_client';
+        }
+
         $id = $tool === 'record_bill_payment' ? $this->ulid($arguments['bill_id'] ?? null) : null;
 
         if ($id instanceof Ulid) {
@@ -329,6 +333,10 @@ final readonly class ActionPreview
     {
         if (is_string($arguments['currency'] ?? null)) {
             return $arguments['currency'];
+        }
+
+        if (is_string($arguments['new_client']['currency_code'] ?? null)) {
+            return $arguments['new_client']['currency_code'];
         }
 
         $billId = $this->ulid($arguments['bill_id'] ?? null);

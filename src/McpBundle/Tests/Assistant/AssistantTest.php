@@ -516,6 +516,62 @@ final class AssistantTest extends KernelTestCase
         self::assertNull($toolbox->refusal('create_resource', $arguments));
     }
 
+    /**
+     * « La confirmation n'affiche que la fiche Fabien et pas le devis »
+     * (Rémi, 26/12/2026): one card for both, and one confirmation.
+     */
+    public function testAQuoteAndItsNewClientAreConfirmedOnOneCard(): void
+    {
+        $client = '{"name":"Fabien","currency_code":"EUR","is_company":true,"siret":"44306184100047"}';
+        $assistant = $this->assistant([
+            ['tool_calls' => [['id' => 'call_1', 'type' => 'function', 'function' => ['name' => 'create_resource', 'arguments' => '{"resource":"client","data":' . $client . '}']]]],
+            ['tool_calls' => [['id' => 'call_2', 'type' => 'function', 'function' => ['name' => 'create_quote', 'arguments' => '{"new_client":' . $client . ',"lines":[{"description":"Formation sur PC","price":3000,"qty":2}]}']]]],
+            ['content' => 'Fabien et son devis sont créés.'],
+        ]);
+        $manager = self::getContainer()->get('doctrine')->getManager();
+        $clients = $manager->getRepository(\Augias\ClientBundle\Entity\Client::class);
+
+        $proposal = $assistant->ask('Crée un client Fabien et un devis de formation, 2 heures à 30 €', 'Augias')->proposal;
+
+        // Proposed alone first, it is asked for with its quote.
+        self::assertStringContainsString('new_client', (string) json_encode($this->sent[1]['messages']));
+        self::assertNotNull($proposal);
+        self::assertSame('create_quote', $proposal->tool);
+
+        $card = self::getContainer()->get(ActionPreview::class)->describe($proposal->tool, $proposal->arguments);
+        self::assertSame('Create a client and their quote', $card['title']);
+        self::assertSame(['New client', 'Lines'], array_column($card['details'], 'label'));
+        self::assertStringContainsString('Fabien', $card['details'][0]['value']);
+        self::assertMatchesRegularExpression('/^2 × Formation sur PC — .*30[.,]00/u', $card['details'][1]['value']);
+
+        // Checked, not made.
+        $manager->flush();
+        self::assertSame(0, $clients->count(['name' => 'Fabien']));
+
+        $outcome = $this->toolbox()->run($proposal->tool, $proposal->arguments);
+        self::assertStringNotContainsString('Error:', $outcome);
+        $made = $clients->findOneBy(['name' => 'Fabien']);
+        self::assertNotNull($made);
+        self::assertSame(1, $manager->getRepository(\Augias\QuoteBundle\Entity\Quote::class)->count(['client' => $made]));
+        self::assertStringContainsString('client Fabien (id ' . $made->getId()?->toRfc4122() . ')', (string) AssistantToolbox::made($proposal->tool, $proposal->arguments, $outcome));
+
+        // Not a second time.
+        self::assertStringContainsString('exists already', $this->toolbox()->run($proposal->tool, $proposal->arguments));
+    }
+
+    public function testNoClientIsMadeWhenItsInvoiceWouldBeRefused(): void
+    {
+        $toolbox = $this->toolbox();
+        $client = ['name' => 'Fabien', 'currency_code' => 'EUR', 'is_company' => true, 'siret' => '44306184100047'];
+        $lines = [['description' => 'Audit', 'price' => 8000, 'qty' => 1]];
+
+        self::assertNull($toolbox->refusal('create_invoice', ['new_client' => $client, 'lines' => $lines]));
+        self::assertStringContainsString('requires a "price"', $toolbox->run('create_invoice', ['new_client' => $client, 'lines' => [['description' => 'Audit', 'qty' => 1]]]));
+        self::assertStringContainsString('not both', (string) $toolbox->refusal('create_invoice', ['new_client' => $client, 'client_id' => 'x', 'lines' => $lines]));
+        self::assertStringContainsString('currency_code', (string) $toolbox->refusal('create_invoice', ['new_client' => ['name' => 'Fabien'], 'lines' => $lines]));
+        self::assertSame(0, self::getContainer()->get('doctrine')->getManager()->getRepository(\Augias\ClientBundle\Entity\Client::class)->count(['name' => 'Fabien']));
+    }
+
     public function testTheQuoteOrInvoiceJustDraftedIsNotMadeAgain(): void
     {
         $client = ClientFactory::createOne(['company' => $this->company, 'name' => 'Fabien', 'isCompany' => false]);

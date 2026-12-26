@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Augias\McpBundle\Assistant;
 
+use const ARRAY_FILTER_USE_BOTH;
 use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
@@ -152,6 +153,16 @@ final class AssistantToolbox
      * two people may share one, but only the person can tell. Shown on the card.
      */
     public const string HOMONYM = 'homonym';
+
+    /**
+     * The client a quote or an invoice is for, made with it: one card showing
+     * both, where the client alone was shown and the quote followed unseen
+     * (Rémi, 26/12/2026).
+     */
+    public const string NEW_CLIENT = 'new_client';
+
+    /** What may be made with its client. */
+    private const array WITH_CLIENT = ['create_quote', 'create_invoice'];
 
     /** Seconds during which a draft with the same client and lines is taken for the same request made twice. */
     private const int SAME_DRAFT_FOR = 3600;
@@ -331,7 +342,11 @@ final class AssistantToolbox
                 continue;
             }
 
-            $parameters = $tool->inputSchema;
+            $parameters = self::schema($tool);
+
+            if (in_array($tool->name, self::WITH_CLIENT, true)) {
+                $parameters['required'] = array_values(array_diff((array) ($parameters['required'] ?? []), ['client_id']));
+            }
 
             foreach (self::HIDDEN_PARAMETERS[$tool->name] ?? [] as $hidden) {
                 unset($parameters['properties'][$hidden]);
@@ -424,7 +439,11 @@ final class AssistantToolbox
             return 'Error: ' . $refusal;
         }
 
-        return $this->execute($name, $arguments, [...self::SCOPES, McpScope::Write->value]);
+        $scopes = [...self::SCOPES, McpScope::Write->value];
+
+        return in_array($name, self::WITH_CLIENT, true) && is_array($arguments[self::NEW_CLIENT] ?? null)
+            ? $this->runWithClient($name, $arguments, $scopes)
+            : $this->execute($name, $arguments, $scopes);
     }
 
     /**
@@ -443,9 +462,16 @@ final class AssistantToolbox
         $arguments = self::minorAmounts($arguments);
 
         try {
-            $arguments = $this->normalised($this->registry->getTool($name)->tool->inputSchema, $arguments);
+            $arguments = $this->normalised(self::schema($this->registry->getTool($name)->tool), $arguments);
         } catch (Throwable) {
             // An unknown tool: the call says so.
+        }
+
+        if (in_array($name, self::WITH_CLIENT, true) && is_array($arguments[self::NEW_CLIENT] ?? null)) {
+            // First on the card, as it is made first.
+            $arguments = [self::NEW_CLIENT => self::clientDefaults('client', $arguments[self::NEW_CLIENT])] + $arguments;
+
+            return array_filter($arguments, static fn (mixed $value, string $key): bool => $key !== 'client_id' || ! in_array($value, [null, ''], true), ARRAY_FILTER_USE_BOTH);
         }
 
         if ($name !== 'create_resource' || ! is_string($arguments['resource'] ?? null)) {
@@ -483,7 +509,7 @@ final class AssistantToolbox
     private function unknownArguments(string $name, array $arguments): ?string
     {
         try {
-            $schema = $this->registry->getTool($name)->tool->inputSchema;
+            $schema = self::schema($this->registry->getTool($name)->tool);
             $known = array_keys((array) ($schema['properties'] ?? []));
             // As the tool will be given them.
             $arguments = $this->normalised($schema, $arguments);
@@ -518,13 +544,7 @@ final class AssistantToolbox
         if ($name === 'create_resource' && is_string($arguments['resource'] ?? null)) {
             $data = $this->decodedArguments(['properties' => ['data' => ['type' => 'object']]], ['data' => $arguments['data'] ?? []])['data'];
 
-            $data = is_array($data) ? $data : [];
-            $homonym = ($data[self::HOMONYM] ?? false) === true;
-            unset($data[self::HOMONYM]);
-
-            // The one already there first: what a new one would lack is beside the point.
-            return ($arguments['resource'] === 'client' && ! $homonym ? $this->clientOfThatName($data['name'] ?? null) : null)
-                ?? $this->resources->creationProblem($arguments['resource'], self::clientDefaults($arguments['resource'], $data));
+            return $this->resourceProblem($arguments['resource'], is_array($data) ? $data : []);
         }
 
         // Only what can be undone: a cancelled quote is reopened as a draft
@@ -597,6 +617,10 @@ final class AssistantToolbox
         }
 
         if ($name === 'create_quote' || $name === 'create_invoice') {
+            if (isset($arguments[self::NEW_CLIENT])) {
+                return $this->withClientProblem($name, $arguments);
+            }
+
             $decoded = $this->decodedArguments(['properties' => ['lines' => ['type' => 'array'], 'contact_ids' => ['type' => 'array'], 'invoice_taxes' => ['type' => 'array']]], $arguments);
 
             return ($name === 'create_quote' ? $this->quotes->creationProblem($decoded) : $this->invoices->creationProblem($decoded))
@@ -632,10 +656,102 @@ final class AssistantToolbox
         }
 
         if (is_scalar($result['client']['name'] ?? null)) {
-            $facts[] = 'client ' . mb_substr((string) preg_replace('/\s+/u', ' ', (string) $result['client']['name']), 0, 80);
+            $facts[] = 'client ' . mb_substr((string) preg_replace('/\s+/u', ' ', (string) $result['client']['name']), 0, 80) . (is_string($result['client']['id'] ?? null) ? ' (id ' . $result['client']['id'] . ')' : '');
         }
 
         return $name . ($facts === [] ? '' : ' : ' . implode(', ', $facts));
+    }
+
+    /**
+     * The tool's parameters, with the client that may be made along.
+     *
+     * @return array<string, mixed>
+     */
+    private static function schema(Tool $tool): array
+    {
+        $schema = $tool->inputSchema;
+
+        if (in_array($tool->name, self::WITH_CLIENT, true)) {
+            $schema['properties'] = (array) ($schema['properties'] ?? []) + [self::NEW_CLIENT => [
+                'type' => 'object',
+                'additionalProperties' => true,
+                'description' => 'Instead of client_id, for a client not in Augias yet: created with the document, on the same confirmation. Same fields as data in create_resource: name, currency_code, is_company, siret, siren, vat_number, address…',
+            ]];
+        }
+
+        return $schema;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function resourceProblem(string $resource, array $data): ?string
+    {
+        $homonym = ($data[self::HOMONYM] ?? false) === true;
+        unset($data[self::HOMONYM]);
+
+        // The one already there first: what a new one would lack is beside the point.
+        return ($resource === 'client' && ! $homonym ? $this->clientOfThatName($data['name'] ?? null) : null)
+            ?? $this->resources->creationProblem($resource, self::clientDefaults($resource, $data));
+    }
+
+    /**
+     * Why a document and its new client cannot be made: both checked before
+     * either is, so that no client is left without its quote.
+     *
+     * @param array<string, mixed> $arguments
+     */
+    private function withClientProblem(string $name, array $arguments): ?string
+    {
+        $data = $arguments[self::NEW_CLIENT];
+
+        if (! is_array($data)) {
+            return self::NEW_CLIENT . ' must be an object: name, currency_code…';
+        }
+
+        if (($arguments['client_id'] ?? '') !== '') {
+            return 'give client_id for a client already there, or ' . self::NEW_CLIENT . ' for one to create, not both.';
+        }
+
+        if (! is_string($data['currency_code'] ?? null) || $data['currency_code'] === '') {
+            return self::NEW_CLIENT . ' needs a currency_code: EUR, unless the person said another one.';
+        }
+
+        $problem = $this->resourceProblem('client', $data);
+
+        if ($problem !== null) {
+            return $problem;
+        }
+
+        unset($data[self::HOMONYM]);
+        $client = $this->resources->unsavedClient($data);
+        $decoded = $this->decodedArguments(['properties' => ['lines' => ['type' => 'array'], 'contact_ids' => ['type' => 'array'], 'invoice_taxes' => ['type' => 'array']]], $arguments);
+
+        return $name === 'create_quote' ? $this->quotes->creationProblem($decoded, $client) : $this->invoices->creationProblem($decoded, $client);
+    }
+
+    /**
+     * Makes the client, then its document.
+     *
+     * @param array<string, mixed> $arguments
+     * @param list<string>         $scopes
+     */
+    private function runWithClient(string $name, array $arguments, array $scopes): string
+    {
+        $made = $this->execute('create_resource', ['resource' => 'client', 'data' => $arguments[self::NEW_CLIENT]], $scopes);
+
+        if (str_starts_with($made, 'Error:')) {
+            return $made;
+        }
+
+        $client = json_decode(str_replace(self::AMOUNTS_NOTE . "\n", '', $made), true);
+        $id = is_array($client) && is_string($client['id'] ?? null) ? $client['id'] : '';
+        unset($arguments[self::NEW_CLIENT]);
+        $outcome = $this->execute($name, ['client_id' => $id] + $arguments, $scopes);
+
+        return str_starts_with($outcome, 'Error:')
+            ? $outcome . ' The client was created all the same, with the id ' . $id . ': say so, and use that id.'
+            : $outcome;
     }
 
     /**
