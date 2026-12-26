@@ -21,6 +21,8 @@ Le serveur MCP est toujours servi sur le chemin `/_mcp` de votre instance :
 https://<votre-instance-augias>/_mcp
 ```
 
+Votre adresse exacte est affichée, avec un bouton pour la copier, dans `Paramètres → Applications connectées (MCP)`.
+
 :::info
 Le transport est **Streamable HTTP** (le transport standard des serveurs MCP distants), et non stdio. Tout agent qui accepte les serveurs MCP distants avec OAuth peut se connecter, sans proxy ni script intermédiaire.
 :::
@@ -40,7 +42,7 @@ Aucune clé d'API à coller. À sa première connexion, l'agent vous fait suivre
    - **les portées** accordées : `mcp:read` est toujours accordée ; `mcp:write` est facultative et n'apparaît que si l'agent l'a demandée ; `Lire les livres et les chiffres` (`mcp:finance`) est une case à part, **décochée** à l'ouverture.
 4. Une fois l'accord donné, l'agent reçoit un jeton d'accès (valable 24 heures) et un jeton de renouvellement (valable 90 jours, renouvelé à chaque usage). Les jetons sont liés à l'entreprise et aux portées choisies ; ce lien ne peut plus changer sans nouveau consentement.
 
-Vous pouvez consulter et révoquer chaque agent connecté à tout moment dans `Profil → Applications connectées` (`/profile/connected-apps`).
+Vous pouvez consulter et révoquer chaque agent connecté à tout moment dans `Profil → Applications connectées (MCP)` (`/profile/connected-apps`).
 
 ## Connecter votre agent
 
@@ -138,7 +140,7 @@ Une fois connecté, demandez à l'agent quelque chose comme *« Liste mes factur
 
 ## Choisir l'entreprise
 
-Si vous êtes membre de plusieurs entreprises, l'écran de consentement propose de choisir. Le choix est inscrit dans le jeton d'accès : pour faire travailler le même agent sur une autre entreprise, révoquez-le dans `Profil → Applications connectées` et reconnectez-le.
+Si vous êtes membre de plusieurs entreprises, l'écran de consentement propose de choisir. Le choix est inscrit dans le jeton d'accès : pour faire travailler le même agent sur une autre entreprise, révoquez-le dans `Profil → Applications connectées (MCP)` et reconnectez-le.
 
 :::tip
 Vous pouvez connecter le même agent à plusieurs entreprises en l'enregistrant plusieurs fois sous des noms différents, par exemple `augias-acme` et `augias-perso`. Chaque enregistrement a son consentement et son jeton : l'agent agit sur l'une ou l'autre entreprise selon la connexion choisie.
@@ -305,21 +307,21 @@ Vous êtes membre de plusieurs entreprises et n'en avez choisi aucune. Relancez 
 <details>
 <summary>Les outils qui modifient des données renvoient « insufficient scope »</summary>
 
-L'agent n'a demandé, ou vous n'avez accordé, que `mcp:read`. Révoquez la connexion dans `Profil → Applications connectées` et reconnectez-vous, en vérifiant que l'agent demande `mcp:write` et que vous cochez l'écriture sur l'écran de consentement.
+L'agent n'a demandé, ou vous n'avez accordé, que `mcp:read`. Révoquez la connexion dans `Profil → Applications connectées (MCP)` et reconnectez-vous, en vérifiant que l'agent demande `mcp:write` et que vous cochez l'écriture sur l'écran de consentement.
 
 </details>
 
 <details>
 <summary>L'agent répond qu'il lui faut la portée `mcp:finance`</summary>
 
-La case `Lire les livres et les chiffres` n'était pas cochée au consentement, ou l'agent a été connecté avant qu'elle n'existe. Révoquez la connexion dans `Profil → Applications connectées`, reconnectez l'agent et cochez cette case.
+La case `Lire les livres et les chiffres` n'était pas cochée au consentement, ou l'agent a été connecté avant qu'elle n'existe. Révoquez la connexion dans `Profil → Applications connectées (MCP)`, reconnectez l'agent et cochez cette case.
 
 </details>
 
 <details>
 <summary>Les requêtes renvoient désormais `401 invalid_token`</summary>
 
-Le jeton a expiré ou a été révoqué. La plupart des agents le renouvellent seuls ; sinon, reconnectez-vous depuis les réglages MCP de l'agent. Vérifiez dans `Profil → Applications connectées` que l'agent n'a pas été révoqué.
+Le jeton a expiré ou a été révoqué. La plupart des agents le renouvellent seuls ; sinon, reconnectez-vous depuis les réglages MCP de l'agent. Vérifiez dans `Profil → Applications connectées (MCP)` que l'agent n'a pas été révoqué.
 
 </details>
 

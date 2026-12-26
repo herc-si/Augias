@@ -103,6 +103,20 @@ final class NavigationTest extends WebTestCase
         self::assertSame('/configuration', $page->filter('.app-menu-link[aria-current="page"]')->attr('href'));
     }
 
+    /**
+     * It was only in the profile, under a name that did not say MCP, and the
+     * address to give an assistant was on no page.
+     */
+    public function testAnAiAssistantIsLinkedFromTheSettings(): void
+    {
+        $page = $this->client->request('GET', '/configuration');
+        self::assertContains('/profile/connected-apps#connected-apps', $this->entries($page));
+
+        $page = $this->client->request('GET', '/profile/connected-apps');
+        self::assertResponseIsSuccessful();
+        self::assertSame('http://localhost/_mcp', $page->filter('#mcp-server-address')->attr('value'));
+    }
+
     public function testAScreenOfTheSettingsLeadsBackToThem(): void
     {
         $page = $this->client->request('GET', '/access-log');
