@@ -259,7 +259,9 @@
 
 .form-page-actions {
     position: sticky;
-    bottom: 0;
+
+    // Above the bar at the foot of a phone, not behind it.
+    bottom: var(--swp-bottom-bar, 0);
     left: 0;
     right: 0;
     background: var(--swp-surface);

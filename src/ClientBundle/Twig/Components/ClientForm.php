@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -31,6 +32,7 @@ use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\LiveComponent\LiveCollectionTrait;
+use Symfony\UX\TwigComponent\Attribute\PostMount;
 
 /**
  * @see \Augias\ClientBundle\Tests\Twig\Components\ClientFormTest
@@ -43,6 +45,14 @@ class ClientForm extends AbstractController
 
     #[LiveProp(fieldName: 'formData')]
     public ?Client $client = null;
+
+    /**
+     * Whether the record being added is a supplier only, to title the page.
+     * Kept from the first display on: a record not saved yet does not survive
+     * a new render, and the page then turned into "Add a client" (26/12/2026).
+     */
+    #[LiveProp]
+    public bool $addingASupplier = false;
 
     /**
      * What is typed in the register search: a name, a SIREN or a SIRET.
@@ -77,12 +87,10 @@ class ClientForm extends AbstractController
         return $this->client instanceof Client && $this->manager->contains($this->client);
     }
 
-    /**
-     * Whether the record being added is a supplier only, to title the page.
-     */
-    public function isAddingASupplier(): bool
+    #[PostMount]
+    public function rememberASupplier(): void
     {
-        return ! $this->isEditing() && $this->client instanceof Client && $this->client->isSupplier() && ! $this->client->isClient();
+        $this->addingASupplier = ! $this->isEditing() && $this->client instanceof Client && $this->client->isSupplier() && ! $this->client->isClient();
     }
 
     /**

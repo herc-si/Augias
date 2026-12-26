@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -13,6 +14,7 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Tests\Action;
 
+use const JSON_THROW_ON_ERROR;
 use Augias\CoreBundle\Action\Search;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Search\MultiSearchService;
@@ -25,7 +27,10 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Translation\Loader\ArrayLoader;
+use Symfony\Component\Translation\Translator;
 use Symfony\Component\Uid\Ulid;
+use function json_decode;
 
 final class SearchTest extends TestCase
 {
@@ -56,7 +61,29 @@ final class SearchTest extends TestCase
         $service = new MultiSearchService($this->client, $this->companySelector, $formatters, 'test_');
         $parser = new SearchQueryParser($formatters);
 
-        return new Search($service, $parser);
+        return new Search($service, $parser, $this->translator());
+    }
+
+    private function translator(): Translator
+    {
+        $translator = new Translator('fr');
+        $translator->addLoader('array', new ArrayLoader());
+        $translator->addResource('array', ['Paid' => 'Payée'], 'fr');
+
+        return $translator;
+    }
+
+    public function testTheStatusIsNamedInTheLanguageOfTheReader(): void
+    {
+        $this->setCompany();
+        $formatter = $this->createStub(ResultFormatterInterface::class);
+        $formatter->method('getIndexName')->willReturn('invoices');
+        $formatter->method('format')->willReturn(new SearchResult('invoice', 'i1', 'FACT-1', 'Acme', '/i1', status: 'paid', statusLabel: 'Paid', statusColor: 'green'));
+        $this->client->expects(self::once())->method('multiSearch')->willReturn(['results' => [['indexUid' => 'test_invoices', 'hits' => [['id' => 'i1']]]]]);
+
+        $data = json_decode((string) $this->makeAction([$formatter])(new Request(['q' => 'fact']))->getContent(), true, flags: JSON_THROW_ON_ERROR);
+
+        self::assertSame(['paid', 'Payée', 'green'], [$data['invoices'][0]['status'], $data['invoices'][0]['statusLabel'], $data['invoices'][0]['statusColor']]);
     }
 
     public function testReturnsEmptyJsonForQueryShorterThanTwoChars(): void

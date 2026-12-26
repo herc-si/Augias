@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -109,7 +110,8 @@ final class RecurringInvoiceResultFormatterTest extends TestCase
         self::assertSame('recurring_invoice', $result->type);
         self::assertSame('rec-1', $result->id);
         self::assertSame('Acme Corp', $result->title);
-        self::assertSame('active', $result->subtitle);
+        self::assertSame('', $result->subtitle);
+        self::assertSame(['Active', 'green'], [$result->statusLabel, $result->statusColor]);
         self::assertSame('/invoices/recurring/rec-1', $result->url);
         self::assertSame('active', $result->status);
         self::assertSame('$200.00', $result->meta);
@@ -125,14 +127,14 @@ final class RecurringInvoiceResultFormatterTest extends TestCase
         self::assertSame('rec-1', $result->title);
     }
 
-    public function testFormatSubtitleIsStatusWhenPresent(): void
+    public function testFormatNamesTheStatusAsTheListsDo(): void
     {
         $this->router->expects(self::once())->method('generate')->willReturn('/invoices/recurring/rec-1');
         $this->moneyFormatter->expects(self::never())->method(self::anything());
 
         $result = $this->formatter->format(['id' => 'rec-1', 'status' => 'paused']);
 
-        self::assertSame('paused', $result->subtitle);
+        self::assertSame('Paused', $result->statusLabel);
     }
 
     public function testFormatSubtitleIsEmptyStringWhenStatusMissing(): void
