@@ -1821,3 +1821,73 @@ tbody tr:hover .datagrid-more-btn,
     font-weight: var(--swp-font-medium);
     color: var(--swp-warning-dark, #92400e);
 }
+
+// ============================================================================
+// STACKED TABLE
+// ============================================================================
+
+// A hand-written table a phone shows as one card per row: the first cell heads
+// it, the others carry their column's name in `data-label`. The operator
+// console's lists use it.
+
+@include media-breakpoint-down(md) {
+
+    .table-stacked {
+
+        &,
+        > tbody,
+        > tbody > tr,
+        > tbody > tr > td {
+            display: block;
+            width: 100%;
+        }
+
+        > thead {
+            display: none;
+        }
+
+        > tbody > tr {
+            padding: var(--swp-space-3) 0;
+            border-bottom: 1px solid var(--swp-border-light);
+
+            &:last-child {
+                border-bottom: 0;
+            }
+
+            > td {
+                width: 100% !important;
+                padding: 0.1875rem 0 !important;
+                border: 0;
+                overflow-wrap: anywhere;
+                text-align: left !important;
+                white-space: normal;
+
+                .badge {
+                    max-width: 100%;
+                    text-align: left;
+                    white-space: normal;
+                }
+
+                &:empty {
+                    display: none;
+                }
+
+                &[data-label] {
+                    position: relative;
+                    min-height: 1.875rem;
+                    padding-left: 8rem !important;
+
+                    &::before {
+                        content: attr(data-label);
+                        position: absolute;
+                        left: 0;
+                        width: 7.5rem;
+                        color: var(--swp-text-muted);
+                        font-family: var(--swp-body-font-family);
+                        font-size: var(--swp-text-sm);
+                    }
+                }
+            }
+        }
+    }
+}

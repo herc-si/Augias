@@ -9,7 +9,7 @@
  * "Cancel", saving, and any button of the page are meant: nothing is asked.
  */
 const FORMS = '.form-page form, .billing-form-container, form[data-controller~="unsaved-changes"]';
-const CANCEL = '.form-page-actions a, .billing-form-actions a';
+const CANCEL = '.form-page-actions a, .billing-form-actions a, a[data-unsaved-cancel]';
 
 let typed = false;
 let meant = false;
