@@ -23,7 +23,7 @@ A company always has exactly one owner: whoever created it, until they hand owne
 
 The owner and administrators can invite.
 
-1. Open `System` → `Users`, then click `Invite User`.
+1. Open `Settings` → `Users`, then click `Invite User`.
 2. Enter the person's `Email Address` and choose their `Role in the company`.
 3. Click `Send Invitation`.
 

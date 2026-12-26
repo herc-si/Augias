@@ -33,7 +33,7 @@ final readonly class SupportPass
      * Routes that belong to no permission but that a visitor still needs:
      * somewhere to land, and the way out.
      */
-    private const array OPEN_ROUTES = ['_dashboard', '_home', '_logout', '_logout_main'];
+    private const array OPEN_ROUTES = ['_configuration', '_dashboard', '_home', '_logout', '_logout_main'];
 
     /**
      * Live components a visitor may drive. A data grid only pages and sorts

@@ -59,7 +59,7 @@ Connecter SUPER PDP suffit pour recevoir. Envoyer et déclarer se règlent à pa
 | Déclarer vos ventes aux particuliers | Oui | Sans effet | Activé |
 
 - Les trois déclarations (ventes aux particuliers, ventes et achats avec des entreprises étrangères) sont activées dès l'ouverture du compte. Vous pouvez les désactiver jusqu'à la date où elles deviennent obligatoires pour votre entreprise : le 1er septembre 2027 pour une PME ou une micro-entreprise, le 1er septembre 2026 pour une entreprise de taille intermédiaire ou une grande entreprise, selon l'annuaire des entreprises. Cette date passée, elles restent activées.
-- L'assistant active l'envoi. Si vous connectez SUPER PDP depuis `Système` → `Facturation électronique`, l'envoi reste comme il était.
+- L'assistant active l'envoi. Si vous connectez SUPER PDP depuis `Paramètres` → `Facturation électronique`, l'envoi reste comme il était.
 - Envoi désactivé, la facture est émise normalement et peut partir par e-mail, mais rien n'est déposé. Aucun message d'erreur ne s'affiche.
 - Une facture émise avant l'activation ne part pas toute seule : ouvrez-la, puis `⋮ Plus d'actions`, `Envoyer la facture électronique`.
 - Pour tout arrêter, y compris la réception, supprimez le fournisseur dans `Facturation électronique`. Son accès est aussi retiré sur SUPER PDP.

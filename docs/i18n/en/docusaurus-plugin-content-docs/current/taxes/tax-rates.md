@@ -10,7 +10,7 @@ Tax rates define the percentages or flat amounts that Augias uses when calculati
 
 ## Navigate to Tax Rates
 
-In the sidebar, expand **System** and click **Tax Rates**. The list shows every rate configured for your company.
+In the sidebar, open **Settings** → **Tax Rates**. The list shows every rate configured for your company.
 
 Under the VAT franchise (franchise en base), this entry is not shown: you charge no VAT, so there are no rates to manage.
 

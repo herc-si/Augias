@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Créer une facture
 
-Pour créer une facture, ouvrez `Facturation` → `Factures de vente` dans le menu latéral et cliquez sur `Créer une facture`.
+Pour créer une facture, ouvrez `Ventes` → `Factures` dans le menu latéral et cliquez sur `Créer une facture`.
 
 ![La liste des factures avec le bouton de création](/img/invoices/invoice-list.png)
 
@@ -49,7 +49,7 @@ Chaque ligne comporte :
 | **Prix** | Le prix unitaire. |
 | **Quantité** | `1` par défaut. Jusqu'à six décimales, pour facturer exactement des fractions d'heure, une consommation ou un poids. |
 | **Unité** | Ce que compte la quantité : `Unité`, `Heure`, `Jour`, `Mois`, `Kilogramme`, `Litre`, `Mètre` ou `Forfait`. Reprise de l'article quand vous l'ajoutez depuis le catalogue. Le PDF l'affiche après la quantité, et la facture électronique la transmet. |
-| **TVA** | Le taux de la ligne. Si vous facturez la TVA, une nouvelle ligne s'ouvre avec votre taux normal ; choisissez-en un autre si besoin. Aucun taux n'est mis d'office pour un professionnel établi à l'étranger. Les taux se gèrent dans `Système` → `Taux de taxe`. |
+| **TVA** | Le taux de la ligne. Si vous facturez la TVA, une nouvelle ligne s'ouvre avec votre taux normal ; choisissez-en un autre si besoin. Aucun taux n'est mis d'office pour un professionnel établi à l'étranger. Les taux se gèrent dans `Paramètres` → `Taux de taxe`. |
 | **Nature** | `Bien` ou `Service`, les deux boutons sous la description. Une nouvelle ligne prend celle de votre `Activité principale`, un article du catalogue la sienne. Elle fixe quand la TVA est due et, en micro-entreprise, à quel chiffre d'affaires la vente compte : voir [Vos livres](../accounting/your-books.md#ventes-et-prestations-sur-une-même-facture). |
 | **Débours** | L'interrupteur à côté de la nature, pour une somme avancée au nom du client et refacturée à l'euro près, sans taxe. Voir [Refacturer des débours](./disbursements.md). |
 

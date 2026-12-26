@@ -10,7 +10,7 @@ Une facture récurrente est un modèle enregistré, lié à un client. Augias en
 
 ## Ouvrir le formulaire
 
-Les factures récurrentes n'ont pas d'entrée à elles dans le menu latéral. Ouvrez `Facturation` → `Factures de vente`, cliquez sur `Récurrentes` à droite des onglets de la liste, puis sur `Créer une facture récurrente` en haut à droite.
+Les factures récurrentes n'ont pas d'entrée à elles dans le menu latéral. Ouvrez `Ventes` → `Factures`, cliquez sur `Récurrentes` à droite des onglets de la liste, puis sur `Créer une facture récurrente` en haut à droite.
 
 ![La liste des factures récurrentes avec le bouton de création](/img/recurring-invoices/recurring-invoices-list-page.png)
 

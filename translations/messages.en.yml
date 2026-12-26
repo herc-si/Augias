@@ -1339,6 +1339,29 @@ company:
             text: 'Its data, invoices included, will then be permanently deleted. You must keep your invoices for 10 years: export your data before that date, or renew the subscription.'
             renew: 'Renew the subscription'
         cannot_cancel: 'This deletion follows the end of the subscription: renewing it is what calls it off.'
+configuration:
+    description:
+        access_log: "The records you opened"
+        accounting: "Regime, activity and declarations"
+        api: "Connect Augias to other software"
+        billing: "Plan, payment method and invoices"
+        credit_note: "Numbering and texts of credit notes"
+        custom_fields: "Your own fields on records and documents"
+        design: "Template, colour and footer of your documents"
+        einvoicing: "Send and receive through an approved platform"
+        email: "Sender and delivery of your emails"
+        integrations: "Where to receive your notifications"
+        invoice: "Numbering, terms and payment reminders"
+        methods: "Transfer, card, PayPal: what your clients can use"
+        quote: "Numbering and terms of quotes"
+        support: "Ask for help"
+        system: "Name, address, identifiers, logo and bank details"
+        tax: "The VAT rates of your documents"
+        users: "Who has access to this company, and in which role"
+    group:
+        company: "Your company"
+        documents: "Documents and payments"
+        tools: "Accounting and tools"
 contact:
     email: Email
     firstName: 'First Name'
@@ -2989,7 +3012,7 @@ invoice:
     menu:
         create: 'Create Invoice'
         list: 'List Invoices'
-        main: 'Sales Invoices'
+        main: Invoices
         recurring:
             create: 'Create Recurring Invoice'
             list: 'List Recurring Invoices'
@@ -3283,7 +3306,15 @@ layout:
         logo: Tabler
         open_create_menu: 'Open create menu'
         open_user_menu: 'Open user menu'
-        toggle_navigation: 'Toggle navigation'
+        main_menu: 'Main menu'
+    create:
+        bill: "New purchase invoice"
+        client: "New client"
+        invoice: "New invoice"
+        quote: "New quote"
+        supplier: "New supplier"
+    home: Home
+    menu: Menu
     data_export: 'Data Export'
     profile: Profile
     switch_company: 'Switch company'
@@ -3358,7 +3389,10 @@ mcp:
 menu:
     button:
         create: Create
-    prestation: Billing
+    section:
+        management: Management
+        purchases: Purchases
+        sales: Sales
     top:
         access_log: 'Access log'
         api: 'API Tokens'
@@ -3370,7 +3404,7 @@ menu:
         logout: Logout
         profile: Profile
         settings: Settings
-        system: System
+        system: Settings
         tax: 'Tax Rates'
         users: Users
 name: Name

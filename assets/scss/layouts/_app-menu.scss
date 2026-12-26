@@ -1,0 +1,448 @@
+/**
+ * Augias — Menu
+ *
+ * On a computer, the sidebar: every daily entry in sight under three headings,
+ * the settings at the foot. Below 992px it gives way to a bar at the bottom of
+ * the screen, within reach of the thumb, and to the sheets it opens.
+ *
+ * `.app-sidebar` narrows these rules to a company's workspace: the operator
+ * console shares `.navbar-vertical`, not this menu.
+ */
+
+$bottom-bar-height: 4rem;
+
+// ============================================================================
+// COMPANY IN USE
+// ============================================================================
+
+.app-company-switch {
+    min-width: 0;
+}
+
+.app-company {
+    display: flex;
+    align-items: center;
+    gap: var(--swp-space-3);
+    width: 100%;
+    min-width: 0;
+    padding: var(--swp-space-2);
+    border: 0;
+    border-radius: var(--swp-radius-md);
+    background: transparent;
+    color: var(--swp-gray-50);
+    font-weight: var(--swp-font-semibold);
+    line-height: 1.25;
+    text-align: left;
+    text-decoration: none;
+
+    img,
+    svg {
+        flex: none;
+    }
+
+    // `m-2` comes with the logo wherever it is shown.
+
+    img {
+        width: auto;
+        max-width: 4rem;
+        height: 2rem;
+        margin: 0 !important;
+        object-fit: contain;
+    }
+
+    &:hover,
+    &[aria-expanded="true"] {
+        background-color: rgb(255 255 255 / 8%);
+        color: var(--swp-gray-50);
+        text-decoration: none;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--swp-gray-400);
+    }
+}
+
+.app-company-name {
+    display: -webkit-box;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.app-company-chevron {
+    color: var(--swp-gray-400);
+}
+
+.navbar.navbar-vertical.app-sidebar .app-company-switch .dropdown-menu {
+    width: max-content;
+    min-width: 100%;
+    max-width: min(22rem, calc(100vw - 1rem));
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+// ============================================================================
+// SIDEBAR
+// ============================================================================
+
+.navbar.navbar-vertical.navbar-dark.app-sidebar {
+    background-color: var(--swp-gray-800);
+
+    > .container-fluid {
+        flex-wrap: nowrap;
+    }
+
+    @media (width < 992px) {
+
+        .app-company-switch,
+        .app-company {
+            flex: 1 1 0;
+        }
+
+        .app-menu {
+            display: none;
+        }
+    }
+
+    @media (width >= 992px) {
+        overflow: visible;
+
+        > .container-fluid {
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: flex-start;
+            height: 100%;
+            min-height: 0;
+            padding: var(--swp-space-3) var(--swp-space-3) var(--swp-space-2);
+        }
+    }
+}
+
+.app-menu {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    margin-top: var(--swp-space-2);
+}
+
+.app-menu-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+
+    // Room for the focus halo of the entries, which the scroll area would cut.
+    margin: 0 -4px;
+    padding: 0 4px;
+    scrollbar-color: var(--swp-gray-600) transparent;
+    scrollbar-width: thin;
+}
+
+.app-menu-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.app-menu-heading {
+    padding: 0.75rem 0.625rem 0.25rem;
+    color: var(--swp-gray-400);
+    font-size: var(--swp-text-xs);
+    font-weight: var(--swp-font-semibold);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.app-menu-link {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 2.1875rem;
+    padding: 0.25rem 0.625rem;
+    border: 0;
+    border-radius: var(--swp-radius-md);
+    background: transparent;
+    color: var(--swp-gray-300);
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    text-align: left;
+    text-decoration: none;
+    transition: background-color var(--swp-transition-fast), color var(--swp-transition-fast);
+
+    svg {
+        flex: none;
+    }
+
+    &:hover {
+        background-color: var(--swp-gray-700);
+        color: var(--swp-gray-50);
+        text-decoration: none;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--swp-gray-400);
+        color: var(--swp-gray-50);
+    }
+
+    &.active,
+    &.active:hover {
+        background-color: var(--swp-primary-light);
+        color: var(--swp-primary-dark);
+        font-weight: var(--swp-font-semibold);
+    }
+}
+
+.app-menu-link-nested {
+    min-height: 1.875rem;
+    padding-left: 2.5rem;
+    font-size: 0.875rem;
+}
+
+.app-menu-label {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.app-menu-chevron {
+    transition: transform var(--swp-transition-fast);
+
+    .collapsed > & {
+        transform: rotate(-90deg);
+    }
+}
+
+.app-menu-plan {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 400;
+    opacity: 0.85;
+}
+
+.app-menu-foot {
+    margin-top: var(--swp-space-2);
+    padding-top: var(--swp-space-2);
+    border-top: 1px solid var(--swp-gray-700);
+}
+
+// ============================================================================
+// BOTTOM BAR (phone and tablet)
+// ============================================================================
+
+@media (width < 992px) {
+    // What stands at the bottom of the screen reads this to stand above the bar.
+
+    body:has(.app-bottom-bar) {
+        --swp-bottom-bar: calc(#{$bottom-bar-height} + env(safe-area-inset-bottom));
+
+        .page-wrapper {
+            padding-bottom: var(--swp-bottom-bar);
+        }
+    }
+
+    // The assistant takes the whole screen, its question field at the bottom.
+
+    body.assistant-open .app-bottom-bar {
+        display: none;
+    }
+}
+
+.app-bottom-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    // Over the sheets it opens (1045), so they can be closed or swapped from
+    // it; under a dialog's backdrop (1050).
+    z-index: 1046;
+    display: flex;
+    justify-content: center;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border-top: 1px solid var(--swp-border);
+    background: var(--swp-surface);
+}
+
+.app-bottom-bar-item {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    min-width: 0;
+    max-width: 8rem;
+    height: $bottom-bar-height;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--swp-text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.25;
+    text-decoration: none;
+
+    &:hover {
+        color: var(--swp-primary);
+        text-decoration: none;
+    }
+
+    &:focus-visible {
+        border-radius: var(--swp-radius-md);
+        outline: none;
+        box-shadow: inset 0 0 0 3px var(--swp-primary);
+    }
+
+    &.active,
+    &[aria-expanded="true"] {
+        color: var(--swp-primary);
+        font-weight: var(--swp-font-semibold);
+    }
+}
+
+.app-bottom-bar-create {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--swp-radius-lg);
+    background: var(--swp-primary);
+    color: var(--swp-gray-50);
+}
+
+// ============================================================================
+// SHEETS
+// ============================================================================
+
+.offcanvas.offcanvas-bottom.app-sheet {
+    bottom: var(--swp-bottom-bar, 0);
+    height: auto;
+    max-height: calc(100dvh - var(--swp-bottom-bar, 0px) - 2rem);
+    border: 0;
+    border-radius: var(--swp-radius-xl) var(--swp-radius-xl) 0 0;
+    background: var(--swp-surface);
+
+    .offcanvas-body {
+        width: 100%;
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: var(--swp-space-4);
+    }
+
+    .global-search {
+        max-width: none;
+    }
+
+    .global-search-input {
+        height: 2.75rem;
+        padding-right: 0.75rem;
+
+        // Under 16px, an iPhone zooms the page in when the field is touched.
+        font-size: 1rem;
+    }
+
+    .global-search-actions {
+        display: none;
+    }
+
+    // In the flow: the sheet scrolls, and would cut a floating panel.
+
+    .search-dropdown,
+    .search-suggestions {
+        position: static;
+        min-width: 0;
+        margin: var(--swp-space-2) 0 0;
+        box-shadow: none;
+    }
+}
+
+.app-sheet-heading {
+    margin: var(--swp-space-4) 0 var(--swp-space-2);
+    color: var(--swp-text-muted);
+    font-size: var(--swp-text-xs);
+    font-weight: var(--swp-font-semibold);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.app-sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--swp-space-2);
+}
+
+.app-sheet-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 4.5rem;
+    padding: var(--swp-space-2) 0.25rem;
+    border: 0;
+    border-radius: var(--swp-radius-lg);
+    background: var(--swp-body-bg, #f4f6f8);
+    color: var(--swp-text-primary);
+    font-size: 0.8125rem;
+    line-height: 1.15;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    svg {
+        flex: none;
+        color: var(--swp-primary);
+    }
+}
+
+.app-sheet-row {
+    display: flex;
+    align-items: center;
+    gap: var(--swp-space-3);
+    min-height: 3.25rem;
+    padding: var(--swp-space-2);
+    border-radius: var(--swp-radius-md);
+    color: var(--swp-text-primary);
+    font-size: 1rem;
+    text-decoration: none;
+
+    svg {
+        flex: none;
+        color: var(--swp-primary);
+    }
+}
+
+.app-sheet-list {
+    padding-top: var(--swp-space-2);
+
+    .app-sheet-row {
+        min-height: 2.75rem;
+        font-size: 0.9375rem;
+    }
+}
+
+.app-sheet-tile,
+.app-sheet-row {
+
+    &:hover,
+    &.active,
+    &[aria-expanded="true"] {
+        background: var(--swp-primary-light);
+        color: var(--swp-primary);
+        text-decoration: none;
+    }
+
+    &.active {
+        font-weight: var(--swp-font-semibold);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: inset 0 0 0 3px var(--swp-primary);
+    }
+}

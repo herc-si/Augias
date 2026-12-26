@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Creating an invoice
 
-To create a new invoice, go to `Billing` → `Sales Invoices` in the sidebar and click `Create Invoice`.
+To create a new invoice, go to `Sales` → `Invoices` in the sidebar and click `Create Invoice`.
 
 ![The invoice list with the Create Invoice button](/img/invoices/invoice-list.png)
 
@@ -49,7 +49,7 @@ Each line item has these fields:
 | **Price** | The unit price. |
 | **Qty** | The quantity. Defaults to `1`. Fractional quantities are supported to six decimal places, so you can bill part-hours, metered usage or weights exactly. |
 | **Unit** | What the quantity counts: `Unit`, `Hour`, `Day`, `Month`, `Kilogram`, `Litre`, `Metre` or `Flat rate`. Filled in from the catalogue item when you add one. The PDF shows it after the quantity (`3 h`, `2 d`), and the electronic invoice carries it. |
-| **Tax** | The rate of this line. If you charge VAT, a new line opens with your standard rate; choose another one if needed. No rate is filled in for a business established abroad. Tax rates are managed in `System` → `Tax Rates`. |
+| **Tax** | The rate of this line. If you charge VAT, a new line opens with your standard rate; choose another one if needed. No rate is filled in for a business established abroad. Tax rates are managed in `Settings` → `Tax Rates`. |
 | **Supply** | `Goods` or `Service`, the two buttons under the description. A new line takes your `Main activity`'s, a catalogue item its own. It sets when the VAT falls due and, in a micro-entreprise, which turnover the sale counts towards: see [Your books](../accounting/your-books.md#sales-and-services-on-one-invoice). |
 | **Disbursement** | The switch beside the supply, for money advanced in the client's name and re-billed at cost, with no tax. See [Re-billing disbursements](./disbursements.md). |
 

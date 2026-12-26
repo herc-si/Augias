@@ -14,7 +14,7 @@ This exists only if the operator of the service offers it, and is open to the co
 
 ## Sending a request
 
-1. In the sidebar, open `System`, then `Support`.
+1. In the sidebar, open `Settings`, then `Support`.
 2. In `Your problem`, describe what you are trying to do and what happens. Do not include any password.
 3. Choose `How long access stays open`. Access closes by itself at the end of this time, counted from when you send the request.
 4. Click `Send the request`.

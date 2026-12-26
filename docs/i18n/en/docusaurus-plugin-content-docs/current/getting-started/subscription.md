@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # Your subscription
 
-On the hosted service, each company has its own subscription. It is managed in `System` → `Subscription`.
+On the hosted service, each company has its own subscription. It is managed in `Settings` → `Subscription`.
 
 ## The Subscription page
 

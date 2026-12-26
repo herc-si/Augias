@@ -1,0 +1,24 @@
+{#
+ # This file is part of Augias project.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{# What can be created from anywhere, the most frequent first; `class` styles each link. #}
+{% for entry in [
+    {route: '_invoices_create', icon: 'file-invoice', label: 'layout.create.invoice'},
+    {route: '_quotes_create', icon: 'file-text', label: 'layout.create.quote'},
+    {route: '_bills_add', icon: 'receipt', label: 'layout.create.bill'},
+    {route: '_clients_add', icon: 'user-plus', label: 'layout.create.client'},
+    {route: '_suppliers_add', icon: 'building-store', label: 'layout.create.supplier'},
+] %}
+    {% if route_allowed(entry.route) %}
+        <a href="{{ path(entry.route) }}" class="{{ class }}">
+            {{ ux_icon('tabler:' ~ entry.icon, {width: size|default(16), height: size|default(16), 'aria-hidden': 'true'}) }}
+            {{ entry.label|trans }}
+        </a>
+    {% endif %}
+{% endfor %}

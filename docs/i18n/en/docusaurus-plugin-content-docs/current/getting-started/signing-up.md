@@ -78,7 +78,7 @@ To invoice:
 
 ## During the trial
 
-The trial gives you the Découverte plan for 30 days. You can invoice as usual, with one exception: electronic invoicing only connects once a payment method is saved. The days left are shown in `System` → `Subscription`, which is also where you choose your plan, see [Your subscription](./subscription.md).
+The trial gives you the Découverte plan for 30 days. You can invoice as usual, with one exception: electronic invoicing only connects once a payment method is saved. The days left are shown in `Settings` → `Subscription`, which is also where you choose your plan, see [Your subscription](./subscription.md).
 
 ## Related
 

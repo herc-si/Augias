@@ -1,0 +1,40 @@
+{#
+ # This file is part of Augias project.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{#
+ # The company in use, always in sight, and the way to another one. A custom
+ # domain belongs to a single company: there its name leads to the dashboard.
+ #}
+{% if is_custom_domain() %}
+    <a href="{{ path('_dashboard') }}" class="app-company">
+        {{ app_logo(showDefault: true) }}
+        <span class="app-company-name">{{ company_name() }}</span>
+    </a>
+{% else %}
+    <div class="app-company-switch dropdown">
+        <button type="button" class="app-company" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ company_name() }}, {{ 'layout.switch_company'|trans }}">
+            {{ app_logo(showDefault: true) }}
+            <span class="app-company-name">{{ company_name() }}</span>
+            {{ ux_icon('tabler:selector', {width: 18, height: 18, class: 'app-company-chevron', 'aria-hidden': 'true'}) }}
+        </button>
+        <div class="dropdown-menu" data-bs-theme="light">
+            <h6 class="dropdown-header">{{ 'layout.switch_company'|trans }}</h6>
+            {% for company in app.user.companies|filter(v => not v.id.equals(company_id())) %}
+                <a href="{{ path('_switch_company', {'id': company.id}) }}" class="dropdown-item d-flex align-items-center gap-2">
+                    {{ ux_icon('tabler:building', {width: 16, height: 16}) }}
+                    <span class="text-wrap">{{ company }}</span>
+                </a>
+            {% endfor %}
+            <a href="{{ path('_create_company') }}" class="dropdown-item d-flex align-items-center gap-2">
+                {{ ux_icon('tabler:plus', {width: 16, height: 16}) }}
+                {{ 'layout.add_company'|trans }}
+            </a>
+        </div>
+    </div>
+{% endif %}

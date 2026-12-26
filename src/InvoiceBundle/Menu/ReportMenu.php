@@ -13,18 +13,17 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Menu;
 
+use Augias\CoreBundle\Enum\Menu\MenuPriority;
+use Augias\CoreBundle\Menu\SidebarSection;
 use Knp\Menu\ItemInterface;
 use SolidWorx\Platform\PlatformBundle\Attributes\Menu\MenuBuilder;
 
 final class ReportMenu
 {
-    /** Between payments (60) and accounting (50): what is owed sits next to what was paid. */
-    private const int PRIORITY = 55;
-
-    #[MenuBuilder(name: 'sidebar', priority: self::PRIORITY)]
+    #[MenuBuilder(name: 'sidebar', priority: MenuPriority::PRIORITY_REPORT->value)]
     public function sidebar(ItemInterface $menu): void
     {
-        $menu->addChild(
+        SidebarSection::Management->in($menu)->addChild(
             'report.menu',
             [
                 'route' => '_reports',

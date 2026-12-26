@@ -13,10 +13,11 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Tests\Menu;
 
-use Augias\CoreBundle\Menu\PrestationMenu;
+use Augias\CoreBundle\Menu\SidebarSection;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Knp\Menu\ItemInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use SolidWorx\Platform\PlatformBundle\Menu\Provider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use function array_keys;
@@ -25,14 +26,13 @@ use function array_keys;
  * The sidebar is assembled from menu builders spread across eight bundles,
  * ordered only by a priority number each one declares on its own. Nothing about
  * that arrangement fails loudly when it goes wrong: a mistyped priority
- * reshuffles the navigation, and a builder that runs before the section it
- * attaches to silently drops its entry back to the top level. Both are
+ * reshuffles the navigation, and moves a heading with its first entry. This is
  * invisible in a unit test of any single bundle, which is why the assembled
  * result is asserted here.
  *
  * @see \Augias\CoreBundle\Enum\Menu\MenuPriority
  */
-#[CoversClass(PrestationMenu::class)]
+#[CoversClass(SidebarSection::class)]
 final class SidebarMenuTest extends KernelTestCase
 {
     use EnsureApplicationInstalled;
@@ -42,71 +42,74 @@ final class SidebarMenuTest extends KernelTestCase
         self::assertSame(
             [
                 'dashboard.title',
-                'client.menu.main',
-                'supplier.menu.main',
-                PrestationMenu::SECTION,
-                'catalog.menu.main',
-                'payment.menu.main',
-                'report.menu',
-                'accounting.menu.main',
+                SidebarSection::Sales->value,
+                SidebarSection::Purchases->value,
+                SidebarSection::Management->value,
                 'menu.top.system',
             ],
             $this->names($this->sidebar()),
         );
     }
 
-    public function testPrestationGroupsTheBillingDocuments(): void
+    /**
+     * @param list<string> $entries
+     */
+    #[DataProvider('sections')]
+    public function testEachHeadingHoldsItsEntriesInOrder(SidebarSection $section, array $entries): void
     {
-        $section = $this->sidebar()->getChild(PrestationMenu::SECTION);
+        $heading = $this->sidebar()->getChild($section->value);
 
-        self::assertInstanceOf(ItemInterface::class, $section);
-        self::assertSame(
-            ['quote.menu.main', 'invoice.menu.main', 'bill.menu.main', 'credit_note.menu.main'],
-            $this->names($section),
-        );
+        self::assertInstanceOf(ItemInterface::class, $heading);
+        self::assertNull($heading->getUri(), 'A heading leads nowhere.');
+        self::assertTrue($heading->getExtra('heading'));
+        self::assertSame($entries, $this->names($heading));
     }
 
     /**
-     * The three documents live under Prestation and nowhere else — the whole
-     * point of the section is that they stopped being top-level entries.
+     * @return iterable<string, array{SidebarSection, list<string>}>
      */
-    public function testBillingDocumentsAreNotAlsoAtTheTopLevel(): void
+    public static function sections(): iterable
     {
-        $top = $this->names($this->sidebar());
+        yield 'sales' => [
+            SidebarSection::Sales,
+            ['quote.menu.main', 'invoice.menu.main', 'credit_note.menu.main', 'payment.menu.main', 'client.menu.main'],
+        ];
 
-        foreach (['quote.menu.main', 'invoice.menu.main', 'bill.menu.main'] as $name) {
-            self::assertNotContains($name, $top);
-        }
-    }
+        yield 'purchases' => [SidebarSection::Purchases, ['bill.menu.main', 'supplier.menu.main']];
 
-    /**
-     * The section is a grouping, not a destination: it must open a dropdown
-     * rather than navigate somewhere of its own.
-     */
-    public function testPrestationSectionHasNoRouteOfItsOwn(): void
-    {
-        $section = $this->sidebar()->getChild(PrestationMenu::SECTION);
-
-        self::assertInstanceOf(ItemInterface::class, $section);
-        self::assertNull($section->getUri());
-        self::assertTrue($section->hasChildren());
+        yield 'management' => [
+            SidebarSection::Management,
+            ['catalog.menu.main', 'accounting.menu.main', 'report.menu'],
+        ];
     }
 
     /**
      * The categories are reached from the catalogue they file, not from the
-     * system settings.
+     * settings: kept behind its entry, which leads to the goods and services.
      */
-    public function testCatalogueGroupsItsEntriesAndTheCategories(): void
+    public function testCatalogueLeadsToItsItemsAndKeepsTheCategories(): void
     {
-        $section = $this->sidebar()->getChild('catalog.menu.main');
+        $catalog = $this->sidebar()->getChild(SidebarSection::Management->value)?->getChild('catalog.menu.main');
 
-        self::assertInstanceOf(ItemInterface::class, $section);
-        self::assertNull($section->getUri());
-        self::assertSame(['catalog.menu.list', 'menu.top.categories'], $this->names($section));
+        self::assertInstanceOf(ItemInterface::class, $catalog);
+        self::assertNotNull($catalog->getUri());
+        self::assertFalse($catalog->getDisplayChildren());
+        self::assertSame(['menu.top.categories'], $this->names($catalog));
+    }
 
-        $system = $this->sidebar()->getChild('menu.top.system');
-        self::assertInstanceOf(ItemInterface::class, $system);
-        self::assertNotContains('menu.top.categories', $this->names($system));
+    /**
+     * What sets things up is one line, leading to a page that lists it all.
+     */
+    public function testTheSettingsAreOneLineAtTheFoot(): void
+    {
+        $settings = $this->sidebar()->getChild('menu.top.system');
+
+        self::assertInstanceOf(ItemInterface::class, $settings);
+        self::assertTrue($settings->getExtra('foot'));
+        self::assertNotNull($settings->getUri());
+        self::assertFalse($settings->getDisplayChildren());
+        self::assertContains('menu.top.users', $this->names($settings));
+        self::assertNotContains('menu.top.categories', $this->names($settings));
     }
 
     private function sidebar(): ItemInterface

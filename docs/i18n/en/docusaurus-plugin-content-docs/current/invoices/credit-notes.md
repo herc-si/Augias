@@ -33,7 +33,7 @@ It is not typed: the form shows it on one line, `Original invoice discount`. A p
 
 A credit note always says what it corrects: an invoice or, for a global rebate, the set of invoices it covers.
 
-1. In the sidebar, open `Billing` → `Credit Notes`, then click `Create Credit Note`.
+1. In the sidebar, open `Sales` → `Credit Notes`, then click `Create Credit Note`.
 2. Choose the client, then the `Reason`: `Cancellation`, `Return`, `Rebate`, `Commercial gesture` or `Error correction`.
 3. In `Invoice being credited`, choose the invoice being corrected. Only the client's issued invoices are offered: pending, overdue or paid.
 
@@ -114,7 +114,7 @@ If you did not send it when issuing, open the credit note and click `Send to the
 
 ## Find credit notes
 
-- `Billing` → `Credit Notes`, in the sidebar, lists every credit note with its status: `Draft`, `Issued` or `Settled`.
+- `Sales` → `Credit Notes`, in the sidebar, lists every credit note with its status: `Draft`, `Issued` or `Settled`.
 - The `Credit Notes` tab on a client's page lists theirs.
 
 ## See also

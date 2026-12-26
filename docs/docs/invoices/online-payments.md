@@ -14,7 +14,7 @@ Sur le service hébergé, le paiement en ligne est compris à partir de l'offre 
 
 ## Brancher Stripe
 
-1. Ouvrez `Système` → `Moyens de paiement`.
+1. Ouvrez `Paramètres` → `Moyens de paiement`.
 2. Dans la colonne `Passerelles de paiement`, sous `Passerelles de paiement en ligne`, choisissez `Stripe Checkout`, puis `Configurer`.
 3. Donnez-lui un `Nom affiché`, que votre client lira au moment de payer, par exemple « Carte bancaire ».
 4. Collez la `Clé secrète` de votre compte Stripe (`sk_live_…`), depuis le tableau de bord Stripe, ou une clé restreinte (`rk_live_…`) qui a l'écriture sur « Checkout Sessions ». Le lien d'aide de la fenêtre explique où la trouver.
@@ -28,7 +28,7 @@ Il vous faut un compte PayPal professionnel.
 
 1. Ouvrez l'[espace développeur PayPal](https://developer.paypal.com/dashboard/applications/live) et connectez-vous avec ce compte.
 2. Dans `Apps & Credentials`, onglet `Live`, créez une application, puis copiez son `Client ID` et sa clé secrète.
-3. Dans Augias, ouvrez `Système` → `Moyens de paiement`, choisissez `PayPal`, puis `Configurer`.
+3. Dans Augias, ouvrez `Paramètres` → `Moyens de paiement`, choisissez `PayPal`, puis `Configurer`.
 4. Donnez-lui un `Nom affiché`, par exemple « PayPal », puis collez le `Client ID` et la `Clé secrète`.
 5. Laissez `Mode test (bac à sable)` décoché, cochez `Activé`, puis `Enregistrer le moyen de paiement`.
 

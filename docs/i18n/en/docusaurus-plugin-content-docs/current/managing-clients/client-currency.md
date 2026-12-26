@@ -19,7 +19,7 @@ The dropdown lists [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency c
 - **`System Default`** *(no explicit selection)* — the client inherits your company's default currency at the moment a quote, invoice, or payment is created. If you change the company default later, future documents for this client will use the new default.
 - **An explicit currency** *(USD, EUR, …)* — the client is locked to that currency regardless of the company default. Useful when most of your clients pay in your local currency but a handful pay in another.
 
-The company default is configured in `System` → `Settings` → `Currency`. Pick the value that fits the majority of your clients there, then only override on the individual clients that differ.
+The company default is configured in `Settings` → `Company`. Pick the value that fits the majority of your clients there, then only override on the individual clients that differ.
 
 :::info
 Clients without an explicit currency follow your company default *dynamically*. If you change the default from USD to EUR, every client still on `System Default` will start using EUR for new documents. Existing invoices and quotes keep their original currency — only future documents are affected.
