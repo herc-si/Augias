@@ -90,7 +90,7 @@ If public registration is disabled, the `Sign up with Google` button is hidden, 
 
 Users who already signed up with email/password can link their account to Google from the profile page. While signed in, navigate to `/profile`, scroll to the `Security` section, and click `Sign in with Google` on the `Google Account` row. After completing the Google flow, the row updates to show a `Linked` badge, and the user can sign in with either Google or their original password from then on.
 
-![The Security section of the profile page, showing the Google Account row with a Sign in with Google button](/img/integrations/profile-google-link.png)
+![The Security section of the profile page, showing the Google Account row with a Sign in with Google button](/img/en/integrations/profile-google-link.png)
 
 :::info
 An Augias account can be linked to one Google account at a time. If a user wants to switch the linked Google identity, they need to unlink the current one through database access — there is currently no in-app unlink button.

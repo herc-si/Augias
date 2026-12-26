@@ -12,7 +12,7 @@ Add a client before you issue them quotes or invoices. The form captures the cli
 
 From the sidebar, click `Clients`, then `Add Client`, or go to `/clients/add` directly.
 
-![The Add Client form showing the Client Info, Contact Info, and Address Info sections](/img/managing-clients/create-client-form.png)
+![The Add Client form showing the Client Info, Contact Info, and Address Info sections](/img/en/managing-clients/create-client-form.png)
 
 ## Client Info
 

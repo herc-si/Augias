@@ -15,7 +15,7 @@ Go to `Sales` → `Invoices` in the sidebar to see all your invoices. The top of
 - **Total Income** — the sum of all paid invoices.
 - **Outstanding** — the total amount still owed across all unpaid invoices.
 
-![The invoice list showing summary cards and the sortable table with status badges](/img/invoices/invoice-list.png)
+![The invoice list showing summary cards and the sortable table with status badges](/img/en/invoices/invoice-list.png)
 
 The table below the cards lists every invoice with these columns: Invoice #, Client, Status, Total, Balance, Due Date, and E-invoice. Invoice Date, Paid Date, Tax, and Discount start hidden. Click any column header to sort by that column.
 
@@ -55,7 +55,7 @@ To clone an invoice:
 2. Click the `⋮ More Actions` button.
 3. Select `Clone`.
 
-![The More Actions dropdown on an invoice view showing Clone, Send Reminder, Edit, and Cancel options](/img/invoices/invoice-more-actions.png)
+![The More Actions dropdown on an invoice view showing Clone, Send Reminder, Edit, and Cancel options](/img/en/invoices/invoice-more-actions.png)
 
 The cloned invoice opens in the edit form so you can adjust dates and amounts before saving.
 

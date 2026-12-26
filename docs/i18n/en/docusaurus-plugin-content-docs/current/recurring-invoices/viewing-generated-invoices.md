@@ -12,7 +12,7 @@ Each time the scheduler matches a recurring invoice's date, it creates a real in
 
 Open the recurring invoice. Once it has generated at least one invoice, a `Generated Invoices` card appears in the right-hand sidebar showing the most recent five, with each invoice's ID, total, and status.
 
-![Active recurring invoice view page](/img/recurring-invoices/recurring-invoice-view-active.png)
+![Active recurring invoice view page](/img/en/recurring-invoices/recurring-invoice-view-active.png)
 
 The `Total Generated` count at the bottom of the `Invoice Summary` card shows the running total of invoices this schedule has produced. Each entry in the `Generated Invoices` card is a link straight to that invoice's view page.
 

@@ -16,7 +16,7 @@ On your first login (or whenever you sign in without belonging to any company), 
 
 Once you're inside a company, click its name, at the top left, then `Add Company`.
 
-![The company dropdown with the Add Company entry](/img/companies/topbar-add-company.png)
+![The company dropdown with the Add Company entry](/img/en/companies/topbar-add-company.png)
 
 ## From the company picker
 
