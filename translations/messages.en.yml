@@ -1315,6 +1315,7 @@ company:
         create_new_help: 'Set up another workspace to manage a different business'
         subtitle: 'Select a company to continue'
         welcome_back: 'Welcome Back %name%'
+        welcome_back_nameless: 'Welcome back'
     subscription_ended:
         email:
             scheduled:
@@ -3994,6 +3995,9 @@ profile:
             token_usage: 'Use this token in the X-API-TOKEN header for API requests.'
             token_value: 'Token Value'
         history:
+            of_token: 'API requests made with "%name%"'
+            of_token_help: 'The requests made with this token, most recent first.'
+            loading: 'Loading…'
             actions:
                 close: Close
             last_calls_shown: 'Only the last 100 calls are shown'

@@ -1315,6 +1315,7 @@ company:
         create_new_help: 'Configurez un autre espace de travail pour gérer une autre activité'
         subtitle: 'Sélectionnez une société pour continuer'
         welcome_back: 'Bon retour, %name%'
+        welcome_back_nameless: 'Bon retour'
     subscription_ended:
         email:
             scheduled:
@@ -3994,6 +3995,9 @@ profile:
             token_usage: 'Utilisez ce jeton dans l''en-tête X-API-TOKEN pour les requêtes API.'
             token_value: 'Valeur du jeton'
         history:
+            of_token: 'Requêtes API du jeton « %name% »'
+            of_token_help: 'Les requêtes faites avec ce jeton, de la plus récente à la plus ancienne.'
+            loading: 'Chargement…'
             actions:
                 close: Fermer
             last_calls_shown: 'Seuls les 100 derniers appels sont affichés'
