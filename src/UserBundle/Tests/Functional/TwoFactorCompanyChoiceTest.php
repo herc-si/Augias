@@ -21,6 +21,7 @@ use Augias\UserBundle\Test\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Zenstruck\Browser\KernelBrowser;
 use Zenstruck\Browser\Test\HasBrowser;
 
 /**
@@ -39,8 +40,50 @@ final class TwoFactorCompanyChoiceTest extends WebTestCase
         $alpha = CompanyFactory::createOne(['name' => 'Alpha Inc']);
         $user = $this->accountWithEmailCode([$alpha, CompanyFactory::createOne(['name' => 'Beta Inc'])]);
 
+        $this->signInWithCode($user, '/login')
+            ->assertOn('/select-company')
+            ->assertSee('Alpha Inc')
+            ->visit('/select-company/' . $alpha->getId())
+            ->assertOn('/dashboard');
+    }
+
+    /**
+     * Linking an assistant starts on another site, signed out: the agreement
+     * asked for is shown after the code, where the dashboard used to open and
+     * the assistant waited for nothing (Rémi, 26/12/2026).
+     */
+    public function testWithOneCompanyTheCodeLeadsToThePageAskedFor(): void
+    {
+        $user = $this->accountWithEmailCode([CompanyFactory::createOne(['name' => 'Alpha Inc'])]);
+
+        $this->signInWithCode($user, '/oauth/authorize?client_id=unknown')
+            ->assertOn('/oauth/authorize', ['path']);
+    }
+
+    public function testWithTwoCompaniesThePageAskedForFollowsTheChoice(): void
+    {
+        $alpha = CompanyFactory::createOne(['name' => 'Alpha Inc']);
+        $user = $this->accountWithEmailCode([$alpha, CompanyFactory::createOne(['name' => 'Beta Inc'])]);
+
+        $this->signInWithCode($user, '/oauth/authorize?client_id=unknown')
+            ->assertOn('/select-company')
+            ->visit('/select-company/' . $alpha->getId())
+            ->assertOn('/oauth/authorize', ['path']);
+    }
+
+    public function testWithOneCompanyAndNoPageAskedForTheDashboardOpens(): void
+    {
+        $user = $this->accountWithEmailCode([CompanyFactory::createOne(['name' => 'Alpha Inc'])]);
+
+        $this->signInWithCode($user, '/login')
+            ->assertOn('/dashboard');
+    }
+
+    private function signInWithCode(User $user, string $page): KernelBrowser
+    {
         $browser = $this->browser()
-            ->visit('/login')
+            ->visit($page)
+            ->assertOn('/login')
             ->fillField('_username', 'jo@two-factor.test')
             ->fillField('_password', 'password')
             ->click('Sign in')
@@ -50,13 +93,9 @@ final class TwoFactorCompanyChoiceTest extends WebTestCase
         $code = $this->em->find(User::class, $user->getId())?->getEmailAuthCode();
         self::assertNotNull($code);
 
-        $browser
+        return $browser
             ->fillField('_auth_code', $code)
-            ->click('button[type=submit]')
-            ->assertOn('/select-company')
-            ->assertSee('Alpha Inc')
-            ->visit('/select-company/' . $alpha->getId())
-            ->assertOn('/dashboard');
+            ->click('button[type=submit]');
     }
 
     /**
