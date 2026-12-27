@@ -74,7 +74,7 @@ final readonly class SetupJourney
 
         // A company only there to pay for its owner's clients sends nothing in
         // its own name: who it is, for our invoices, is all it needs.
-        $clientsOnly = $hasCompany && $this->entityManager->find(Company::class, $this->companySelector->getCompany())?->isClientsOnly() === true;
+        $clientsOnly = $hasCompany && $this->isClientsOnly();
 
         $steps = [];
         foreach (SetupStep::cases() as $step) {
@@ -166,6 +166,11 @@ final readonly class SetupJourney
      */
     public function finishedMessage(User $user): array
     {
+        // Without the dashboard, whose list keeps what was left for later.
+        if ($this->isClientsOnly()) {
+            return ['success', 'onboarding.flash.clients_only'];
+        }
+
         $later = false;
 
         foreach ($this->steps($user) as $journeyStep) {
@@ -177,6 +182,13 @@ final readonly class SetupJourney
         }
 
         return $later ? ['success', 'onboarding.flash.journey_done_later'] : ['success', 'onboarding.flash.onboarding_complete'];
+    }
+
+    private function isClientsOnly(): bool
+    {
+        $company = $this->companySelector->getCompany();
+
+        return $company instanceof Ulid && $this->entityManager->find(Company::class, $company)?->isClientsOnly() === true;
     }
 
     public function start(User $user): void

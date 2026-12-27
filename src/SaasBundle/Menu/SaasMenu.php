@@ -42,7 +42,9 @@ final readonly class SaasMenu
             $menu->getChild('dashboard.title')
                 ?->setLabel('saas.clients_only.title')
                 ->setExtra('icon', 'building')
-                ->setExtra('routes', [['route' => '_dashboard'], ['route' => 'saas_client_companies']]);
+                ->setExtra('routes', [['route' => '_dashboard'], ['route' => 'saas_client_companies']])
+                // The same page: nothing to lead back to.
+                ->setExtra('tabs', ['saas_client_companies']);
         }
 
         $systemMenu = $menu->getChild('menu.top.system');

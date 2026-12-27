@@ -109,6 +109,8 @@ final class ClientsOnlyCompanyTest extends WebTestCase
             ->assertSee('Step 3 of 3')
             ->click('Later')
             ->assertOn('/billing/companies')
+            ->assertSee('Your account is ready')
+            ->assertNotSeeElement('.breadcrumb')
             ->assertSee('No client company yet');
 
         $company = $this->em->getRepository(Company::class)->findOneBy(['name' => 'Paul Secretariat']);

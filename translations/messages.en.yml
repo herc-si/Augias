@@ -3636,6 +3636,7 @@ onboarding:
     flash:
         invoice_created: '🎉 Your first invoice is ready! You can edit it, send it to your client, or download a PDF.'
         einvoicing_not_connected: 'Your account is ready, but electronic invoicing is not active yet: connect your SUPER PDP account from the banner on the dashboard.'
+        clients_only: 'Your account is ready. Add a client''s company to get started.'
         journey_done_later: 'Your account is ready. What you left for later is waiting in the setup checklist.'
         onboarding_complete: "Welcome to Augias! You're all set up and ready to go."
     invoice:
@@ -4447,7 +4448,7 @@ saas:
         title: 'Change plan'
     clients_only:
         add: 'Add a client company'
-        empty_text: 'Create a client''s company, then invite them from “Settings”, “Users”.'
+        empty_text: 'Add a client''s company to start their invoicing.'
         empty_title: 'No client company yet'
         full: 'Your plan covers no more companies. Change plan to add one.'
         offer_action: 'Manage only my clients'' companies'

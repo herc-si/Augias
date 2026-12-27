@@ -3636,6 +3636,7 @@ onboarding:
     flash:
         invoice_created: '🎉 Votre première facture est prête ! Vous pouvez la modifier, l''envoyer à votre client ou télécharger un PDF.'
         einvoicing_not_connected: 'Votre compte est prêt, mais la facturation électronique n''est pas encore active : connectez votre compte SUPER PDP depuis le bandeau du tableau de bord.'
+        clients_only: 'Votre compte est prêt. Ajoutez la société d''un client pour commencer.'
         journey_done_later: 'Votre compte est prêt. Ce que vous avez laissé pour plus tard vous attend dans « Quelques réglages à effectuer ».'
         onboarding_complete: 'Bienvenue sur Augias ! Tout est configuré et prêt à l''emploi.'
     invoice:
@@ -4446,7 +4447,7 @@ saas:
         title: 'Changer de plan'
     clients_only:
         add: 'Ajouter une société cliente'
-        empty_text: 'Créez la société d''un client, puis invitez-le depuis « Paramètres », « Utilisateurs ».'
+        empty_text: 'Ajoutez la société d''un client pour commencer sa facturation.'
         empty_title: 'Aucune société cliente pour l''instant'
         full: 'Votre offre ne couvre pas de société de plus. Changez d''offre pour en ajouter.'
         offer_action: 'Gérer seulement les sociétés de mes clients'
