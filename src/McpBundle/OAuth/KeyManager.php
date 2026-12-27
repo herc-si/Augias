@@ -97,17 +97,23 @@ final readonly class KeyManager
             return false;
         }
 
-        $resource = openssl_pkey_new([
+        // PHP reads OpenSSL's configuration file before it makes a key, and
+        // fails without one. Not every machine has it where the standalone
+        // binary looks: Augias brings its own, nothing in it is needed.
+        $options = [
+            'config' => __DIR__ . '/openssl.cnf',
             'digest_alg' => 'sha256',
             'private_key_bits' => 2048,
             'private_key_type' => OPENSSL_KEYTYPE_RSA,
-        ]);
+        ];
+
+        $resource = openssl_pkey_new($options);
 
         if ($resource === false) {
             throw new RuntimeException('Failed to generate RSA key pair: ' . (openssl_error_string() ?: 'unknown error'));
         }
 
-        if (! openssl_pkey_export($resource, $privateKeyPem)) {
+        if (! openssl_pkey_export($resource, $privateKeyPem, null, $options)) {
             throw new RuntimeException('Failed to export private key: ' . (openssl_error_string() ?: 'unknown error'));
         }
 

@@ -162,6 +162,8 @@ Démarrez en quelques secondes avec un binaire autonome : ni PHP, ni serveur web
 
 Récupérez le binaire de votre plateforme (`augias-linux-amd64`, `augias-linux-arm64`, `augias-mac-amd64`, `augias-mac-arm64`) sur la [page des versions](https://github.com/herc-si/Augias/releases), rendez-le exécutable et lancez-le :
 
+La 4.3.0 n'a pas de binaire pour macOS : sur un Mac, passez par Docker (option 1).
+
 ```bash
 chmod +x augias-linux-amd64
 ./augias-linux-amd64 run

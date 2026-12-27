@@ -1,5 +1,20 @@
-4.3.0 (not released yet)
-========================
+4.3.0
+=====
+
+### Before you start
+
+* Back up the database, the configuration directory and the attachments, then run the database migrations (`bin/console doctrine:migrations:migrate`). There are 35 of them since 4.2.0.
+
+### Configuration
+
+* Sentry was removed. The `AUGIAS_SENTRY_*` environment variables no longer do anything and can be deleted. Errors are kept in the application's own database.
+* Cloudflare Turnstile was replaced on the sign-up form by a proof of work served by Augias itself (ALTCHA). `AUGIAS_TURNSTILE_SITE_KEY` and `AUGIAS_TURNSTILE_SECRET_KEY` can be deleted; there is nothing to set instead.
+* The search works without Meilisearch.
+* The MCP server can be limited to named hosts with the new, optional `AUGIAS_MCP_ALLOWED_HOSTS`.
+
+### API
+
+* The API no longer answers in HAL (`application/hal+json`). Use JSON-LD, the default, or one of the other formats.
 
 ### Docker image
 
