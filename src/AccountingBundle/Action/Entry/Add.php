@@ -16,6 +16,7 @@ namespace Augias\AccountingBundle\Action\Entry;
 use Augias\AccountingBundle\Entity\LedgerEntry;
 use Augias\AccountingBundle\Enum\LedgerBook;
 use Augias\AccountingBundle\Enum\LedgerEntrySource;
+use Augias\AccountingBundle\Enum\TaxHeading;
 use Augias\AccountingBundle\Form\Type\LedgerEntryType;
 use Augias\AccountingBundle\Regime\RegimeRegistry;
 use Augias\AccountingBundle\Service\AccountingPeriodManager;
@@ -87,12 +88,17 @@ final readonly class Add
 
         if ($ledgerBook === LedgerBook::Revenue) {
             $entry->setActivityNature($profile->primaryActivity);
+
+            if ($this->books->filesForm2035($profile)) {
+                $entry->setHeading(TaxHeading::Receipts);
+            }
         }
 
         $form = $this->formFactory->create(LedgerEntryType::class, $entry, [
             'book' => $ledgerBook,
             'currency' => $this->systemConfig->getCurrency(),
             'vat_exempt' => $profile->vatExempt,
+            'headings' => $this->books->headings($profile, $ledgerBook),
             'several_activities' => count($this->regimes->forProfile($profile)?->activityNatures() ?? []) !== 1,
         ]);
         $form->handleRequest($request);

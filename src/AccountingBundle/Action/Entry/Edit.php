@@ -19,6 +19,7 @@ use Augias\AccountingBundle\Form\Type\LedgerEntryType;
 use Augias\AccountingBundle\Regime\RegimeRegistry;
 use Augias\AccountingBundle\Service\AccountingProfileProvider;
 use Augias\AccountingBundle\Service\AttachmentStorage;
+use Augias\AccountingBundle\Service\CompanyBooks;
 use Augias\AccountingBundle\Service\LedgerLockDate;
 use Augias\SettingsBundle\SystemConfig;
 use Doctrine\Persistence\ManagerRegistry;
@@ -56,6 +57,7 @@ final readonly class Edit
         private LedgerLockDate $lockDate,
         private AccountingProfileProvider $profileProvider,
         private RegimeRegistry $regimes,
+        private CompanyBooks $books,
         private AttachmentStorage $storage,
     ) {
     }
@@ -83,6 +85,7 @@ final readonly class Edit
             'mirrors_a_payment' => $entry->getSource()->isAutomatic(),
             'currency' => $this->systemConfig->getCurrency(),
             'vat_exempt' => $profile->vatExempt,
+            'headings' => $this->books->headings($profile, $entry->getBook()),
             'several_activities' => count($this->regimes->forProfile($profile)?->activityNatures() ?? []) !== 1,
         ]);
         $form->handleRequest($request);

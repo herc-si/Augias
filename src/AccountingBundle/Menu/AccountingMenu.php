@@ -101,6 +101,16 @@ final readonly class AccountingMenu
             ],
         );
 
+        if ($this->books->filesForm2035($profile)) {
+            $section->addChild(
+                'accounting.menu.form_2035',
+                [
+                    'route' => '_accounting_form_2035',
+                    'extras' => ['icon' => 'file-text'],
+                ],
+            );
+        }
+
         // Nothing to declare from these books: neither VAT, nor contributions
         // on turnover.
         if ($this->regimes->declares($profile)) {

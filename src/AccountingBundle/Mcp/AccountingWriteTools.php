@@ -24,6 +24,7 @@ use Augias\AccountingBundle\Enum\LedgerBook;
 use Augias\AccountingBundle\Enum\LedgerEntrySource;
 use Augias\AccountingBundle\Enum\PeriodType;
 use Augias\AccountingBundle\Enum\SettlementMethod;
+use Augias\AccountingBundle\Enum\TaxHeading;
 use Augias\AccountingBundle\Exception\LedgerLockedException;
 use Augias\AccountingBundle\Regime\RegimeInterface;
 use Augias\AccountingBundle\Regime\RegimeRegistry;
@@ -104,7 +105,7 @@ final readonly class AccountingWriteTools
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'add_ledger_entry', description: 'Write an entry by hand in the revenue, purchase or expense book (amount incl. tax in the minor unit, date, label, counterparty, settlement method, optional tax and document reference). Needs mcp:finance and mcp:write.')]
+    #[McpTool(name: 'add_ledger_entry', description: 'Write an entry by hand in the revenue, purchase or expense book (amount incl. tax in the minor unit, date, label, counterparty, settlement method, optional tax and document reference). For a liberal profession (regime fr_bnc), heading says where it goes on the form 2035, e.g. receipts, fees_passed_on, purchases, social_contributions, vehicle, rent, insurance, personal. Never write a patient\'s name. Needs mcp:finance and mcp:write.')]
     #[McpScopeRequired(McpScope::Finance)]
     #[McpScopeRequired(McpScope::Write)]
     public function addLedgerEntry(
@@ -118,6 +119,7 @@ final readonly class AccountingWriteTools
         ?string $activity_nature = null,
         ?string $tax_id = null,
         ?string $notes = null,
+        ?string $heading = null,
     ): array {
         $this->requireBooksWrite();
 
@@ -157,6 +159,22 @@ final readonly class AccountingWriteTools
 
         if ($ledgerBook === LedgerBook::Revenue) {
             $entry->setActivityNature($activity_nature === null ? $profile->primaryActivity : (ActivityNature::tryFrom($activity_nature) ?? throw new ToolCallException('activity_nature must be sale_of_goods, services_bic or services_bnc.')));
+        }
+
+        $headings = $this->books->headings($profile, $ledgerBook);
+
+        if ($heading !== null && $heading !== '') {
+            $chosen = TaxHeading::tryFrom($heading);
+
+            if (! in_array($chosen, $headings, true)) {
+                throw new ToolCallException($headings === []
+                    ? 'heading only applies to a liberal profession taxed on its profit (regime fr_bnc).'
+                    : sprintf('Invalid heading for this book. Valid values: %s.', implode(', ', array_map(static fn (TaxHeading $case): string => $case->value, $headings))));
+            }
+
+            $entry->setHeading($chosen);
+        } elseif ($headings !== [] && $ledgerBook === LedgerBook::Revenue) {
+            $entry->setHeading(TaxHeading::Receipts);
         }
 
         if ($tax_id !== null && $tax_id !== '') {

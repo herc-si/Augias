@@ -17,6 +17,7 @@ use Augias\AccountingBundle\Entity\LedgerEntry;
 use Augias\AccountingBundle\Enum\ActivityNature;
 use Augias\AccountingBundle\Enum\LedgerBook;
 use Augias\AccountingBundle\Enum\SettlementMethod;
+use Augias\AccountingBundle\Enum\TaxHeading;
 use Augias\AccountingBundle\Service\AttachmentStorage;
 use Augias\AccountingBundle\Service\LedgerTaxSplitter;
 use Augias\SettingsBundle\SystemConfig;
@@ -136,6 +137,21 @@ final class LedgerEntryType extends AbstractType
                 'placeholder' => '',
                 'disabled' => $mirrorsAPayment,
             ]);
+
+        // Never locked: what the money was for is a judgement, which neither a
+        // payment nor a bill makes.
+        if ($options['headings'] !== []) {
+            $builder->add('heading', EnumType::class, [
+                'label' => 'accounting.entry.form.heading',
+                'help' => $options['book'] === LedgerBook::Revenue ? 'accounting.entry.form.heading_help_income' : 'accounting.entry.form.heading_help_expense',
+                'class' => TaxHeading::class,
+                'choices' => $options['headings'],
+                'choice_label' => $this->headingLabel(...),
+                'choice_translation_domain' => false,
+                'required' => false,
+                'placeholder' => $this->translator->trans('accounting.heading.none'),
+            ]);
+        }
 
         // Only revenue is split by activity: the ceilings and the contribution
         // rates are per activity, and nothing about a purchase is.
@@ -285,12 +301,26 @@ final class LedgerEntryType extends AbstractType
         return ['tax' => null, 'unresolved' => true];
     }
 
+    /**
+     * The heading and what goes in it: « Véhicule : carburant, entretien… ».
+     */
+    private function headingLabel(TaxHeading $heading): string
+    {
+        $label = $this->translator->trans($heading->translationKey());
+        $key = 'accounting.heading_example.' . $heading->value;
+        $example = $this->translator->trans($key);
+
+        return $example === $key ? $label : $label . ' (' . $example . ')';
+    }
+
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => LedgerEntry::class,
             'book' => LedgerBook::Revenue,
             'mirrors_a_payment' => false,
+            // The headings of the form 2035, where the books feed it.
+            'headings' => [],
             // Under a regime that knows one activity there is nothing to ask.
             'several_activities' => true,
             // A company in franchise en base has no tax to separate out, so the
@@ -306,6 +336,7 @@ final class LedgerEntryType extends AbstractType
         $resolver->setAllowedTypes('book', LedgerBook::class);
         $resolver->setAllowedTypes('mirrors_a_payment', 'bool');
         $resolver->setAllowedTypes('several_activities', 'bool');
+        $resolver->setAllowedTypes('headings', 'array');
         $resolver->setAllowedTypes('vat_exempt', 'bool');
         $resolver->setAllowedTypes('currency', Currency::class);
     }
