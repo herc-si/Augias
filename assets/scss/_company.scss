@@ -289,6 +289,7 @@
 
 .open-company {
     width: min(28rem, calc(100vw - 2rem));
+    height: fit-content;
     margin: auto;
 
     &:not([open]) {
