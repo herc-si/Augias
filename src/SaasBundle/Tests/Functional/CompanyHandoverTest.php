@@ -114,6 +114,29 @@ final class CompanyHandoverTest extends WebTestCase
         self::assertSelectorNotExists('form[action="/billing/subscription/abandon"]');
     }
 
+    /**
+     * Handing the company over must not make a free trial last longer.
+     */
+    public function testHandedOverDuringATrialItStopsWithTheTrial(): void
+    {
+        $trialEnd = new DateTimeImmutable('+3 days');
+        $this->agencyTries($trialEnd);
+        $this->handOver();
+
+        self::assertSame($trialEnd->format('Y-m-d'), $this->coverage->getEndsAt()?->format('Y-m-d'));
+        self::assertSame($trialEnd->format('Y-m-d'), $this->provider()->worksUntil($this->managed)?->format('Y-m-d'));
+    }
+
+    public function testAnEndedTrialLeavesNoFreeMonth(): void
+    {
+        $this->agencyTries(new DateTimeImmutable('-1 day'));
+
+        self::assertNull($this->provider()->worksUntil($this->managed));
+
+        $this->handOver();
+        self::assertNull($this->provider()->worksUntil($this->managed));
+    }
+
     public function testItsOwnPlanTakesOverAtOnce(): void
     {
         $this->handOver();
@@ -304,6 +327,14 @@ final class CompanyHandoverTest extends WebTestCase
     private function agencyStopped(string $when): void
     {
         $this->subscription($this->agency)->setStatus(SubscriptionStatus::CANCELLED)->setEndDate(new DateTimeImmutable($when));
+        $this->em->flush();
+        $this->provider()->reset();
+    }
+
+    private function agencyTries(DateTimeImmutable $until): void
+    {
+        $this->agency->setClientsOnly(true);
+        $this->subscription($this->agency)->setStatus(SubscriptionStatus::TRIAL)->setEndDate($until);
         $this->em->flush();
         $this->provider()->reset();
     }

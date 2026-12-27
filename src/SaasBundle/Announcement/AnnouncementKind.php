@@ -20,4 +20,10 @@ enum AnnouncementKind: string
 
     /** Under way: nobody knows when it ends, the operator says so when it does. */
     case Incident = 'incident';
+
+    /**
+     * Something customers must be told in writing, such as new terms or
+     * prices: an e-mail, no banner, nothing to close.
+     */
+    case Information = 'information';
 }

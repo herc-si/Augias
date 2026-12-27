@@ -128,6 +128,32 @@ final class ServiceAnnouncementTest extends WebTestCase
         self::assertStringContainsString('All back to normal.', (string) $emails[0]->getTextBody());
     }
 
+    public function testAnInformationIsAnEmailAndNothingElse(): void
+    {
+        $shop = $this->company('Shop');
+        $owner = $this->member('owner@example.test', [[$shop, CompanyRole::Owner]]);
+        // Left unticked: without the e-mail nobody would hear of it.
+        $announcement = $this->service()->draft(new Ulid(), AnnouncementKind::Information, 'Our terms change', 'From 1 February.', null, null, false, 'op@example.test');
+
+        self::assertSame(1, $this->service()->publish($announcement));
+
+        $emails = $this->consume();
+        self::assertCount(1, $emails);
+        self::assertSame('Our terms change', $emails[0]->getSubject());
+        self::assertStringContainsString('From 1 February.', (string) $emails[0]->getTextBody());
+        self::assertStringNotContainsString('Paris time', (string) $emails[0]->getTextBody());
+
+        self::assertFalse($announcement->isOpen(new DateTimeImmutable()));
+        self::assertSame(0, $this->service()->close($announcement, 'op@example.test', 'Over.'));
+        self::assertNull($announcement->getClosedAt());
+
+        $this->browser()
+            ->actingAs($owner)
+            ->visit('/dashboard')
+            ->assertSuccessful()
+            ->assertNotSee('Our terms change');
+    }
+
     public function testOnlyWhatFailedIsSentAgain(): void
     {
         $shop = $this->company('Shop');
