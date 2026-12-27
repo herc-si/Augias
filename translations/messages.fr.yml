@@ -4840,6 +4840,7 @@ security:
         remember: 'Rester connecté'
         username: 'Adresse e-mail'
     register:
+        already_created: "Votre compte est créé : connectez-vous."
         too_many_attempts: "Trop de tentatives d'inscription depuis votre connexion. Réessayez dans une heure."
         cta: 'Créer mon compte'
         email: 'Adresse e-mail'
@@ -5533,6 +5534,7 @@ users:
             actions:
                 resend: 'Renvoyer l''invitation'
     invitation:
+        already_member: "Cette personne a déjà accès à cette société."
         accept:
             joined: 'Vous avez rejoint cette société.'
             success: 'Invitation acceptée avec succès ! Vous pouvez maintenant vous connecter.'

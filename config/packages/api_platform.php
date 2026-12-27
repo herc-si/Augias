@@ -13,8 +13,12 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use ApiPlatform\Metadata\Exception\InvalidArgumentException;
 use Augias\CoreBundle\AugiasCoreBundle;
 use Augias\CoreBundle\Exception\DocumentMustBeKept;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\ORM\OptimisticLockException;
+use Symfony\Component\Serializer\Exception\ExceptionInterface as SerializerException;
 
 $formats = [
     'jsonld' => ['mime_types' => ['application/ld+json']],
@@ -95,7 +99,14 @@ return App::config([
         'use_symfony_listeners' => true,
         // A refused deletion is the client's request conflicting with a rule,
         // not the server failing.
+        // This list replaces API Platform's own, so its entries are repeated:
+        // without them a client that does not exist, or a body that is not
+        // JSON, was answered as a failure of the server.
         'exception_to_status' => [
+            SerializerException::class => 400,
+            InvalidArgumentException::class => 400,
+            OptimisticLockException::class => 409,
+            UniqueConstraintViolationException::class => 422,
             DocumentMustBeKept::class => 409,
         ],
         'graphql' => [

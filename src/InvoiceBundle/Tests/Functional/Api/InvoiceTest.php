@@ -26,6 +26,7 @@ use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Uid\Uuid;
 use function array_map;
@@ -57,6 +58,23 @@ final class InvoiceTest extends ApiTestCase
             '@id' => '/api/invoices',
             '@type' => 'Collection',
         ], $data);
+    }
+
+    /**
+     * What the caller got wrong is answered as such, not as a failure of the
+     * server (trial of 27/12/2026).
+     */
+    #[TestWith(['{"client": "/api/clients/01MAVTEJKDK5HKC4KQV9YSNHP3", "lines": []}'])]
+    #[TestWith(['{"client": "/api/nowhere/1", "lines": []}'])]
+    #[TestWith(['{"client": '])]
+    public function testARequestThatCannotBeReadIsABadRequest(string $body): void
+    {
+        self::$client->request('POST', '/api/invoices', [
+            'body' => $body,
+            'headers' => ['content-type' => 'application/ld+json', 'accept' => 'application/ld+json'],
+        ]);
+
+        self::assertResponseStatusCodeSame(400);
     }
 
     public function testGetInvoicesForClient(): void
