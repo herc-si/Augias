@@ -18,10 +18,13 @@ use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Process\PhpProcess;
+use function dirname;
 use function file_get_contents;
 use function fileperms;
 use function sys_get_temp_dir;
 use function uniqid;
+use function var_export;
 
 #[CoversClass(KeyManager::class)]
 final class KeyManagerTest extends TestCase
@@ -60,5 +63,27 @@ final class KeyManagerTest extends TestCase
         $keys->getPrivateKey();
 
         self::assertSame($before, file_get_contents($keys->getPrivateKeyPath()));
+    }
+
+    /**
+     * The standalone binary looks for OpenSSL's configuration where some
+     * machines have none. Read once per process, hence the process apart.
+     */
+    public function testTheKeysAreCreatedWithoutTheSystemsOpenSslConfiguration(): void
+    {
+        $process = new PhpProcess(
+            sprintf(
+                '<?php require %s; (new %s(%s, "secret"))->generate();',
+                var_export(dirname(__DIR__, 4) . '/vendor/autoload.php', true),
+                KeyManager::class,
+                var_export($this->dir, true),
+            ),
+            env: [
+                'OPENSSL_CONF' => $this->dir . '/missing.cnf',
+            ],
+        );
+        $process->mustRun();
+
+        self::assertTrue(new KeyManager($this->dir, 'secret')->hasKeys());
     }
 }
