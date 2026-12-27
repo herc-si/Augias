@@ -5,7 +5,7 @@ description: Conditions générales d'utilisation et de vente du service héberg
 
 # Conditions générales d'utilisation et de vente
 
-Dernière mise à jour : 27 décembre 2026
+Dernière mise à jour : 27 décembre 2026. Pour les Clients inscrits avant cette date, les modifications des articles 5 et 8 s'appliquent à compter du 1er février 2027.
 
 ## 1. Objet
 
@@ -54,7 +54,7 @@ Un plan qui couvre plusieurs sociétés est réservé au Client qui gère lui-m�
 
 Lorsqu'un quota est atteint, l'application le signale et propose le plan qui le lève. Le dépassement n'entraîne ni facturation supplémentaire ni suppression de données : l'action concernée est simplement refusée jusqu'au changement de plan.
 
-Le Prestataire peut faire évoluer les plans et leurs tarifs. Toute évolution défavorable au Client est notifiée par courriel au moins **trente jours** avant sa prise d'effet, et ouvre au Client la faculté de résilier sans frais avant cette date.
+Le Prestataire peut faire évoluer les plans et leurs tarifs. Toute évolution défavorable au Client est notifiée par courriel au moins **trente jours** avant sa prise d'effet, et ouvre au Client la faculté de résilier sans frais avant cette date. Un nouveau tarif s'applique au renouvellement qui suit sa prise d'effet, jamais à une période déjà payée.
 
 ## 6. Période d'essai
 
