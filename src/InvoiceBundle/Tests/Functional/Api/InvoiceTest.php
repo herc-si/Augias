@@ -23,9 +23,11 @@ use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\Line;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
+use Augias\UserBundle\Entity\ApiTokenHistory;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Uid\Uuid;
 use function array_map;
@@ -57,6 +59,104 @@ final class InvoiceTest extends ApiTestCase
             '@id' => '/api/invoices',
             '@type' => 'Collection',
         ], $data);
+    }
+
+    /**
+     * A field on its own: everything left unsaid stays as it was. Changing the
+     * subject took every line off the invoice (trial of 27/12/2026).
+     */
+    #[TestWith([InvoiceStatus::Draft])]
+    #[TestWith([InvoiceStatus::Pending])]
+    public function testChangingOneFieldKeepsTheLines(InvoiceStatus $status): void
+    {
+        $client = ClientFactory::createOne(['currencyCode' => 'EUR']);
+        $invoice = InvoiceFactory::createOne([
+            'client' => $client,
+            'users' => ContactFactory::createMany(1, ['client' => $client]),
+            'status' => $status,
+            'invoiceId' => 'FACT-PATCH',
+            'discount' => new Discount(),
+            'lines' => [new Line()->setDescription('Pose')->setQty(3)->setPrice(10010)->updateTotal()],
+        ]);
+
+        $response = self::$client->request('PATCH', '/api/invoices/' . $invoice->getId(), [
+            'json' => ['subject' => 'Chantier Durand'],
+            'headers' => ['content-type' => 'application/merge-patch+json', 'accept' => 'application/ld+json'],
+        ]);
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(['Chantier Durand', 1], $this->subjectAndLines());
+    }
+
+    /**
+     * A refusal leaves everything as it was. The history of the token, written
+     * after the answer, used to save what the refused request had begun: the
+     * change answered 422 was kept, and a deletion answered 409 took the
+     * lines of the issued invoice away (trial of 27/12/2026).
+     */
+    public function testARefusedRequestChangesNothing(): void
+    {
+        $client = ClientFactory::createOne(['currencyCode' => 'EUR']);
+        $invoice = InvoiceFactory::createOne([
+            'client' => $client,
+            'users' => ContactFactory::createMany(1, ['client' => $client]),
+            'status' => InvoiceStatus::Pending,
+            'invoiceId' => 'FACT-KEPT',
+            'subject' => 'Chantier Durand',
+            'discount' => new Discount(),
+            'lines' => [new Line()->setDescription('Pose')->setQty(3)->setPrice(10010)->updateTotal()],
+        ]);
+        $iri = '/api/invoices/' . $invoice->getId();
+
+        $response = self::$client->request('PATCH', $iri, [
+            'json' => ['subject' => 'Refused', 'lines' => []],
+            'headers' => ['content-type' => 'application/merge-patch+json', 'accept' => 'application/ld+json'],
+        ]);
+        self::assertSame(422, $response->getStatusCode());
+        self::assertSame(['Chantier Durand', 1], $this->subjectAndLines());
+
+        $response = self::$client->request('DELETE', $iri, ['headers' => ['accept' => 'application/ld+json']]);
+        self::assertSame(409, $response->getStatusCode());
+        self::assertSame(['Chantier Durand', 1], $this->subjectAndLines());
+
+        $response = self::$client->request('DELETE', '/api/clients/' . $client->getId(), ['headers' => ['accept' => 'application/ld+json']]);
+        self::assertSame(409, $response->getStatusCode());
+        self::assertSame(['Chantier Durand', 1], $this->subjectAndLines());
+        self::assertSame(1, (int) self::getContainer()->get('doctrine.dbal.default_connection')->fetchOne('SELECT COUNT(*) FROM contacts'));
+
+        // And the history still says how each request was answered.
+        $statuses = array_map(
+            static fn (ApiTokenHistory $line): ?int => $line->getStatusCode(),
+            self::getContainer()->get('doctrine')->getRepository(ApiTokenHistory::class)->findBy([], ['id' => 'ASC']),
+        );
+        self::assertSame([422, 409, 409], $statuses);
+    }
+
+    /**
+     * @return array{string, int}
+     */
+    private function subjectAndLines(): array
+    {
+        $connection = self::getContainer()->get('doctrine.dbal.default_connection');
+
+        return [(string) $connection->fetchOne('SELECT subject FROM invoices'), (int) $connection->fetchOne('SELECT COUNT(*) FROM invoice_lines')];
+    }
+
+    /**
+     * What the caller got wrong is answered as such, not as a failure of the
+     * server (trial of 27/12/2026).
+     */
+    #[TestWith(['{"client": "/api/clients/01MAVTEJKDK5HKC4KQV9YSNHP3", "lines": []}'])]
+    #[TestWith(['{"client": "/api/nowhere/1", "lines": []}'])]
+    #[TestWith(['{"client": '])]
+    public function testARequestThatCannotBeReadIsABadRequest(string $body): void
+    {
+        self::$client->request('POST', '/api/invoices', [
+            'body' => $body,
+            'headers' => ['content-type' => 'application/ld+json', 'accept' => 'application/ld+json'],
+        ]);
+
+        self::assertResponseStatusCodeSame(400);
     }
 
     public function testGetInvoicesForClient(): void

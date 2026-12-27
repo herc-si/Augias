@@ -146,21 +146,13 @@ final readonly class AutoIncrementIdGenerator
         $em = $this->registry->getManagerForClass($class);
         assert($em instanceof EntityManager);
 
-        $filters = $em->getFilters();
-
-        $filters->disable('archivable');
-
-        try {
-            /** @var list<string|null> $ids */
-            $ids = $this->registry
-                ->getRepository($class)
-                ->createQueryBuilder('e')
-                ->select('e.' . $field)
-                ->getQuery()
-                ->getSingleColumnResult();
-        } finally {
-            $filters->enable('archivable');
-        }
+        /** @var list<string|null> $ids */
+        $ids = $this->registry
+            ->getRepository($class)
+            ->createQueryBuilder('e')
+            ->select('e.' . $field)
+            ->getQuery()
+            ->getSingleColumnResult();
 
         // Read here rather than cut and cast in SQL: a number from before the
         // prefix was set, shorter than it or not a number once cut, made

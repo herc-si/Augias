@@ -19,7 +19,7 @@ use EmailChecker\Constraints as EmailChecker;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
-#[UniqueEntity(['email'], entityClass: User::class)]
+#[UniqueEntity(['email'], message: 'user.email.taken', entityClass: User::class, repositoryMethod: 'findByEmailInEveryCompany')]
 final class Registration
 {
     #[

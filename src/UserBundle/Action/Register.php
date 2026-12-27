@@ -20,6 +20,7 @@ use Augias\UserBundle\Form\Type\RegisterType;
 use Augias\UserBundle\Repository\UserInvitationRepository;
 use Augias\UserBundle\Repository\UserRepository;
 use Augias\UserBundle\Security\MobileNumber;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use SolidWorx\Toggler\ToggleInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -116,7 +117,16 @@ final class Register extends AbstractController
 
             $user->setPassword($this->userPasswordHasher->hashPassword($user, $user->getPassword()));
             $user->setEnabled(true);
-            $this->userRepository->save($user);
+
+            try {
+                $this->userRepository->save($user);
+            } catch (UniqueConstraintViolationException) {
+                // The form was sent twice at once: the other request created
+                // the account between our check and this one.
+                $this->addFlash('info', 'security.register.already_created');
+
+                return $this->redirectToRoute('_login_main');
+            }
 
             // Once the member exists: deleting flushes, and the company already
             // holds a membership whose user has to be known to Doctrine.

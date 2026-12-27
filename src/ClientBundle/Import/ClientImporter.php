@@ -225,25 +225,12 @@ final readonly class ClientImporter
      */
     private function existing(): array
     {
-        $filters = $this->entityManager->getFilters();
-        $archivable = $filters->isEnabled('archivable');
-
-        if ($archivable) {
-            $filters->disable('archivable');
-        }
-
-        try {
-            /** @var list<array{name: string|null, email: string|null}> $rows */
-            $rows = $this->clients->createQueryBuilder('c')
-                ->select('c.name', 'contact.email')
-                ->leftJoin('c.contacts', 'contact')
-                ->getQuery()
-                ->getArrayResult();
-        } finally {
-            if ($archivable) {
-                $filters->enable('archivable');
-            }
-        }
+        /** @var list<array{name: string|null, email: string|null}> $rows */
+        $rows = $this->clients->createQueryBuilder('c')
+            ->select('c.name', 'contact.email')
+            ->leftJoin('c.contacts', 'contact')
+            ->getQuery()
+            ->getArrayResult();
 
         $names = [];
 

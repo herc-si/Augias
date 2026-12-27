@@ -16,7 +16,7 @@ namespace Augias\InvoiceBundle\Report;
 use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Enum\CreditNoteStatus;
-use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\PaymentBundle\Repository\PaymentRepository;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
@@ -64,9 +64,8 @@ final readonly class RevenueByClient
             ->select('c.id AS clientId', 'c.name AS client', 'c.currencyCode AS currencyCode', 'COUNT(i.id) AS documents', 'SUM(i.total) AS total', 'SUM(i.tax) AS tax', 'SUM(i.disbursementTotal) AS disbursements')
             ->from(Invoice::class, 'i')
             ->innerJoin('i.client', 'c')
-            ->where('i.status NOT IN (:excluded)')
+            ->where(InvoiceRepository::isASale('i'))
             ->andWhere('i.invoiceDate BETWEEN :from AND :to')
-            ->setParameter('excluded', [InvoiceStatus::New->value, InvoiceStatus::Draft->value, InvoiceStatus::Cancelled->value])
             // The column is a DATE: bound as one, or SQLite compares it as text against a date-time.
             ->setParameter('from', $from, Types::DATE_IMMUTABLE)
             ->setParameter('to', $to, Types::DATE_IMMUTABLE)

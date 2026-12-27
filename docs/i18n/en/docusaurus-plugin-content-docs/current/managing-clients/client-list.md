@@ -43,7 +43,7 @@ Archiving keeps a client's history (quotes, invoices, payments, contacts, addres
 1. On the `Active` tab, tick the checkbox next to one or more clients in the list.
 2. Click the `Archive` batch action that appears in the toolbar above the grid.
 
-Archived clients move to the `Archived` tab. They no longer count toward the `Active Clients` stat, and they don't appear in the client picker on new quotes/invoices.
+Archived clients move to the `Archived` tab. They no longer count toward the `Active Clients` stat, and they don't appear in the client picker on new quotes/invoices. Their recurring invoices stop going out for as long as they are archived.
 
 :::info
 Archiving is a soft action — nothing is deleted. You can restore an archived client at any time, and all their invoices, quotes, and payments remain visible from the dashboard and reports.

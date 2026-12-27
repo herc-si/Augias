@@ -41,13 +41,8 @@ final readonly class Index
         // Get client counts
         $totalActiveClients = $this->clientRepository->getTotalClients(ClientStatus::Active);
 
-        // Get archived clients count (need to temporarily disable the filter)
-        $filters = $this->entityManager->getFilters();
-        $filters->disable('archivable');
-
         $totalArchivedClients = $this->clientRepository->getTotalClients(ClientStatus::Archived);
-        $totalClients = $this->clientRepository->getTotalClients();
-        $filters->enable('archivable');
+        $totalClients = $this->clientRepository->getTotalClients() + $totalArchivedClients;
 
         // Get total contacts count
         $totalContacts = $this->entityManager->getRepository(Contact::class)->count([]);

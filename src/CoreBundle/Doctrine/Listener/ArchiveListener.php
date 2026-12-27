@@ -24,7 +24,7 @@ use Gedmo\Mapping\MappedEventSubscriber;
  * driver under {@see __NAMESPACE__}\Mapping\Driver, so firing loadClassMetadata
  * would throw a RuntimeException from Gedmo's ExtensionMetadataFactory. The
  * archivable behaviour is provided entirely by the Archivable trait column
- * mapping and the ArchivableFilter SQL filter, so this listener adds no
+ * mapping and {@see \Augias\CoreBundle\Doctrine\NotArchived}, so this listener adds no
  * behaviour and must remain unregistered.
  *
  * @extends MappedEventSubscriber<array, AdapterInterface>

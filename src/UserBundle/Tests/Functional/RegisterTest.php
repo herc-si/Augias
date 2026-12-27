@@ -15,6 +15,9 @@ namespace Augias\UserBundle\Tests\Functional;
 
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\UserBundle\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Event\OnFlushEventArgs;
+use Doctrine\ORM\Events;
 use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Group;
@@ -114,6 +117,37 @@ final class RegisterTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSame(1, $this->userCount());
+    }
+
+    /**
+     * The button pressed twice: the second request passes the check while the
+     * first is still creating the account, then the database refuses it.
+     */
+    public function testAFormSentTwiceAtOnceLeadsToSigningIn(): void
+    {
+        $this->setEnv('AUGIAS_ALLOW_REGISTRATION', '1');
+
+        $client = $this->bootClient();
+        $this->submitRegistration($client, 'first@twice.test', $this->solvedChallenge($client));
+        $client->getCookieJar()->clear();
+
+        /** @var EntityManagerInterface $em */
+        $em = self::getContainer()->get('doctrine.orm.entity_manager');
+        // Stands for the first request ending between the check and the insert.
+        $em->getEventManager()->addEventListener(Events::onFlush, new class() {
+            public function onFlush(OnFlushEventArgs $args): void
+            {
+                foreach ($args->getObjectManager()->getUnitOfWork()->getScheduledEntityInsertions() as $entity) {
+                    if ($entity instanceof User) {
+                        $args->getObjectManager()->getConnection()->executeStatement('UPDATE users SET email = ?', [$entity->getEmail()]);
+                    }
+                }
+            }
+        });
+
+        $this->submitRegistration($client, 'same@twice.test', $this->solvedChallenge($client));
+
+        self::assertResponseRedirects('/login');
     }
 
     public function testTheChallengeIsServedToAnyoneAndNeverCached(): void

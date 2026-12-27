@@ -19,7 +19,7 @@ use Augias\InvoiceBundle\Entity\CreditNoteAllocation;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Enum\AllocationKind;
 use Augias\InvoiceBundle\Enum\CreditNoteStatus;
-use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Enum\PaymentStatus;
 use Brick\Math\BigInteger;
@@ -116,9 +116,8 @@ final readonly class ClientStatement
             ->select('i.id AS id', 'i.invoiceId AS reference', 'i.invoiceDate AS date', 'i.total AS amount')
             ->from(Invoice::class, 'i')
             ->where('i.client = :client')
-            ->andWhere('i.status NOT IN (:excluded)')
+            ->andWhere(InvoiceRepository::isASale('i'))
             ->setParameter('client', $client->getId(), UlidType::NAME)
-            ->setParameter('excluded', [InvoiceStatus::New->value, InvoiceStatus::Draft->value, InvoiceStatus::Cancelled->value])
             ->getQuery()
             ->getArrayResult();
 

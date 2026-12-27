@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
-use Augias\CoreBundle\Doctrine\Filter\ArchivableFilter;
 use Augias\CoreBundle\Doctrine\Filter\CompanyFilter;
 use Augias\CoreBundle\Doctrine\Function\SearchableFunction;
 use Augias\CoreBundle\Doctrine\Function\ToNumberFunction;
@@ -61,10 +60,6 @@ return App::config([
                     'filters' => [
                         'company' => [
                             'class' => CompanyFilter::class,
-                            'enabled' => true,
-                        ],
-                        'archivable' => [
-                            'class' => ArchivableFilter::class,
                             'enabled' => true,
                         ],
                     ],

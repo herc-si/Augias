@@ -21,13 +21,13 @@ use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\RecurringInvoice;
 use Augias\QuoteBundle\Entity\Quote;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
-use Doctrine\ORM\Event\PreRemoveEventArgs;
+use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Events;
 
 /**
  * @see \Augias\CoreBundle\Tests\Listener\CustomFieldValueCleanupListenerTest
  */
-#[AsDoctrineListener(event: Events::preRemove)]
+#[AsDoctrineListener(event: Events::onFlush)]
 final readonly class CustomFieldValueCleanupListener
 {
     public function __construct(
@@ -35,10 +35,15 @@ final readonly class CustomFieldValueCleanupListener
     ) {
     }
 
-    public function preRemove(PreRemoveEventArgs $event): void
+    public function onFlush(OnFlushEventArgs $event): void
     {
-        $entity = $event->getObject();
+        foreach ($event->getObjectManager()->getUnitOfWork()->getScheduledEntityDeletions() as $entity) {
+            $this->clean($entity);
+        }
+    }
 
+    private function clean(object $entity): void
+    {
         $target = match (true) {
             $entity instanceof Client => CustomFieldTarget::CLIENT,
             $entity instanceof Contact => CustomFieldTarget::CONTACT,

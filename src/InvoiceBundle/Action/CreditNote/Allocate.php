@@ -27,6 +27,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use function assert;
 
 /**
@@ -40,6 +41,7 @@ final class Allocate extends AbstractController
     public function __construct(
         private readonly CreditNoteAllocator $allocator,
         private readonly RouterInterface $router,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -88,7 +90,7 @@ final class Allocate extends AbstractController
         } catch (AllocationException $exception) {
             // The allocator's message says which rule was broken and by how
             // much, which is more use than a generic refusal.
-            $session->getFlashBag()->add('danger', $exception->getMessage());
+            $session->getFlashBag()->add('danger', $exception->trans($this->translator));
 
             return new RedirectResponse($route);
         }

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\InvoiceBundle\Repository;
 
 use Augias\ClientBundle\Entity\Client;
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\CronBundle\Enum\ScheduleRecurringType;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\RecurringInvoice;
@@ -25,7 +26,6 @@ use Carbon\CarbonInterface;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
-use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Psr\Clock\ClockInterface;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
@@ -44,58 +44,21 @@ class RecurringInvoiceRepository extends EntityRepository
     }
 
     /**
-     * @param array{client?: Client} $parameters
-     */
-    public function getRecurringGridQuery(array $parameters = []): QueryBuilder
-    {
-        $qb = $this->createQueryBuilder('i');
-
-        $qb->select(['i', 'c'])
-            ->join('i.client', 'c');
-
-        if (! empty($parameters['client'])) {
-            $qb->andWhere('i.client = :client')
-                ->setParameter('client', $parameters['client']);
-        }
-
-        return $qb;
-    }
-
-    public function getArchivedGridQuery(): QueryBuilder
-    {
-        $this->getEntityManager()->getFilters()->disable('archivable');
-
-        $qb = $this->createQueryBuilder('i');
-
-        $qb->select(['i', 'c'])
-            ->join('i.client', 'c')
-            ->where('i.archived is not null');
-
-        return $qb;
-    }
-
-    /**
      * @param list<int> $ids
      */
     public function deleteInvoices(array $ids): void
     {
-        $filters = $this->getEntityManager()->getFilters();
-        $filters->disable('archivable');
 
-        try {
-            $em = $this->getEntityManager();
+        $em = $this->getEntityManager();
 
-            /** @var RecurringInvoice[] $invoices */
-            $invoices = $this->findBy(['id' => $ids]);
+        /** @var RecurringInvoice[] $invoices */
+        $invoices = $this->findBy(['id' => $ids]);
 
-            foreach ($invoices as $invoice) {
-                $em->remove($invoice);
-            }
-
-            $em->flush();
-        } finally {
-            $filters->enable('archivable');
+        foreach ($invoices as $invoice) {
+            $em->remove($invoice);
         }
+
+        $em->flush();
     }
 
     /**
@@ -107,34 +70,31 @@ class RecurringInvoiceRepository extends EntityRepository
     {
         $em = $this->getEntityManager();
 
-        $em->getFilters()->disable('archivable');
+        foreach ($ids as $id) {
+            $invoice = $this->find($id);
 
-        try {
-            foreach ($ids as $id) {
-                $invoice = $this->find($id);
-
-                if (! $invoice instanceof RecurringInvoice) {
-                    continue;
-                }
-
-                $invoice->setArchived(null);
-
-                $em->persist($invoice);
+            if (! $invoice instanceof RecurringInvoice) {
+                continue;
             }
 
-            $em->flush();
-        } finally {
-            $em->getFilters()->enable('archivable');
+            $invoice->setArchived(null);
+
+            $em->persist($invoice);
         }
+
+        $em->flush();
     }
 
     /**
+     * Not those of an archived client: it is one that is no longer worked
+     * with, and nothing new is invoiced to it.
+     *
      * @return iterable<RecurringInvoice>
      */
     public function getActiveRecurringInvoices(): iterable
     {
-        return $this->createQueryBuilder('ri')
-            ->where('ri.status = :status')
+        return NotArchived::in(NotArchived::in($this->createQueryBuilder('ri')->innerJoin('ri.client', 'c'), 'ri'), 'c')
+            ->andWhere('ri.status = :status')
             ->innerJoin('ri.recurringOptions', 'ro')
             ->setParameter('status', RecurringInvoiceStatus::Active->value)
             ->getQuery()
@@ -155,14 +115,14 @@ class RecurringInvoiceRepository extends EntityRepository
         $today = $this->clock->now();
         $futureDate = $today->modify(sprintf('+%d days', $days));
 
-        $qb = $this->createQueryBuilder('ri');
+        $qb = NotArchived::in(NotArchived::in($this->createQueryBuilder('ri'), 'ri'), 'c');
 
         $qb
             ->innerJoin('ri.client', 'c')
             ->addSelect('c')
             ->innerJoin('ri.recurringOptions', 'ro')
             ->addSelect('ro')
-            ->where('ri.status = :status')
+            ->andWhere('ri.status = :status')
             ->andWhere('ri.dateStart <= :futureDate')
             ->andWhere('(ri.dateEnd IS NULL OR ri.dateEnd >= :today)')
             ->setParameter('status', RecurringInvoiceStatus::Active->value)
@@ -179,10 +139,10 @@ class RecurringInvoiceRepository extends EntityRepository
      */
     public function getCountByStatus(RecurringInvoiceStatus $status): int
     {
-        $qb = $this->createQueryBuilder('ri');
+        $qb = NotArchived::in($this->createQueryBuilder('ri'), 'ri');
 
         $qb->select('COUNT(ri)')
-            ->where('ri.status = :status')
+            ->andWhere('ri.status = :status')
             ->setParameter('status', $status->value);
 
         $query = $qb->getQuery();
@@ -203,8 +163,8 @@ class RecurringInvoiceRepository extends EntityRepository
         $count = 0;
 
         /** @var RecurringInvoice[] $activeInvoices */
-        $activeInvoices = $this->createQueryBuilder('ri')
-            ->where('ri.status = :status')
+        $activeInvoices = NotArchived::in($this->createQueryBuilder('ri'), 'ri')
+            ->andWhere('ri.status = :status')
             ->innerJoin('ri.recurringOptions', 'ro')
             ->addSelect('ro')
             ->setParameter('status', RecurringInvoiceStatus::Active->value)
@@ -256,12 +216,12 @@ class RecurringInvoiceRepository extends EntityRepository
     public function getMonthlyRecurringRevenueByCurrency(): array
     {
         /** @var RecurringInvoice[] $activeInvoices */
-        $activeInvoices = $this->createQueryBuilder('ri')
+        $activeInvoices = NotArchived::in($this->createQueryBuilder('ri'), 'ri')
             ->innerJoin('ri.recurringOptions', 'ro')
             ->addSelect('ro')
             ->innerJoin('ri.client', 'c')
             ->addSelect('c')
-            ->where('ri.status = :status')
+            ->andWhere('ri.status = :status')
             ->setParameter('status', RecurringInvoiceStatus::Active->value)
             ->getQuery()
             ->getResult();

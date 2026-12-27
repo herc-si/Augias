@@ -194,24 +194,17 @@ final class PaymentTest extends ApiTestCase
     }
 
     /**
-     * Ensure we can't receive any payments for an archived client
+     * Archiving a client keeps its history: its payments are still read.
      */
     public function testGetPaymentsForArchivedClient(): void
     {
         $client = ClientFactory::createOne(['archived' => true]);
-
-        PaymentFactory::createOne(['client' => $client]);
+        $payment = PaymentFactory::createOne(['client' => $client]);
 
         $data = $this->requestGet($this->getIriFromResource($client) . '/payments');
-        unset($data['search'], $data['view']);
 
-        self::assertEqualsCanonicalizing([
-            '@context' => $this->getContextForResource(Payment::class),
-            '@id' => $this->getIriFromResource($client) . '/payments',
-            '@type' => 'Collection',
-            'totalItems' => 0,
-            'member' => [],
-        ], $data);
+        self::assertSame(1, $data['totalItems']);
+        self::assertSame($this->getIriFromResource($payment), $data['member'][0]['@id']);
     }
 
     /**
