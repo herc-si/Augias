@@ -45,6 +45,17 @@ final class CreateDatabaseStepTest extends TestCase
         self::assertFalse(CreateDatabaseStep::databaseExists($schemaManager, 'augias_test'));
     }
 
+    /**
+     * Connected to none, DBAL refuses to list the databases of MySQL and
+     * MariaDB: the installation stopped before it began (27/12/2026).
+     */
+    public function testAServerIsReachedThroughADatabaseThatIsAlwaysThere(): void
+    {
+        self::assertSame('postgres', CreateDatabaseStep::maintenanceDatabase('pdo_pgsql'));
+        self::assertSame('information_schema', CreateDatabaseStep::maintenanceDatabase('pdo_mysql'));
+        self::assertNull(CreateDatabaseStep::maintenanceDatabase('pdo_sqlite'));
+    }
+
     public function testStepImplementsInstallationStepInterface(): void
     {
         self::assertTrue(is_a(CreateDatabaseStep::class, InstallationStepInterface::class, true));

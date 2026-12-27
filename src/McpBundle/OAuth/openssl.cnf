@@ -1,0 +1,2 @@
+# Read by KeyManager in place of the system's file, which may be missing.
+# The key's size and type are given in the code.

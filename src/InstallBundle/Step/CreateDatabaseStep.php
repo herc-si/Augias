@@ -50,11 +50,9 @@ final readonly class CreateDatabaseStep implements InstallationStepInterface
             $dbName = $params['dbname'];
             unset($params['dbname']);
 
-            // Without a database name PostgreSQL opens the one named after
-            // the user — for a dedicated user, the very database to create.
-            // Its maintenance database is always there.
-            if ($params['driver'] === 'pdo_pgsql') {
-                $params['dbname'] = 'postgres';
+            $maintenanceDatabase = self::maintenanceDatabase($params['driver']);
+            if ($maintenanceDatabase !== null) {
+                $params['dbname'] = $maintenanceDatabase;
             }
         } else {
             $dbName = str_replace($this->projectDir . '/', './', $params['path']);
@@ -80,6 +78,24 @@ final readonly class CreateDatabaseStep implements InstallationStepInterface
         if ($callback !== null) {
             yield from $callback(sprintf('Database "%s" created', $dbName));
         }
+    }
+
+    /**
+     * A database that is always there, to be connected to while the
+     * application's own may not exist yet.
+     *
+     * Without a database name PostgreSQL opens the one named after the user —
+     * for a dedicated user, the very database to create. MySQL and MariaDB
+     * connect to none, and DBAL then refuses to list the databases: every
+     * installation on them stopped there.
+     */
+    public static function maintenanceDatabase(string $driver): ?string
+    {
+        return match ($driver) {
+            'pdo_pgsql' => 'postgres',
+            'pdo_mysql', 'mysqli' => 'information_schema',
+            default => null,
+        };
     }
 
     /**
