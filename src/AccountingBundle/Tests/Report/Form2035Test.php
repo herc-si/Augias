@@ -26,6 +26,11 @@ use Augias\AccountingBundle\Repository\LedgerEntryRepository;
 use Augias\AccountingBundle\Service\AccountingPeriodManager;
 use Augias\AccountingBundle\Service\IncomeAndExpensesSetup;
 use Augias\AccountingBundle\Service\TurnoverCalculator;
+use Augias\BillBundle\Entity\Bill;
+use Augias\BillBundle\Entity\BillPayment;
+use Augias\BillBundle\Enum\BillPaymentMethod;
+use Augias\ClientBundle\Entity\Client;
+use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Test\Traits\DoctrineTestTrait;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
@@ -112,6 +117,40 @@ final class Form2035Test extends WebTestCase
         $entries = self::getContainer()->get(LedgerEntryRepository::class);
         self::assertSame(TaxHeading::OtherManagement, $entries->lastHeadingFor($this->company(), LedgerBook::Purchase, 'ORANGE'));
         self::assertNull($entries->lastHeadingFor($this->company(), LedgerBook::Purchase, 'Someone else'));
+    }
+
+    /**
+     * A supplier's payment is filed as the last one was. Nothing is recovered
+     * on it either: a health professional is exempt, so the VAT the bill shows
+     * is part of what the purchase cost.
+     */
+    public function testASupplierPaymentTakesTheLastHeadingAndCostsItsVat(): void
+    {
+        $this->entry(LedgerBook::Purchase, 1_000, TaxHeading::Purchases)->setCounterpartyName('Medical Supplies');
+        $this->em->flush();
+
+        $supplier = ClientFactory::createOne(['name' => 'Medical Supplies', 'currencyCode' => 'EUR']);
+        $bill = new Bill();
+        $bill->setSupplier($this->em->find(Client::class, $supplier->getId()));
+        $bill->setTotalAmount(BigInteger::of(12_000));
+        $bill->setTaxAmount(BigInteger::of(2_000));
+        $bill->setCurrencyCode('EUR');
+        $bill->setIssueDate(new DateTimeImmutable('2026-05-05'));
+        $bill->setCompany($this->company());
+        $this->em->persist($bill);
+
+        $payment = new BillPayment();
+        $payment->setBill($bill);
+        $payment->setAmount(BigInteger::of(12_000));
+        $payment->setCurrencyCode('EUR');
+        $payment->setPaidDate(new DateTimeImmutable('2026-05-15'));
+        $payment->setMethod(BillPaymentMethod::BankTransfer);
+        $payment->setCompany($this->company());
+        $this->em->persist($payment);
+        $this->em->flush();
+
+        $expenses = array_column(self::getContainer()->get(Form2035::class)->forYear($this->company(), 2026, 'EUR')['expenses'], 'amount', 'line');
+        self::assertSame(13_000, $expenses[8]->toInt());
     }
 
     public function testThePageItsExportAndTheEntryForm(): void

@@ -56,7 +56,7 @@ A URSSAF payment mixes several headings: compulsory contributions, deductible CS
 
 ## Reading the Form 2035 page
 
-Open `Accounting` → `Form 2035`. Your income and expenses for the year are laid out by line and box, as on page 2035-A of the 2026 form. A warning shows what is still to be filed, with its amount. `Export` downloads a CSV file for your accountant.
+Open `Accounting` → `Form 2035`. Your income and expenses for the year are laid out by line and box, as on page 2035-A of the 2026 form. A warning shows what is still to be filed, with its amount. `Export as CSV` downloads a CSV file for your accountant.
 
 :::warning
 This page helps prepare the return, it does not send it. The result shown leaves out the corrections of page 2035-B: writing equipment off, private use of the car or telephone, mileage scale, Madelin ceilings, exemptions. Augias does not compute your contributions either. Have the return checked by your accountant or management association.

@@ -56,7 +56,7 @@ Un prélèvement de l'Urssaf mélange plusieurs rubriques : cotisations obligato
 
 ## Lire la page Déclaration 2035
 
-Ouvrez `Comptabilité` → `Déclaration 2035`. Vos recettes et vos dépenses de l'année y sont rangées par ligne et par case, comme sur la page 2035-A du formulaire de 2026. Un avertissement signale ce qui reste à classer, avec son montant. `Exporter` télécharge un fichier CSV pour votre comptable.
+Ouvrez `Comptabilité` → `Déclaration 2035`. Vos recettes et vos dépenses de l'année y sont rangées par ligne et par case, comme sur la page 2035-A du formulaire de 2026. Un avertissement signale ce qui reste à classer, avec son montant. `Exporter en CSV` télécharge un fichier CSV pour votre comptable.
 
 :::warning
 Cette page aide à préparer la déclaration, elle ne l'envoie pas. Le résultat affiché ne tient pas compte des corrections de la page 2035-B : amortissement du matériel, part privée de la voiture ou du téléphone, barème kilométrique, plafonds Madelin, exonérations. Augias ne calcule pas non plus vos cotisations. Faites vérifier la déclaration par votre comptable ou votre association de gestion.
