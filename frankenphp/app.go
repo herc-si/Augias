@@ -765,7 +765,13 @@ func setupCommands() {
 		DisableFlagParsing: true,
 		Run: func(cmd *cobra.Command, args []string) {
 			appPath := os.Getenv("APP_PATH")
-			frankenphp.ExecuteScriptCLI(appPath+"/bin/console", append([]string{"console"}, args...))
+			script := filepath.Join(appPath, "bin", "console")
+
+			// As with PHP's own command line, the first argument is the program
+			// and the second the script: since FrankenPHP 1.14, the script is
+			// read from there. The exit code goes back to the caller, or a
+			// failed command passes for a success.
+			os.Exit(frankenphp.ExecuteScriptCLI(script, append([]string{os.Args[0], script}, args...)))
 		},
 	})
 }

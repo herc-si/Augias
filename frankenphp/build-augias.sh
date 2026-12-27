@@ -270,6 +270,27 @@ echo ""
 "${AUGIAS_BIN}" version
 echo ""
 
+# The workers, the scheduled tasks and the migrations all go through "console".
+# A binary that answers "version" may still be unable to run any of them, as
+# happened with FrankenPHP 1.14: stop here rather than publish it.
+echo "Testing the embedded console..."
+CONSOLE_HOME="$(mktemp -d)"
+CONSOLE_OUTPUT="$(cd "${CONSOLE_HOME}" && HOME="${CONSOLE_HOME}" "${AUGIAS_BIN}" console about --no-ansi 2>&1)" || {
+	echo "${CONSOLE_OUTPUT}"
+	echo "Error: the embedded console does not run"
+	exit 1
+}
+rm -rf "${CONSOLE_HOME}"
+case "${CONSOLE_OUTPUT}" in
+	*Symfony*) echo "✓ The embedded console runs" ;;
+	*)
+		echo "${CONSOLE_OUTPUT}"
+		echo "Error: the embedded console did not answer"
+		exit 1
+		;;
+esac
+echo ""
+
 echo "Available commands:"
 "${AUGIAS_BIN}" --help || true
 
