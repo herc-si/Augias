@@ -25,7 +25,7 @@ final readonly class CustomPlanChange
     /**
      * @param int $previousPrice cents a month
      * @param int $price         cents a month
-     * @param int $used          companies its subscription covers now, its own included
+     * @param int $used          companies its subscription covers now, its own included unless it is only there to pay
      */
     public function __construct(
         public Company $company,

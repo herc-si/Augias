@@ -81,6 +81,20 @@ Une offre qui couvre plusieurs sociétés s'applique aussi aux sociétés que vo
 
 Vous en gérez davantage, comme un cabinet comptable ? [Demandez une offre adaptée](https://www.herc-si.fr/#contact) en indiquant le nombre de sociétés.
 
+### Gérer seulement les sociétés de ses clients
+
+Vous tenez la facturation d'artisans ou de petites entreprises, et celle de votre société est faite ailleurs ? À la mise en route, à la question `Que voulez-vous gérer dans Augias ?`, choisissez `Seulement les sociétés de mes clients`.
+
+- Votre société sert à l'abonnement : les factures d'Augias sont à son nom. Elle n'a ni factures, ni comptabilité, et **ne compte pas** dans les sociétés de l'offre. Avec Agence, vous gérez donc 5 sociétés clientes.
+- Vous arrivez sur `Mes sociétés clientes`, d'où vous ajoutez et ouvrez chaque société.
+- Pendant l'essai, vous pouvez créer une société cliente. Pour les suivantes, choisissez l'offre Agence.
+
+Pour gérer aussi votre société plus tard, cliquez sur `Gérer aussi ma société` : elle prend alors une place dans l'offre. À l'inverse, une société encore vide se passe dans ce mode depuis sa page `Abonnement`.
+
+:::warning
+Prenez l'abonnement avec votre propre société, pas avec celle d'un client : les factures d'Augias seraient à son nom, et l'abonnement partirait avec lui.
+:::
+
 ### Votre cabinet gère votre société
 
 Un cabinet peut créer votre société sous son abonnement et vous y inviter. Demandez-lui le rôle `Administrateur` : c'est lui qui permet de reprendre la société si l'abonnement du cabinet s'arrête.

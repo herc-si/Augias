@@ -18,11 +18,13 @@ use Augias\SaasBundle\Action\CancelDowngradeAction;
 use Augias\SaasBundle\Action\CancelSubscriptionAction;
 use Augias\SaasBundle\Action\ChangePlanAction;
 use Augias\SaasBundle\Action\ChoosePlanAction;
+use Augias\SaasBundle\Action\ClientCompaniesAction;
 use Augias\SaasBundle\Action\ConfirmPlanChangeAction;
 use Augias\SaasBundle\Action\CoverCompanyAction;
 use Augias\SaasBundle\Action\ResumeSubscriptionAction;
 use Augias\SaasBundle\Action\SelectPlanAction;
 use Augias\SaasBundle\Action\SubscriptionOverviewAction;
+use Augias\SaasBundle\Action\SwitchClientsOnlyAction;
 use Augias\SaasBundle\Action\TakeOverCompanyAction;
 use Augias\SaasBundle\Controller\PaymentSuccess;
 use Augias\SaasBundle\Controller\SubscribeController;
@@ -32,6 +34,14 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator->add('billing_index', '/')
         ->controller(SubscriptionOverviewAction::class)
         ->methods(['GET']);
+
+    $routingConfigurator->add('saas_client_companies', '/companies')
+        ->controller(ClientCompaniesAction::class)
+        ->methods(['GET']);
+
+    $routingConfigurator->add('saas_clients_only_switch', '/companies/own')
+        ->controller(SwitchClientsOnlyAction::class)
+        ->methods(['POST']);
 
     $routingConfigurator->add('saas_payment_success', '/payment/success')
         ->controller(PaymentSuccess::class);

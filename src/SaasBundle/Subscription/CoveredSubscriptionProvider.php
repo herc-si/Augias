@@ -153,9 +153,9 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
             return [];
         }
 
-        $allowance = $this->allowance($subscription->getPlan());
+        $places = $this->places($host, $subscription->getPlan());
 
-        return $allowance === -1 ? $covered : array_values(array_slice($covered, 0, max(0, $allowance - 1)));
+        return $places === -1 ? $covered : array_values(array_slice($covered, 0, $places));
     }
 
     /**
@@ -171,8 +171,59 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
     }
 
     /**
+     * How many companies besides its own a plan covers for this one; -1 for
+     * no limit. A company that is only there to pay takes no place (Rémi,
+     * 27/12/2026).
+     */
+    public function places(Company $host, Plan $plan): int
+    {
+        $allowance = $this->allowance($plan);
+
+        return match (true) {
+            $allowance === -1 => -1,
+            $host->isClientsOnly() => $allowance,
+            default => max(0, $allowance - 1),
+        };
+    }
+
+    /**
+     * How many of its plan's companies are taken, its own included unless it
+     * is only there to pay.
+     */
+    public function placesTaken(Company $host): int
+    {
+        return count($this->coveredBy($host)) + ($host->isClientsOnly() ? 0 : 1);
+    }
+
+    /**
+     * Whether there is a place left for the company itself, which was only
+     * there to pay until now.
+     */
+    public function hasRoomForItself(Company $host): bool
+    {
+        $subscription = $this->inner->getSubscriptionFor($host);
+
+        if (! $subscription instanceof Subscription) {
+            return true;
+        }
+
+        $allowance = $this->allowance($subscription->getPlan());
+
+        return $allowance === -1 || count($this->coverages($host)) < $allowance;
+    }
+
+    /**
+     * Whether this one is covered by another's subscription, or was.
+     */
+    public function hasCover(Company $company): bool
+    {
+        return $this->rowOf($company) instanceof CompanyCoverage;
+    }
+
+    /**
      * A company this user owns whose subscription is paid up and has room for
-     * one more company; null when there is none.
+     * one more company; null when there is none. One that is only there to pay
+     * has room during its trial too: there is nothing else to try in it.
      */
     public function hostWithRoomFor(User $owner, ?Company $except = null): ?Company
     {
@@ -187,12 +238,12 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
             }
 
             $subscription = $this->inner->getSubscriptionFor($candidate);
-            if (! $subscription instanceof Subscription || SubscriptionStatus::ACTIVE !== $subscription->getStatus()) {
+            if (! $subscription instanceof Subscription || (SubscriptionStatus::ACTIVE !== $subscription->getStatus() && ! $this->isTrying($candidate, $subscription))) {
                 continue;
             }
 
-            $allowance = $this->allowance($subscription->getPlan());
-            if ($allowance === -1 || count($this->coverages($candidate)) < $allowance - 1) {
+            $places = $this->places($candidate, $subscription->getPlan());
+            if ($places === -1 || count($this->coverages($candidate)) < $places) {
                 return $candidate;
             }
         }
@@ -212,7 +263,7 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
             return null;
         }
 
-        if ($this->coverageOf($company) instanceof CompanyCoverage || $this->coverages($company) !== []) {
+        if ($company->isClientsOnly() || $this->coverageOf($company) instanceof CompanyCoverage || $this->coverages($company) !== []) {
             return null;
         }
 
@@ -234,9 +285,9 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
     public function uncoveredOn(Company $host, Plan $plan): array
     {
         $covered = $this->coveredBy($host);
-        $allowance = $this->allowance($plan);
+        $places = $this->places($host, $plan);
 
-        return $allowance === -1 ? [] : array_values(array_slice($covered, max(0, $allowance - 1)));
+        return $places === -1 ? [] : array_values(array_slice($covered, $places));
     }
 
     /**
@@ -480,6 +531,13 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
 
         return $own instanceof Subscription
             && (SubscriptionStatus::ACTIVE === $own->getStatus() || (SubscriptionStatus::TRIAL === $own->getStatus() && $own->isExternallyBilled()));
+    }
+
+    private function isTrying(Company $host, Subscription $subscription): bool
+    {
+        return $host->isClientsOnly()
+            && SubscriptionStatus::TRIAL === $subscription->getStatus()
+            && $subscription->getEndDate() > $this->clock->now();
     }
 
     private function hostEndedOn(CompanyCoverage $coverage): ?DateTimeImmutable

@@ -30,6 +30,9 @@ final class OnboardingData
     #[Assert\Currency(groups: ['company'])]
     public ?string $companyCurrency = 'EUR';
 
+    /** On the service: the account is there for its clients' companies alone. */
+    public bool $clientsOnly = false;
+
     // Step 2: Client (optional)
     #[Assert\NotBlank(groups: ['client'])]
     public ?string $clientName = null;

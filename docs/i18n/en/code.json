@@ -659,7 +659,7 @@
     "message": "What if I manage more than 5 companies?"
   },
   "pricing.faq.companies.a": {
-    "message": "Many accounting firms do: we offer you a plan based on the number of companies."
+    "message": "Many accounting firms do: we offer you a plan based on the number of companies. Yours does not count if you do not manage it in Augias."
   },
   "pricing.faq.companies.link": {
     "message": "Ask for a plan that fits"

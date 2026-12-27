@@ -55,6 +55,10 @@
             }) }}
         </div>
 
+        {% if form.company.clientsOnly is defined %}
+            <div class="mb-4">{{ form_row(form.company.clientsOnly) }}</div>
+        {% endif %}
+
         <div class="d-grid gap-2">
             {{ form_widget(form.next, {
                 'attr': {'class': 'btn btn-primary btn-lg w-100'}

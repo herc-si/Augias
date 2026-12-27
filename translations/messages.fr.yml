@@ -1265,6 +1265,8 @@ client_create: 'Ajouter un client'
 clients: Clients
 close: Fermer
 company:
+    clients_only:
+        denied: 'Cette société sert seulement à gérer celles de vos clients : elle n''a ni factures ni comptabilité dans Augias. Ouvrez la société d''un client, ou choisissez de gérer aussi la vôtre depuis « Mes sociétés clientes ».'
     closing:
         email:
             scheduled:
@@ -3570,6 +3572,7 @@ onboarding:
         title: 'Votre premier client'
     identity:
         description: 'Saisissez votre SIREN puis « Rechercher » : l''annuaire des entreprises remplit le reste. Ces informations figurent sur vos factures et servent à la facturation électronique.'
+        description_clients_only: 'Saisissez votre SIREN puis « Rechercher » : l''annuaire des entreprises remplit le reste. Ces informations servent aux factures de votre abonnement.'
         title: 'Votre entreprise'
     journey:
         position: 'Étape %position% sur %count%'
@@ -3597,6 +3600,10 @@ onboarding:
         benefits: "Votre société : son nom, puis son SIREN, son adresse et sa TVA\nVos documents : logo et coordonnées bancaires\nLa double authentification, qui protège votre compte\nLa facturation électronique\nVotre premier client et votre première facture\n"
         description: "Tout d'abord, nous avons besoin de quelques informations sur votre société. Cela nous permet de personnaliser votre expérience et de garantir que vos factures ont une apparence professionnelle."
         fields:
+            clients_only:
+                label: 'Que voulez-vous gérer dans Augias ?'
+                own: 'Ma société (je pourrai en ajouter d''autres ensuite)'
+                clients: 'Seulement les sociétés de mes clients : la mienne sert à l''abonnement'
             currency:
                 help: "La devise que vous utiliserez pour les factures et devis"
                 label: Devise
@@ -3629,6 +3636,7 @@ onboarding:
     flash:
         invoice_created: '🎉 Votre première facture est prête ! Vous pouvez la modifier, l''envoyer à votre client ou télécharger un PDF.'
         einvoicing_not_connected: 'Votre compte est prêt, mais la facturation électronique n''est pas encore active : connectez votre compte SUPER PDP depuis le bandeau du tableau de bord.'
+        clients_only: 'Votre compte est prêt. Ajoutez la société d''un client pour commencer.'
         journey_done_later: 'Votre compte est prêt. Ce que vous avez laissé pour plus tard vous attend dans « Quelques réglages à effectuer ».'
         onboarding_complete: 'Bienvenue sur Augias ! Tout est configuré et prêt à l''emploi.'
     invoice:
@@ -4437,6 +4445,24 @@ saas:
         description: 'Choisissez un autre plan. Les mises à niveau prennent effet immédiatement. Les rétrogradations, comme le passage de l''annuel au mensuel, s''appliquent à la fin de la période déjà payée.'
         heading: 'Changer votre plan'
         title: 'Changer de plan'
+    clients_only:
+        add: 'Ajouter une société cliente'
+        empty_text: 'Ajoutez la société d''un client pour commencer sa facturation.'
+        empty_title: 'Aucune société cliente pour l''instant'
+        full: 'Votre offre ne couvre pas de société de plus. Changez d''offre pour en ajouter.'
+        offer_action: 'Gérer seulement les sociétés de mes clients'
+        offer_text: 'Vous tenez la facturation de vos clients, et celle de votre société est faite ailleurs ? Gardez-la seulement pour l''abonnement : elle ne prend plus de place dans l''offre, et ses pages de factures et de comptabilité disparaissent. Vous pourrez revenir en arrière.'
+        offer_title: 'Vous ne gérez pas votre société dans Augias ?'
+        places: 'Sociétés clientes : %count% sur %max% comprises dans votre offre.'
+        places_unlimited: 'Sociétés clientes : %count%.'
+        start: 'Gérer aussi ma société'
+        start_full: 'Pour gérer aussi votre société dans Augias, il lui faut une place dans votre offre, et il n''en reste pas.'
+        start_text: 'Elle sert seulement à l''abonnement. Si vous voulez aussi y faire vos factures, elle prendra une place dans votre offre.'
+        start_title: '%company% : votre société'
+        started: 'Votre société est maintenant gérée dans Augias.'
+        stopped: 'Votre société sert maintenant seulement à l''abonnement.'
+        title: 'Mes sociétés clientes'
+        unavailable: 'Ce changement n''est pas possible : la société contient déjà des données, ou votre offre n''a plus de place.'
     company:
         access_other: 'Vous avez accès à d''autres sociétés.'
         switch_to: 'Basculer vers %company%'
@@ -4511,6 +4537,7 @@ saas:
         covered_count: '%count% sur %max%'
         covered_count_unlimited: '%count%'
         covered_help: 'Les sociétés que vous créez sont couvertes par cet abonnement tant qu''il reste de la place, celle-ci comprise. Chacune garde ses propres données.'
+        covered_help_clients_only: 'Cette société sert à l''abonnement et ne prend pas de place. Les sociétés de vos clients sont couvertes tant qu''il reste de la place. Chacune garde ses propres données.'
         current_plan: 'Plan actuel'
         ended: 'Terminé le'
         first_payment: 'Premier paiement'
