@@ -311,6 +311,7 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
     /**
      * The company has a new owner: its agency's subscription goes on paying
      * for HANDOVER_DAYS, no longer — unless the new owner has the agency too.
+     * On trial it pays for nothing, and the company stops with the trial.
      * Counted from the subscription's end when that came first. Returns the
      * date; null when nothing ends, or nothing was paid for any more.
      */
@@ -343,9 +344,12 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
         }
 
         $now = DateTimeImmutable::createFromInterface($this->clock->now());
-        $endsAt = $this->hostOf($company) instanceof Company
-            ? ($this->hostEndedOn($coverage) ?? $now)->modify(sprintf('+%d days', self::HANDOVER_DAYS))
-            : $now;
+        $endsAt = match (true) {
+            ! $this->hostOf($company) instanceof Company => $now,
+            // Never paid for: the trial ends when it was to end.
+            $this->trialEndOf($host) instanceof DateTimeImmutable => max($now, $this->trialEndOf($host)),
+            default => ($this->hostEndedOn($coverage) ?? $now)->modify(sprintf('+%d days', self::HANDOVER_DAYS)),
+        };
         $this->hosts = [];
 
         $coverage->setEndsAt($endsAt);
@@ -376,8 +380,8 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
             $ended = $this->hostEndedOn($coverage);
 
             // An agency that stops paying does not go on for free in the
-            // companies it runs alone.
-            if (! $ended instanceof DateTimeImmutable || ! $this->hasAnotherAdministrator($company)) {
+            // companies it runs alone, nor one that never paid in any.
+            if (! $ended instanceof DateTimeImmutable || $this->trialEndOf($coverage->getHost()) instanceof DateTimeImmutable || ! $this->hasAnotherAdministrator($company)) {
                 return null;
             }
 
@@ -538,6 +542,19 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
         return $host->isClientsOnly()
             && SubscriptionStatus::TRIAL === $subscription->getStatus()
             && $subscription->getEndDate() > $this->clock->now();
+    }
+
+    /**
+     * When the trial of a host that has paid nothing yet ends, or ended; null
+     * once it has subscribed, even when it is to be billed later.
+     */
+    private function trialEndOf(Company $host): ?DateTimeImmutable
+    {
+        $subscription = $this->inner->getSubscriptionFor($host);
+
+        return $subscription instanceof Subscription && SubscriptionStatus::TRIAL === $subscription->getStatus() && ! $subscription->isExternallyBilled()
+            ? DateTimeImmutable::createFromInterface($subscription->getEndDate())
+            : null;
     }
 
     private function hostEndedOn(CompanyCoverage $coverage): ?DateTimeImmutable

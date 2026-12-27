@@ -5,7 +5,7 @@ description: Conditions générales d'utilisation et de vente du service héberg
 
 # Conditions générales d'utilisation et de vente
 
-Dernière mise à jour : 22 décembre 2026
+Dernière mise à jour : 27 décembre 2026
 
 ## 1. Objet
 
@@ -50,6 +50,8 @@ Le détail des fonctionnalités et des quotas de chaque plan est présenté dans
 
 Un abonnement porte sur une société. Lorsque son plan couvre plusieurs sociétés, les sociétés que crée ensuite le même propriétaire sont rattachées à cet abonnement, dans la limite fixée par le plan, la société abonnée comprise. Une société abonnée que son propriétaire déclare ne pas gérer dans le service, et qui sert seulement à souscrire l'abonnement, n'est pas comptée dans cette limite. Chacune garde ses propres données ; l'abonnement, sa facturation et sa résiliation se gèrent depuis la société abonnée, et les sociétés rattachées en suivent le sort. Si le plan cesse de les couvrir, les dernières rattachées doivent souscrire leur propre plan pour continuer.
 
+Un plan qui couvre plusieurs sociétés est réservé au Client qui gère lui-même ces sociétés dans le service : les siennes, ou celles de clients dont il tient la facturation ou la comptabilité. Des entreprises indépendantes ne peuvent pas se regrouper sous un même abonnement dans le seul but d'en partager le prix. Dans ce cas, le Prestataire peut demander au Client que chacune souscrive son propre plan. Si la situation n'est pas régularisée dans les trente jours suivant cette demande, l'article 8 s'applique.
+
 Lorsqu'un quota est atteint, l'application le signale et propose le plan qui le lève. Le dépassement n'entraîne ni facturation supplémentaire ni suppression de données : l'action concernée est simplement refusée jusqu'au changement de plan.
 
 Le Prestataire peut faire évoluer les plans et leurs tarifs. Toute évolution défavorable au Client est notifiée par courriel au moins **trente jours** avant sa prise d'effet, et ouvre au Client la faculté de résilier sans frais avant cette date.
@@ -86,7 +88,7 @@ L'abonnement est souscrit pour la durée du plan choisi et reconduit tacitement 
 
 Le Client peut résilier à tout moment depuis son compte. La résiliation prend effet au terme de la période en cours : l'accès est maintenu jusqu'à cette date, et les sommes déjà versées au titre de la période entamée ne sont pas remboursées.
 
-Lorsque l'abonnement d'un Client couvre l'entreprise d'un tiers et prend fin, ou que la propriété de cette entreprise est transférée, celle-ci reste accessible pendant trente jours, afin que son propriétaire ou l'un de ses administrateurs souscrive son propre abonnement. En cas de fin de l'abonnement, ce délai suppose que l'entreprise compte un administrateur autre que son propriétaire.
+Lorsque l'abonnement d'un Client couvre l'entreprise d'un tiers et prend fin, ou que la propriété de cette entreprise est transférée, celle-ci reste accessible pendant trente jours, afin que son propriétaire ou l'un de ses administrateurs souscrive son propre abonnement. En cas de fin de l'abonnement, ce délai suppose que l'entreprise compte un administrateur autre que son propriétaire. Pendant une période d'essai, ce délai ne s'applique pas : l'accès prend fin avec l'essai.
 
 Le Prestataire peut résilier pour manquement grave du Client à ses obligations, après mise en demeure restée sans effet pendant trente jours — sauf en cas d'usage illicite manifeste, où la suspension peut être immédiate.
 
