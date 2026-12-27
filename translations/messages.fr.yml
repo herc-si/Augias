@@ -402,7 +402,9 @@ accounting:
     turnover:
         empty: Aucun encaissement enregistré cette année.
         subtitle: 'Encaissements depuis le 1er janvier — c''est ce que mesurent les plafonds.'
+        subtitle_income: 'Reçues depuis le 1er janvier.'
         title: 'Chiffre d''affaires %year%'
+        title_income: 'Recettes %year%'
     vat_exempt:
         'no': 'Assujetti à la TVA'
         'yes': 'Non assujetti à la TVA'
@@ -1630,6 +1632,8 @@ dashboard:
         income: 'Recettes du mois'
         left: 'Reste du mois'
         to_sort: 'Lignes de banque à traiter'
+        year: 'Recettes et dépenses %year%'
+        year_subtitle: 'Reçu et payé depuis le 1er janvier, avant vos cotisations à venir'
     sales_and_purchases:
         title: 'Ventes et achats %year%'
         subtitle: 'Encaissé et payé depuis le 1er janvier, cotisations déduites'

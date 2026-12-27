@@ -103,7 +103,7 @@ final readonly class AccountingMenu
 
         // Nothing to declare from these books: neither VAT, nor contributions
         // on turnover.
-        if (! $profile->vatExempt || [] !== $this->regimes->forProfile($profile)?->declarationKinds()) {
+        if ($this->regimes->declares($profile)) {
             $section->addChild(
                 'accounting.menu.declarations',
                 [

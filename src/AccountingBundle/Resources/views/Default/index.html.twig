@@ -56,8 +56,8 @@
                 <twig:Ui:Card>
                     <twig:block name="header">
                         <div>
-                            <h3 class="card-title">{{ 'accounting.turnover.title'|trans({'%year%': year}) }}</h3>
-                            <p class="card-subtitle text-card-subtitle">{{ 'accounting.turnover.subtitle'|trans }}</p>
+                            <h3 class="card-title">{{ (income_and_expenses() ? 'accounting.turnover.title_income' : 'accounting.turnover.title')|trans({'%year%': year}) }}</h3>
+                            <p class="card-subtitle text-card-subtitle">{{ (income_and_expenses() ? 'accounting.turnover.subtitle_income' : 'accounting.turnover.subtitle')|trans }}</p>
                         </div>
                     </twig:block>
 

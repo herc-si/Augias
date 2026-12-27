@@ -17,6 +17,7 @@ use Augias\AccountingBundle\Entity\AccountingPeriod;
 use Augias\AccountingBundle\Entity\Declaration;
 use Augias\AccountingBundle\Model\AccountingProfile;
 use Augias\AccountingBundle\Model\PendingDeclaration;
+use Augias\AccountingBundle\Regime\RegimeRegistry;
 use Augias\AccountingBundle\Repository\AccountingPeriodRepository;
 use Augias\AccountingBundle\Repository\DeclarationRepository;
 use Augias\CoreBundle\Entity\Company;
@@ -47,6 +48,7 @@ final readonly class PendingDeclarationFinder
         private AccountingPeriodRepository $periodRepository,
         private DeclarationRepository $declarationRepository,
         private PeriodCalendar $calendar,
+        private RegimeRegistry $regimes,
     ) {
     }
 
@@ -60,6 +62,10 @@ final readonly class PendingDeclarationFinder
         int $limit,
         ?DateTimeImmutable $on = null,
     ): array {
+        if (! $this->regimes->declares($profile)) {
+            return [];
+        }
+
         $on ??= new DateTimeImmutable('today');
 
         $pending = array_map(

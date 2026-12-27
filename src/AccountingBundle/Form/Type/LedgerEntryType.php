@@ -139,7 +139,7 @@ final class LedgerEntryType extends AbstractType
 
         // Only revenue is split by activity: the ceilings and the contribution
         // rates are per activity, and nothing about a purchase is.
-        if ($options['book'] === LedgerBook::Revenue) {
+        if ($options['book'] === LedgerBook::Revenue && $options['several_activities']) {
             $builder->add('activityNature', EnumType::class, [
                 'label' => 'accounting.entry.form.activity_nature',
                 'help' => 'accounting.entry.form.activity_nature_help',
@@ -291,6 +291,8 @@ final class LedgerEntryType extends AbstractType
             'data_class' => LedgerEntry::class,
             'book' => LedgerBook::Revenue,
             'mirrors_a_payment' => false,
+            // Under a regime that knows one activity there is nothing to ask.
+            'several_activities' => true,
             // A company in franchise en base has no tax to separate out, so the
             // field is shown locked rather than hidden: the reason it cannot be
             // filled in is worth saying.
@@ -303,6 +305,7 @@ final class LedgerEntryType extends AbstractType
 
         $resolver->setAllowedTypes('book', LedgerBook::class);
         $resolver->setAllowedTypes('mirrors_a_payment', 'bool');
+        $resolver->setAllowedTypes('several_activities', 'bool');
         $resolver->setAllowedTypes('vat_exempt', 'bool');
         $resolver->setAllowedTypes('currency', Currency::class);
     }

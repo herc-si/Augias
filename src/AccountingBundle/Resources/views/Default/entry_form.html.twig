@@ -62,7 +62,11 @@
                              # share of: the rate here is the tax *contained* in
                              # the money that moved, never added to it.
                              #}
-                            <div class="form-field">{{ form_row(form.tax) }}</div>
+                            {% if income_and_expenses() and form.tax.vars.disabled and form.tax.vars.value is empty %}
+                                {% do form.tax.setRendered %}
+                            {% else %}
+                                <div class="form-field">{{ form_row(form.tax) }}</div>
+                            {% endif %}
                             <div class="form-field form-field-wide">{{ form_row(form.label) }}</div>
                             <div class="form-field">{{ form_row(form.counterpartyName) }}</div>
                             <div class="form-field">{{ form_row(form.documentReference) }}</div>

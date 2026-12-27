@@ -16,7 +16,7 @@
         {label: 'dashboard.income_and_expenses.expenses', icon: 'wallet', tone: 'warning', values: expenses},
         {label: 'dashboard.income_and_expenses.left', icon: 'scale', tone: inTheRed ? 'danger' : 'primary', values: left},
     ] %}
-        <div class="col-6 col-lg-3">
+        <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card h-100">
                 <div class="stat-card-content">
                     <div class="stat-icon stat-icon--{{ tile.tone }}">{{ ux_icon('tabler:' ~ tile.icon, {width: 24, height: 24}) }}</div>
@@ -28,7 +28,7 @@
             </div>
         </div>
     {% endfor %}
-    <div class="col-6 col-lg-3">
+    <div class="col-12 col-sm-6 col-xl-3">
         <a href="{{ path('_accounting_bank') }}" class="stat-card h-100 d-block text-reset text-decoration-none">
             <div class="stat-card-content">
                 <div class="stat-icon stat-icon--{{ toSort > 0 ? 'warning' : 'success' }}">{{ ux_icon('tabler:building-bank', {width: 24, height: 24}) }}</div>

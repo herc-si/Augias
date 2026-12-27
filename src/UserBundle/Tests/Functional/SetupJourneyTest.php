@@ -127,6 +127,9 @@ final class SetupJourneyTest extends WebTestCase
             ->visit('/accounting/book/revenue/entry/add')
             ->assertSuccessful()
             ->assertSee("Never a patient's name")
+            // One activity, no VAT: neither is asked.
+            ->assertNotSeeElement('[name="ledger_entry[activityNature]"]')
+            ->assertNotSeeElement('[name="ledger_entry[tax]"]')
             ->visit('/accounting/book/revenue')
             ->assertSee('Everything you receive')
             ->visit('/accounting/book/expense')

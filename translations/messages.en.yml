@@ -402,7 +402,9 @@ accounting:
     turnover:
         empty: Nothing received yet this year.
         subtitle: Received since 1 January — what the limits are measured against.
+        subtitle_income: 'Received since 1 January.'
         title: '%year% turnover'
+        title_income: '%year% income'
     vat_exempt:
         'no': 'Liable for VAT'
         'yes': 'Not liable for VAT'
@@ -1630,6 +1632,8 @@ dashboard:
         income: 'Income this month'
         left: 'Left this month'
         to_sort: 'Bank lines to process'
+        year: 'Income and expenses %year%'
+        year_subtitle: 'Received and paid since 1 January, before contributions to come'
     sales_and_purchases:
         title: 'Sales and purchases %year%'
         subtitle: 'Received and paid since 1 January, contributions deducted'
