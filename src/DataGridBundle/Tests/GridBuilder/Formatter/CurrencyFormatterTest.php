@@ -16,6 +16,7 @@ namespace Augias\DataGridBundle\Tests\GridBuilder\Formatter;
 use Augias\DataGridBundle\GridBuilder\Column\CurrencyColumn;
 use Augias\DataGridBundle\GridBuilder\Formatter\CurrencyFormatter;
 use Augias\SettingsBundle\SystemConfig;
+use Locale;
 use Mockery as M;
 use Money\Currency;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -34,14 +35,20 @@ final class CurrencyFormatterTest extends TestCase
             ->andReturn(new Currency('USD'))
             ->times(4);
 
-        $formatter = new CurrencyFormatter($config, 'en_US');
+        $formatter = new CurrencyFormatter($config);
+        $before = Locale::getDefault();
+        Locale::setDefault('en_US');
 
         self::assertSame('US Dollar', $formatter->format(CurrencyColumn::new('currency'), 'USD'));
         self::assertSame('Euro', $formatter->format(CurrencyColumn::new('currency'), 'EUR'));
 
-        $formatter = new CurrencyFormatter($config, 'fr_FR');
+        // The same service, for the next person: the language of the page,
+        // not the one it was built under.
+        Locale::setDefault('fr_FR');
 
         self::assertSame('dollar des États-Unis', $formatter->format(CurrencyColumn::new('currency'), 'USD'));
         self::assertSame('euro', $formatter->format(CurrencyColumn::new('currency'), 'EUR'));
+
+        Locale::setDefault($before);
     }
 }

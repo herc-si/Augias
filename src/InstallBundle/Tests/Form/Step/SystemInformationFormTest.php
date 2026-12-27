@@ -180,7 +180,7 @@ final class SystemInformationFormTest extends FormTestCase
     protected function getExtensions(): array
     {
         return [
-            new PreloadedExtension([new UserAccountStep($this->requestStack), new CurrencyType('en')], []),
+            new PreloadedExtension([new UserAccountStep($this->requestStack), new CurrencyType()], []),
         ];
     }
 }

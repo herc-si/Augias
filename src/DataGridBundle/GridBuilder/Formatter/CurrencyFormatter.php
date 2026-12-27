@@ -24,16 +24,9 @@ use function is_string;
  */
 final class CurrencyFormatter implements FormatterInterface
 {
-    /**
-     * @var string[]
-     */
-    private array $currencyList;
-
     public function __construct(
         private readonly SystemConfig $config,
-        string $locale
     ) {
-        $this->currencyList = Currencies::getNames($locale);
     }
 
     public function format(Column $column, mixed $value): string | TranslatableMessage
@@ -44,6 +37,6 @@ final class CurrencyFormatter implements FormatterInterface
             return $systemDefault;
         }
 
-        return $this->currencyList[$value] ?? $systemDefault;
+        return Currencies::exists($value) ? Currencies::getName($value) : $systemDefault;
     }
 }

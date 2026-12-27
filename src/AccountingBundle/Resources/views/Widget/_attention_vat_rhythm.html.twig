@@ -30,7 +30,7 @@
     </div>
     <div class="attention-items">
         {% if route_allowed('_settings') %}
-        <a href="{{ path('_settings') }}" class="attention-item">
+        <a href="{{ path('_settings', {section: 'accounting'}) }}" class="attention-item">
             <span class="attention-item-main">
                 <span class="attention-item-id">{{ 'dashboard.accounting.vat_rhythm_monthly_due'|trans }}</span>
                 <span class="attention-item-client">

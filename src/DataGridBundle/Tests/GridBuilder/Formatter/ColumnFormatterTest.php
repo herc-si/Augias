@@ -64,7 +64,7 @@ final class ColumnFormatterTest extends TestCase
             ->getCurrency()
             ->andReturn(new Currency('USD'));
 
-        $formatter = new CurrencyFormatter($config, 'en_US');
+        $formatter = new CurrencyFormatter($config);
 
         $this->locator->method('has')->willReturn(true);
         $this->locator->method('get')->willReturn($formatter);

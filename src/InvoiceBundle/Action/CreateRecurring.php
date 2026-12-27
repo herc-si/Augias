@@ -117,7 +117,7 @@ final class CreateRecurring extends AbstractController
 
             $session = $request->getSession();
             assert($session instanceof Session);
-            $session->getFlashBag()->add('success', 'invoice.create.success');
+            $session->getFlashBag()->add('success', 'invoice.recurring.flash.created');
 
             return new RedirectResponse($this->router->generate('_invoices_view_recurring', ['id' => $invoice->getId()]));
         }

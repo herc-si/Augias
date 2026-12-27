@@ -56,7 +56,7 @@ final class CurrencyPolicyTest extends TestCase
     {
         $policy = new CurrencyPolicy(new SupportedCurrencies(), 'EUR,CHF');
         $factory = Forms::createFormFactoryBuilder()
-            ->addExtension(new PreloadedExtension([new CurrencyType('fr', new SupportedCurrencies(), $policy)], []))
+            ->addExtension(new PreloadedExtension([new CurrencyType(new SupportedCurrencies(), $policy)], []))
             ->getFormFactory();
 
         $narrowed = $factory->create(CurrencyType::class)->getConfig()->getOption('choices');

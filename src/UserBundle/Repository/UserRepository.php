@@ -23,6 +23,7 @@ use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Types\UlidType;
+use function array_values;
 
 /**
  * @see \Augias\UserBundle\Tests\Repository\UserRepositoryTest
@@ -34,6 +35,33 @@ class UserRepository extends \SolidWorx\Platform\PlatformBundle\Repository\UserR
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, User::class);
+    }
+
+    /**
+     * Every account with this address, whatever its company: the company
+     * filter keeps the others out of sight, and an address taken by one of
+     * them would only be found out by the database.
+     *
+     * @param array{email: string} $criteria
+     *
+     * @return list<User>
+     */
+    public function findByEmailInEveryCompany(array $criteria): array
+    {
+        $filters = $this->getEntityManager()->getFilters();
+        $filtered = $filters->isEnabled('company');
+
+        if ($filtered) {
+            $filters->suspend('company');
+        }
+
+        try {
+            return array_values($this->findBy($criteria, limit: 2));
+        } finally {
+            if ($filtered) {
+                $filters->restore('company');
+            }
+        }
     }
 
     public function getUserCount(): int

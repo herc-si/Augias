@@ -46,11 +46,9 @@ use function implode;
 final class SupplierGrid extends BaseClientGrid
 {
     public function __construct(
-        string $locale,
         private readonly BillRepository $bills,
         private readonly MoneyFormatterInterface $moneyFormatter,
     ) {
-        parent::__construct($locale);
     }
 
     /**

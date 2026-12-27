@@ -71,7 +71,7 @@ final class EditRecurring extends AbstractController
 
             $session = $request->getSession();
             assert($session instanceof Session);
-            $session->getFlashBag()->add('success', 'invoice.edit.success');
+            $session->getFlashBag()->add('success', 'invoice.recurring.flash.updated');
 
             return new RedirectResponse($this->router->generate('_invoices_view_recurring', ['id' => $invoice->getId()]));
         }
