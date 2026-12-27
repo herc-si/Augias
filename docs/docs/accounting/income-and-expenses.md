@@ -28,9 +28,17 @@ Les devis et le catalogue quittent le menu. Rien n'est supprimé : repassez sur 
 ## Enregistrer une recette
 
 1. Dans le menu, ouvrez `Recettes`, puis ajoutez une écriture.
-2. Saisissez la date où l'argent est arrivé, le montant et qui a payé : Assurance maladie, mutuelle, patients.
+2. Saisissez la date où l'argent est arrivé, le montant et qui a payé : Assurance maladie, mutuelle, patient.
+3. Pour le règlement d'un patient, mettez dans `Pièce justificative` son numéro de dossier ou de facture dans votre logiciel de soins.
 
-Un total par jour ou par virement suffit.
+Comptez une ligne par virement de l'Assurance maladie ou d'une mutuelle, et une ligne par règlement de patient. Deux regroupements sont admis :
+
+- les paiements en espèces de moins de 76 € chacun, en un total par jour, si vous gardez le détail ;
+- les chèques, en un total par remise en banque, si vous gardez le bordereau avec le nom des payeurs.
+
+### Pourquoi une référence et pas un nom
+
+Le livre des recettes doit permettre de retrouver qui a payé. Un professionnel tenu au secret peut remplacer le nom par une référence à un autre document, à condition de donner l'identité à l'administration fiscale si elle la demande. L'administration ne peut pas demander la nature des soins. La règle est dans la [doctrine fiscale sur les obligations comptables](https://bofip.impots.gouv.fr/bofip/4809-PGP.html). Gardez donc le détail dans votre logiciel de soins.
 
 :::warning
 N'écrivez jamais le nom d'un patient, ni dans le libellé, ni dans une pièce jointe.
