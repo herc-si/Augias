@@ -34,6 +34,8 @@ Once your address is verified, Augias walks you through five steps, `Getting sta
 
 Enter the `Company Name` as it should appear on your invoices and quotes, and the `Currency` (euro by default).
 
+Also choose `Your activity`. A self-employed health professional (nurse, physiotherapist, speech therapist…) is paid by the health insurance and mutual funds, without invoicing patients: Augias shows them their income, expenses and bank first. See [Income and expenses first](../accounting/income-and-expenses.md).
+
 On the hosted service, also answer `What do you want to manage in Augias?`. If you only do your clients' invoicing, and not your own company's, choose `Only my clients' companies`: the setup is then down to your company, its identity and security. See [Managing only your clients' companies](./subscription.md#managing-only-your-clients-companies).
 
 ### 2. Your company

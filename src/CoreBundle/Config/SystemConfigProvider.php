@@ -16,7 +16,9 @@ namespace Augias\CoreBundle\Config;
 
 use Augias\CoreBundle\Company\CompanyBankDetails;
 use Augias\CoreBundle\Company\CompanyProfessionalInsurance;
+use Augias\CoreBundle\Enum\CompanyWorkflow;
 use Augias\CoreBundle\Form\Type\BicType;
+use Augias\CoreBundle\Form\Type\CompanyWorkflowType;
 use Augias\CoreBundle\Form\Type\IbanType;
 use Augias\CoreBundle\Form\Type\ImageUploadType;
 use Augias\CoreBundle\Form\Type\LocaleType;
@@ -24,6 +26,7 @@ use Augias\MoneyBundle\Form\Type\CurrencyType;
 use Augias\SettingsBundle\Config\ProviderInterface;
 use Augias\SettingsBundle\DTO\Config;
 use Augias\SettingsBundle\Form\Type\AddressType;
+use Augias\SettingsBundle\SystemConfig;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
@@ -42,6 +45,7 @@ final class SystemConfigProvider implements ProviderInterface
             new Config('system/company/contact_details/phone_number', null, null, TextType::class),
             new Config('system/company/currency', $data['currency'] ?? null, null, CurrencyType::class),
             new Config('system/company/locale', $data['locale'] ?? 'en', null, LocaleType::class),
+            new Config(SystemConfig::WORKFLOW_CONFIG_PATH, CompanyWorkflow::Invoicing->value, 'company.workflow.help', CompanyWorkflowType::class),
             new Config(CompanyBankDetails::BANK_NAME, null, null, TextType::class, ['attr' => ['maxlength' => 100]]),
             new Config(CompanyBankDetails::IBAN, null, null, IbanType::class),
             new Config(CompanyBankDetails::BIC, null, null, BicType::class),

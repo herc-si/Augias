@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\UserBundle\Onboarding\DTO;
 
+use Augias\CoreBundle\Enum\CompanyWorkflow;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -32,6 +33,9 @@ final class OnboardingData
 
     /** On the service: the account is there for its clients' companies alone. */
     public bool $clientsOnly = false;
+
+    /** A health professional: paid without invoicing, income and expenses first. */
+    public ?string $workflow = CompanyWorkflow::Invoicing->value;
 
     // Step 2: Client (optional)
     #[Assert\NotBlank(groups: ['client'])]

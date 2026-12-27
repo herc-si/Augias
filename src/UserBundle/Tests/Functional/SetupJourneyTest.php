@@ -14,9 +14,12 @@ declare(strict_types=1);
 
 namespace Augias\UserBundle\Tests\Functional;
 
+use Augias\AccountingBundle\AccountingSettings;
+use Augias\AccountingBundle\Regime\Fr\LiberalProfessionRegime;
 use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Company\CompanyBankDetails;
 use Augias\CoreBundle\Entity\Company;
+use Augias\CoreBundle\Enum\CompanyWorkflow;
 use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\CoreBundle\Test\Traits\DoctrineTestTrait;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
@@ -93,6 +96,54 @@ final class SetupJourneyTest extends WebTestCase
         self::assertSame('FR7630006000011234567890189', str_replace(' ', '', (string) $config->get(CompanyBankDetails::IBAN, $user->getCompanies()->first() ?: null)));
 
         $browser->visit('/onboarding')->assertOn('/dashboard');
+    }
+
+    /**
+     * Paid without invoicing: income and expenses first, in books open from
+     * the start, and nothing about invoices on the home page.
+     */
+    public function testAHealthProfessionalStartsWithIncomeAndExpenses(): void
+    {
+        $browser = $this->browser()->actingAs($this->createUser('nurse@journey.test'))
+            ->visit('/onboarding')
+            ->fillField('form[company][companyName]', 'Cabinet Morel')
+            ->selectFieldOption('form[company][companyCurrency]', 'EUR')
+            ->selectFieldOption('form[company][workflow]', CompanyWorkflow::IncomeAndExpenses->value)
+            ->click('Continue')
+            // The books are settled: no question about a micro-entrepreneur's.
+            ->assertNotSeeElement('[name="company_identity[revenueBook]"]');
+
+        $this->saveIdentity($browser)
+            ->click('Later')
+            ->click('Later')
+            ->click('Later')
+            ->assertOn('/dashboard')
+            ->assertSee('Income this month')
+            ->assertSee('Import your bank statement')
+            ->assertNotSee('Send your first invoice')
+            ->visit('/accounting/book/purchase/entry/add')
+            ->assertSuccessful()
+            ->assertSee('New expense')
+            ->visit('/accounting/book/revenue/entry/add')
+            ->assertSuccessful()
+            ->assertSee("Never a patient's name")
+            // One activity, no VAT: neither is asked.
+            ->assertNotSeeElement('[name="ledger_entry[activityNature]"]')
+            ->assertNotSeeElement('[name="ledger_entry[tax]"]')
+            ->visit('/accounting/book/revenue')
+            ->assertSee('Everything you receive')
+            ->visit('/accounting/book/expense')
+            ->assertStatus(404)
+            ->visit('/accounting')
+            ->assertSuccessful();
+
+        $user = $this->em->getRepository(User::class)->findOneBy(['email' => 'nurse@journey.test']);
+        self::assertInstanceOf(User::class, $user);
+        $company = $user->getCompanies()->first();
+        self::assertInstanceOf(Company::class, $company);
+        $config = self::getContainer()->get(SystemConfig::class);
+        self::assertSame(LiberalProfessionRegime::CODE, $config->get(AccountingSettings::REGIME, $company));
+        self::assertTrue($config->isVatExempt($company));
     }
 
     public function testAMistypedIbanDoesNotLoseTheLogo(): void

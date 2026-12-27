@@ -117,6 +117,9 @@ accounting:
             books_required: "Votre entreprise est assujettie à la TVA : le paiement d'un particulier ne peut être enregistré que si votre comptabilité est tenue dans Augias (CGI, art. 286). Choisissez d'abord votre régime comptable."
             no_offline_method: "Aucun moyen de paiement hors ligne n'est configuré."
     book:
+        expenses_bnc: 'Dépenses'
+        income_bnc: 'Recettes'
+        income_bnc_notice: "Tout ce que vous recevez : virements de l'Assurance maladie et des mutuelles, règlements des patients, rétrocessions. Pour les soins, un total par jour ou par virement suffit : n'écrivez jamais le nom d'un patient."
         bills: 'Journal des achats'
         bills_notice: "La TVA sur un achat se déduit quand elle devient exigible chez le fournisseur : à la date de sa facture pour des biens, ou pour des services s'il a opté pour les débits. Ces factures s'inscrivent ici à leur date ; leur règlement, au registre des achats, ne la déduit pas une seconde fois."
         expense: 'Notes de frais'
@@ -203,6 +206,8 @@ accounting:
         ready: 'Prête à déclarer'
         submitted: Déclarée
     entry:
+        add_expense_bnc: 'Nouvelle dépense'
+        no_patient_name: "Pour des soins, écrivez « Soins » et qui a payé : Assurance maladie, mutuelle, patients. Jamais le nom d'un patient, ni dans une pièce jointe."
         add: Nouvelle écriture
         add_purchase: 'Nouvel achat'
         add_expense: 'Nouvelle note de frais'
@@ -320,6 +325,10 @@ accounting:
         quarter: Trimestrielle
         year: Annuelle
     regime:
+        fr_bnc:
+            contributions_not_computed: 'Les cotisations de ce régime portent sur le bénéfice, que ces livres ne calculent pas encore.'
+            description: 'Recettes et dépenses au jour où l''argent bouge, pour la déclaration 2035. Cotisations sur le bénéfice : Urssaf et caisse de retraite de la profession.'
+            label: 'France — Profession libérale au réel (BNC, déclaration 2035)'
         fr_micro:
             description: 'Comptabilité de trésorerie : livre des recettes, registre des achats pour les activités de revente, et déclaration du chiffre d''affaires à l''URSSAF.'
             label: 'France — Micro-entreprise'
@@ -393,7 +402,9 @@ accounting:
     turnover:
         empty: Aucun encaissement enregistré cette année.
         subtitle: 'Encaissements depuis le 1er janvier — c''est ce que mesurent les plafonds.'
+        subtitle_income: 'Reçues depuis le 1er janvier.'
         title: 'Chiffre d''affaires %year%'
+        title_income: 'Recettes %year%'
     vat_exempt:
         'no': 'Assujetti à la TVA'
         'yes': 'Non assujetti à la TVA'
@@ -1265,6 +1276,11 @@ client_create: 'Ajouter un client'
 clients: Clients
 close: Fermer
 company:
+    workflow:
+        help: 'Vous pourrez changer dans les paramètres. Cela décide de ce que le menu et l''accueil montrent en premier.'
+        income_and_expenses: 'Je suis professionnel de santé libéral (infirmier, kiné, orthophoniste…) : recettes et dépenses d''abord'
+        invoicing: 'Je facture des clients (artisan, commerçant, freelance, société…)'
+        label: 'Votre activité'
     clients_only:
         denied: 'Cette société sert seulement à gérer celles de vos clients : elle n''a ni factures ni comptabilité dans Augias. Ouvrez la société d''un client, ou choisissez de gérer aussi la vôtre depuis « Mes sociétés clientes ».'
     closing:
@@ -1611,6 +1627,13 @@ custom_field:
 custom_fields:
     label: 'Champs personnalisés'
 dashboard:
+    income_and_expenses:
+        expenses: 'Dépenses du mois'
+        income: 'Recettes du mois'
+        left: 'Reste du mois'
+        to_sort: 'Lignes de banque à traiter'
+        year: 'Recettes et dépenses %year%'
+        year_subtitle: 'Reçu et payé depuis le 1er janvier, avant vos cotisations à venir'
     sales_and_purchases:
         title: 'Ventes et achats %year%'
         subtitle: 'Encaissé et payé depuis le 1er janvier, cotisations déduites'
@@ -1689,6 +1712,9 @@ dashboard:
         revenue_subtitle: '12 derniers mois'
         revenue_title: 'Évolution des revenus'
     checklist:
+        import_bank_statement:
+            description: 'Téléchargez-le sur le site de votre banque : vos recettes et vos dépenses y sont déjà'
+            name: 'Importez votre relevé bancaire'
         action_required: 'Action requise'
         set_up_einvoicing:
             description: 'Recevez et envoyez vos factures électroniques : pouvoir les recevoir est obligatoire'
@@ -1868,6 +1894,7 @@ dashboard:
         view_all: 'Voir tous les devis'
     title: 'Tableau de bord'
     widget:
+        income_and_expenses: 'Recettes et dépenses du mois'
         accounting_declarations: 'Déclarations en attente'
         accounting_turnover: "Chiffre d'affaires et seuils"
         sales_and_purchases: 'Ventes et achats de l’année'
@@ -3327,6 +3354,8 @@ label:
     status: Statut
     'yes': Oui
 layout:
+    expenses: 'Dépenses'
+    income: 'Recettes'
     open_company:
         choose: 'Choisir une société'
         leave: 'Aller à la société ouverte dans l''autre onglet'
@@ -3345,6 +3374,9 @@ layout:
         open_user_menu: 'Ouvrir le menu utilisateur'
         main_menu: 'Menu principal'
     create:
+        bank_statement: 'Relevé bancaire'
+        expense: 'Dépense'
+        income: 'Recette'
         bill: "Nouvelle facture d'achat"
         client: "Nouveau client"
         invoice: "Nouvelle facture"
@@ -3436,9 +3468,11 @@ mcp:
         description: 'Votre plan actuel n''inclut pas l''accès MCP. Mettez à niveau votre abonnement pour autoriser des agents et outils IA.'
         title: 'Accès MCP non disponible'
 menu:
+    invoicing: 'Facturation'
     button:
         create: Créer
     section:
+        income_and_expenses: 'Recettes et dépenses'
         management: Gestion
         purchases: Achats
         sales: Ventes

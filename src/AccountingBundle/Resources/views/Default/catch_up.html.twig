@@ -74,7 +74,7 @@
                             {% for entry in plan.entries %}
                                 <tr>
                                     <td class="text-nowrap">{{ entry.entryDate|format_date('medium') }}</td>
-                                    <td>{{ entry.book.translationKey|trans }}</td>
+                                    <td>{{ ledger_book_label(entry.book)|trans }}</td>
                                     <td>{{ entry.documentReference }}</td>
                                     <td>{{ entry.label }}</td>
                                     <td class="text-end text-nowrap">{{ entry.amount|formatCurrency(entry.currencyCode) }}</td>

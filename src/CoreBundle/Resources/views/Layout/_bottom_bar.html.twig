@@ -22,6 +22,11 @@
     {% endfor %}
 {% endfor %}
 
+{# What stands on either side of the create button, by name and label. #}
+{% set sides = income_and_expenses() and entries['accounting.book.revenue'] is defined
+    ? [['accounting.book.revenue', 'layout.income'], [entries['accounting.book.purchase'] is defined ? 'accounting.book.purchase' : 'accounting.book.expense', 'layout.expenses']]
+    : [['invoice.menu.main', 'invoice.menu.main'], ['client.menu.main', 'client.menu.main']] %}
+
 {% macro link(item, label) %}
     {% set lit = item is knp_menu_current or item is knp_menu_ancestor %}
     <a href="{{ item.uri }}" class="app-bottom-bar-item{{ lit ? ' active' }}"{{ lit ? ' aria-current="page"' }}>
@@ -32,13 +37,13 @@
 
 <nav class="app-bottom-bar d-lg-none d-print-none" aria-label="{{ 'layout.aria.main_menu'|trans }}">
     {{ _self.link(menu.children['dashboard.title'], 'layout.home') }}
-    {% if entries['invoice.menu.main'] is defined %}{{ _self.link(entries['invoice.menu.main'], 'invoice.menu.main') }}{% endif %}
+    {% if entries[sides[0][0]] is defined %}{{ _self.link(entries[sides[0][0]], sides[0][1]) }}{% endif %}
     {% if canCreate %}
         <button type="button" class="app-bottom-bar-item" data-bs-toggle="offcanvas" data-bs-target="#create-sheet" aria-controls="create-sheet" aria-label="{{ 'layout.aria.open_create_menu'|trans }}">
             <span class="app-bottom-bar-create">{{ ux_icon('tabler:plus', {width: 24, height: 24, 'aria-hidden': 'true'}) }}</span>
         </button>
     {% endif %}
-    {% if entries['client.menu.main'] is defined %}{{ _self.link(entries['client.menu.main'], 'client.menu.main') }}{% endif %}
+    {% if entries[sides[1][0]] is defined %}{{ _self.link(entries[sides[1][0]], sides[1][1]) }}{% endif %}
     <button type="button" class="app-bottom-bar-item" data-bs-toggle="offcanvas" data-bs-target="#menu-sheet" aria-controls="menu-sheet">
         {{ ux_icon('tabler:menu-2', {width: 24, height: 24, 'aria-hidden': 'true'}) }}
         <span>{{ 'layout.menu'|trans }}</span>

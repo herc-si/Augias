@@ -13,6 +13,21 @@
     </twig:block>
 
     <div class="quick-actions-grid">
+        {% if income_and_expenses() %}
+        {% for action in [
+            {route: '_accounting_entry_add', parameters: {book: 'revenue'}, icon: 'cash', label: 'layout.create.income', tone: 'primary'},
+            {route: '_accounting_entry_add', parameters: {book: 'purchase'}, icon: 'wallet', label: 'layout.create.expense', tone: 'secondary'},
+            {route: '_accounting_bank', parameters: {}, icon: 'building-bank', label: 'layout.create.bank_statement', tone: 'info'},
+            {route: '_invoices_create', parameters: {}, icon: 'file-plus', label: 'dashboard.actions.create_invoice', tone: 'success'},
+        ]|filter(action => route_allowed(action.route)) %}
+        <a href="{{ path(action.route, action.parameters) }}" class="quick-action-btn quick-action-btn--{{ action.tone }}">
+            <span class="quick-action-icon">
+                {{ ux_icon('tabler:' ~ action.icon, {width: 24, height: 24}) }}
+            </span>
+            <span class="quick-action-label">{{ action.label|trans }}</span>
+        </a>
+        {% endfor %}
+        {% else %}
         {% if route_allowed('_invoices_create') %}
         <a href="{{ path('_invoices_create') }}" class="quick-action-btn quick-action-btn--primary">
             <span class="quick-action-icon">
@@ -46,5 +61,6 @@
             </span>
             <span class="quick-action-label">{{ 'dashboard.actions.view_payments'|trans }}</span>
         </a>
+        {% endif %}
     </div>
 </twig:Ui:Card>

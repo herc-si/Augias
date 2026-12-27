@@ -121,4 +121,16 @@ final class RegimeRegistry
 
         return $this->regimes;
     }
+
+    /**
+     * Whether anything is declared from this company's books: its VAT, or
+     * contributions on its turnover. A liberal profession taxed on its profit
+     * has neither.
+     */
+    public function declares(AccountingProfile $profile): bool
+    {
+        $regime = $this->forProfile($profile);
+
+        return $regime instanceof RegimeInterface && (! $profile->vatExempt || [] !== $regime->declarationKinds());
+    }
 }

@@ -13,7 +13,10 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Action;
 
+use Augias\AccountingBundle\Service\IncomeAndExpensesSetup;
+use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
+use Augias\CoreBundle\Enum\CompanyWorkflow;
 use Augias\CoreBundle\Form\Type\CompanyType;
 use Augias\CoreBundle\Repository\CompanyRepository;
 use Augias\SaasBundle\Entity\TrialInvitation;
@@ -47,6 +50,8 @@ final class CreateCompany extends AbstractController
         private readonly CompanyRepository $companyRepository,
         private readonly RouterInterface $router,
         private readonly ToggleInterface $toggler,
+        private readonly CompanySelector $companySelector,
+        private readonly IncomeAndExpensesSetup $incomeAndExpenses,
         private readonly ?TrialManagerInterface $trialManager = null,
         private readonly ?DefaultPlanProvider $defaultPlanProvider = null,
         private readonly ?FreePlanAllowance $freePlanAllowance = null,
@@ -79,6 +84,11 @@ final class CreateCompany extends AbstractController
             $this->companyRepository->save($company);
 
             $request->getSession()->set('company', $company->getId());
+            $this->companySelector->switchCompany($company->getId());
+
+            if ($form->get('workflow')->getData() === CompanyWorkflow::IncomeAndExpenses->value) {
+                $this->incomeAndExpenses->apply();
+            }
 
             return new RedirectResponse($this->router->generate('_dashboard'));
         }

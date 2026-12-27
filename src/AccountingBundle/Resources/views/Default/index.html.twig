@@ -14,7 +14,7 @@
 {% endblock title %}
 
 {% block heading %}
-    {% if regime is not null %}
+    {% if regime is not null and (not profile.vatExempt or regime.declarationKinds is not empty) %}
         <a class="btn btn-primary" href="{{ path('_accounting_declarations') }}">
             {{ ux_icon('tabler:file-report', {width: 18, height: 18}) }}
             {{ 'accounting.declaration.menu'|trans }}
@@ -56,8 +56,8 @@
                 <twig:Ui:Card>
                     <twig:block name="header">
                         <div>
-                            <h3 class="card-title">{{ 'accounting.turnover.title'|trans({'%year%': year}) }}</h3>
-                            <p class="card-subtitle text-card-subtitle">{{ 'accounting.turnover.subtitle'|trans }}</p>
+                            <h3 class="card-title">{{ (income_and_expenses() ? 'accounting.turnover.title_income' : 'accounting.turnover.title')|trans({'%year%': year}) }}</h3>
+                            <p class="card-subtitle text-card-subtitle">{{ (income_and_expenses() ? 'accounting.turnover.subtitle_income' : 'accounting.turnover.subtitle')|trans }}</p>
                         </div>
                     </twig:block>
 
@@ -158,7 +158,7 @@
                                 <a class="list-group-item list-group-item-action d-flex align-items-center"
                                    href="{{ path('_accounting_book', {'book': book.value}) }}">
                                     {{ ux_icon('tabler:book', {width: 18, height: 18, class: 'me-2'}) }}
-                                    {{ book.translationKey|trans }}
+                                    {{ ledger_book_label(book)|trans }}
                                 </a>
                             {% endfor %}
                         </div>

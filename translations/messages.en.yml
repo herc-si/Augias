@@ -117,6 +117,9 @@ accounting:
             books_required: 'Your company is VAT-registered: the payment of a private customer can only be recorded once your books are kept in Augias (French tax code, art. 286). Choose your accounting regime first.'
             no_offline_method: 'No offline payment method is configured.'
     book:
+        expenses_bnc: 'Expenses'
+        income_bnc: 'Income'
+        income_bnc_notice: "Everything you receive: transfers from the health insurance and mutual funds, payments from patients, fees passed on. For care, one total per day or per transfer is enough: never write a patient's name."
         bills: 'Purchase journal'
         bills_notice: 'VAT on a purchase is deductible once it falls due at the supplier: on the date of their bill for goods, or for services when they opted for debits. Those bills file themselves here on their date; paying them, in the purchase register, does not deduct it again.'
         expense: Expenses
@@ -203,6 +206,8 @@ accounting:
         ready: 'Ready to file'
         submitted: Filed
     entry:
+        add_expense_bnc: 'New expense'
+        no_patient_name: "For care, write “Care” and who paid: health insurance, mutual fund, patients. Never a patient's name, nor in an attachment."
         add: New entry
         add_purchase: 'New purchase'
         add_expense: 'New expense'
@@ -320,6 +325,10 @@ accounting:
         quarter: Quarterly
         year: Yearly
     regime:
+        fr_bnc:
+            contributions_not_computed: 'Contributions under this regime are assessed on profit, which these books do not compute yet.'
+            description: 'Income and expenses on the day the money moves, for form 2035. Contributions on profit: URSSAF and the pension fund of the profession.'
+            label: 'France — Liberal profession taxed on profit (BNC, form 2035)'
         fr_micro:
             description: 'Cash-basis bookkeeping: a revenue book, a purchase register for resale activities, and turnover declared to URSSAF.'
             label: 'France — Micro-entreprise'
@@ -393,7 +402,9 @@ accounting:
     turnover:
         empty: Nothing received yet this year.
         subtitle: Received since 1 January — what the limits are measured against.
+        subtitle_income: 'Received since 1 January.'
         title: '%year% turnover'
+        title_income: '%year% income'
     vat_exempt:
         'no': 'Liable for VAT'
         'yes': 'Not liable for VAT'
@@ -1265,6 +1276,11 @@ client_create: 'Add Client'
 clients: Clients
 close: Close
 company:
+    workflow:
+        help: 'You can change it in the settings. It decides what the menu and the home page show first.'
+        income_and_expenses: 'I am a self-employed health professional (nurse, physiotherapist, speech therapist…): income and expenses first'
+        invoicing: 'I invoice clients (craftsman, shop, freelancer, company…)'
+        label: 'Your activity'
     clients_only:
         denied: 'This company is only there to manage those of your clients: it has no invoices or books in Augias. Open a client''s company, or choose to manage yours too from “My client companies”.'
     closing:
@@ -1611,6 +1627,13 @@ custom_field:
 custom_fields:
     label: 'Custom fields'
 dashboard:
+    income_and_expenses:
+        expenses: 'Expenses this month'
+        income: 'Income this month'
+        left: 'Left this month'
+        to_sort: 'Bank lines to process'
+        year: 'Income and expenses %year%'
+        year_subtitle: 'Received and paid since 1 January, before contributions to come'
     sales_and_purchases:
         title: 'Sales and purchases %year%'
         subtitle: 'Received and paid since 1 January, contributions deducted'
@@ -1689,6 +1712,9 @@ dashboard:
         revenue_subtitle: 'Last 12 months'
         revenue_title: 'Revenue Trend'
     checklist:
+        import_bank_statement:
+            description: 'Download it from your bank''s website: your income and expenses are already in it'
+            name: 'Import your bank statement'
         action_required: 'Action Required'
         set_up_einvoicing:
             description: 'Receive and send your electronic invoices: being able to receive them is required'
@@ -1868,6 +1894,7 @@ dashboard:
         view_all: 'View All Quotes'
     title: Dashboard
     widget:
+        income_and_expenses: 'Income and expenses this month'
         accounting_declarations: 'Declarations Outstanding'
         accounting_turnover: 'Turnover vs Limits'
         sales_and_purchases: 'Sales and purchases this year'
@@ -3327,6 +3354,8 @@ label:
     status: Status
     'yes': 'Yes'
 layout:
+    expenses: 'Expenses'
+    income: 'Income'
     open_company:
         choose: 'Choose a company'
         leave: 'Go to the company open in the other tab'
@@ -3345,6 +3374,9 @@ layout:
         open_user_menu: 'Open user menu'
         main_menu: 'Main menu'
     create:
+        bank_statement: 'Bank statement'
+        expense: 'Expense'
+        income: 'Income'
         bill: "New purchase invoice"
         client: "New client"
         invoice: "New invoice"
@@ -3436,9 +3468,11 @@ mcp:
         description: 'Your current plan does not include MCP access. Upgrade your subscription to authorize AI agents and tools.'
         title: 'MCP access not available'
 menu:
+    invoicing: 'Invoicing'
     button:
         create: Create
     section:
+        income_and_expenses: 'Income and expenses'
         management: Management
         purchases: Purchases
         sales: Sales

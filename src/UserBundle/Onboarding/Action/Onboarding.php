@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace Augias\UserBundle\Onboarding\Action;
 
+use Augias\AccountingBundle\Service\IncomeAndExpensesSetup;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Enum\CompanyWorkflow;
 use Augias\MoneyBundle\Currency\CurrencyPolicy;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Onboarding\DTO\OnboardingData;
@@ -45,6 +47,7 @@ final class Onboarding extends AbstractController
         private readonly SetupJourney $journey,
         private readonly CompanySelector $companySelector,
         private readonly CurrencyPolicy $currencies,
+        private readonly IncomeAndExpensesSetup $incomeAndExpenses,
     ) {
     }
 
@@ -73,6 +76,11 @@ final class Onboarding extends AbstractController
 
             $request->getSession()->set('company', $company->getId());
             $this->companySelector->switchCompany($company->getId());
+
+            // A company only there to pay keeps no books.
+            if (! $data->clientsOnly && $data->workflow === CompanyWorkflow::IncomeAndExpenses->value) {
+                $this->incomeAndExpenses->apply();
+            }
 
             return $this->resume($user);
         }

@@ -55,6 +55,8 @@
             }) }}
         </div>
 
+        <div class="mb-4">{{ form_row(form.company.workflow) }}</div>
+
         {% if form.company.clientsOnly is defined %}
             <div class="mb-4">{{ form_row(form.company.clientsOnly) }}</div>
         {% endif %}

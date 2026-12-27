@@ -141,6 +141,21 @@ final class SalesAndPurchasesTest extends WebTestCase
     }
 
     /**
+     * Paid without an invoice in Augias: written in the book, it is income.
+     * What the application writes there mirrors a payment, already counted.
+     */
+    public function testIncomeWrittenByHandCountsAndAMirroredPaymentDoesNotCountTwice(): void
+    {
+        $report = self::getContainer()->get(SalesAndPurchases::class);
+
+        $this->entry(LedgerBook::Revenue, 12_000, '2026-08-10');
+        $this->entry(LedgerBook::Revenue, 9_000, '2026-08-11')->setSource(LedgerEntrySource::InvoicePayment);
+        $this->em->flush();
+
+        self::assertSame(12_000, $report->forYear(2026, SalesAndPurchases::CASH)['EUR']['months'][8]['sales']->toInt());
+    }
+
+    /**
      * « Ce que j'ai vraiment gagné »: the spending written by hand, then what
      * each quarter owes on its sales — as filed, or as computed until it is.
      */
@@ -176,13 +191,14 @@ final class SalesAndPurchasesTest extends WebTestCase
         $report = self::getContainer()->get(SalesAndPurchases::class)->forYear(2026, SalesAndPurchases::CASH, new DateTimeImmutable('2026-12-10'))['EUR'];
 
         self::assertSame(3_000, $report['months'][4]['purchases']->toInt());
-        self::assertSame($filed, $report['months'][3]['contributions']->toInt(), 'On the month that ends the quarter.');
-        self::assertFalse($report['months'][3]['estimated']);
-        self::assertSame($estimate, $report['months'][6]['contributions']->toInt());
-        self::assertTrue($report['months'][6]['estimated'], 'Not filed yet: what it should cost.');
-        self::assertSame($estimate, $report['estimated']->toInt());
+        self::assertSame(100_000, $report['months'][2]['sales']->toInt(), 'Money received with no invoice in Augias is income too.');
+        self::assertSame(150_000, $report['sales']->toInt());
+        self::assertSame($filed, $report['months'][2]['contributions']->toInt(), 'On the month that sold.');
+        self::assertFalse($report['months'][2]['estimated']);
+        self::assertSame($estimate, $report['months'][5]['contributions']->toInt());
+        self::assertTrue($report['months'][5]['estimated'], 'Not filed yet: what it should cost.');
         self::assertSame($filed + $estimate, $report['contributions']->toInt());
-        self::assertSame(-3_000 - $filed - $estimate, $report['balance']->toInt());
+        self::assertSame(150_000 - 3_000 - $filed - $estimate, $report['balance']->toInt());
     }
 
     /**

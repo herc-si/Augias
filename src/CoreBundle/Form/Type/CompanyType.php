@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\CoreBundle\Form\Type;
 
 use Augias\CoreBundle\Entity\Company;
+use Augias\CoreBundle\Enum\CompanyWorkflow;
 use Augias\MoneyBundle\Currency\CurrencyPolicy;
 use Augias\MoneyBundle\Form\Type\CurrencyType;
 use Symfony\Component\Form\AbstractType;
@@ -43,7 +44,12 @@ final class CompanyType extends AbstractType
                 'label' => 'form.field.currency',
                     'placeholder' => 'form.placeholder.choose_currency',
                 ]
-            );
+            )
+            ->add('workflow', CompanyWorkflowType::class, [
+                'mapped' => false,
+                'data' => CompanyWorkflow::Invoicing->value,
+                'help' => 'company.workflow.help',
+            ]);
 
         // A new company starts in the deployment's currency rather than on
         // an empty choice.
