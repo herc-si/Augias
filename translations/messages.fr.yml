@@ -248,7 +248,7 @@ accounting:
     book:
         expenses_bnc: 'Dépenses'
         income_bnc: 'Recettes'
-        income_bnc_notice: "Tout ce que vous recevez : virements de l'Assurance maladie et des mutuelles, règlements des patients, rétrocessions. Pour les soins, un total par jour ou par virement suffit : n'écrivez jamais le nom d'un patient."
+        income_bnc_notice: "Tout ce que vous recevez : virements de l'Assurance maladie et des mutuelles, règlements des patients, rétrocessions. Une ligne par virement, et une par règlement de patient, avec sa référence dans votre logiciel de soins : jamais son nom."
         bills: 'Journal des achats'
         bills_notice: "La TVA sur un achat se déduit quand elle devient exigible chez le fournisseur : à la date de sa facture pour des biens, ou pour des services s'il a opté pour les débits. Ces factures s'inscrivent ici à leur date ; leur règlement, au registre des achats, ne la déduit pas une seconde fois."
         expense: 'Notes de frais'
@@ -336,7 +336,7 @@ accounting:
         submitted: Déclarée
     entry:
         add_expense_bnc: 'Nouvelle dépense'
-        no_patient_name: "Pour des soins, écrivez « Soins » et qui a payé : Assurance maladie, mutuelle, patients. Jamais le nom d'un patient, ni dans une pièce jointe."
+        no_patient_name: "Pour des soins, écrivez « Soins » et qui a payé : Assurance maladie, mutuelle, patient. Pour un patient, mettez dans « Pièce justificative » son numéro de dossier ou de facture de votre logiciel de soins. Jamais le nom d'un patient, ni dans une pièce jointe."
         add: Nouvelle écriture
         add_purchase: 'Nouvel achat'
         add_expense: 'Nouvelle note de frais'

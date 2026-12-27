@@ -28,9 +28,17 @@ Quotes and the catalogue leave the menu. Nothing is deleted: switch back to `I i
 ## Recording income
 
 1. In the menu, open `Income`, then add an entry.
-2. Enter the date the money arrived, the amount and who paid: health insurance, mutual fund, patients.
+2. Enter the date the money arrived, the amount and who paid: health insurance, mutual fund, patient.
+3. For a patient's payment, put their file or invoice number in your care software in `Supporting document`.
 
-One total per day or per transfer is enough.
+Count one line per transfer from the health insurance or a mutual fund, and one line per patient's payment. Two groupings are allowed:
+
+- cash payments under €76 each, as one total per day, if you keep the detail;
+- cheques, as one total per bank deposit, if you keep the slip with the payers' names.
+
+### Why a reference and not a name
+
+The income book must make it possible to find who paid. A professional bound by secrecy may replace the name with a reference to another document, on condition of giving the identity to the tax office if it asks. The tax office cannot ask what care was given. The rule is in the [tax guidance on bookkeeping duties](https://bofip.impots.gouv.fr/bofip/4809-PGP.html) (in French). So keep the detail in your care software.
 
 :::warning
 Never write a patient's name, neither in the label nor in an attachment.
