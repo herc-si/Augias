@@ -15,7 +15,6 @@ namespace Augias\QuoteBundle\Action;
 
 use Augias\QuoteBundle\Enum\QuoteStatus;
 use Augias\QuoteBundle\Repository\QuoteRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -23,7 +22,6 @@ final readonly class Index
 {
     public function __construct(
         private QuoteRepository $repository,
-        private EntityManagerInterface $entityManager,
     ) {
     }
 
@@ -45,14 +43,7 @@ final readonly class Index
         // Calculate total active quotes
         $totalActiveQuotes = $pendingCount + $acceptedCount + $cancelledCount + $draftCount + $declinedCount;
 
-        // Get archived quotes count (need to temporarily disable the filter)
-        $filters = $this->entityManager->getFilters();
-        $filters->disable('archivable');
-        try {
-            $totalArchivedQuotes = $this->repository->count(['archived' => true]);
-        } finally {
-            $filters->enable('archivable');
-        }
+        $totalArchivedQuotes = $this->repository->count(['archived' => true]);
 
         return [
             'isArchived' => $isArchived,

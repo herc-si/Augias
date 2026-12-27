@@ -533,6 +533,29 @@ final class CreditNoteFlowTest extends WebTestCase
      * The settlement panel is the whole point of the document page once the
      * credit note is out: it is where a refund or an offset gets written down.
      */
+    /**
+     * The refusal says how much is left the way the page writes amounts: it
+     * showed « has only 9900 left to allocate », in cents (27/12/2026).
+     */
+    public function testTooMuchIsRefusedWithTheAmountLeft(): void
+    {
+        $creditNote = CreditNoteFactory::createOne([
+            'company' => $this->company,
+            'client' => $this->client(),
+            'status' => CreditNoteStatus::Issued,
+            'discount' => new Discount(),
+            'lines' => [new CreditNoteLine()->setDescription('Returned licence')->setPrice(9900)->setQty(1)->updateTotal()],
+        ]);
+
+        $this->browser()
+            ->actingAs($this->createUser())
+            ->visit('/invoices/credit-notes/view/' . $creditNote->getId())
+            ->fillField('credit_note_allocation[amount]', '500.00')
+            ->selectFieldOption('credit_note_allocation[kind]', 'refund')
+            ->click('Record')
+            ->assertSee('Only €99.00 is left to use on credit note ' . $creditNote->getCreditNoteId());
+    }
+
     public function testRecordsARefundFromTheDocumentPage(): void
     {
         $creditNote = CreditNoteFactory::createOne([

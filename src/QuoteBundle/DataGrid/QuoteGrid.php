@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\QuoteBundle\DataGrid;
 
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\DataGridBundle\Attributes\AsDataGrid;
 use Augias\DataGridBundle\GridBuilder\Batch\BatchAction;
 use Augias\DataGridBundle\GridBuilder\Query;
@@ -44,6 +45,7 @@ final class QuoteGrid extends BaseQuoteGrid
     public function query(EntityManagerInterface $entityManager, Query $query): Query
     {
         $query = parent::query($entityManager, $query);
+        NotArchived::in($query->getQueryBuilder(), ORMSource::ALIAS);
 
         $query->getQueryBuilder()
             ->select(ORMSource::ALIAS, 'client')
@@ -52,7 +54,7 @@ final class QuoteGrid extends BaseQuoteGrid
         if (array_key_exists('client_id', $this->context)) {
             $query
                 ->getQueryBuilder()
-                ->where(ORMSource::ALIAS . '.client = :client_id')
+                ->andWhere(ORMSource::ALIAS . '.client = :client_id')
                 ->setParameter('client_id', $this->context['client_id'], UlidType::NAME);
         }
 

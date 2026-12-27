@@ -1424,6 +1424,13 @@ credit_note:
     credits_invoice: 'Credits invoice'
     credits_period: 'Relates to the invoices issued from %start% to %end%.'
     allocation:
+        refused:
+            not_issued: "Credit note %number% has not been issued yet: nothing is owed on it."
+            not_positive: "The amount must be more than zero."
+            exceeds_remaining: "Only %remaining% is left to use on credit note %number%."
+            needs_invoice: "Choose the invoice to set the credit note against."
+            refund_with_invoice: "A refund goes against no invoice: leave the Invoice field empty."
+            wrong_client: "Credit note %number% can only be set against invoices of the same client."
         kind_label:
             offset: 'Set against an invoice'
             refund: 'Refunded'

@@ -43,7 +43,7 @@ L'archivage garde tout l'historique du client (devis, factures, paiements, conta
 1. Dans l'onglet `Actifs`, cochez un ou plusieurs clients.
 2. Cliquez sur l'action groupée `Archiver` qui apparaît au-dessus du tableau.
 
-Les clients archivés passent dans l'onglet `Archivés`. Ils ne comptent plus dans `Clients actifs` et ne sont plus proposés sur les nouveaux devis et factures.
+Les clients archivés passent dans l'onglet `Archivés`. Ils ne comptent plus dans `Clients actifs` et ne sont plus proposés sur les nouveaux devis et factures. Leurs factures récurrentes ne partent plus tant qu'ils sont archivés.
 
 :::info
 L'archivage ne supprime rien. Vous pouvez réactiver un client archivé à tout moment, et ses factures, devis et paiements restent visibles dans le tableau de bord et les rapports.

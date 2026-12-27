@@ -16,6 +16,7 @@ namespace Augias\CoreBundle\Action;
 
 use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\CoreBundle\Search\SearchText;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -44,9 +45,12 @@ final readonly class SearchSuggestions
         }
 
         $values = match ($qualifier) {
-            'client' => $this->clientRepository->createQueryBuilder('c')
-                ->select('c.name')
-                ->where("SEARCHABLE(c.name) LIKE :partial ESCAPE '!'")
+            'client' => NotArchived::in(
+                $this->clientRepository->createQueryBuilder('c')
+                    ->select('c.name')
+                    ->where("SEARCHABLE(c.name) LIKE :partial ESCAPE '!'"),
+                'c',
+            )
                 ->setParameter('partial', SearchText::contains($partial))
                 ->setMaxResults(10)
                 ->getQuery()

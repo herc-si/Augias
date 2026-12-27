@@ -16,6 +16,7 @@ namespace Augias\InvoiceBundle\Mcp;
 
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Repository\ClientRepository;
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\InvoiceBundle\Enum\RecurringInvoiceStatus;
 use Augias\InvoiceBundle\Repository\RecurringInvoiceRepository;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
@@ -54,7 +55,7 @@ final readonly class RecurringInvoiceReadTools
         $this->scopeGuard->require(McpScope::Read);
         $limit = max(1, min($limit, 100));
 
-        $qb = $this->recurringInvoiceRepository->createQueryBuilder('r')
+        $qb = NotArchived::in($this->recurringInvoiceRepository->createQueryBuilder('r'), 'r')
             ->orderBy('r.created', 'DESC')
             ->setMaxResults($limit);
 

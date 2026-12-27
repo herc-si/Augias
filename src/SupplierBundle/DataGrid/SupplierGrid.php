@@ -17,6 +17,7 @@ use Augias\BillBundle\Repository\BillRepository;
 use Augias\ClientBundle\DataGrid\BaseClientGrid;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Repository\ClientRepository;
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\DataGridBundle\Attributes\AsDataGrid;
 use Augias\DataGridBundle\GridBuilder\Action\EditAction;
 use Augias\DataGridBundle\GridBuilder\Action\ViewAction;
@@ -96,6 +97,7 @@ final class SupplierGrid extends BaseClientGrid
     public function query(EntityManagerInterface $entityManager, Query $query): Query
     {
         $query = parent::query($entityManager, $query);
+        NotArchived::in($query->getQueryBuilder(), ORMSource::ALIAS);
 
         $query->getQueryBuilder()
             ->andWhere(ORMSource::ALIAS . '.isSupplier = true');

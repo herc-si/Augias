@@ -78,7 +78,7 @@ final class CreateRecurring extends AbstractController
         }
 
         if (1 === $totalClientsCount && ! $client instanceof Client) {
-            $client = $this->clientRepository->findOneBy([]);
+            $client = $this->clientRepository->findOneBy(['archived' => null]);
         }
 
         $invoice = new RecurringInvoice();

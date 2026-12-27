@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Augias\McpBundle\Mcp\Tool;
 
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
@@ -81,6 +82,10 @@ final readonly class ResourceQueryTools
 
         $metadata = $this->entityManager->getClassMetadata($class);
         $this->applyFilters($qb, $metadata, $filters);
+
+        if ($metadata->hasField('archived') && ! \array_key_exists('archived', $filters)) {
+            NotArchived::in($qb, 'e');
+        }
 
         $countQb = (clone $qb)->select('COUNT(e)');
         $total = (int) $countQb->getQuery()->getSingleScalarResult();

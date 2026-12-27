@@ -67,7 +67,7 @@ final class Create extends AbstractController
 
         $totalClientsCount = $this->repository->getTotalClients();
         if (1 === $totalClientsCount && ! $client instanceof Client) {
-            $client = $this->repository->findOneBy([]);
+            $client = $this->repository->findOneBy(['archived' => null]);
         }
 
         // Create DTO instead of entity

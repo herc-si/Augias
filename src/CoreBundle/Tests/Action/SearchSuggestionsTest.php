@@ -92,6 +92,7 @@ final class SearchSuggestionsTest extends TestCase
 
         $qb = $this->createStub(QueryBuilder::class);
         $qb->method('select')->willReturnSelf();
+        $qb->method('andWhere')->willReturnSelf();
         $qb->method('where')->willReturnSelf();
         $qb->method('setParameter')->willReturnSelf();
         $qb->method('setMaxResults')->willReturnSelf();
@@ -121,6 +122,7 @@ final class SearchSuggestionsTest extends TestCase
 
         $qb = $this->createStub(QueryBuilder::class);
         $qb->method('select')->willReturnSelf();
+        $qb->method('andWhere')->willReturnSelf();
         $qb->method('where')->willReturnSelf();
         $qb->method('setParameter')->willReturnSelf();
         $qb->method('setMaxResults')->willReturnSelf();
@@ -167,6 +169,7 @@ final class SearchSuggestionsTest extends TestCase
 
         $qb = $this->createMock(QueryBuilder::class);
         $qb->method('select')->willReturnSelf();
+        $qb->method('andWhere')->willReturnSelf();
         $qb->expects(self::once())
             ->method('where')
             ->with("SEARCHABLE(c.name) LIKE :partial ESCAPE '!'")
@@ -196,6 +199,7 @@ final class SearchSuggestionsTest extends TestCase
 
         $qb = $this->createMock(QueryBuilder::class);
         $qb->method('select')->willReturnSelf();
+        $qb->method('andWhere')->willReturnSelf();
         $qb->method('where')->willReturnSelf();
         $qb->method('setParameter')->willReturnSelf();
         $qb->method('getQuery')->willReturn($query);

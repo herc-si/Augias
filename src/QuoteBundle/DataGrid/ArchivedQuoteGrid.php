@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\QuoteBundle\DataGrid;
 
-use Augias\CoreBundle\Doctrine\Filter\ArchivableFilter;
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\DataGridBundle\Attributes\AsDataGrid;
 use Augias\DataGridBundle\GridBuilder\Batch\BatchAction;
 use Augias\DataGridBundle\GridBuilder\Query;
@@ -46,6 +46,10 @@ final class ArchivedQuoteGrid extends BaseQuoteGrid
     #[Override]
     public function query(EntityManagerInterface $entityManager, Query $query): Query
     {
-        return ArchivableFilter::disableForGrid($entityManager, parent::query($entityManager, $query));
+        $query = parent::query($entityManager, $query);
+
+        NotArchived::only($query->getQueryBuilder(), $query->getRootAlias());
+
+        return $query;
     }
 }

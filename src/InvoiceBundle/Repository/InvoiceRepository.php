@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\InvoiceBundle\Repository;
 
 use Augias\ClientBundle\Entity\Client;
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\CoreBundle\Exception\DocumentMustBeKept;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceSubmission;
 use Augias\ElectronicInvoicingBundle\Provider\SuperPdpProvider;
@@ -66,6 +67,26 @@ class InvoiceRepository extends EntityRepository
     }
 
     /**
+     * What makes an invoice a sale, for the figures: issued and not cancelled.
+     *
+     * An archived one still is — archiving tidies a list, it takes nothing
+     * back — but its status no longer says whether it was a draft, cancelled
+     * or paid: having been paid, or closed by a credit note, does.
+     */
+    public static function isASale(string $alias): string
+    {
+        return sprintf(
+            "(%1\$s.status NOT IN ('%2\$s', '%3\$s', '%4\$s', '%5\$s') OR (%1\$s.status = '%5\$s' AND (%1\$s.paidDate IS NOT NULL OR EXISTS (SELECT sale_allocation.id FROM %6\$s sale_allocation WHERE sale_allocation.invoice = %1\$s))))",
+            $alias,
+            InvoiceStatus::New->value,
+            InvoiceStatus::Draft->value,
+            InvoiceStatus::Cancelled->value,
+            InvoiceStatus::Archived->value,
+            CreditNoteAllocation::class,
+        );
+    }
+
+    /**
      * Get the total amount for paid invoices.
      *
      * @throws MathException
@@ -88,10 +109,10 @@ class InvoiceRepository extends EntityRepository
      */
     public function getTotalByStatus(InvoiceStatus $status, ?Client $client = null): BigNumber
     {
-        $qb = $this->createQueryBuilder('i');
+        $qb = NotArchived::in($this->createQueryBuilder('i'), 'i');
 
         $qb->select('SUM(i.total)')
-            ->where('i.status = :status')
+            ->andWhere('i.status = :status')
             ->setParameter('status', $status);
 
         if ($client instanceof Client) {
@@ -111,10 +132,10 @@ class InvoiceRepository extends EntityRepository
      */
     public function getTotalOutstanding(?Client $client = null): int
     {
-        $qb = $this->createQueryBuilder('i');
+        $qb = NotArchived::in($this->createQueryBuilder('i'), 'i');
 
         $qb->select('SUM(i.balance)')
-            ->where('i.status = :status')
+            ->andWhere('i.status = :status')
             ->setParameter('status', InvoiceStatus::Pending);
 
         if ($client instanceof Client) {
@@ -174,14 +195,14 @@ class InvoiceRepository extends EntityRepository
      */
     public function getCountByStatus(InvoiceStatus | array $status, ?Client $client = null): int
     {
-        $qb = $this->createQueryBuilder('i');
+        $qb = NotArchived::in($this->createQueryBuilder('i'), 'i');
 
         $qb->select('COUNT(i)');
 
         if (is_array($status)) {
-            $qb->add('where', $qb->expr()->in('i.status', ':status'));
+            $qb->andWhere($qb->expr()->in('i.status', ':status'));
         } else {
-            $qb->where('i.status = :status');
+            $qb->andWhere('i.status = :status');
         }
 
         $qb->setParameter('status', $status);
@@ -207,7 +228,7 @@ class InvoiceRepository extends EntityRepository
      */
     public function getRecentInvoices(int $limit = 5): array
     {
-        $qb = $this->createQueryBuilder('i');
+        $qb = NotArchived::in($this->createQueryBuilder('i'), 'i');
 
         $qb
             ->innerJoin('i.client', 'c')
@@ -218,69 +239,32 @@ class InvoiceRepository extends EntityRepository
     }
 
     /**
-     * @param array{client?: Client} $parameters
-     */
-    public function getGridQuery(array $parameters = []): QueryBuilder
-    {
-        $qb = $this->createQueryBuilder('i');
-
-        $qb->select(['i', 'c'])
-            ->join('i.client', 'c');
-
-        if (! empty($parameters['client'])) {
-            $qb->andWhere('i.client = :client')
-                ->setParameter('client', $parameters['client'], UlidType::NAME);
-        }
-
-        return $qb;
-    }
-
-    public function getArchivedGridQuery(): QueryBuilder
-    {
-        $this->getEntityManager()->getFilters()->disable('archivable');
-
-        $qb = $this->createQueryBuilder('i');
-
-        $qb->select(['i', 'c'])
-            ->join('i.client', 'c')
-            ->where('i.archived is not null');
-
-        return $qb;
-    }
-
-    /**
      * @param list<string> $ids
      */
     public function deleteInvoices(array $ids): void
     {
-        $filters = $this->getEntityManager()->getFilters();
-        $filters->disable('archivable');
 
         $em = $this->getEntityManager();
 
-        try {
-            $invoices = array_values(array_filter(array_map($this->find(...), $ids), static fn (mixed $entity): bool => $entity instanceof Invoice));
+        $invoices = array_values(array_filter(array_map($this->find(...), $ids), static fn (mixed $entity): bool => $entity instanceof Invoice));
 
-            // All or nothing, and said before anything goes: a selection that
-            // mixes drafts with issued invoices deletes none of them, and
-            // names the ones that have to stay.
-            $issued = array_map(
-                static fn (Invoice $invoice): string => $invoice->getInvoiceId(),
-                array_filter($invoices, IssuedDocumentRetentionListener::wasIssued(...)),
-            );
+        // All or nothing, and said before anything goes: a selection that
+        // mixes drafts with issued invoices deletes none of them, and
+        // names the ones that have to stay.
+        $issued = array_map(
+            static fn (Invoice $invoice): string => $invoice->getInvoiceId(),
+            array_filter($invoices, IssuedDocumentRetentionListener::wasIssued(...)),
+        );
 
-            if ($issued !== []) {
-                throw new DocumentMustBeKept(sprintf('Invoices %s have been issued and must be kept.', implode(', ', $issued)), 'invoice.delete.issued', ['%number%' => implode(', ', $issued)]);
-            }
-
-            foreach ($invoices as $invoice) {
-                $em->remove($invoice);
-            }
-
-            $em->flush();
-        } finally {
-            $filters->enable('archivable');
+        if ($issued !== []) {
+            throw new DocumentMustBeKept(sprintf('Invoices %s have been issued and must be kept.', implode(', ', $issued)), 'invoice.delete.issued', ['%number%' => implode(', ', $issued)]);
         }
+
+        foreach ($invoices as $invoice) {
+            $em->remove($invoice);
+        }
+
+        $em->flush();
     }
 
     /**
@@ -302,10 +286,10 @@ class InvoiceRepository extends EntityRepository
 
     public function getTotalOutstandingForClient(Client $client): BigInteger
     {
-        $qb = $this->createQueryBuilder('i');
+        $qb = NotArchived::in($this->createQueryBuilder('i'), 'i');
 
         $qb->select('SUM(i.balance) as total')
-            ->where('i.status = :status')
+            ->andWhere('i.status = :status')
             ->andWhere('i.client = :client')
             ->setParameter('client', $client->getId(), UlidType::NAME)
             ->setParameter('status', InvoiceStatus::Pending);
@@ -348,8 +332,6 @@ class InvoiceRepository extends EntityRepository
     {
         $em = $this->getEntityManager();
 
-        $em->getFilters()->disable('archivable');
-
         foreach ($ids as $id) {
             $invoice = $this->find($id);
 
@@ -363,8 +345,6 @@ class InvoiceRepository extends EntityRepository
         }
 
         $em->flush();
-
-        $em->getFilters()->enable('archivable');
     }
 
     /**
@@ -374,12 +354,12 @@ class InvoiceRepository extends EntityRepository
      */
     public function getOverdueInvoices(int $limit = 5): array
     {
-        $qb = $this->createQueryBuilder('i');
+        $qb = NotArchived::in($this->createQueryBuilder('i'), 'i');
 
         $qb
             ->innerJoin('i.client', 'c')
             ->addSelect('c')
-            ->where('i.status = :status')
+            ->andWhere('i.status = :status')
             ->setParameter('status', InvoiceStatus::Overdue)
             ->orderBy('i.due', 'ASC')
             ->setMaxResults($limit);
@@ -394,12 +374,12 @@ class InvoiceRepository extends EntityRepository
      */
     public function getDraftInvoices(int $limit = 5): array
     {
-        $qb = $this->createQueryBuilder('i');
+        $qb = NotArchived::in($this->createQueryBuilder('i'), 'i');
 
         $qb
             ->innerJoin('i.client', 'c')
             ->addSelect('c')
-            ->where('i.status = :status')
+            ->andWhere('i.status = :status')
             ->setParameter('status', InvoiceStatus::Draft)
             ->orderBy('i.created', 'DESC')
             ->setMaxResults($limit);
@@ -415,11 +395,11 @@ class InvoiceRepository extends EntityRepository
      */
     public function getTotalOutstandingByCurrency(): array
     {
-        $qb = $this->createQueryBuilder('i');
+        $qb = NotArchived::in($this->createQueryBuilder('i'), 'i');
 
         $qb->select('SUM(i.balance) as total', 'c.currencyCode')
             ->innerJoin('i.client', 'c')
-            ->where('i.status = :pendingStatus OR i.status = :overdueStatus')
+            ->andWhere('i.status = :pendingStatus OR i.status = :overdueStatus')
             ->setParameter('pendingStatus', InvoiceStatus::Pending)
             ->setParameter('overdueStatus', InvoiceStatus::Overdue)
             ->groupBy('c.currencyCode');
@@ -442,11 +422,11 @@ class InvoiceRepository extends EntityRepository
      */
     public function getOverdueAmountByCurrency(): array
     {
-        $qb = $this->createQueryBuilder('i');
+        $qb = NotArchived::in($this->createQueryBuilder('i'), 'i');
 
         $qb->select('SUM(i.balance) as total', 'c.currencyCode')
             ->innerJoin('i.client', 'c')
-            ->where('i.status = :status')
+            ->andWhere('i.status = :status')
             ->setParameter('status', InvoiceStatus::Overdue)
             ->groupBy('c.currencyCode');
 
@@ -467,7 +447,7 @@ class InvoiceRepository extends EntityRepository
      */
     public function getCountByStatusAll(): array
     {
-        $qb = $this->createQueryBuilder('i');
+        $qb = NotArchived::in($this->createQueryBuilder('i'), 'i');
 
         $qb->select('i.status', 'COUNT(i.id) as count')
             ->groupBy('i.status');
@@ -488,12 +468,12 @@ class InvoiceRepository extends EntityRepository
      */
     public function getRecentlySentInvoices(int $limit = 5): array
     {
-        $qb = $this->createQueryBuilder('i');
+        $qb = NotArchived::in($this->createQueryBuilder('i'), 'i');
 
         $qb
             ->innerJoin('i.client', 'c')
             ->addSelect('c')
-            ->where('i.status = :status')
+            ->andWhere('i.status = :status')
             ->setParameter('status', InvoiceStatus::Pending)
             ->orderBy('i.updated', 'DESC')
             ->setMaxResults($limit);
@@ -508,7 +488,7 @@ class InvoiceRepository extends EntityRepository
      */
     public function getRecentRecurringGeneratedInvoices(int $limit = 5): array
     {
-        $qb = $this->createQueryBuilder('i');
+        $qb = NotArchived::in($this->createQueryBuilder('i'), 'i');
 
         $qb
             ->innerJoin('i.client', 'c')
@@ -535,9 +515,9 @@ class InvoiceRepository extends EntityRepository
      */
     public function getPendingOverdueInvoices(): iterable
     {
-        $qb = $this->createQueryBuilder('i');
+        $qb = NotArchived::in($this->createQueryBuilder('i'), 'i');
 
-        $qb->where('i.status = :status')
+        $qb->andWhere('i.status = :status')
             ->andWhere('i.due < :today')
             ->andWhere('i.due IS NOT NULL')
             ->setParameter('status', InvoiceStatus::Pending)
@@ -630,7 +610,7 @@ class InvoiceRepository extends EntityRepository
      */
     private function createReminderCandidateQueryBuilder(ReminderType $reminderType, DateTimeInterface $targetDate): QueryBuilder
     {
-        return $this->createQueryBuilder('i')
+        return NotArchived::in($this->createQueryBuilder('i'), 'i')
             ->select('i.id AS invoiceId', 'c.id AS companyId', 'i.due AS due')
             ->innerJoin('i.company', 'c')
             ->innerJoin(Setting::class, 's_enabled', 'WITH', 's_enabled.company = c AND s_enabled.key = :enabledKey AND s_enabled.value = :enabled')
@@ -639,7 +619,7 @@ class InvoiceRepository extends EntityRepository
             // chased for money it said it does not owe (test instance,
             // 01/12/2026). A credit note is what closes it.
             ->leftJoin(ElectronicInvoiceSubmission::class, 'refused', 'WITH', 'refused.invoice = i.id AND refused.statusCode = :refusedByClient')
-            ->where('i.due = :targetDate')
+            ->andWhere('i.due = :targetDate')
             ->andWhere('r.id IS NULL')
             ->andWhere('refused.id IS NULL')
             ->setParameter('refusedByClient', SuperPdpProvider::REFUSED_STATUS_CODE)

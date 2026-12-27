@@ -53,51 +53,38 @@ final readonly class BillingDocumentsProvider implements ExportAttachmentProvide
 
     public function attachments(): PhpGenerator
     {
-        $filters = $this->entityManager->getFilters();
-        $archivable = $filters->isEnabled('archivable');
+        if ($this->pdf->canPrintPdf()) {
+            foreach ($this->entityManager->getRepository(Invoice::class)->findAll() as $invoice) {
+                if (IssuedDocumentRetentionListener::wasIssued($invoice)) {
+                    yield new ExportAttachment(
+                        'invoices/' . self::name($invoice->getInvoiceId()) . '.pdf',
+                        fn (): string => $this->pdf->generate($this->language->in($invoice->getCompany(), fn (): string => $this->twig->render($this->templates->resolve($invoice, BillingTemplateChannel::Pdf), ['invoice' => $invoice])), protect: false),
+                    );
+                }
+            }
 
-        if ($archivable) {
-            $filters->disable('archivable');
+            foreach ($this->entityManager->getRepository(CreditNote::class)->findAll() as $creditNote) {
+                if ($creditNote->isIssued()) {
+                    yield new ExportAttachment(
+                        'credit-notes/' . self::name($creditNote->getCreditNoteId()) . '.pdf',
+                        fn (): string => $this->pdf->generate($this->language->in($creditNote->getCompany(), fn (): string => $this->twig->render('@AugiasInvoice/CreditNote/pdf.html.twig', ['creditNote' => $creditNote])), protect: false),
+                    );
+                }
+            }
         }
 
-        try {
-            if ($this->pdf->canPrintPdf()) {
-                foreach ($this->entityManager->getRepository(Invoice::class)->findAll() as $invoice) {
-                    if (IssuedDocumentRetentionListener::wasIssued($invoice)) {
-                        yield new ExportAttachment(
-                            'invoices/' . self::name($invoice->getInvoiceId()) . '.pdf',
-                            fn (): string => $this->pdf->generate($this->language->in($invoice->getCompany(), fn (): string => $this->twig->render($this->templates->resolve($invoice, BillingTemplateChannel::Pdf), ['invoice' => $invoice])), protect: false),
-                        );
-                    }
-                }
-
-                foreach ($this->entityManager->getRepository(CreditNote::class)->findAll() as $creditNote) {
-                    if ($creditNote->isIssued()) {
-                        yield new ExportAttachment(
-                            'credit-notes/' . self::name($creditNote->getCreditNoteId()) . '.pdf',
-                            fn (): string => $this->pdf->generate($this->language->in($creditNote->getCompany(), fn (): string => $this->twig->render('@AugiasInvoice/CreditNote/pdf.html.twig', ['creditNote' => $creditNote])), protect: false),
-                        );
-                    }
-                }
+        foreach ($this->entityManager->getRepository(DisbursementReceipt::class)->findAll() as $receipt) {
+            try {
+                $path = $this->storage->path($receipt->getStoragePath());
+            } catch (RuntimeException) {
+                // The row outlived its file; there is nothing to hand over.
+                continue;
             }
 
-            foreach ($this->entityManager->getRepository(DisbursementReceipt::class)->findAll() as $receipt) {
-                try {
-                    $path = $this->storage->path($receipt->getStoragePath());
-                } catch (RuntimeException) {
-                    // The row outlived its file; there is nothing to hand over.
-                    continue;
-                }
-
-                yield new ExportAttachment(
-                    'disbursement-receipts/' . $receipt->getId() . '-' . self::name($receipt->getFilename()),
-                    static fn (): string => (string) file_get_contents($path),
-                );
-            }
-        } finally {
-            if ($archivable) {
-                $filters->enable('archivable');
-            }
+            yield new ExportAttachment(
+                'disbursement-receipts/' . $receipt->getId() . '-' . self::name($receipt->getFilename()),
+                static fn (): string => (string) file_get_contents($path),
+            );
         }
     }
 

@@ -35,7 +35,7 @@ use Augias\InvoiceBundle\Entity\CreditNoteAllocation;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Enum\AllocationKind;
 use Augias\InvoiceBundle\Enum\CreditNoteStatus;
-use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Enum\PaymentStatus;
@@ -367,9 +367,8 @@ final readonly class SalesAndPurchases
             ->select('c.currencyCode AS currency', 'i.invoiceDate AS day', 'i.total AS total', 'i.tax AS tax', 'i.disbursementTotal AS disbursements')
             ->from(Invoice::class, 'i')
             ->innerJoin('i.client', 'c')
-            ->where('i.status NOT IN (:excluded)')
+            ->where(InvoiceRepository::isASale('i'))
             ->andWhere('i.invoiceDate BETWEEN :from AND :to')
-            ->setParameter('excluded', [InvoiceStatus::New->value, InvoiceStatus::Draft->value, InvoiceStatus::Cancelled->value])
             // The column is a DATE: bound as one, or SQLite compares it as text against a date-time.
             ->setParameter('from', $from, Types::DATE_IMMUTABLE)
             ->setParameter('to', $to, Types::DATE_IMMUTABLE)

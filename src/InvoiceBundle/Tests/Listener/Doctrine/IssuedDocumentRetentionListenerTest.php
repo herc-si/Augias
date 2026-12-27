@@ -205,14 +205,7 @@ final class IssuedDocumentRetentionListenerTest extends KernelTestCase
     private function assertStillThere(string $class, ?Ulid $id): void
     {
         $this->em()->clear();
-        $filters = $this->em()->getFilters();
-        $filters->disable('archivable');
-
-        try {
-            self::assertNotNull($this->em()->find($class, $id));
-        } finally {
-            $filters->enable('archivable');
-        }
+        self::assertNotNull($this->em()->find($class, $id));
     }
 
     private function em(): EntityManagerInterface
