@@ -126,7 +126,7 @@ abstract class FormTestCase extends KernelTestCase
 
         return [
             new ImageUploadType($validator),
-            new CurrencyType('en'),
+            new CurrencyType(),
         ];
     }
 
