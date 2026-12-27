@@ -105,7 +105,7 @@ final readonly class AccountingWriteTools
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'add_ledger_entry', description: 'Write an entry by hand in the revenue, purchase or expense book (amount incl. tax in the minor unit, date, label, counterparty, settlement method, optional tax and document reference). For a liberal profession (regime fr_bnc), heading says where it goes on the form 2035, e.g. receipts, fees_passed_on, purchases, social_contributions, vehicle, rent, insurance, personal. Never write a patient\'s name. Needs mcp:finance and mcp:write.')]
+    #[McpTool(name: 'add_ledger_entry', description: 'Write an entry by hand in the revenue, purchase or expense book (amount incl. tax in the minor unit, date, label, counterparty, settlement method, optional tax and document reference). For a liberal profession (regime fr_bnc), heading says where it goes on the form 2035, e.g. receipts, fees_passed_on, purchases, social_contributions, vehicle, rent, insurance, personal. Never write a patient\'s name: put the file or invoice number of the care software in the document reference. Needs mcp:finance and mcp:write.')]
     #[McpScopeRequired(McpScope::Finance)]
     #[McpScopeRequired(McpScope::Write)]
     public function addLedgerEntry(
