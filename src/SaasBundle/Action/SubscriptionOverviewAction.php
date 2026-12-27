@@ -18,6 +18,7 @@ use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Repository\CompanyRepository;
 use Augias\SaasBundle\Gift\GiftedTimes;
 use Augias\SaasBundle\Plan\PlanPeriods;
+use Augias\SaasBundle\Subscription\ClientsOnlySwitch;
 use Augias\SaasBundle\Subscription\CoveredSubscriptionProvider;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Enum\CompanyRole;
@@ -39,6 +40,7 @@ final class SubscriptionOverviewAction extends AbstractController
         private readonly CompanyRepository $companyRepository,
         private readonly CompanySelector $companySelector,
         private readonly GiftedTimes $giftedTimes,
+        private readonly ClientsOnlySwitch $clientsOnly,
     ) {
     }
 
@@ -84,6 +86,10 @@ final class SubscriptionOverviewAction extends AbstractController
             'coverEndsOn' => $this->coverage->worksUntil($company),
             // Or the companies this one's subscription pays for, its own aside.
             'coveredCompanies' => $this->coverage->coveredBy($company),
+            'placesTaken' => $this->coverage->placesTaken($company),
+            // The owner may keep the company for its clients' sake alone.
+            'canStopManaging' => $isOwner && $ownSubscription && $this->clientsOnly->canStopManaging($company),
+            'clientsOnly' => $company->isClientsOnly(),
             'companyAllowance' => $this->coverage->allowance($subscription->getPlan()),
             // A monthly subscriber whose offer has a yearly price: what it saves.
             'yearlyOffer' => $this->yearlyOffer($subscription),

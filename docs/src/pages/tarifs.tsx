@@ -164,7 +164,7 @@ export default function Pricing(): ReactNode {
 
           <Heading as="h3">{translate({id: 'pricing.faq.companies.q', message: 'Et si je gère plus de 5 sociétés ?'})}</Heading>
           <p>
-            {translate({id: 'pricing.faq.companies.a', message: 'C’est le cas de beaucoup de cabinets comptables : nous vous proposons une offre selon le nombre de sociétés.'})}{' '}
+            {translate({id: 'pricing.faq.companies.a', message: 'C’est le cas de beaucoup de cabinets comptables : nous vous proposons une offre selon le nombre de sociétés. La vôtre ne compte pas si vous ne la gérez pas dans Augias.'})}{' '}
             <Link href="https://www.herc-si.fr/#contact">{translate({id: 'pricing.faq.companies.link', message: 'Demander une offre adaptée'})}</Link>
           </p>
 

@@ -30,10 +30,20 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Mime\Address;
+use function in_array;
 
 #[AsMessageHandler]
 final readonly class SendOnboardingEmailHandler
 {
+    /** Steps about a company's own clients and invoices. */
+    private const array OWN_DOCUMENTS = [
+        'add_first_client',
+        'send_first_invoice',
+        'turn_invoices_into_payments',
+        'recurring_billing',
+        'customize_logo',
+    ];
+
     public function __construct(
         private ManagerRegistry $registry,
         private OnboardingStepRegistry $stepRegistry,
@@ -112,7 +122,10 @@ final readonly class SendOnboardingEmailHandler
                 trialEnd: DateTimeImmutable::createFromInterface($subscription->getEndDate()),
             );
 
-            if (! $step->shouldSend($context)) {
+            // A company only there to pay has no client, logo or invoice of its own.
+            $forOwnDocuments = $company->isClientsOnly() && in_array($step::key(), self::OWN_DOCUMENTS, true);
+
+            if ($forOwnDocuments || ! $step->shouldSend($context)) {
                 $this->logger->info('Onboarding email skipped by step condition', [
                     'user_id' => $message->userId->toString(),
                     'step_key' => $message->stepKey,

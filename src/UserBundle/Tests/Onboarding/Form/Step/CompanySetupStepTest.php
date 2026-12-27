@@ -15,9 +15,31 @@ namespace Augias\UserBundle\Tests\Onboarding\Form\Step;
 
 use Augias\CoreBundle\Tests\FormTestCase;
 use Augias\UserBundle\Onboarding\Form\Step\CompanySetupStep;
+use Override;
+use SolidWorx\Toggler\ToggleInterface;
+use Symfony\Component\Form\PreloadedExtension;
 
 final class CompanySetupStepTest extends FormTestCase
 {
+    private bool $service = false;
+
+    #[Override]
+    protected function getExtensions(): array
+    {
+        $toggle = $this->createStub(ToggleInterface::class);
+        $toggle->method('isActive')->willReturnCallback(fn (): bool => $this->service);
+
+        return [new PreloadedExtension([new CompanySetupStep($toggle)], [])];
+    }
+
+    public function testTheServiceAsksWhatIsManaged(): void
+    {
+        self::assertFalse($this->factory->create(CompanySetupStep::class)->has('clientsOnly'));
+
+        $this->service = true;
+        self::assertTrue($this->factory->create(CompanySetupStep::class)->has('clientsOnly'));
+    }
+
     public function testSubmit(): void
     {
         $formData = [

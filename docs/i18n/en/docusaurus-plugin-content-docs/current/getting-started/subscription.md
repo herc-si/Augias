@@ -81,6 +81,20 @@ A plan that covers several companies also applies to the companies you create af
 
 Do you manage more of them, as an accounting firm does? [Ask for a plan that fits](https://www.herc-si.fr/#contact), saying how many companies you have.
 
+### Managing only your clients' companies
+
+You do the invoicing of craftspeople or small businesses, and your own company's is done elsewhere? During the setup, when asked `What do you want to manage in Augias?`, choose `Only my clients' companies`.
+
+- Your company is there for the subscription: the invoices from Augias are in its name. It has no invoices or books, and **does not count** among the companies of the plan. With Agence, you therefore manage 5 client companies.
+- You land on `My client companies`, where you add and open each company.
+- During the trial, you can create one client company. For more, choose the Agence plan.
+
+To manage your own company too later on, click `Manage my company too`: it then takes a place in the plan. The other way round, a company that is still empty is switched to this mode from its `Subscription` page.
+
+:::warning
+Subscribe with your own company, not a client's: the invoices from Augias would be in their name, and the subscription would leave with them.
+:::
+
 ### Your accountant runs your company
 
 An accounting firm can create your company under its subscription and invite you to it. Ask for the `Administrator` role: it is what lets you take the company over if the firm's subscription ends.

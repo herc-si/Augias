@@ -19,6 +19,10 @@
         documents: ['onboarding.progress.documents', 'file-description'],
         security: ['onboarding.progress.security', 'shield-lock'],
     } %}
+    {% if steps is not empty %}
+        {% set taken = steps|map(s => s.step.value) %}
+        {% set labels = labels|filter((label, name) => name in taken) %}
+    {% endif %}
     <div class="onboarding-container min-vh-100">
         <div class="onboarding-progress bg-white border-bottom">
             <div class="container py-3">

@@ -31,7 +31,7 @@
     {% set groups = groups|merge({tools: groups.tools|merge(entries|keys|filter(name => name not in named))}) %}
 
     {% for group, names in groups %}
-        {% set shown = names|filter(name => name starts with 'tab:' ? entries['menu.top.settings'] is defined : entries[name] is defined) %}
+        {% set shown = names|filter(name => name starts with 'tab:' ? entries['menu.top.settings'] is defined and (name == 'tab:system' or route_allowed('_invoices_index')) : entries[name] is defined) %}
         {% if shown is not empty %}
             <section class="config-group" aria-labelledby="config-{{ group }}">
                 <h3 class="config-group-title" id="config-{{ group }}">{{ ('configuration.group.' ~ group)|trans }}</h3>

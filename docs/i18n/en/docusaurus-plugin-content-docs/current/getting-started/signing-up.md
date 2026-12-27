@@ -34,6 +34,8 @@ Once your address is verified, Augias walks you through five steps, `Getting sta
 
 Enter the `Company Name` as it should appear on your invoices and quotes, and the `Currency` (euro by default).
 
+On the hosted service, also answer `What do you want to manage in Augias?`. If you only do your clients' invoicing, and not your own company's, choose `Only my clients' companies`: the setup is then down to your company, its identity and security. See [Managing only your clients' companies](./subscription.md#managing-only-your-clients-companies).
+
 ### 2. Your company
 
 Enter your `SIREN` and click `Look up`: Augias fills in the rest from the French government's company register. Check and correct where needed:

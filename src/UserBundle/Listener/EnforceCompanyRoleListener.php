@@ -69,7 +69,9 @@ final readonly class EnforceCompanyRoleListener
             return;
         }
 
-        if (! $permission instanceof CompanyPermission || $this->access->can($permission)) {
+        $route = $request->attributes->get('_route');
+
+        if (! $permission instanceof CompanyPermission || $this->access->canOpen(is_string($route) ? $route : '', $permission)) {
             return;
         }
 
@@ -84,6 +86,11 @@ final readonly class EnforceCompanyRoleListener
         }
 
         $role = $this->access->role();
+
+        // The company has none of it, whoever asks.
+        if ($this->access->isClientsOnly() && ($role?->can($permission) ?? false)) {
+            throw new RoleDoesNotAllow($this->translator->trans('company.clients_only.denied'));
+        }
 
         throw new RoleDoesNotAllow($this->translator->trans('users.permission_denied.' . $permission->value, [
             '%role%' => null === $role ? '—' : $this->translator->trans($role->labelKey()),

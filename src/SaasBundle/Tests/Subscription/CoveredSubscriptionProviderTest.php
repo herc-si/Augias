@@ -134,6 +134,44 @@ final class CoveredSubscriptionProviderTest extends TestCase
         self::assertNull($this->provider()->hostWithRoomFor($this->owner), 'Five of five.');
     }
 
+    /**
+     * Only there to pay, the host takes no place in its plan (27/12/2026).
+     */
+    public function testAHostOnlyThereToPayTakesNoPlace(): void
+    {
+        $host = $this->company($this->agence, SubscriptionStatus::ACTIVE, owned: true);
+        $host->setClientsOnly(true);
+        foreach (['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04'] as $day) {
+            $this->cover($this->company($this->solo, SubscriptionStatus::PENDING, owned: true), $host, $day);
+        }
+
+        $provider = $this->provider();
+        self::assertSame($host, $provider->hostWithRoomFor($this->owner), 'Four of five.');
+        self::assertSame(4, $provider->placesTaken($host));
+        self::assertTrue($provider->hasRoomForItself($host));
+
+        $fifth = $this->company($this->solo, SubscriptionStatus::PENDING, owned: true);
+        $this->cover($fifth, $host, '2026-10-05');
+
+        $provider = $this->provider();
+        self::assertNull($provider->hostWithRoomFor($this->owner), 'Five of five.');
+        self::assertSame($host, $provider->hostOf($fifth));
+        self::assertFalse($provider->hasRoomForItself($host));
+    }
+
+    public function testAHostOnlyThereToPayTriesOneClientCompany(): void
+    {
+        $host = $this->company($this->solo, SubscriptionStatus::TRIAL, owned: true);
+        self::assertNull($this->provider()->hostWithRoomFor($this->owner), 'Managed, it is what the trial is for.');
+
+        $this->subscriptions[$host]->setEndDate(new DateTimeImmutable('2099-01-01'));
+        $host->setClientsOnly(true);
+        self::assertSame($host, $this->provider()->hostWithRoomFor($this->owner));
+
+        $this->cover($this->company($this->solo, SubscriptionStatus::PENDING, owned: true), $host, '2026-10-01');
+        self::assertNull($this->provider()->hostWithRoomFor($this->owner));
+    }
+
     public function testAnAgencyThatIsNotPaidUpCoversNothingNew(): void
     {
         $this->company($this->agence, SubscriptionStatus::PAST_DUE, owned: true);

@@ -222,20 +222,20 @@
                 </div>
                 {% endif %}
             </div>
-            {% if not coveredBy|default(null) and companyAllowance|default(1) != 1 %}
+            {% if not coveredBy|default(null) and (clientsOnly or companyAllowance|default(1) != 1) %}
                 <div class="card mt-3">
                     <div class="card-header">
                         <h3 class="card-title mb-0">{{ 'saas.overview.covered_companies'|trans }}</h3>
                         <span class="badge bg-secondary-lt ms-auto">
                             {% if companyAllowance == -1 %}
-                                {{ 'saas.overview.covered_count_unlimited'|trans({'%count%': coveredCompanies|length + 1}) }}
+                                {{ 'saas.overview.covered_count_unlimited'|trans({'%count%': placesTaken}) }}
                             {% else %}
-                                {{ 'saas.overview.covered_count'|trans({'%count%': coveredCompanies|length + 1, '%max%': companyAllowance}) }}
+                                {{ 'saas.overview.covered_count'|trans({'%count%': placesTaken, '%max%': companyAllowance}) }}
                             {% endif %}
                         </span>
                     </div>
                     <div class="card-body">
-                        <p class="text-subtle">{{ 'saas.overview.covered_help'|trans }}</p>
+                        <p class="text-subtle">{{ (clientsOnly ? 'saas.overview.covered_help_clients_only' : 'saas.overview.covered_help')|trans }}</p>
                         {% if coveredCompanies is not empty %}
                             <ul class="mb-0">
                                 {% for covered in coveredCompanies %}
@@ -243,9 +243,21 @@
                                 {% endfor %}
                             </ul>
                         {% endif %}
-                        {% if companyAllowance > 0 and coveredCompanies|length + 1 >= companyAllowance %}
+                        {% if companyAllowance > 1 and placesTaken >= companyAllowance %}
                             {% include '@AugiasSaas/subscription/_more_companies.html.twig' with { count: companyAllowance } only %}
                         {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+            {% if canStopManaging|default(false) %}
+                <div class="card mt-3" data-test="clients-only-offer">
+                    <div class="card-body">
+                        <h3 class="card-title">{{ 'saas.clients_only.offer_title'|trans }}</h3>
+                        <p class="text-secondary">{{ 'saas.clients_only.offer_text'|trans }}</p>
+                        <form method="post" action="{{ path('saas_clients_only_switch') }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('clients_only') }}">
+                            <button type="submit" class="btn btn-outline-primary">{{ 'saas.clients_only.offer_action'|trans }}</button>
+                        </form>
                     </div>
                 </div>
             {% endif %}

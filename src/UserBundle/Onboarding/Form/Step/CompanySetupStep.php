@@ -14,7 +14,9 @@ declare(strict_types=1);
 namespace Augias\UserBundle\Onboarding\Form\Step;
 
 use Augias\MoneyBundle\Form\Type\CurrencyType;
+use SolidWorx\Toggler\ToggleInterface;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 
@@ -24,6 +26,11 @@ use Symfony\Component\Form\FormBuilderInterface;
  */
 final class CompanySetupStep extends AbstractType
 {
+    public function __construct(
+        private readonly ToggleInterface $toggle,
+    ) {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('companyName', TextType::class, [
@@ -41,5 +48,17 @@ final class CompanySetupStep extends AbstractType
             'required' => true,
             'help' => 'onboarding.company.fields.currency.help',
         ]);
+
+        // Only where one company may pay for others: on the service.
+        if ($this->toggle->isActive('saas_enabled')) {
+            $builder->add('clientsOnly', ChoiceType::class, [
+                'label' => 'onboarding.company.fields.clients_only.label',
+                'expanded' => true,
+                'choices' => [
+                    'onboarding.company.fields.clients_only.own' => false,
+                    'onboarding.company.fields.clients_only.clients' => true,
+                ],
+            ]);
+        }
     }
 }

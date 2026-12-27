@@ -30,7 +30,6 @@ use SolidWorx\Platform\SaasBundle\Enum\SubscriptionStatus;
 use SolidWorx\Platform\SaasBundle\Exception\PaymentIntegrationException;
 use SolidWorx\Platform\SaasBundle\Feature\PlanFeatureManager;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
-use function count;
 use function in_array;
 use function is_int;
 use function is_string;
@@ -175,7 +174,7 @@ final readonly class CustomPlanApplier
             throw new CustomPlanRefused(CustomPlanRefused::SAME);
         }
 
-        $used = count($this->coverage->coveredBy($company)) + 1;
+        $used = $this->coverage->placesTaken($company);
 
         if ($companies < $used) {
             throw new CustomPlanRefused(CustomPlanRefused::TOO_FEW);
