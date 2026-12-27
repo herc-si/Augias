@@ -13,11 +13,14 @@ declare(strict_types=1);
 
 namespace Augias\ApiBundle\Event\Listener;
 
+use Augias\CoreBundle\Doctrine\Type\ArrayType;
 use Augias\UserBundle\Entity\ApiTokenHistory;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Uid\Ulid;
 use Throwable;
 
 /**
@@ -28,7 +31,7 @@ use Throwable;
  * showed "-" (30/09/2026). The authenticator leaves the entry on the request;
  * this completes it with whatever answered, errors and refusals included.
  *
- * @see \Augias\ApiBundle\Tests\Event\Listener\RecordApiResponseStatusListenerTest
+ * @see \Augias\InvoiceBundle\Tests\Functional\Api\InvoiceTest::testARefusedRequestChangesNothing
  */
 #[AsEventListener(event: KernelEvents::RESPONSE, priority: -1024)]
 final readonly class RecordApiResponseStatusListener
@@ -48,10 +51,25 @@ final readonly class RecordApiResponseStatusListener
             return;
         }
 
+        $id = $history->getId();
+
+        if (! $id instanceof Ulid) {
+            return;
+        }
+
         $history->setStatusCode($event->getResponse()->getStatusCode());
 
+        // The one column, written on its own. A flush here saved whatever the
+        // request had left behind once refused: a change answered 422 was kept
+        // all the same, and deleting an issued invoice, answered 409, took its
+        // lines away (trial of 27/12/2026).
         try {
-            $this->entityManager->flush();
+            $this->entityManager->getConnection()->update(
+                ApiTokenHistory::TABLE_NAME,
+                ['requestData' => $history->getRequestData()],
+                ['id' => $id],
+                ['requestData' => ArrayType::NAME, 'id' => UlidType::NAME],
+            );
         } catch (Throwable) {
             // The history is a courtesy to the token's owner: failing to
             // complete it must not turn an answered request into an error.

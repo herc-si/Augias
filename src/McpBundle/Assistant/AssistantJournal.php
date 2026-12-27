@@ -17,9 +17,12 @@ namespace Augias\McpBundle\Assistant;
 use Augias\McpBundle\Entity\AssistantEvent;
 use Augias\McpBundle\Enum\AssistantEventKind;
 use Augias\UserBundle\Entity\User;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Uid\Ulid;
 
 /**
  * Writes down what the assistant did, for the company open and the person
@@ -68,7 +71,30 @@ final readonly class AssistantJournal
 
         $user = $this->security->getUser();
 
-        $this->entityManager->persist(new AssistantEvent($company, $user instanceof User ? $user : null, $kind, $tool, $failed, $this->clock->now(), $model, $inputTokens, $outputTokens, $audioSeconds));
-        $this->entityManager->flush();
+        // One row, written on its own: a flush here would save what a tool
+        // that was refused had already changed (trial of 27/12/2026).
+        $this->entityManager->getConnection()->insert(
+            AssistantEvent::TABLE_NAME,
+            [
+                'id' => new Ulid(),
+                'company_id' => $company->getId(),
+                'user_id' => $user instanceof User ? $user->getId() : null,
+                'kind' => $kind->value,
+                'tool' => $tool,
+                'failed' => $failed,
+                'occurred_at' => $this->clock->now(),
+                'model' => $model,
+                'input_tokens' => $inputTokens,
+                'output_tokens' => $outputTokens,
+                'audio_seconds' => $audioSeconds,
+            ],
+            [
+                'id' => UlidType::NAME,
+                'company_id' => UlidType::NAME,
+                'user_id' => UlidType::NAME,
+                'failed' => Types::BOOLEAN,
+                'occurred_at' => Types::DATETIME_IMMUTABLE,
+            ],
+        );
     }
 }

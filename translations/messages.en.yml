@@ -2543,6 +2543,7 @@ export:
     request_button: 'Request Export'
     request_help: 'Exports run in the background. You will receive an email with a download link once the archive is ready.'
     request_title: 'Request a new export'
+    megabytes: MB
     requested: Requested
     size: Size
     status: Status

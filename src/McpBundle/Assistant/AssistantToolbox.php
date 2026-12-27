@@ -614,7 +614,15 @@ final class AssistantToolbox
             return 'Error: ' . $refusal;
         }
 
-        return $this->execute($name, $arguments, [...self::SCOPES, McpScope::Write->value]);
+        $outcome = $this->execute($name, $arguments, [...self::SCOPES, McpScope::Write->value]);
+
+        // What a refused tool had begun to change is forgotten: the next step
+        // of the card would save it along with its own.
+        if (str_starts_with($outcome, 'Error:') && $this->entityManager->isOpen()) {
+            $this->entityManager->clear();
+        }
+
+        return $outcome;
     }
 
     /**

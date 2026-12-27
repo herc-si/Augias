@@ -2543,6 +2543,7 @@ export:
     request_button: 'Demander un export'
     request_help: 'Les exports s''exécutent en arrière-plan. Vous recevrez un e-mail avec un lien de téléchargement une fois l''archive prête.'
     request_title: 'Demander un nouvel export'
+    megabytes: Mo
     requested: Demandé
     size: Taille
     status: Statut
