@@ -23,3 +23,7 @@ Click the company's name, at the top left. The menu lists every other company yo
 ![The menu opened by the company's name, with the other companies](/img/en/companies/topbar-switch.png)
 
 You'll land on the dashboard of the chosen company. Switching changes which company's data you're viewing — your user account and login session are unchanged.
+
+## Several tabs
+
+One company is open at a time, for every tab of the browser. If you open another one in a second tab, the first tab tells you. Click `Back to` to carry on there: what you had typed is kept. Nothing is saved in the wrong company.

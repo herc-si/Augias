@@ -1,0 +1,23 @@
+{#
+ # This file is part of Augias project.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #
+ # A form sent from a tab still on another company: nothing was saved.
+ #}
+{% extends '@AugiasCore/Layout/default_no_nav.html.twig' %}
+
+{% block page_title %}{{ 'layout.open_company.title'|trans }}{% endblock page_title %}
+
+{% block content %}
+    <div class="card mx-auto open-company-page">
+        <div class="card-body">
+            <h1 class="h2">{{ 'layout.open_company.title'|trans }}</h1>
+            <p>{{ 'layout.open_company.not_saved'|trans }}</p>
+            <a href="{{ path('_select_company') }}" class="btn btn-primary">{{ 'layout.open_company.choose'|trans }}</a>
+        </div>
+    </div>
+{% endblock content %}

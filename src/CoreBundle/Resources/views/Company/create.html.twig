@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -108,6 +109,18 @@
                                             <div class="flex-fill">
                                                 <div class="alert-title fw-semibold">{{ 'company.create.covered_title'|trans }}</div>
                                                 <div class="text-secondary">{{ 'company.create.covered_text'|trans({'%host%': coveredBy.name}) }}</div>
+                                            </div>
+                                        </div>
+                                    {% elseif agencyWithoutRoom|default(null) %}
+                                        {# Somebody else's plan would be theirs to pay for: their agency's comes first. #}
+                                        <div class="alert alert-warning d-flex align-items-start" role="alert" data-test="agency-without-room">
+                                            <div class="me-3">
+                                                {{ ux_icon('tabler:building', {width: 24, height: 24}) }}
+                                            </div>
+                                            <div class="flex-fill">
+                                                <div class="alert-title fw-semibold">{{ 'company.create.no_room_title'|trans({'%host%': agencyWithoutRoom.name}) }}</div>
+                                                <div class="text-secondary mb-2">{{ 'company.create.no_room_text'|trans({'%host%': agencyWithoutRoom.name}) }}</div>
+                                                <a href="{{ path('_switch_company', {id: agencyWithoutRoom.id}) }}" class="btn btn-primary btn-sm">{{ 'company.create.no_room_change'|trans }}</a>
                                             </div>
                                         </div>
                                     {% elseif creationBlocked|default(false) %}

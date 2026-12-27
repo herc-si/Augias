@@ -12,6 +12,7 @@
 {% block page_title %}{{ 'onboarding.journey.title'|trans }} - {{ app_name }}{% endblock %}
 
 {% block body %}
+    {{ include('@AugiasCore/Layout/_open_company.html.twig') }}
     {% set labels = {
         company: ['onboarding.progress.company', 'building'],
         identity: ['onboarding.progress.identity', 'id'],

@@ -104,4 +104,5 @@
     {% if assistant_available() and route_allowed('_assistant_messages') and not support_visit() %}
         {% include '@AugiasMcp/Assistant/_panel.html.twig' %}
     {% endif %}
+    {{ include('@AugiasCore/Layout/_open_company.html.twig') }}
 {% endblock body %}
