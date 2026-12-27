@@ -148,11 +148,13 @@ class ServiceAnnouncement
     }
 
     /**
-     * Not closed, and for a maintenance its end not yet passed.
+     * Not closed, and for a maintenance its end not yet passed. An
+     * information is over once sent.
      */
     public function isOpen(DateTimeImmutable $now): bool
     {
-        return ! $this->closedAt instanceof DateTimeImmutable
+        return $this->kind !== AnnouncementKind::Information
+            && ! $this->closedAt instanceof DateTimeImmutable
             && (! $this->endsAt instanceof DateTimeImmutable || $this->endsAt > $now);
     }
 

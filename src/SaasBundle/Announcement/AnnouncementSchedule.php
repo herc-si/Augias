@@ -41,8 +41,15 @@ final readonly class AnnouncementSchedule
         $this->dates = new LocalisedDate();
     }
 
+    /**
+     * Empty for an information, which happens at no particular time.
+     */
     public function describe(ServiceAnnouncement $announcement): string
     {
+        if ($announcement->getKind() === AnnouncementKind::Information) {
+            return '';
+        }
+
         $start = $this->local($announcement->getStartsAt());
         $end = $announcement->getEndsAt();
 
