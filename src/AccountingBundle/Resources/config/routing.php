@@ -31,6 +31,7 @@ use Augias\AccountingBundle\Action\Entry\DeleteAttachment;
 use Augias\AccountingBundle\Action\Entry\DownloadAttachment;
 use Augias\AccountingBundle\Action\Entry\Edit;
 use Augias\AccountingBundle\Action\Index;
+use Augias\AccountingBundle\Action\Report\Form2035;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 return static function (RoutingConfigurator $routingConfigurator): void {
@@ -44,6 +45,18 @@ return static function (RoutingConfigurator $routingConfigurator): void {
         ->add('_accounting_catch_up', '/catch-up')
         ->controller(CatchUp::class)
         ->methods(['GET', 'POST']);
+
+    // The year on the lines of the form 2035, see Action\Report\Form2035.
+    $routingConfigurator
+        ->add('_accounting_form_2035_export', '/form-2035.csv')
+        ->controller(Form2035::class)
+        ->defaults(['_format' => 'csv'])
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_accounting_form_2035', '/form-2035')
+        ->controller(Form2035::class)
+        ->methods(['GET']);
 
     $routingConfigurator
         ->add('_accounting_fec', '/fec/{year}/{part}')

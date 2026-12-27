@@ -93,6 +93,8 @@ final class RoutePermissionMap
         '_accounting_book' => CompanyPermission::AccountingRead,
         '_accounting_declaration_view' => CompanyPermission::AccountingRead,
         '_accounting_declarations' => CompanyPermission::AccountingRead,
+        '_accounting_form_2035' => CompanyPermission::AccountingRead,
+        '_accounting_form_2035_export' => CompanyPermission::AccountingRead,
         '_accounting_index' => CompanyPermission::AccountingRead,
         '_einvoicing_ereporting' => CompanyPermission::AccountingRead,
         '_reports_balance' => CompanyPermission::AccountingRead,

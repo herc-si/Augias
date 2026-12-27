@@ -18,6 +18,7 @@ use Augias\AccountingBundle\Enum\ActivityNature;
 use Augias\AccountingBundle\Enum\LedgerBook;
 use Augias\AccountingBundle\Enum\LedgerEntrySource;
 use Augias\AccountingBundle\Enum\SettlementMethod;
+use Augias\AccountingBundle\Enum\TaxHeading;
 use Augias\AccountingBundle\Model\AccountingProfile;
 use Augias\AccountingBundle\Model\LedgerTaxSplit;
 use Augias\AccountingBundle\Model\TaxShare;
@@ -1321,6 +1322,16 @@ final class LedgerFeeder
 
     private function persist(LedgerEntry $entry, AccountingProfile $profile): LedgerEntry
     {
+        // A payment received is a receipt; a supplier is filed as last time.
+        // Either can be corrected on the entry.
+        if (! $entry->getHeading() instanceof TaxHeading && $this->companyBooks->headings($profile, $entry->getBook()) !== []) {
+            $entry->setHeading(
+                $entry->getBook() === LedgerBook::Revenue
+                    ? TaxHeading::Receipts
+                    : $this->entryRepository->lastHeadingFor($entry->getCompany(), $entry->getBook(), $entry->getCounterpartyName()),
+            );
+        }
+
         if ($this->previewed !== null) {
             $this->previewed[] = $entry;
 

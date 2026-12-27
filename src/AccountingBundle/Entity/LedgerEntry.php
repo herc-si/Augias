@@ -17,6 +17,7 @@ use Augias\AccountingBundle\Enum\ActivityNature;
 use Augias\AccountingBundle\Enum\LedgerBook;
 use Augias\AccountingBundle\Enum\LedgerEntrySource;
 use Augias\AccountingBundle\Enum\SettlementMethod;
+use Augias\AccountingBundle\Enum\TaxHeading;
 use Augias\AccountingBundle\Model\TaxShare;
 use Augias\AccountingBundle\Repository\LedgerEntryRepository;
 use Augias\ClientBundle\Entity\Client;
@@ -185,6 +186,13 @@ class LedgerEntry
      */
     #[ORM\Column(name: 'activity_nature', type: Types::STRING, length: 20, nullable: true, enumType: ActivityNature::class)]
     private ?ActivityNature $activityNature = null;
+
+    /**
+     * Where it goes on the form 2035, for a liberal profession taxed on its
+     * profit; null under any other regime, and until somebody says.
+     */
+    #[ORM\Column(name: 'heading', type: Types::STRING, length: 30, nullable: true, enumType: TaxHeading::class)]
+    private ?TaxHeading $heading = null;
 
     #[ORM\Column(name: 'settlement_method', type: Types::STRING, length: 20, nullable: true, enumType: SettlementMethod::class)]
     private ?SettlementMethod $settlementMethod = null;
@@ -574,6 +582,18 @@ class LedgerEntry
     public function getNetMoney(): Money
     {
         return new Money((string) ($this->netAmount ?? $this->amount), new Currency($this->currencyCode));
+    }
+
+    public function getHeading(): ?TaxHeading
+    {
+        return $this->heading;
+    }
+
+    public function setHeading(?TaxHeading $heading): self
+    {
+        $this->heading = $heading;
+
+        return $this;
     }
 
     public function getActivityNature(): ?ActivityNature

@@ -1,0 +1,121 @@
+{#
+ # This file is part of Augias project.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{#
+ # The year on the lines of the form 2035-A: see
+ # Augias\AccountingBundle\Report\Form2035.
+ #}
+{% extends "@AugiasCore/Layout/default.html.twig" %}
+
+{% block title %}
+    {{ ux_icon('tabler:file-text', {width: 24, height: 24, class: 'me-2'}) }}{{ 'accounting.menu.form_2035'|trans }}
+{% endblock title %}
+
+{% block heading %}
+    <a class="btn btn-outline-primary" href="{{ path('_accounting_form_2035_export', {year: year}) }}">
+        {{ ux_icon('tabler:download', {width: 18, height: 18}) }}
+        {{ 'report.export'|trans }}
+    </a>
+{% endblock %}
+
+{% block content %}
+    <div class="btn-group mb-3" role="group" aria-label="{{ 'report.revenue.year'|trans }}">
+        {% for choice in (thisYear - 3)..thisYear %}
+            <a class="btn btn-sm{{ choice == year ? ' btn-primary' }}" href="{{ path('_accounting_form_2035', {year: choice}) }}"{{ choice == year ? ' aria-current="true"' }}>{{ choice }}</a>
+        {% endfor %}
+    </div>
+
+    <p class="text-secondary">{{ 'accounting.form_2035.intro'|trans({'%year%': year}) }}</p>
+
+    {% for book, left in form.unfiled %}
+        <twig:Ui:Alert type="warning" icon="tabler:alert-triangle">
+            {{ ('accounting.form_2035.unfiled_' ~ book)|trans({'%count%': left.count, '%amount%': left.amount|formatCurrency(currency)}) }}
+            <a class="alert-link" href="{{ path('_accounting_book', {book: book}) }}">{{ 'accounting.form_2035.file_them'|trans }}</a>
+        </twig:Ui:Alert>
+    {% endfor %}
+    {% if form.foreign is not empty %}
+        <twig:Ui:Alert type="warning" icon="tabler:alert-triangle">{{ 'accounting.form_2035.foreign'|trans({'%currencies%': form.foreign|join(', ')}) }}</twig:Ui:Alert>
+    {% endif %}
+
+    {% set head %}
+        <thead>
+            <tr>
+                <th class="d-none d-sm-table-cell">{{ 'accounting.form_2035.line'|trans }}</th>
+                <th>{{ 'accounting.form_2035.heading'|trans }}</th>
+                <th>{{ 'accounting.form_2035.box'|trans }}</th>
+                <th class="text-end">{{ 'accounting.form_2035.amount'|trans }}</th>
+            </tr>
+        </thead>
+    {% endset %}
+
+    <div class="mb-4">
+        <twig:Ui:Card>
+            <h3 class="card-title">{{ 'accounting.form_2035.income'|trans }}</h3>
+            <table class="table table-vcenter mb-0" id="form-2035-income">
+                {{ head }}
+                <tbody>
+                    {% for row in form.income %}
+                        {{ include('@AugiasAccounting/Report/_form_2035_row.html.twig', {line: row.line, box: row.box, amount: row.amount, currency: currency}, with_context = false) }}
+                        {% if row.line == 3 %}{{ include('@AugiasAccounting/Report/_form_2035_row.html.twig', {line: 4, box: 'AD', amount: form.netReceipts, currency: currency, strong: true}, with_context = false) }}{% endif %}
+                    {% endfor %}
+                    {{ include('@AugiasAccounting/Report/_form_2035_row.html.twig', {line: 7, box: 'AG', amount: form.totalIncome, currency: currency, strong: true}, with_context = false) }}
+                </tbody>
+            </table>
+        </twig:Ui:Card>
+    </div>
+
+    <div class="mb-4">
+        <twig:Ui:Card>
+            <h3 class="card-title">{{ 'accounting.form_2035.expenses'|trans }}</h3>
+            <table class="table table-vcenter mb-0" id="form-2035-expenses">
+                {{ head }}
+                <tbody>
+                    {% for row in form.expenses %}
+                        {% set detail = [] %}
+                        {% for box in row.line == 16 ? ['BW'] : (row.line == 25 ? ['BT', 'BZ', 'BU'] : []) %}
+                            {% if not form.parts[box].isZero %}
+                                {% set detail = detail|merge([('accounting.form_2035.parts.' ~ box)|trans ~ ' (' ~ box ~ ') : ' ~ form.parts[box]|formatCurrency(currency)]) %}
+                            {% endif %}
+                        {% endfor %}
+                        {{ include('@AugiasAccounting/Report/_form_2035_row.html.twig', {line: row.line, box: row.line == 25 ? 'BK' : row.box, amount: row.amount, currency: currency, strong: false, detail: detail|join(' · ')}, with_context = false) }}
+                        {% set after = {22: 'BH', 24: 'BJ', 30: 'BM'}[row.line] ?? null %}
+                        {% if after %}
+                            <tr class="fw-semibold">
+                                <td class="d-none d-sm-table-cell"></td>
+                                <td>{{ ('accounting.form_2035.subtotals.' ~ after)|trans }}</td>
+                                <td class="text-secondary">{{ after }}</td>
+                                <td class="text-end text-nowrap">{{ form.subtotals[after]|formatCurrency(currency) }}</td>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                    {{ include('@AugiasAccounting/Report/_form_2035_row.html.twig', {line: 33, box: 'BR', amount: form.totalExpenses, currency: currency, strong: true}, with_context = false) }}
+                </tbody>
+            </table>
+        </twig:Ui:Card>
+    </div>
+
+    <div class="mb-4">
+        <twig:Ui:Card>
+            <div class="d-flex justify-content-between align-items-baseline gap-3">
+                <h3 class="card-title mb-0">{{ (form.result.isNegative ? 'accounting.form_2035.lines.39' : 'accounting.form_2035.lines.34')|trans }} <span class="text-secondary fw-normal">({{ form.result.isNegative ? 'CF' : 'CA' }})</span></h3>
+                <div class="h2 mb-0 text-nowrap{{ form.result.isNegative ? ' text-danger' }}" id="form-2035-result">{{ form.result.abs|formatCurrency(currency) }}</div>
+            </div>
+            <p class="text-secondary mt-3 mb-0">{{ 'accounting.form_2035.before_corrections'|trans }}</p>
+            {% if form.outside is not empty %}
+                <ul class="text-secondary mt-3 mb-0">
+                    {% for heading, amount in form.outside %}
+                        <li>{{ ('accounting.form_2035.outside.' ~ heading)|trans({'%amount%': amount|formatCurrency(currency)}) }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </twig:Ui:Card>
+    </div>
+
+    <p class="text-secondary small">{{ 'accounting.form_2035.not_filed'|trans }}</p>
+{% endblock %}

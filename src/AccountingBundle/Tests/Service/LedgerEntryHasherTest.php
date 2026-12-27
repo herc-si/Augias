@@ -17,6 +17,7 @@ use Augias\AccountingBundle\Entity\LedgerEntry;
 use Augias\AccountingBundle\Enum\ActivityNature;
 use Augias\AccountingBundle\Enum\LedgerBook;
 use Augias\AccountingBundle\Enum\SettlementMethod;
+use Augias\AccountingBundle\Enum\TaxHeading;
 use Augias\AccountingBundle\Service\LedgerEntryHasher;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
@@ -54,6 +55,20 @@ final class LedgerEntryHasherTest extends TestCase
         self::assertNotSame(
             $hasher->hash($this->entry(), null),
             $hasher->hash($this->entry(), 'aaaa'),
+        );
+    }
+
+    /**
+     * A book sealed before headings existed still hashes to what it did.
+     */
+    public function testAHeadingIsSealedAndItsAbsenceChangesNothing(): void
+    {
+        $hasher = new LedgerEntryHasher();
+
+        self::assertStringNotContainsString('heading', $hasher->canonicalForm($this->entry(), null));
+        self::assertNotSame(
+            $hasher->hash($this->entry()->setHeading(TaxHeading::Receipts), null),
+            $hasher->hash($this->entry()->setHeading(TaxHeading::OtherGains), null),
         );
     }
 

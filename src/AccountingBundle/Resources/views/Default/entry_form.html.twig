@@ -69,6 +69,9 @@
                             {% endif %}
                             <div class="form-field form-field-wide">{{ form_row(form.label) }}</div>
                             <div class="form-field">{{ form_row(form.counterpartyName) }}</div>
+                            {% if form.heading is defined %}
+                                <div class="form-field form-field-wide">{{ form_row(form.heading) }}</div>
+                            {% endif %}
                             <div class="form-field">{{ form_row(form.documentReference) }}</div>
                             <div class="form-field">{{ form_row(form.settlementMethod) }}</div>
                             {% if form.activityNature is defined %}

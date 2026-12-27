@@ -169,6 +169,11 @@ final readonly class SalesAndPurchases
         }
 
         foreach ($this->manualEntries($from, $to) as $entry) {
+            // Money of one's own, in or out of the professional account.
+            if ($entry->getHeading()?->isOutsideTheActivity() === true) {
+                continue;
+            }
+
             $net = $entry->getNetAmount();
             $counted = $purchaseVatIsCost || null === $net ? $entry->getAmount() : $net;
             $add($entry->getCurrencyCode(), $entry->getEntryDate(), $entry->getBook() === LedgerBook::Revenue ? 'sales' : 'purchases', $counted->toBigInteger());

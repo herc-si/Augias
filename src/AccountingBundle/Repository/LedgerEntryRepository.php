@@ -18,6 +18,7 @@ use Augias\AccountingBundle\Entity\LedgerEntry;
 use Augias\AccountingBundle\Enum\ActivityNature;
 use Augias\AccountingBundle\Enum\LedgerBook;
 use Augias\AccountingBundle\Enum\LedgerEntrySource;
+use Augias\AccountingBundle\Enum\TaxHeading;
 use Augias\CoreBundle\Entity\Company;
 use Brick\Math\BigInteger;
 use Brick\Math\BigNumber;
@@ -164,6 +165,9 @@ class LedgerEntryRepository extends EntityRepository
             ->andWhere('e.book = :book')
             ->andWhere('e.entryDate >= :from')
             ->andWhere('e.entryDate <= :to')
+            // Own money paid in is in the book, and is not turnover.
+            ->andWhere('e.heading IS NULL OR e.heading <> :contribution')
+            ->setParameter('contribution', TaxHeading::Contribution->value)
             ->setParameter('company', $company->getId(), UlidType::NAME)
             ->setParameter('book', $book->value)
             // Bound as dates, not as datetimes — here and in every range below.
@@ -180,6 +184,56 @@ class LedgerEntryRepository extends EntityRepository
             ->getArrayResult();
 
         return $rows;
+    }
+
+    /**
+     * What the year's books hold per heading, before tax where tax was taken
+     * out. An array result hydrates the enums.
+     *
+     * @return list<array{heading: TaxHeading|null, book: LedgerBook, currency: string, total: string, entries: int}>
+     */
+    public function sumByHeading(Company $company, DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        /** @var list<array{heading: TaxHeading|null, book: LedgerBook, currency: string, total: string, entries: int}> $rows */
+        $rows = $this->createQueryBuilder('e')
+            ->select('e.heading AS heading', 'e.book AS book', 'e.currencyCode AS currency', 'SUM(COALESCE(e.netAmount, e.amount)) AS total', 'COUNT(e.id) AS entries')
+            ->andWhere('e.company = :company')
+            ->andWhere('e.book IN (:books)')
+            ->andWhere('e.entryDate >= :from')
+            ->andWhere('e.entryDate <= :to')
+            ->setParameter('company', $company->getId(), UlidType::NAME)
+            ->setParameter('books', [LedgerBook::Revenue->value, LedgerBook::Purchase->value, LedgerBook::Expense->value])
+            ->setParameter('from', $from, Types::DATE_IMMUTABLE)
+            ->setParameter('to', $to, Types::DATE_IMMUTABLE)
+            ->groupBy('e.heading')
+            ->addGroupBy('e.book')
+            ->addGroupBy('e.currencyCode')
+            ->getQuery()
+            ->getArrayResult();
+
+        return $rows;
+    }
+
+    /**
+     * The heading the last entry of the same party was filed under.
+     */
+    public function lastHeadingFor(Company $company, LedgerBook $book, string $counterparty): ?TaxHeading
+    {
+        $entry = $this->createQueryBuilder('e')
+            ->andWhere('e.company = :company')
+            ->andWhere('e.book = :book')
+            ->andWhere('LOWER(e.counterpartyName) = LOWER(:counterparty)')
+            ->andWhere('e.heading IS NOT NULL')
+            ->setParameter('company', $company->getId(), UlidType::NAME)
+            ->setParameter('book', $book->value)
+            ->setParameter('counterparty', $counterparty)
+            ->orderBy('e.entryDate', 'DESC')
+            ->addOrderBy('e.id', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $entry instanceof LedgerEntry ? $entry->getHeading() : null;
     }
 
     /**

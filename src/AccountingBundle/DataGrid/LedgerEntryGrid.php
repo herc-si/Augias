@@ -15,7 +15,9 @@ namespace Augias\AccountingBundle\DataGrid;
 
 use Augias\AccountingBundle\Entity\LedgerEntry;
 use Augias\AccountingBundle\Enum\LedgerBook;
+use Augias\AccountingBundle\Enum\TaxHeading;
 use Augias\AccountingBundle\Service\AccountingProfileProvider;
+use Augias\AccountingBundle\Service\CompanyBooks;
 use Augias\DataGridBundle\Attributes\AsDataGrid;
 use Augias\DataGridBundle\Grid;
 use Augias\DataGridBundle\GridBuilder\Action\Action;
@@ -25,12 +27,14 @@ use Augias\DataGridBundle\GridBuilder\Column\DateTimeColumn;
 use Augias\DataGridBundle\GridBuilder\Column\MoneyColumn;
 use Augias\DataGridBundle\GridBuilder\Column\PhoneSlot;
 use Augias\DataGridBundle\GridBuilder\Column\StringColumn;
+use Augias\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
 use Augias\DataGridBundle\GridBuilder\Filter\DateRangeFilter;
 use Augias\DataGridBundle\GridBuilder\Query;
 use Augias\DataGridBundle\Source\ORMSource;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use Override;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use function array_key_exists;
 use function is_string;
 
@@ -50,6 +54,8 @@ final class LedgerEntryGrid extends Grid
 {
     public function __construct(
         private readonly AccountingProfileProvider $profileProvider,
+        private readonly CompanyBooks $books,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -90,6 +96,25 @@ final class LedgerEntryGrid extends Grid
                 ->searchable(false)
                 ->sortableField('amount'),
         ];
+
+        $headings = $this->books->headings($this->profileProvider->forCompany(), $this->book());
+
+        if ($headings !== []) {
+            $choices = [];
+
+            foreach ($headings as $heading) {
+                $choices[$heading->value] = $this->translator->trans($heading->translationKey());
+            }
+
+            $columns[] = StringColumn::new('heading')
+                ->phone(PhoneSlot::Detail)
+                ->label('accounting.entry.form.heading')
+                ->searchable(false)
+                ->formatValue(fn (mixed $value): string => $value instanceof TaxHeading
+                    ? $choices[$value->value] ?? $this->translator->trans($value->translationKey())
+                    : $this->translator->trans('accounting.heading.none'))
+                ->filter(new ChoiceFilter('heading', $choices));
+        }
 
         // Only for a company that is in the scope of VAT: one in franchise en
         // base would read two permanently empty columns in the register it is
