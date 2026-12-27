@@ -23,3 +23,7 @@ Cliquez sur le nom de l'entreprise, en haut à gauche. Le menu liste toutes les 
 ![Le menu ouvert par le nom de l'entreprise, avec les autres entreprises](/img/companies/topbar-switch.png)
 
 Vous arrivez sur le tableau de bord de l'entreprise choisie. Seules changent les données affichées : votre compte et votre session restent les mêmes.
+
+## Plusieurs onglets
+
+Une seule entreprise est ouverte à la fois, pour tous les onglets du navigateur. Si vous en ouvrez une autre dans un deuxième onglet, le premier vous prévient. Cliquez sur `Revenir à` pour y continuer : ce que vous aviez saisi est gardé. Rien ne s'enregistre dans la mauvaise entreprise.

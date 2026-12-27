@@ -284,3 +284,23 @@
         letter-spacing: 0.01em;
     }
 }
+
+// Another company was opened in another tab: assets/open-company.ts.
+
+.open-company {
+    width: min(28rem, calc(100vw - 2rem));
+    height: fit-content;
+    margin: auto;
+
+    &:not([open]) {
+        display: none;
+    }
+
+    &::backdrop {
+        background: rgb(0 0 0 / 50%);
+    }
+}
+
+.open-company-page {
+    max-width: 36rem;
+}

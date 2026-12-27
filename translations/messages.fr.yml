@@ -1309,6 +1309,9 @@ company:
         name_help: 'Ceci apparaîtra sur vos factures et devis'
         name_placeholder: 'ex. Acme Corporation'
         need_help: 'Besoin d''aide ?'
+        no_room_change: 'Voir l''offre'
+        no_room_text: 'Changez d''abord d''offre pour que l''abonnement de %host% couvre cette société. Sinon, elle prendra sa propre offre, et les factures d''Augias seront à son nom.'
+        no_room_title: 'L''offre de %host% n''a plus de place'
         payment_after_create: 'La création de cette société nécessitera un paiement.'
         payment_required_title: 'Paiement requis'
         covered_title: 'Rien de plus à payer'
@@ -3324,6 +3327,13 @@ label:
     status: Statut
     'yes': Oui
 layout:
+    open_company:
+        choose: 'Choisir une société'
+        leave: 'Aller à la société ouverte dans l''autre onglet'
+        not_saved: 'Le formulaire que vous avez envoyé concernait la première. Rien n''a été enregistré, ni dans l''une ni dans l''autre. Ouvrez la bonne société, puis recommencez.'
+        stay: 'Revenir à %company%'
+        text: 'Cette page concerne %company%. Revenez à cette société pour continuer : ce que vous avez saisi est gardé.'
+        title: 'Vous avez ouvert une autre société dans un autre onglet'
     unsaved_form: 'Ce que vous avez saisi n''est pas enregistré. Quitter cette page ?'
     add_company: 'Ajouter une société'
     api_keys: 'Clés API'

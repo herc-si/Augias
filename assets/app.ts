@@ -22,6 +22,7 @@ import Clipboard from '@stimulus-components/clipboard';
 
 import { startStimulusApp } from '@symfony/stimulus-bridge';
 import PasswordStrength from './controllers/password-strength-controller';
+import { watchOpenCompany } from './open-company';
 import { watchUnsavedForms } from './unsaved-form';
 
 export const app = startStimulusApp(require.context(
@@ -46,6 +47,8 @@ const instanceLabel = document.querySelector<HTMLElement>('[data-instance-label]
 if (instanceLabel) {
     document.title = `[${instanceLabel}] ${document.title}`;
 }
+
+watchOpenCompany();
 
 // Before the bar below: a page the reader chose to stay on is not leaving.
 watchUnsavedForms();

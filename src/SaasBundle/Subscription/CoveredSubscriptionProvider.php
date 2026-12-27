@@ -41,6 +41,7 @@ use Symfony\Component\Uid\Ulid;
 use Symfony\Contracts\Service\ResetInterface;
 use function array_any;
 use function array_filter;
+use function array_find;
 use function array_key_exists;
 use function array_map;
 use function array_slice;
@@ -249,6 +250,20 @@ final class CoveredSubscriptionProvider implements SubscriptionProviderInterface
         }
 
         return null;
+    }
+
+    /**
+     * The company this person only subscribes with, once its plan is full: a
+     * client's company made then would have to take a plan of its own, in the
+     * client's name (trial of 27/12/2026).
+     */
+    public function agencyWithoutRoom(User $owner): ?Company
+    {
+        if ($this->hostWithRoomFor($owner) instanceof Company) {
+            return null;
+        }
+
+        return array_find($this->ownedBy($owner), static fn (Company $company): bool => $company->isClientsOnly());
     }
 
     /**
