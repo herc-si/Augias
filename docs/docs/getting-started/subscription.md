@@ -79,6 +79,8 @@ Après ce délai, les données sont supprimées définitivement, factures compri
 
 Une offre qui couvre plusieurs sociétés s'applique aussi aux sociétés que vous créez ensuite, tant qu'il reste de la place. Chacune garde ses propres données. Une société couverte par l'abonnement d'une autre l'indique sur sa page `Abonnement`. Cet abonnement se gère depuis la société qui le porte.
 
+Une telle offre est faite pour une personne qui gère elle-même ces sociétés : les siennes, ou celles de ses clients. Des entreprises indépendantes ne peuvent pas la partager pour en diviser le prix : chacune prend sa propre offre.
+
 Vous en gérez davantage, comme un cabinet comptable ? [Demandez une offre adaptée](https://www.herc-si.fr/#contact) en indiquant le nombre de sociétés.
 
 ### Gérer seulement les sociétés de ses clients
@@ -102,6 +104,8 @@ Un cabinet peut créer votre société sous son abonnement et vous y inviter. De
 **Le cabinet vous transfère la propriété.** Son abonnement couvre encore la société pendant 30 jours. Rien ne change pour vous d'ici là. La date s'affiche en haut de chaque page et vous est envoyée par e-mail. Sur la page `Abonnement`, cliquez sur `Choisir une offre` avant cette date.
 
 **L'abonnement du cabinet s'arrête.** La société reste ouverte pendant 30 jours si elle a un administrateur autre que le propriétaire. Les administrateurs sont prévenus par e-mail. Sur la page `Abonnement`, l'un d'eux clique sur `Reprendre cette entreprise`. Il en devient propriétaire et choisit une offre. L'ancien propriétaire reste administrateur. Il reçoit un e-mail, comme les autres administrateurs.
+
+Si le cabinet est encore en période d'essai, ces 30 jours ne s'appliquent pas : la société se ferme à la fin de l'essai.
 
 Passé ce délai, la société se ferme, mais vous pouvez toujours choisir une offre et exporter vos données jusqu'à leur suppression.
 
