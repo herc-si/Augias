@@ -1,0 +1,27 @@
+{#
+ # This file is part of Augias project.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #
+ # The company this page is for, and what is shown once another tab has opened
+ # another one: assets/open-company.ts.
+ #}
+{% if app.user and company_id() is not null and not is_custom_domain() %}
+    <dialog class="open-company card" aria-labelledby="open-company-title"
+            data-open-company="{{ company_id() }}"
+            data-open-company-name="{{ company_name() }}"
+            data-open-company-switch="{{ path('_switch_company', {id: company_id()}) }}"
+            data-open-company-home="{{ path('_dashboard') }}">
+        <div class="card-body">
+            <h2 class="h3" id="open-company-title">{{ 'layout.open_company.title'|trans }}</h2>
+            <p>{{ 'layout.open_company.text'|trans({'%company%': company_name()}) }}</p>
+            <div class="d-flex flex-column gap-2">
+                <button type="button" class="btn btn-primary text-wrap" data-open-company-stay>{{ 'layout.open_company.stay'|trans({'%company%': company_name()}) }}</button>
+                <button type="button" class="btn text-wrap" data-open-company-leave>{{ 'layout.open_company.leave'|trans }}</button>
+            </div>
+        </div>
+    </dialog>
+{% endif %}

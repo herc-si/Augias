@@ -1309,6 +1309,9 @@ company:
         name_help: 'This will be displayed on your invoices and quotes'
         name_placeholder: 'e.g., Acme Corporation'
         need_help: 'Need assistance?'
+        no_room_change: 'See the plan'
+        no_room_text: 'Change plan first, so that the subscription of %host% covers this company. Otherwise it will take a plan of its own, and Augias will invoice it in its own name.'
+        no_room_title: 'The plan of %host% has no room left'
         payment_after_create: 'Creating this company will require payment.'
         payment_required_title: 'Payment Required'
         covered_title: 'Nothing more to pay'
@@ -3324,6 +3327,13 @@ label:
     status: Status
     'yes': 'Yes'
 layout:
+    open_company:
+        choose: 'Choose a company'
+        leave: 'Go to the company open in the other tab'
+        not_saved: 'The form you sent was for the first one. Nothing was saved, in either of them. Open the right company, then try again.'
+        stay: 'Back to %company%'
+        text: 'This page is for %company%. Go back to that company to carry on: what you typed is kept.'
+        title: 'You opened another company in another tab'
     unsaved_form: 'What you typed is not saved. Leave this page?'
     add_company: 'Add Company'
     api_keys: 'API Keys'

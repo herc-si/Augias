@@ -180,6 +180,26 @@ final class ClientsOnlyCompanyTest extends WebTestCase
             ->assertNotSeeElement('[data-test="add-client-company"]');
     }
 
+    /**
+     * The company of a second client, made while the plan is full, would take
+     * a plan in that client's name: the agency's plan is offered first.
+     */
+    public function testAFullPlanIsChangedBeforeAnotherClientIsAdded(): void
+    {
+        $this->owner = $this->user();
+        $host = $this->company('Paul Secretariat', SubscriptionStatus::TRIAL, 1, true);
+        $this->cover($this->company('Plumber Co', SubscriptionStatus::PENDING), $host);
+
+        $this->open($host)
+            ->visit('/create-company')
+            ->assertSeeElement('[data-test="agency-without-room"]')
+            ->assertSee('The plan of Paul Secretariat has no room left')
+            ->assertNotSee('Payment required')
+            ->click('See the plan')
+            ->assertOn('/billing/companies')
+            ->assertSeeElement('[data-test="no-room"]');
+    }
+
     public function testTheOwnerSwitchesBothWays(): void
     {
         $this->owner = $this->user();

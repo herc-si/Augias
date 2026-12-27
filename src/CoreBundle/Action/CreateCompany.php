@@ -90,11 +90,13 @@ final class CreateCompany extends AbstractController
         $planIsFree = false;
         $freePlanTaken = false;
         $coveredBy = null;
+        $agencyWithoutRoom = null;
 
         if ($this->toggler->isActive('saas_enabled')) {
             // An agency's next company comes under its subscription: "Payment
             // required", it read (22/12/2026).
             $coveredBy = $this->coverage?->hostWithRoomFor($user);
+            $agencyWithoutRoom = $coveredBy instanceof Company ? null : $this->coverage?->agencyWithoutRoom($user);
             $userHasTrial = $this->trialManager?->userHasTrial($user) ?? false;
             $planIsFree = $this->defaultPlanProvider?->get()?->isFree() ?? false;
             // One free company per account: a second one will have to pick a
@@ -134,6 +136,7 @@ final class CreateCompany extends AbstractController
                 'creationBlocked' => $creationBlocked,
                 'invitation' => $invitation,
                 'coveredBy' => $coveredBy,
+                'agencyWithoutRoom' => $agencyWithoutRoom,
             ]
         );
     }
