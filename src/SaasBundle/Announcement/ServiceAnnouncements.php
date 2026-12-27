@@ -74,7 +74,8 @@ final readonly class ServiceAnnouncements
             startsAt: $startsAt,
             endsAt: $kind === AnnouncementKind::Maintenance && $endsAt instanceof DateTimeImmutable ? $this->stored($endsAt) : null,
             shownFrom: $kind === AnnouncementKind::Maintenance ? $startsAt->modify(self::BANNER_AHEAD) : $now,
-            emailed: $email,
+            // The e-mail is all there is to an information.
+            emailed: $email || $kind === AnnouncementKind::Information,
             createdBy: $operator,
             createdAt: $now,
         );
@@ -104,7 +105,7 @@ final readonly class ServiceAnnouncements
      */
     public function close(ServiceAnnouncement $announcement, string $operator, ?string $message): int
     {
-        if ($announcement->getClosedAt() instanceof DateTimeImmutable) {
+        if ($announcement->getClosedAt() instanceof DateTimeImmutable || $announcement->getKind() === AnnouncementKind::Information) {
             return 0;
         }
 
@@ -184,6 +185,8 @@ final readonly class ServiceAnnouncements
             ->select('a')
             ->from(ServiceAnnouncement::class, 'a')
             ->where('a.closedAt IS NULL')
+            ->andWhere('a.kind != :information')
+            ->setParameter('information', AnnouncementKind::Information->value)
             ->andWhere('a.shownFrom <= :now')
             ->andWhere('a.endsAt IS NULL OR a.endsAt > :now')
             ->setParameter('now', $this->now(), Types::DATETIME_IMMUTABLE)

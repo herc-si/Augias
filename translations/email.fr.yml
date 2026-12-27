@@ -493,12 +493,14 @@ saas:
         state:
             maintenance: 'Maintenance prévue'
             incident: 'Incident en cours'
+            information: 'Information'
             cancelled: 'Maintenance annulée'
             finished: 'Maintenance terminée'
             resolved: 'Incident résolu'
         subject:
             maintenance: 'Maintenance prévue : %title%'
             incident: 'Incident en cours : %title%'
+            information: '%title%'
             cancelled: 'Maintenance annulée : %title%'
             finished: 'Maintenance terminée : %title%'
             resolved: 'Incident résolu : %title%'
