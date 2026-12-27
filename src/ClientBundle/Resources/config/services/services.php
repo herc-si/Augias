@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 use Augias\ClientBundle\AugiasClientBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
-use function Symfony\Component\DependencyInjection\Loader\Configurator\env;
 
 return static function (ContainerConfigurator $containerConfigurator): void {
     $services = $containerConfigurator->services();
@@ -22,7 +21,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         ->defaults()
         ->autoconfigure()
         ->autowire()
-        ->bind('$locale', env('AUGIAS_LOCALE'))
         ->private()
     ;
 

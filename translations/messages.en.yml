@@ -656,7 +656,7 @@ assistant:
 bill:
     franchise_vat_owed: 'This purchase makes you owe %amount% of VAT (%rate%%, reverse charge): Augias adds it to the VAT return for %month%, payable even under the franchise.'
     create:
-        success: 'Bill created successfully'
+        success: 'Document saved'
     credit:
         error:
             amount: 'The amount must be positive.'
@@ -689,7 +689,7 @@ bill:
         refused: 'This purchase cannot be deleted: only a draft can be, without any payment, credit note or entry in the books, and not received through the platform.'
     delete_success: 'Bill deleted successfully'
     edit:
-        success: 'Bill updated successfully'
+        success: 'Document updated'
     document:
         add: "Attach the supplier's invoice"
         attached: 'The file is attached to this purchase.'
@@ -3080,6 +3080,9 @@ invoice:
         payment_url_label: 'Payment URL'
         title: INVOICE
     recurring:
+        flash:
+            created: 'Recurring invoice saved'
+            updated: 'Recurring invoice updated'
         activate: Activate
         activate_start: 'Activate and Start'
         create:

@@ -42,11 +42,6 @@ use function in_array;
 
 abstract class BaseClientGrid extends Grid
 {
-    public function __construct(
-        private readonly string $locale
-    ) {
-    }
-
     /**
      * @return Column[]
      */
@@ -75,7 +70,7 @@ abstract class BaseClientGrid extends Grid
             CurrencyColumn::new('currencyCode')
                 ->hiddenByDefault()
                 ->label(new TranslatableMessage('client.grid.currency'))
-                ->filter(new ChoiceFilter('currencyCode', Currencies::getNames($this->locale))),
+                ->filter(new ChoiceFilter('currencyCode', Currencies::getNames())),
             MoneyColumn::new('total')
                 ->phone(PhoneSlot::Detail, 'datagrid.phone.invoiced')
                 ->label(new TranslatableMessage('client.grid.total_balance'))

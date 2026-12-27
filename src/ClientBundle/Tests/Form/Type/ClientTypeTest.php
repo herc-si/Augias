@@ -308,7 +308,7 @@ final class ClientTypeTest extends FormTestCase
                 new ClientType($featureGate, $systemConfig),
                 new ContactType($featureGate),
                 new CustomFieldValueCollectionType($fieldRepo, $valueRepo, new CustomFieldTypeResolver(), $em),
-                new CurrencyType('en'),
+                new CurrencyType(),
             ], []),
         ];
     }

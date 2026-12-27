@@ -656,7 +656,7 @@ assistant:
 bill:
     franchise_vat_owed: "Cet achat vous fait devoir %amount% de TVA (%rate% %, autoliquidation) : Augias l'ajoute à la déclaration de TVA de %month%, à payer même en franchise."
     create:
-        success: 'Facture créée avec succès'
+        success: 'Document enregistré'
     credit:
         error:
             amount: 'Le montant doit être positif.'
@@ -689,7 +689,7 @@ bill:
         refused: "Cet achat ne peut pas être supprimé : seul un brouillon sans paiement, avoir ni écriture comptable, et qui n'a pas été reçu par la plateforme, peut l'être."
     delete_success: 'Facture supprimée avec succès'
     edit:
-        success: 'Facture mise à jour avec succès'
+        success: 'Document mis à jour'
     document:
         add: 'Joindre la facture du fournisseur'
         attached: 'Le fichier est joint à cet achat.'
@@ -3080,6 +3080,9 @@ invoice:
         payment_url_label: 'URL de paiement'
         title: FACTURE
     recurring:
+        flash:
+            created: 'Facture récurrente enregistrée'
+            updated: 'Facture récurrente mise à jour'
         activate: Activer
         activate_start: 'Activer et démarrer'
         create:

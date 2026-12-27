@@ -20,7 +20,7 @@
         <span>{{ 'dashboard.accounting.books_required_title'|trans }}</span>
     </div>
     <div class="attention-items">
-        <a href="{{ route_allowed('_settings') ? path('_settings') : path('_accounting_index') }}" class="attention-item">
+        <a href="{{ route_allowed('_settings') ? path('_settings', {section: 'accounting'}) : path('_accounting_index') }}" class="attention-item">
             <span class="attention-item-main">
                 <span class="attention-item-id">{{ 'dashboard.accounting.books_required_action'|trans }}</span>
                 <span class="attention-item-client">{{ 'dashboard.accounting.books_required_line'|trans({'%count%': privateCustomers}) }}</span>

@@ -16,6 +16,8 @@ namespace Augias\UserBundle\Form\Type;
 use Augias\CoreBundle\Form\Type\LocaleType;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Security\MobileNumber;
+use EmailChecker\Constraints\NotThrowawayEmail;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
@@ -24,6 +26,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
+use Symfony\Component\Validator\Constraints\Email;
+use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Regex;
 
@@ -33,18 +37,49 @@ use Symfony\Component\Validator\Constraints\Regex;
  */
 class ProfileType extends AbstractType
 {
+    /**
+     * The platform's user model requires a first and a last name in the
+     * default group: this form states its own rules instead.
+     */
+    private const string VALIDATION_GROUP = 'profile';
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('firstName')
-            ->add('lastName')
-            ->add('email', EmailType::class)
+            // Neither sign-up nor an invitation asks for a name: insisting on
+            // one here would refuse a new language or address until it is given.
+            ->add('firstName', TextType::class, [
+                'label' => 'profile.show.first_name',
+                'required' => false,
+                'constraints' => [new Length(max: 45, groups: [self::VALIDATION_GROUP])],
+                'attr' => [
+                    'autocomplete' => 'given-name',
+                ],
+            ])
+            ->add('lastName', TextType::class, [
+                'label' => 'profile.show.last_name',
+                'required' => false,
+                'constraints' => [new Length(max: 45, groups: [self::VALIDATION_GROUP])],
+                'attr' => [
+                    'autocomplete' => 'family-name',
+                ],
+            ])
+            ->add('email', EmailType::class, [
+                // User::setEmail() takes no null: an emptied field has to
+                // reach the constraint rather than fail on the setter.
+                'empty_data' => '',
+                'constraints' => [
+                    new NotBlank(groups: [self::VALIDATION_GROUP]),
+                    new Email(mode: Email::VALIDATION_MODE_STRICT, groups: [self::VALIDATION_GROUP]),
+                    new NotThrowawayEmail(message: 'Disposable or temporary email addresses are not allowed. Please use a permanent email address.', groups: [self::VALIDATION_GROUP]),
+                ],
+            ])
             ->add('mobile', TelType::class, [
                 'required' => false,
                 'empty_data' => '',
                 'label' => 'profile.edit.mobile.label',
                 'help' => 'profile.edit.mobile.help',
-                'constraints' => [new Regex(pattern: MobileNumber::PATTERN, message: 'user.mobile.invalid')],
+                'constraints' => [new Regex(pattern: MobileNumber::PATTERN, message: 'user.mobile.invalid', groups: [self::VALIDATION_GROUP])],
                 'attr' => [
                     'autocomplete' => 'tel',
                     'inputmode' => 'tel',
@@ -74,8 +109,8 @@ class ProfileType extends AbstractType
                 'label' => 'change_password.form.current_password',
                 'mapped' => false,
                 'constraints' => [
-                    new NotBlank(),
-                    new UserPassword(),
+                    new NotBlank(groups: [self::VALIDATION_GROUP]),
+                    new UserPassword(groups: [self::VALIDATION_GROUP]),
                 ],
                 'attr' => [
                     'autocomplete' => 'current-password',
@@ -88,6 +123,15 @@ class ProfileType extends AbstractType
         $resolver->setDefaults([
             'data_class' => User::class,
             'csrf_token_id' => 'profile',
+            'validation_groups' => [self::VALIDATION_GROUP],
+            'constraints' => [
+                new UniqueEntity(
+                    fields: ['email'],
+                    message: 'user.email.taken',
+                    repositoryMethod: 'findByEmailInEveryCompany',
+                    groups: [self::VALIDATION_GROUP],
+                ),
+            ],
         ]);
     }
 }

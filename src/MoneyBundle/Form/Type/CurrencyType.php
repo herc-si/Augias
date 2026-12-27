@@ -29,7 +29,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 class CurrencyType extends AbstractType
 {
     public function __construct(
-        private readonly string $locale,
         // Defaulted rather than required: the list is static data with no
         // dependencies of its own, and every test that builds this type by hand
         // would otherwise have to know about it. Autowiring still injects the
@@ -48,7 +47,7 @@ class CurrencyType extends AbstractType
             'restricted' => true,
             'choices' => fn (Options $options): array => iterator_to_array($this->getCurrencyChoices($options['restricted'])),
             // Choice labels are currency names from Symfony's Intl component,
-            // already localized via Currencies::getNames($this->locale) below —
+            // already in the language of the page (Currencies::getNames()) —
             // routing them through the app's own translator too would just
             // look up the (already-translated) name as an id nothing defines.
             'choice_translation_domain' => false,
@@ -67,7 +66,7 @@ class CurrencyType extends AbstractType
      */
     private function getCurrencyChoices(bool $restricted): Generator
     {
-        $currencyNames = Currencies::getNames($this->locale);
+        $currencyNames = Currencies::getNames();
         $codes = $restricted && $this->policy instanceof CurrencyPolicy ? $this->policy->offeredCodes() : $this->supportedCurrencies->codes();
 
         foreach ($codes as $code) {

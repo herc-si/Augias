@@ -21,12 +21,14 @@ use Augias\UserBundle\Repository\UserSettingRepositoryInterface;
 use Augias\UserBundle\Security\AccountSecurity;
 use Augias\UserBundle\Security\EmailVerifier;
 use Augias\UserBundle\Security\MobileNumber;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Totp\TotpAuthenticatorInterface;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -53,6 +55,7 @@ final readonly class EditProfile
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
         private TotpAuthenticatorInterface $totpAuthenticator,
+        private EntityManagerInterface $entityManager,
     ) {
     }
 
@@ -87,7 +90,7 @@ final readonly class EditProfile
                 $user->setMobile($previousMobile);
                 $form->get('second_factor_code')->addError(new FormError($this->translator->trans('profile.edit.second_factor_code.wrong')));
 
-                return ['form' => $form->createView()];
+                return $this->refused($form, $user);
             }
 
             $emailChanged = strcasecmp($previousEmail, $user->getEmail()) !== 0;
@@ -123,9 +126,25 @@ final readonly class EditProfile
             return new RedirectResponse($this->router->generate('_profile'));
         }
 
-        return [
-            'form' => $form->createView(),
-        ];
+        return $form->isSubmitted() ? $this->refused($form, $user) : ['form' => $form->createView()];
+    }
+
+    /**
+     * The form writes on the signed-in user before anything is checked. Left
+     * there, a refused address goes into the session with the user, who no
+     * longer matches the account on the next request and is signed out: the
+     * page keeps what was typed, the user goes back to what is stored.
+     *
+     * @param FormInterface<User> $form
+     *
+     * @return array{form: FormView}
+     */
+    private function refused(FormInterface $form, User $user): array
+    {
+        $view = $form->createView();
+        $this->entityManager->refresh($user);
+
+        return ['form' => $view];
     }
 
     /**

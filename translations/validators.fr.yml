@@ -137,6 +137,7 @@ user:
     email:
         invalid: 'L''e-mail {{ value }} n''est pas une adresse e-mail valide.'
         not_blank: 'Veuillez saisir votre e-mail'
+        taken: 'Cette adresse est déjà utilisée par un autre compte.'
     password:
         compromised: 'Ce mot de passe a été divulgué lors d''une fuite de données, veuillez utiliser un autre mot de passe.'
         fields_match: 'Les champs du mot de passe doivent correspondre.'
