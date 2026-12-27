@@ -56,4 +56,7 @@ enum MenuPriority: int
     case PRIORITY_REPORT = 68;
 
     case PRIORITY_SYSTEM = 10;
+
+    /** Once every entry is there, to put them in another order. */
+    case PRIORITY_INCOME_AND_EXPENSES = 0;
 }

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\DashboardBundle\Checklist;
 
+use Augias\CoreBundle\Company\CurrentWorkflow;
 use Augias\DashboardBundle\Checklist\DTO\ChecklistItemDTO;
 use Augias\DashboardBundle\Checklist\DTO\ChecklistProgressDTO;
 use Augias\UserBundle\Entity\User;
@@ -26,6 +27,9 @@ use Augias\UserBundle\Security\RouteAccess;
  */
 final readonly class ChecklistManager
 {
+    /** Steps a company paid without invoicing does not start with. */
+    private const array ABOUT_INVOICES = ['_clients_add', '_invoices_create', '_payment_settings_index'];
+
     /**
      * @param iterable<ChecklistItemInterface> $items
      */
@@ -33,6 +37,7 @@ final readonly class ChecklistManager
         private iterable $items,
         private UserSettingRepository $userSettingRepository,
         private ?RouteAccess $routeAccess = null,
+        private ?CurrentWorkflow $workflow = null,
     ) {
     }
 
@@ -49,6 +54,10 @@ final readonly class ChecklistManager
             [...$this->items],
             fn (ChecklistItemInterface $item): bool => $item->active() && (! $this->routeAccess instanceof RouteAccess || $this->routeAccess->allows($item->getRoute())),
         );
+        if ($this->workflow?->isIncomeAndExpenses() === true) {
+            $items = array_filter($items, static fn (ChecklistItemInterface $item): bool => ! in_array($item->getRoute(), self::ABOUT_INVOICES, true));
+        }
+
         usort($items, static fn (ChecklistItemInterface $a, ChecklistItemInterface $b): int => $b->getPriority() <=> $a->getPriority());
 
         return $items;

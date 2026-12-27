@@ -9,7 +9,7 @@
 
 {% extends "@AugiasCore/Layout/default.html.twig" %}
 
-{% block page_title %}{{ (entry.id is null ? book.addTranslationKey : 'accounting.entry.form.edit_title')|trans }}{% endblock page_title %}
+{% block page_title %}{{ (entry.id is null ? ledger_book_add_label(book) : 'accounting.entry.form.edit_title')|trans }}{% endblock page_title %}
 
 {% block content %}
     <div class="form-page">
@@ -24,12 +24,16 @@
                     </div>
                     <div>
                         <h1 class="form-page-title">
-                            {{ entry.id is null ? book.addTranslationKey|trans : 'accounting.entry.form.edit_title'|trans }}
+                            {{ entry.id is null ? ledger_book_add_label(book)|trans : 'accounting.entry.form.edit_title'|trans }}
                         </h1>
-                        <p class="form-page-subtitle">{{ book.translationKey|trans }}</p>
+                        <p class="form-page-subtitle">{{ ledger_book_label(book)|trans }}</p>
                     </div>
                 </div>
             </div>
+
+            {% if book.value == 'revenue' and income_and_expenses() %}
+                <twig:Ui:Alert type="info" icon="tabler:shield-lock">{{ 'accounting.entry.no_patient_name'|trans }}</twig:Ui:Alert>
+            {% endif %}
 
             <div class="form-page-sections">
                 <section class="form-page-section">

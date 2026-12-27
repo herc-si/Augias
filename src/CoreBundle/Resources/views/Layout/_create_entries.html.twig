@@ -8,15 +8,25 @@
  #}
 
 {# What can be created from anywhere, the most frequent first; `class` styles each link. #}
-{% for entry in [
+{% set entries = [
     {route: '_invoices_create', icon: 'file-invoice', label: 'layout.create.invoice'},
     {route: '_quotes_create', icon: 'file-text', label: 'layout.create.quote'},
     {route: '_bills_add', icon: 'receipt', label: 'layout.create.bill'},
     {route: '_clients_add', icon: 'user-plus', label: 'layout.create.client'},
     {route: '_suppliers_add', icon: 'building-store', label: 'layout.create.supplier'},
 ] %}
+{% if income_and_expenses() %}
+    {% set entries = [
+        {route: '_accounting_entry_add', parameters: {book: 'revenue'}, icon: 'cash', label: 'layout.create.income'},
+        {route: '_accounting_entry_add', parameters: {book: 'purchase'}, icon: 'wallet', label: 'layout.create.expense'},
+        {route: '_bills_add', icon: 'receipt', label: 'layout.create.bill'},
+        {route: '_accounting_bank', icon: 'building-bank', label: 'layout.create.bank_statement'},
+        {route: '_invoices_create', icon: 'file-invoice', label: 'layout.create.invoice'},
+    ] %}
+{% endif %}
+{% for entry in entries %}
     {% if route_allowed(entry.route) %}
-        <a href="{{ path(entry.route) }}" class="{{ class }}">
+        <a href="{{ path(entry.route, entry.parameters|default({})) }}" class="{{ class }}">
             {{ ux_icon('tabler:' ~ entry.icon, {width: size|default(16), height: size|default(16), 'aria-hidden': 'true'}) }}
             {{ entry.label|trans }}
         </a>

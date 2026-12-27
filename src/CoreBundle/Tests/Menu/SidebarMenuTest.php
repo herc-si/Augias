@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Tests\Menu;
 
+use Augias\AccountingBundle\Service\IncomeAndExpensesSetup;
+use Augias\CoreBundle\Menu\IncomeAndExpensesMenu;
 use Augias\CoreBundle\Menu\SidebarSection;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Knp\Menu\ItemInterface;
@@ -33,6 +35,7 @@ use function array_keys;
  * @see \Augias\CoreBundle\Enum\Menu\MenuPriority
  */
 #[CoversClass(SidebarSection::class)]
+#[CoversClass(IncomeAndExpensesMenu::class)]
 final class SidebarMenuTest extends KernelTestCase
 {
     use EnsureApplicationInstalled;
@@ -110,6 +113,36 @@ final class SidebarMenuTest extends KernelTestCase
         self::assertFalse($settings->getDisplayChildren());
         self::assertContains('menu.top.users', $this->names($settings));
         self::assertNotContains('menu.top.categories', $this->names($settings));
+    }
+
+    /**
+     * A health professional is paid without invoicing: the money first, the
+     * few invoices behind an entry that opens.
+     */
+    public function testIncomeAndExpensesComeFirstForAHealthProfessional(): void
+    {
+        self::getContainer()->get(IncomeAndExpensesSetup::class)->apply();
+        $menu = $this->sidebar();
+
+        self::assertSame(
+            ['dashboard.title', SidebarSection::IncomeAndExpenses->value, SidebarSection::Management->value, 'menu.top.system'],
+            $this->names($menu),
+        );
+        $daily = $menu->getChild(SidebarSection::IncomeAndExpenses->value);
+        $management = $menu->getChild(SidebarSection::Management->value);
+        self::assertInstanceOf(ItemInterface::class, $daily);
+        self::assertInstanceOf(ItemInterface::class, $management);
+        self::assertSame(['accounting.book.revenue', 'accounting.book.purchase', 'bill.menu.main', 'accounting.menu.bank'], $this->names($daily));
+        self::assertSame('accounting.book.expenses_bnc', $daily->getChild('accounting.book.purchase')?->getLabel());
+        self::assertSame(['menu.invoicing', 'supplier.menu.main', 'accounting.menu.main', 'report.menu'], $this->names($management));
+
+        $invoicing = $management->getChild('menu.invoicing');
+        self::assertInstanceOf(ItemInterface::class, $invoicing);
+        self::assertSame(['invoice.menu.main', 'credit_note.menu.main', 'payment.menu.main', 'client.menu.main'], $this->names($invoicing));
+        // Nothing is declared from these books.
+        $accounting = $management->getChild('accounting.menu.main');
+        self::assertInstanceOf(ItemInterface::class, $accounting);
+        self::assertSame(['accounting.menu.overview', 'accounting.menu.ereporting'], $this->names($accounting));
     }
 
     private function sidebar(): ItemInterface

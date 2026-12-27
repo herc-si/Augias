@@ -27,6 +27,9 @@ use Knp\Menu\ItemInterface;
  */
 enum SidebarSection: string
 {
+    /** What came in, what went out and the bank: {@see IncomeAndExpensesMenu}. */
+    case IncomeAndExpenses = 'menu.section.income_and_expenses';
+
     /** From the estimate to the money received, and the people it comes from. */
     case Sales = 'menu.section.sales';
 

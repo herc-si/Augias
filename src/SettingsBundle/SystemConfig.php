@@ -29,6 +29,9 @@ class SystemConfig
 
     final public const string LOCALE_CONFIG_PATH = 'system/company/locale';
 
+    /** A {@see \Augias\CoreBundle\Enum\CompanyWorkflow}; read through {@see \Augias\CoreBundle\Company\CurrentWorkflow}. */
+    final public const string WORKFLOW_CONFIG_PATH = 'system/company/workflow';
+
     final public const string ELECTRONIC_INVOICING_CONFIG_PATH = 'invoice/electronic_invoicing_enabled';
 
     /**
