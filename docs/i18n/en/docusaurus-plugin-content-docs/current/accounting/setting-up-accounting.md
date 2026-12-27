@@ -14,9 +14,11 @@ Open `Accounting` → `Overview` in the sidebar. Until a regime is chosen the pa
 
 In the sidebar, open `Settings` → `Accounting`.
 
-`Tax regime` is the only field that matters to begin with. One regime ships today:
+`Tax regime` is the only field that matters to begin with. Three regimes are available:
 
 - `France — Micro-entreprise` — cash-basis bookkeeping: a revenue book, a purchase register for resale activities, and turnover declared to URSSAF.
+- `France — Réel normal` — cash-basis bookkeeping with VAT, declared on the CA3. Contributions are assessed on profit, which Augias does not compute.
+- `France — Liberal profession taxed on profit (BNC, form 2035)` — income and expenses on the day the money moves. Augias computes neither the profit nor the contributions. See [Income and expenses first](./income-and-expenses.md).
 
 As a micro-entrepreneur, check the `Main activity` too: it sets the contribution rate and defaults to `Services (BNC)`. A craftsman comes under `Services (BIC)`, a shopkeeper under `Sale of goods`.
 

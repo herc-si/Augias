@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\UserBundle\Onboarding\Form\Step;
 
+use Augias\CoreBundle\Form\Type\CompanyWorkflowType;
 use Augias\MoneyBundle\Form\Type\CurrencyType;
 use SolidWorx\Toggler\ToggleInterface;
 use Symfony\Component\Form\AbstractType;
@@ -48,6 +49,8 @@ final class CompanySetupStep extends AbstractType
             'required' => true,
             'help' => 'onboarding.company.fields.currency.help',
         ]);
+
+        $builder->add('workflow', CompanyWorkflowType::class, ['help' => 'company.workflow.help']);
 
         // Only where one company may pay for others: on the service.
         if ($this->toggle->isActive('saas_enabled')) {

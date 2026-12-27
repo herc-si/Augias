@@ -83,7 +83,7 @@ final readonly class DeclarationsDueWidget implements WidgetInterface
         $profile = $this->profileProvider->forCompany();
 
         return $profile->isConfigured()
-            && $this->registry->forProfile($profile) instanceof RegimeInterface
+            && $this->registry->declares($profile)
             && $this->company() instanceof Company;
     }
 

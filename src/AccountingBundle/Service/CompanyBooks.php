@@ -15,6 +15,7 @@ namespace Augias\AccountingBundle\Service;
 
 use Augias\AccountingBundle\Enum\LedgerBook;
 use Augias\AccountingBundle\Model\AccountingProfile;
+use Augias\AccountingBundle\Regime\Fr\LiberalProfessionRegime;
 use Augias\AccountingBundle\Regime\RegimeInterface;
 use Augias\AccountingBundle\Regime\RegimeRegistry;
 use function in_array;
@@ -84,11 +85,39 @@ final readonly class CompanyBooks
     {
         $statutory = $this->statutory($profile);
 
-        return $statutory === [] ? [] : [...$statutory, LedgerBook::Expense];
+        // Under the BNC every expense is in a statutory book already: a
+        // second one would only split them.
+        return $statutory === [] || self::isLiberalProfession($profile) ? $statutory : [...$statutory, LedgerBook::Expense];
     }
 
     public function keeps(AccountingProfile $profile, ?LedgerBook $book): bool
     {
         return $book instanceof LedgerBook && in_array($book, $this->all($profile), true);
+    }
+
+    /**
+     * What the company calls the book. A liberal profession keeps its income
+     * and its expenses, not a purchase register: contributions and bank
+     * charges go in it too.
+     */
+    public function labelKey(AccountingProfile $profile, LedgerBook $book): string
+    {
+        return match (self::isLiberalProfession($profile) ? $book : null) {
+            LedgerBook::Revenue => 'accounting.book.income_bnc',
+            LedgerBook::Purchase => 'accounting.book.expenses_bnc',
+            default => $book->translationKey(),
+        };
+    }
+
+    public function addLabelKey(AccountingProfile $profile, LedgerBook $book): string
+    {
+        return $book === LedgerBook::Purchase && self::isLiberalProfession($profile)
+            ? 'accounting.entry.add_expense_bnc'
+            : $book->addTranslationKey();
+    }
+
+    private static function isLiberalProfession(AccountingProfile $profile): bool
+    {
+        return $profile->regimeCode === LiberalProfessionRegime::CODE;
     }
 }

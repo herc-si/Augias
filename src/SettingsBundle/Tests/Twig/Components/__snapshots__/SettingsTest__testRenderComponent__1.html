@@ -1,5 +1,5 @@
 <html><body>
-<div class="settings-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="Settings" data-live-url-value="/_components/Settings" data-live-query-mapping-value='{"section":{"name":"section"}}' data-live-props-value='{"section":"system","formName":"settings","settings":{"company":{"logo":"","company_name":"Augias","contact_details":{"address":{"street1":"","street2":"","city":"","state":"","zip":"","country":""},"email":"","phone_number":""},"currency":"USD","locale":"en","bank_details":{"bank_name":"","iban":"","bic":""},"insurance":{"kind":"","insurer":"","policy_number":"","coverage":""}},"_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
+<div class="settings-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="Settings" data-live-url-value="/_components/Settings" data-live-query-mapping-value='{"section":{"name":"section"}}' data-live-props-value='{"section":"system","formName":"settings","settings":{"company":{"logo":"","company_name":"Augias","contact_details":{"address":{"street1":"","street2":"","city":"","state":"","zip":"","country":""},"email":"","phone_number":""},"currency":"USD","locale":"en","workflow":"invoicing","bank_details":{"bank_name":"","iban":"","bic":""},"insurance":{"kind":"","insurer":"","policy_number":"","coverage":""}},"_token":""},"isValidated":false,"validatedFields":[],"@attributes":{"id":"in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed"},"@checksum":"REPLACED_CHECKSUM"}'>
         <ul class="nav nav-underline mb-4" role="tablist">
                                 <li class="nav-item">
                 <a href="/settings?section=system" class="nav-link active" aria-current="page">
@@ -77,6 +77,20 @@
 </div>
     
                                 </div>
+                                                                                        <div class="col-12">                <fieldset class="mb-3">    
+                    <label class="control-label form-label" for="settings_company_workflow">Your activity</label><div id="settings_company_workflow" aria-describedby="settings_company_workflow_help">
+<div class="form-check">
+<input type="radio" id="settings_company_workflow_0" name="settings[company][workflow]" class="form-check-input" value="invoicing" checked>
+        <label class="form-check-label" for="settings_company_workflow_0">I invoice clients (craftsman, shop, freelancer, company&acirc;&#128;&brvbar;)</label>
+</div>
+<div class="form-check">
+<input type="radio" id="settings_company_workflow_1" name="settings[company][workflow]" class="form-check-input" value="income_and_expenses">
+        <label class="form-check-label" for="settings_company_workflow_1">I am a self-employed health professional (nurse, physiotherapist, speech therapist&acirc;&#128;&brvbar;): income and expenses first</label>
+</div>
+</div>
+<div class="form-text text-muted mb-0" id="settings_company_workflow_help">You can change it in the settings. It decides what the menu and the home page show first.</div>
+</fieldset>
+    </div>
                                                                                         <div class="col-12">
                                     <label class="form-label">Company Logo</label>
                                                     <div class="mb-3">                

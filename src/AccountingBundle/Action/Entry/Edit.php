@@ -16,6 +16,7 @@ namespace Augias\AccountingBundle\Action\Entry;
 use Augias\AccountingBundle\Entity\LedgerEntry;
 use Augias\AccountingBundle\Enum\LedgerBook;
 use Augias\AccountingBundle\Form\Type\LedgerEntryType;
+use Augias\AccountingBundle\Regime\RegimeRegistry;
 use Augias\AccountingBundle\Service\AccountingProfileProvider;
 use Augias\AccountingBundle\Service\AttachmentStorage;
 use Augias\AccountingBundle\Service\LedgerLockDate;
@@ -31,6 +32,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\Routing\RouterInterface;
 use function assert;
+use function count;
 
 /**
  * Corrects an entry while its period is still open.
@@ -53,6 +55,7 @@ final readonly class Edit
         private SystemConfig $systemConfig,
         private LedgerLockDate $lockDate,
         private AccountingProfileProvider $profileProvider,
+        private RegimeRegistry $regimes,
         private AttachmentStorage $storage,
     ) {
     }
@@ -74,11 +77,13 @@ final readonly class Edit
             );
         }
 
+        $profile = $this->profileProvider->forCompany();
         $form = $this->formFactory->create(LedgerEntryType::class, $entry, [
             'book' => $entry->getBook(),
             'mirrors_a_payment' => $entry->getSource()->isAutomatic(),
             'currency' => $this->systemConfig->getCurrency(),
-            'vat_exempt' => $this->profileProvider->forCompany()->vatExempt,
+            'vat_exempt' => $profile->vatExempt,
+            'several_activities' => count($this->regimes->forProfile($profile)?->activityNatures() ?? []) !== 1,
         ]);
         $form->handleRequest($request);
 

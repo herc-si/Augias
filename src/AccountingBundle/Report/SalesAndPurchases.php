@@ -168,10 +168,10 @@ final readonly class SalesAndPurchases
             }
         }
 
-        foreach ($this->expenses($from, $to) as $entry) {
+        foreach ($this->manualEntries($from, $to) as $entry) {
             $net = $entry->getNetAmount();
-            $cost = $purchaseVatIsCost || null === $net ? $entry->getAmount() : $net;
-            $add($entry->getCurrencyCode(), $entry->getEntryDate(), 'purchases', $cost->toBigInteger());
+            $counted = $purchaseVatIsCost || null === $net ? $entry->getAmount() : $net;
+            $add($entry->getCurrencyCode(), $entry->getEntryDate(), $entry->getBook() === LedgerBook::Revenue ? 'sales' : 'purchases', $counted->toBigInteger());
         }
 
         foreach ($this->contributions($year, $today) as $line) {
@@ -259,13 +259,13 @@ final readonly class SalesAndPurchases
     }
 
     /**
-     * What was written by hand in the expense book and the purchase register:
-     * spending with no bill in Augias. What the application writes there
-     * mirrors a bill, already counted.
+     * What was written by hand in the books: money received with no invoice in
+     * Augias, spending with no bill. What the application writes there mirrors
+     * a payment, already counted.
      *
      * @return list<LedgerEntry>
      */
-    private function expenses(DateTimeImmutable $from, DateTimeImmutable $to): array
+    private function manualEntries(DateTimeImmutable $from, DateTimeImmutable $to): array
     {
         /** @var list<LedgerEntry> $entries */
         $entries = $this->entityManager->createQueryBuilder()
@@ -274,7 +274,7 @@ final readonly class SalesAndPurchases
             ->where('e.book IN (:books)')
             ->andWhere('e.source = :manual')
             ->andWhere('e.entryDate BETWEEN :from AND :to')
-            ->setParameter('books', [LedgerBook::Expense->value, LedgerBook::Purchase->value])
+            ->setParameter('books', [LedgerBook::Revenue->value, LedgerBook::Expense->value, LedgerBook::Purchase->value])
             ->setParameter('manual', LedgerEntrySource::Manual->value)
             ->setParameter('from', $from, Types::DATE_IMMUTABLE)
             ->setParameter('to', $to, Types::DATE_IMMUTABLE)

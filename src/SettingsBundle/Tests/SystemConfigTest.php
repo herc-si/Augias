@@ -118,6 +118,7 @@ final class SystemConfigTest extends KernelTestCase
             'system/company/insurance/policy_number' => null,
             'system/company/locale' => 'en',
             'system/company/logo' => null,
+            'system/company/workflow' => 'invoicing',
         ], $config->getAll());
     }
 

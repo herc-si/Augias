@@ -13,11 +13,13 @@ declare(strict_types=1);
 
 namespace Augias\DashboardBundle\Layout;
 
+use Augias\CoreBundle\Company\CurrentWorkflow;
 use Augias\DashboardBundle\Enum\WidgetZone;
 use Augias\DashboardBundle\WidgetFactory;
 use Augias\DashboardBundle\Widgets\WidgetDefinition;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use function in_array;
 
 /**
  * Turns a stored layout into the list of widgets to render.
@@ -37,9 +39,28 @@ use Throwable;
  */
 final readonly class LayoutResolver
 {
+    /**
+     * Cards a company paid without invoicing has no use for: they would read
+     * zero for ever. An overdue invoice still shows, among what needs doing.
+     */
+    private const array ABOUT_INVOICES = [
+        'outstanding_total',
+        'overdue_invoices',
+        'payments_this_month',
+        'total_revenue',
+        'credit_notes_total',
+        'credit_notes',
+        'revenue_chart',
+        'invoice_distribution',
+        'document_follow_up',
+        'einvoicing_outgoing',
+        'recent_activity',
+    ];
+
     public function __construct(
         private WidgetFactory $factory,
         private LoggerInterface $logger,
+        private ?CurrentWorkflow $workflow = null,
     ) {
     }
 
@@ -96,7 +117,13 @@ final readonly class LayoutResolver
     {
         $available = [];
 
+        $withoutInvoices = $this->workflow?->isIncomeAndExpenses() === true;
+
         foreach ($this->factory->all() as $id => $definition) {
+            if ($withoutInvoices && in_array($id, self::ABOUT_INVOICES, true)) {
+                continue;
+            }
+
             try {
                 $supported = $definition->widget->supports();
             } catch (Throwable $e) {

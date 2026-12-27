@@ -22,6 +22,7 @@ use Augias\AccountingBundle\Enum\DeclarationStatus;
 use Augias\AccountingBundle\Enum\PeriodStatus;
 use Augias\AccountingBundle\Enum\PeriodType;
 use Augias\AccountingBundle\Model\PendingDeclaration;
+use Augias\AccountingBundle\Regime\Fr\LiberalProfessionRegime;
 use Augias\AccountingBundle\Regime\Fr\MicroEntrepriseRegime;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
@@ -42,6 +43,20 @@ final class DeclarationsDueWidgetTest extends AccountingWidgetTestCase
         $this->configureMicroEntreprise();
 
         self::assertTrue($this->widget()->supports());
+    }
+
+    /**
+     * A liberal profession taxed on its profit declares neither VAT nor
+     * turnover: an ended quarter owes nothing here.
+     */
+    public function testNothingToDeclareUnderTheBncRegime(): void
+    {
+        $this->config->set(AccountingSettings::REGIME, LiberalProfessionRegime::CODE);
+        $this->config->set(AccountingSettings::VAT_EXEMPT, '1');
+        $this->period(PeriodStatus::Closed, new DateTimeImmutable('today')->modify('-40 days'));
+
+        self::assertFalse($this->widget()->supports());
+        self::assertSame([], $this->widget()->getData()['pending']);
     }
 
     public function testAPeriodStillRunningIsNotOutstanding(): void

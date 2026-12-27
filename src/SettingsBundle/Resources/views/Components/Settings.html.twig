@@ -81,6 +81,9 @@
                                     }) }}
                                 </div>
                             {% endif %}
+                            {% if form.company.workflow is defined %}
+                                <div class="col-12">{{ form_row(form.company.workflow) }}</div>
+                            {% endif %}
                             {% if form.company.logo is defined %}
                                 <div class="col-12">
                                     <label class="form-label">{{ 'settings.page.company.logo'|trans }}</label>

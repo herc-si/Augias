@@ -17,6 +17,7 @@ use Augias\AccountingBundle\Entity\LedgerEntry;
 use Augias\AccountingBundle\Enum\LedgerBook;
 use Augias\AccountingBundle\Enum\LedgerEntrySource;
 use Augias\AccountingBundle\Form\Type\LedgerEntryType;
+use Augias\AccountingBundle\Regime\RegimeRegistry;
 use Augias\AccountingBundle\Service\AccountingPeriodManager;
 use Augias\AccountingBundle\Service\AccountingProfileProvider;
 use Augias\AccountingBundle\Service\AttachmentStorage;
@@ -35,6 +36,7 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\RouterInterface;
 use function assert;
+use function count;
 
 /**
  * Adds an entry by hand — money that moved without an invoice or a supplier
@@ -52,6 +54,7 @@ final readonly class Add
         private RouterInterface $router,
         private ManagerRegistry $doctrine,
         private AccountingProfileProvider $profileProvider,
+        private RegimeRegistry $regimes,
         private CompanyBooks $books,
         private AccountingPeriodManager $periodManager,
         private CurrentCompany $currentCompany,
@@ -90,6 +93,7 @@ final readonly class Add
             'book' => $ledgerBook,
             'currency' => $this->systemConfig->getCurrency(),
             'vat_exempt' => $profile->vatExempt,
+            'several_activities' => count($this->regimes->forProfile($profile)?->activityNatures() ?? []) !== 1,
         ]);
         $form->handleRequest($request);
 

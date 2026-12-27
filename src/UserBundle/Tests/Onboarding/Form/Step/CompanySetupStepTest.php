@@ -46,6 +46,7 @@ final class CompanySetupStepTest extends FormTestCase
             'test' => [
                 'companyName' => 'Acme Corporation',
                 'companyCurrency' => 'USD',
+            'workflow' => 'invoicing',
             ],
         ];
 
@@ -58,6 +59,7 @@ final class CompanySetupStepTest extends FormTestCase
             'test' => [
                 'companyName' => '',
                 'companyCurrency' => '',
+            'workflow' => null,
             ],
         ];
 
