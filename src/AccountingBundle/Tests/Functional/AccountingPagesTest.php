@@ -95,6 +95,7 @@ final class AccountingPagesTest extends WebTestCase
             'not set up yet',
             $crawler->filter('.card')->text(),
         );
+        self::assertCount(1, $crawler->filter('.card a[href="/settings?section=accounting"]'), 'The regime is chosen among the accounting settings, not on the company page.');
     }
 
     /**

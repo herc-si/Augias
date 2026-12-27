@@ -18,11 +18,13 @@
     <div class="profile-header">
         <div class="profile-avatar">
             {% set initials = (app.user.firstName|slice(0, 1) ~ app.user.lastName|slice(0, 1))|upper %}
-            {{ initials }}
+            {{ initials ?: app.user.email|slice(0, 1)|upper }}
         </div>
         <div class="profile-header-info">
-            <h1 class="profile-name">{{ app.user.firstName }} {{ app.user.lastName }}</h1>
-            <p class="profile-email">{{ app.user.email }}</p>
+            {# Sign-up asks for no name: the address stands in for it. #}
+            {% set full_name = (app.user.firstName ~ ' ' ~ app.user.lastName)|trim %}
+            <h1 class="profile-name">{{ full_name ?: app.user.email }}</h1>
+            {% if full_name %}<p class="profile-email">{{ app.user.email }}</p>{% endif %}
         </div>
     </div>
 
@@ -42,11 +44,11 @@
             <div class="profile-detail-grid">
                 <div class="detail-item">
                     <span class="detail-label">{{ 'profile.show.first_name'|trans }}</span>
-                    <span class="detail-value">{{ app.user.firstName }}</span>
+                    <span class="detail-value">{{ app.user.firstName ?: '—' }}</span>
                 </div>
                 <div class="detail-item">
                     <span class="detail-label">{{ 'profile.show.last_name'|trans }}</span>
-                    <span class="detail-value">{{ app.user.lastName }}</span>
+                    <span class="detail-value">{{ app.user.lastName ?: '—' }}</span>
                 </div>
                 <div class="detail-item detail-item-wide">
                     <span class="detail-label">{{ 'profile.show.email'|trans }}</span>
