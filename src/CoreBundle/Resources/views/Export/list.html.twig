@@ -60,6 +60,7 @@
                     <p class="mt-3 mb-0">{{ 'export.empty'|trans }}</p>
                 </div>
             {% else %}
+                <div class="table-responsive">
                 <table class="table table-vcenter">
                     <thead>
                         <tr>
@@ -75,7 +76,7 @@
                         {% for job in jobs %}
                             <tr>
                                 <td>
-                                    {{ job.createdAt|date('Y-m-d H:i') }}
+                                    {{ job.createdAt|format_datetime('medium', 'short') }}
                                     {% if job.isForClosure %}
                                         <div class="small text-muted">{{ 'export.closure_archive'|trans }}</div>
                                     {% endif %}
@@ -96,14 +97,14 @@
                                 </td>
                                 <td>
                                     {% if job.fileSize %}
-                                        {{ (job.fileSize / 1024 / 1024)|number_format(2) }} MB
+                                        {{ (job.fileSize / 1024 / 1024)|format_number({fraction_digit: 2}) }} {{ 'export.megabytes'|trans }}
                                     {% else %}
                                         &mdash;
                                     {% endif %}
                                 </td>
                                 <td>
                                     {% if job.completedAt %}
-                                        {{ job.completedAt|date('Y-m-d H:i') }}
+                                        {{ job.completedAt|format_datetime('medium', 'short') }}
                                     {% else %}
                                         &mdash;
                                     {% endif %}
@@ -120,6 +121,7 @@
                         {% endfor %}
                     </tbody>
                 </table>
+                </div>
             {% endif %}
         </twig:Ui:Card>
     </div>

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\ClientBundle\DataGrid;
 
 use Augias\ClientBundle\Repository\ClientRepository;
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\DataGridBundle\Attributes\AsDataGrid;
 use Augias\DataGridBundle\GridBuilder\Batch\BatchAction;
 use Augias\DataGridBundle\GridBuilder\Query;
@@ -46,6 +47,7 @@ final class ClientGrid extends BaseClientGrid
     public function query(EntityManagerInterface $entityManager, Query $query): Query
     {
         $query = parent::query($entityManager, $query);
+        NotArchived::in($query->getQueryBuilder(), ORMSource::ALIAS);
 
         $query->getQueryBuilder()
             ->andWhere(ORMSource::ALIAS . '.isClient = true');

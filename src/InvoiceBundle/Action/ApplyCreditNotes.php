@@ -74,7 +74,7 @@ final readonly class ApplyCreditNotes
         try {
             $applied = $this->applier->applyTo($invoice);
         } catch (AllocationException $exception) {
-            $session->getFlashBag()->add('danger', $exception->getMessage());
+            $session->getFlashBag()->add('danger', $exception->trans($this->translator));
 
             return $response;
         }

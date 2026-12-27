@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\DataGrid;
 
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\DataGridBundle\Attributes\AsDataGrid;
 use Augias\DataGridBundle\GridBuilder\Query;
 use Augias\InvoiceBundle\Enum\RecurringInvoiceStatus;
@@ -28,6 +29,7 @@ class RecurringInvoiceGrid extends BaseRecurringInvoiceGrid
     public function query(EntityManagerInterface $entityManager, Query $query): Query
     {
         $queryBuilder = $query->getQueryBuilder();
+        NotArchived::in($queryBuilder, $query->getRootAlias());
         $queryBuilder->andWhere(sprintf('%s.status != :completedStatus', $query->getRootAlias()))
             ->setParameter('completedStatus', RecurringInvoiceStatus::Complete->value);
 

@@ -13,11 +13,11 @@ declare(strict_types=1);
 
 namespace Augias\QuoteBundle\Repository;
 
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\QuoteBundle\Enum\QuoteStatus;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
-use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
 
@@ -33,12 +33,12 @@ class QuoteRepository extends EntityRepository
 
     public function getTotalQuotes(?QuoteStatus $status = null): int
     {
-        $qb = $this->createQueryBuilder('q');
+        $qb = NotArchived::in($this->createQueryBuilder('q'), 'q');
 
         $qb->select('COUNT(q.id)');
 
         if ($status instanceof QuoteStatus) {
-            $qb->where('q.status = :status')
+            $qb->andWhere('q.status = :status')
                 ->setParameter('status', $status);
         }
 
@@ -56,7 +56,7 @@ class QuoteRepository extends EntityRepository
      */
     public function getRecentQuotes(int $limit = 5): array
     {
-        $qb = $this->createQueryBuilder('q');
+        $qb = NotArchived::in($this->createQueryBuilder('q'), 'q');
 
         $qb
             ->innerJoin('q.client', 'c')
@@ -67,43 +67,10 @@ class QuoteRepository extends EntityRepository
     }
 
     /**
-     * @param array{client?: string} $parameters
-     */
-    public function getGridQuery(array $parameters = []): QueryBuilder
-    {
-        $qb = $this->createQueryBuilder('q');
-
-        $qb->select(['q', 'c'])
-            ->join('q.client', 'c');
-
-        if (! empty($parameters['client'])) {
-            $qb->where('q.client = :client')
-                ->setParameter('client', $parameters['client']);
-        }
-
-        return $qb;
-    }
-
-    public function getArchivedGridQuery(): QueryBuilder
-    {
-        $this->getEntityManager()->getFilters()->disable('archivable');
-
-        $qb = $this->createQueryBuilder('q');
-
-        $qb->select(['q', 'c'])
-            ->join('q.client', 'c')
-            ->where('q.archived is not null');
-
-        return $qb;
-    }
-
-    /**
      * @param list<string> $ids
      */
     public function deleteQuotes(array $ids): void
     {
-        $filters = $this->getEntityManager()->getFilters();
-        $filters->disable('archivable');
 
         $em = $this->getEntityManager();
 
@@ -117,8 +84,6 @@ class QuoteRepository extends EntityRepository
         }
 
         $em->flush();
-
-        $filters->enable('archivable');
     }
 
     /**
@@ -150,8 +115,6 @@ class QuoteRepository extends EntityRepository
     {
         $em = $this->getEntityManager();
 
-        $em->getFilters()->disable('archivable');
-
         foreach ($ids as $id) {
             $quote = $this->find($id);
 
@@ -165,8 +128,6 @@ class QuoteRepository extends EntityRepository
         }
 
         $em->flush();
-
-        $em->getFilters()->enable('archivable');
     }
 
     /**
@@ -176,12 +137,12 @@ class QuoteRepository extends EntityRepository
      */
     public function getPendingQuotes(int $limit = 5): array
     {
-        $qb = $this->createQueryBuilder('q');
+        $qb = NotArchived::in($this->createQueryBuilder('q'), 'q');
 
         $qb
             ->innerJoin('q.client', 'c')
             ->addSelect('c')
-            ->where('q.status = :status')
+            ->andWhere('q.status = :status')
             ->setParameter('status', QuoteStatus::Pending)
             ->orderBy('q.created', 'DESC')
             ->setMaxResults($limit);
@@ -196,12 +157,12 @@ class QuoteRepository extends EntityRepository
      */
     public function getRecentlyRespondedQuotes(int $limit = 5): array
     {
-        $qb = $this->createQueryBuilder('q');
+        $qb = NotArchived::in($this->createQueryBuilder('q'), 'q');
 
         $qb
             ->innerJoin('q.client', 'c')
             ->addSelect('c')
-            ->where('q.status = :acceptedStatus OR q.status = :declinedStatus')
+            ->andWhere('q.status = :acceptedStatus OR q.status = :declinedStatus')
             ->setParameter('acceptedStatus', QuoteStatus::Accepted)
             ->setParameter('declinedStatus', QuoteStatus::Declined)
             ->orderBy('q.updated', 'DESC')

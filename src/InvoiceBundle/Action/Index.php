@@ -16,7 +16,6 @@ namespace Augias\InvoiceBundle\Action;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\PaymentBundle\Repository\PaymentRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,7 +25,6 @@ final readonly class Index
     public function __construct(
         private InvoiceRepository $invoiceRepository,
         private PaymentRepository $paymentRepository,
-        private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
     ) {
     }
@@ -49,14 +47,7 @@ final readonly class Index
         // Calculate total active invoices
         $totalActiveInvoices = $pendingCount + $paidCount + $cancelledCount + $draftCount + $overdueCount;
 
-        // Get archived invoices count (need to temporarily disable the filter)
-        $filters = $this->entityManager->getFilters();
-        $filters->disable('archivable');
-        try {
-            $totalArchivedInvoices = $this->invoiceRepository->count(['archived' => true]);
-        } finally {
-            $filters->enable('archivable');
-        }
+        $totalArchivedInvoices = $this->invoiceRepository->count(['archived' => true]);
 
         return [
             'recurring' => false,

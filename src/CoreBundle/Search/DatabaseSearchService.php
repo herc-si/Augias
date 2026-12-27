@@ -17,6 +17,7 @@ namespace Augias\CoreBundle\Search;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Entity\Contact;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\RecurringInvoice;
 use Augias\PaymentBundle\Entity\Payment;
@@ -28,6 +29,7 @@ use Symfony\Component\Uid\Ulid;
 use function array_map;
 use function in_array;
 use function is_array;
+use function property_exists;
 use function sprintf;
 
 /**
@@ -111,6 +113,10 @@ final class DatabaseSearchService implements SearchBackendInterface
                 // Ids are ULIDs: the most recent records first.
                 ->orderBy('e.id', 'DESC')
                 ->setMaxResults($parsedQuery->hitsPerIndex);
+
+            if (property_exists($definition['class'], 'archived')) {
+                NotArchived::in($builder, 'e');
+            }
 
             $results = [];
 

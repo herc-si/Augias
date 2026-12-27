@@ -36,6 +36,7 @@ use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Enum\AllocationKind;
 use Augias\InvoiceBundle\Enum\CreditNoteStatus;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
+use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Enum\PaymentStatus;
 use Augias\TaxBundle\Form\Type\TaxIdentifierType;
@@ -383,10 +384,9 @@ final readonly class ElectronicReportManager
         /** @var list<Invoice> $invoices */
         $invoices = $this->entityManager->getRepository(Invoice::class)->createQueryBuilder('i')
             ->andWhere('i.company = :company')
-            ->andWhere('i.status IN (:issued)')
+            ->andWhere(InvoiceRepository::isASale('i'))
             ->andWhere('i.invoiceDate >= :since')
             ->setParameter('company', $company->getId(), UlidType::NAME)
-            ->setParameter('issued', self::ISSUED)
             ->setParameter('since', $since->setTime(0, 0), 'date_immutable')
             ->getQuery()
             ->getResult();

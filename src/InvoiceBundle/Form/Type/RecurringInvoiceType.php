@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Augias\InvoiceBundle\Form\Type;
 
 use Augias\ClientBundle\Entity\Client;
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\CoreBundle\Enum\CustomFieldTarget;
 use Augias\CoreBundle\Form\LineOrderFields;
 use Augias\CoreBundle\Form\Type\CustomFieldValueCollectionType;
@@ -71,7 +72,7 @@ class RecurringInvoiceType extends AbstractType
                     'class' => 'client-select',
                 ],
                 'placeholder' => 'invoice.client.choose',
-                'choices' => $this->registry->getRepository(Client::class)->createQueryBuilder('c')
+                'choices' => NotArchived::in($this->registry->getRepository(Client::class)->createQueryBuilder('c'), 'c')
                     ->leftJoin('c.contacts', 'contact')
                     ->addSelect('contact')
                     ->getQuery()

@@ -18,6 +18,7 @@ use Augias\AccountingBundle\Entity\LedgerEntry;
 use Augias\BillBundle\Entity\Bill;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Enum\ClientStatus;
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\CoreBundle\Exception\DocumentMustBeKept;
 use Augias\CoreBundle\Util\ArrayUtil;
 use Augias\InvoiceBundle\Entity\CreditNote;
@@ -29,7 +30,6 @@ use Augias\PaymentBundle\Entity\Payment;
 use Augias\QuoteBundle\Entity\Quote;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
-use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Exception;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
@@ -76,6 +76,12 @@ class ClientRepository extends EntityRepository
         if ($status instanceof ClientStatus) {
             $qb->andWhere('c.status = :status')
                 ->setParameter('status', $status->value);
+        }
+
+        // An archived client counts only when archived ones are asked for: it
+        // takes no place in the plan's limit.
+        if (ClientStatus::Archived !== $status) {
+            NotArchived::in($qb, 'c');
         }
 
         $query = $qb->getQuery();
@@ -129,7 +135,7 @@ class ClientRepository extends EntityRepository
      */
     public function getRecentClients(int $limit = 5): array
     {
-        $qb = $this->createQueryBuilder('c');
+        $qb = NotArchived::in($this->createQueryBuilder('c'), 'c');
 
         $qb->select(
             [
@@ -156,27 +162,6 @@ class ClientRepository extends EntityRepository
         $qb->select('DISTINCT c.status');
 
         return ArrayUtil::column($qb->getQuery()->getResult(), 'status');
-    }
-
-    public function getGridQuery(): QueryBuilder
-    {
-        $qb = $this->createQueryBuilder('c');
-
-        $qb->select('c');
-
-        return $qb;
-    }
-
-    public function getArchivedGridQuery(): QueryBuilder
-    {
-        $this->getEntityManager()->getFilters()->suspend('archivable');
-
-        $qb = $this->createQueryBuilder('c');
-
-        $qb->select('c')
-            ->where('c.archived is not null');
-
-        return $qb;
     }
 
     /**
@@ -210,8 +195,6 @@ class ClientRepository extends EntityRepository
     {
         $em = $this->getEntityManager();
 
-        $em->getFilters()->disable('archivable');
-
         foreach ($ids as $id) {
             $client = $this->find($id);
 
@@ -227,8 +210,6 @@ class ClientRepository extends EntityRepository
         }
 
         $em->flush();
-
-        $em->getFilters()->enable('archivable');
     }
 
     /**
@@ -238,25 +219,19 @@ class ClientRepository extends EntityRepository
     {
         $em = $this->getEntityManager();
 
-        $em->getFilters()->disable('archivable');
+        $clients = array_filter(array_map($this->find(...), $ids), static fn (mixed $entity): bool => $entity instanceof Client);
 
-        try {
-            $clients = array_filter(array_map($this->find(...), $ids), static fn (mixed $entity): bool => $entity instanceof Client);
-
-            // Every client is checked before any goes: a selection with one
-            // that has to stay deletes none of them.
-            foreach ($clients as $client) {
-                $this->assertHoldsNoIssuedDocument($client);
-            }
-
-            foreach ($clients as $client) {
-                $em->remove($client);
-            }
-
-            $em->flush();
-        } finally {
-            $em->getFilters()->enable('archivable');
+        // Every client is checked before any goes: a selection with one
+        // that has to stay deletes none of them.
+        foreach ($clients as $client) {
+            $this->assertHoldsNoIssuedDocument($client);
         }
+
+        foreach ($clients as $client) {
+            $em->remove($client);
+        }
+
+        $em->flush();
     }
 
     /**
@@ -307,20 +282,8 @@ class ClientRepository extends EntityRepository
      */
     private function namedIncludingArchived(array $criteria): array
     {
-        $filters = $this->getEntityManager()->getFilters();
-        $archivable = $filters->isEnabled('archivable');
 
-        if ($archivable) {
-            $filters->disable('archivable');
-        }
-
-        try {
-            return $this->findBy($criteria, ['isCompany' => 'DESC']);
-        } finally {
-            if ($archivable) {
-                $filters->enable('archivable');
-            }
-        }
+        return $this->findBy($criteria, ['isCompany' => 'DESC']);
     }
 
     public function delete(Client $client): void
@@ -343,26 +306,14 @@ class ClientRepository extends EntityRepository
         }
 
         $em = $this->getEntityManager();
-        $filters = $em->getFilters();
-        $archivable = $filters->isEnabled('archivable');
 
-        if ($archivable) {
-            $filters->suspend('archivable');
-        }
+        foreach ([Invoice::class => 'client', Quote::class => 'client', CreditNote::class => 'client', RecurringInvoice::class => 'client', Payment::class => 'client', Bill::class => 'supplier', LedgerEntry::class => 'counterparty'] as $class => $field) {
+            $count = (int) $em->createQuery(sprintf('SELECT COUNT(d.id) FROM %s d WHERE d.%s = :client', $class, $field))
+                ->setParameter('client', $client->getId(), UlidType::NAME)
+                ->getSingleScalarResult();
 
-        try {
-            foreach ([Invoice::class => 'client', Quote::class => 'client', CreditNote::class => 'client', RecurringInvoice::class => 'client', Payment::class => 'client', Bill::class => 'supplier', LedgerEntry::class => 'counterparty'] as $class => $field) {
-                $count = (int) $em->createQuery(sprintf('SELECT COUNT(d.id) FROM %s d WHERE d.%s = :client', $class, $field))
-                    ->setParameter('client', $client->getId(), UlidType::NAME)
-                    ->getSingleScalarResult();
-
-                if ($count > 0) {
-                    return true;
-                }
-            }
-        } finally {
-            if ($archivable) {
-                $filters->restore('archivable');
+            if ($count > 0) {
+                return true;
             }
         }
 
@@ -380,28 +331,16 @@ class ClientRepository extends EntityRepository
     private function assertHoldsNoIssuedDocument(Client $client): void
     {
         $em = $this->getEntityManager();
-        $filters = $em->getFilters();
-        $archivable = $filters->isEnabled('archivable');
 
-        if ($archivable) {
-            $filters->disable('archivable');
-        }
+        $invoices = (int) $em->createQuery(sprintf('SELECT COUNT(i.id) FROM %s i WHERE i.client = :client AND i.status NOT IN (:never)', Invoice::class))
+            ->setParameter('client', $client->getId(), UlidType::NAME)
+            ->setParameter('never', [InvoiceStatus::New->value, InvoiceStatus::Draft->value])
+            ->getSingleScalarResult();
 
-        try {
-            $invoices = (int) $em->createQuery(sprintf('SELECT COUNT(i.id) FROM %s i WHERE i.client = :client AND i.status NOT IN (:never)', Invoice::class))
-                ->setParameter('client', $client->getId(), UlidType::NAME)
-                ->setParameter('never', [InvoiceStatus::New->value, InvoiceStatus::Draft->value])
-                ->getSingleScalarResult();
-
-            $creditNotes = (int) $em->createQuery(sprintf('SELECT COUNT(c.id) FROM %s c WHERE c.client = :client AND c.status <> :draft', CreditNote::class))
-                ->setParameter('client', $client->getId(), UlidType::NAME)
-                ->setParameter('draft', CreditNoteStatus::Draft->value)
-                ->getSingleScalarResult();
-        } finally {
-            if ($archivable) {
-                $filters->enable('archivable');
-            }
-        }
+        $creditNotes = (int) $em->createQuery(sprintf('SELECT COUNT(c.id) FROM %s c WHERE c.client = :client AND c.status <> :draft', CreditNote::class))
+            ->setParameter('client', $client->getId(), UlidType::NAME)
+            ->setParameter('draft', CreditNoteStatus::Draft->value)
+            ->getSingleScalarResult();
 
         if ($invoices + $creditNotes > 0) {
             throw new DocumentMustBeKept(sprintf('Client %s has issued invoices or credit notes, which must be kept. Archive the client instead.', $client->getName()), 'client.delete.has_issued_documents', ['%name%' => (string) $client->getName()]);

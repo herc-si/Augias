@@ -16,7 +16,6 @@ namespace Augias\InvoiceBundle\Action;
 use Augias\InvoiceBundle\Enum\RecurringInvoiceStatus;
 use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\InvoiceBundle\Repository\RecurringInvoiceRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,7 +24,6 @@ final readonly class RecurringIndex
 {
     public function __construct(
         private RecurringInvoiceRepository $repository,
-        private EntityManagerInterface $entityManager,
         private InvoiceRepository $invoiceRepository,
         private ClockInterface $clock,
     ) {
@@ -50,14 +48,7 @@ final readonly class RecurringIndex
         // Calculate total active recurring invoices (non-archived, non-cancelled, non-complete)
         $totalActiveRecurring = $activeCount + $draftCount + $pausedCount;
 
-        // Get archived recurring invoices count
-        $filters = $this->entityManager->getFilters();
-        $filters->disable('archivable');
-        try {
-            $totalArchivedRecurring = $this->repository->count(['archived' => true]);
-        } finally {
-            $filters->enable('archivable');
-        }
+        $totalArchivedRecurring = $this->repository->count(['archived' => true]);
 
         // Get upcoming recurring invoices count (next 7 days)
         $upcomingIn7Days = $this->repository->getUpcomingCount(7);

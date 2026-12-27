@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\InvoiceBundle\Form\Type;
 
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\InvoiceBundle\DTO\CreditNoteAllocationDTO;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Enum\AllocationKind;
@@ -63,8 +64,8 @@ final class CreditNoteAllocationType extends AbstractType
             'placeholder' => 'credit_note.allocation.no_invoice',
             'required' => false,
             'choice_label' => 'invoiceId',
-            'query_builder' => static fn (EntityRepository $repo) => $repo->createQueryBuilder('i')
-                ->where('i.client = :client')
+            'query_builder' => static fn (EntityRepository $repo) => NotArchived::in($repo->createQueryBuilder('i'), 'i')
+                ->andWhere('i.client = :client')
                 ->andWhere('i.status IN (:open)')
                 ->setParameter('client', $clientId, UlidType::NAME)
                 ->setParameter('open', [InvoiceStatus::Pending, InvoiceStatus::Overdue])

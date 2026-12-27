@@ -19,6 +19,7 @@ use Augias\CatalogBundle\Entity\Product;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Entity\Contact;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Search\SearchText;
 use Augias\ElectronicInvoicingBundle\Manager\ElectronicInvoiceManagerInterface;
@@ -136,6 +137,10 @@ final readonly class MiscellaneousTools
                     ->setParameter('pattern', $pattern)
                     ->orderBy('e.id', 'DESC')
                     ->setMaxResults(100);
+
+                if (\property_exists($definition['class'], 'archived')) {
+                    NotArchived::in($qb, 'e');
+                }
 
                 foreach ($qb->getQuery()->getResult() as $entity) {
                     $key = (string) $entity->getId()?->toRfc4122();

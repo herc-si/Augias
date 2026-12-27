@@ -1424,6 +1424,13 @@ credit_note:
     credits_invoice: 'Se rapporte à la facture'
     credits_period: 'Se rapporte aux factures émises du %start% au %end%.'
     allocation:
+        refused:
+            not_issued: "L'avoir %number% n'est pas encore émis : rien n'est dû dessus."
+            not_positive: "Le montant doit être supérieur à zéro."
+            exceeds_remaining: "Il ne reste que %remaining% à utiliser sur l'avoir %number%."
+            needs_invoice: "Choisissez la facture sur laquelle imputer l'avoir."
+            refund_with_invoice: "Un remboursement ne porte sur aucune facture : laissez le champ Facture vide."
+            wrong_client: "L'avoir %number% ne s'impute que sur les factures du même client."
         kind_label:
             offset: 'Imputé sur une facture'
             refund: 'Remboursé'
@@ -2536,6 +2543,7 @@ export:
     request_button: 'Demander un export'
     request_help: 'Les exports s''exécutent en arrière-plan. Vous recevrez un e-mail avec un lien de téléchargement une fois l''archive prête.'
     request_title: 'Demander un nouvel export'
+    megabytes: Mo
     requested: Demandé
     size: Taille
     status: Statut
@@ -4866,6 +4874,7 @@ security:
         remember: 'Rester connecté'
         username: 'Adresse e-mail'
     register:
+        already_created: "Votre compte est créé : connectez-vous."
         too_many_attempts: "Trop de tentatives d'inscription depuis votre connexion. Réessayez dans une heure."
         cta: 'Créer mon compte'
         email: 'Adresse e-mail'
@@ -5559,6 +5568,7 @@ users:
             actions:
                 resend: 'Renvoyer l''invitation'
     invitation:
+        already_member: "Cette personne a déjà accès à cette société."
         accept:
             joined: 'Vous avez rejoint cette société.'
             success: 'Invitation acceptée avec succès ! Vous pouvez maintenant vous connecter.'

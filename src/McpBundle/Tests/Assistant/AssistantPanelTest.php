@@ -15,12 +15,14 @@ declare(strict_types=1);
 namespace Augias\McpBundle\Tests\Assistant;
 
 use Augias\CatalogBundle\Entity\Product;
+use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Entity\Company;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\McpBundle\Action\AssistantMessagesAction;
 use Augias\McpBundle\Action\AssistantTranscribeAction;
 use Augias\McpBundle\Assistant\AssistantClient;
 use Augias\McpBundle\Assistant\AssistantJournal;
+use Augias\McpBundle\Assistant\AssistantToolbox;
 use Augias\McpBundle\Assistant\AssistantTranscriber;
 use Augias\McpBundle\Entity\AssistantEvent;
 use Augias\McpBundle\Enum\AssistantEventKind;
@@ -36,6 +38,7 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\RequestStack;
 use function array_key_last;
 use function array_map;
 use function array_shift;
@@ -225,6 +228,31 @@ final class AssistantPanelTest extends WebTestCase
         self::assertNull($state['action']);
         self::assertSame(1, $this->products('Conseil'));
         self::assertSame('"Conseil" is in the catalogue.', $state['messages'][array_key_last($state['messages'])]['content']);
+    }
+
+    /**
+     * A step refused once confirmed leaves nothing behind for the next step,
+     * nor for the assistant's journal, to save (trial of 27/12/2026).
+     */
+    public function testARefusedStepIsNotSavedByTheNextOne(): void
+    {
+        $client = $this->client();
+        $record = ClientFactory::createOne(['company' => $this->company, 'name' => 'Durand SARL', 'website' => 'https://example.com']);
+        $toolbox = self::getContainer()->get(AssistantToolbox::class);
+        self::assertInstanceOf(AssistantToolbox::class, $toolbox);
+        $client->request('GET', '/clients/');
+        self::assertResponseIsSuccessful();
+        self::getContainer()->get(RequestStack::class)->push($client->getRequest());
+
+        $outcomes = array_column($toolbox->runAll([
+            ['tool' => 'update_resource', 'arguments' => ['resource' => 'client', 'id' => (string) $record->getId(), 'data' => ['name' => 'Refused', 'website' => 'not a site']]],
+            ['tool' => 'create_product', 'arguments' => ['name' => 'Conseil', 'sale_price' => 8000]],
+        ]), 'outcome');
+
+        self::assertStringStartsWith('Error:', $outcomes[0]);
+        self::assertStringStartsNotWith('Error:', $outcomes[1]);
+        self::assertSame(1, $this->products('Conseil'));
+        self::assertSame('Durand SARL', self::getContainer()->get('doctrine.dbal.default_connection')->fetchOne('SELECT name FROM clients'));
     }
 
     public function testACancelledChangeIsNotMade(): void

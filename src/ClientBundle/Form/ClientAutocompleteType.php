@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\ClientBundle\Form;
 
 use Augias\ClientBundle\Entity\Client;
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Doctrine\ORM\EntityRepository;
 use Override;
 use Symfony\Component\Form\AbstractType;
@@ -35,7 +36,7 @@ final class ClientAutocompleteType extends AbstractType
             'choice_label' => static fn (Client $client): string => $client->labelInLists(),
             // A pure supplier (isClient false) is never meant to be invoiced,
             // so it doesn't belong in the "choose a client" picker.
-            'query_builder' => static fn (EntityRepository $repository) => $repository->createQueryBuilder('c')
+            'query_builder' => static fn (EntityRepository $repository) => NotArchived::in($repository->createQueryBuilder('c'), 'c')
                 ->andWhere('c.isClient = true'),
         ]);
     }

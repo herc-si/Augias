@@ -16,6 +16,7 @@ namespace Augias\QuoteBundle\Mcp;
 
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Repository\ClientRepository;
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
 use Augias\McpBundle\Mcp\McpScopeGuard;
 use Augias\McpBundle\Mcp\Tool\EntityNormalizer;
@@ -64,7 +65,7 @@ final readonly class QuoteReadTools
             ));
         }
 
-        $qb = $this->quoteRepository->createQueryBuilder('q')
+        $qb = NotArchived::in($this->quoteRepository->createQueryBuilder('q'), 'q')
             ->andWhere('q.status = :status')
             ->setParameter('status', $statusEnum)
             ->orderBy('q.created', 'DESC')

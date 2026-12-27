@@ -16,6 +16,7 @@ namespace Augias\InvoiceBundle\Mcp;
 
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Repository\ClientRepository;
+use Augias\CoreBundle\Doctrine\NotArchived;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
@@ -53,7 +54,7 @@ final readonly class InvoiceReadTools
         $this->scopeGuard->require(McpScope::Read);
         $limit = max(1, min($limit, 100));
 
-        $qb = $this->invoiceRepository->createQueryBuilder('i')
+        $qb = NotArchived::in($this->invoiceRepository->createQueryBuilder('i'), 'i')
             ->andWhere('i.status = :status')
             ->setParameter('status', InvoiceStatus::Overdue)
             ->orderBy('i.due', 'ASC')
@@ -100,7 +101,7 @@ final readonly class InvoiceReadTools
             ));
         }
 
-        $qb = $this->invoiceRepository->createQueryBuilder('i')
+        $qb = NotArchived::in($this->invoiceRepository->createQueryBuilder('i'), 'i')
             ->andWhere('i.status = :status')
             ->setParameter('status', $statusEnum)
             ->orderBy('i.created', 'DESC')

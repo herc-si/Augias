@@ -29,6 +29,7 @@ use Augias\SettingsBundle\SystemConfig;
 use Doctrine\ORM\EntityRepository;
 use Money\Currency;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -88,8 +89,11 @@ final class BillType extends AbstractType
                 'mapped' => false,
                 'data' => $existingSupplier,
                 'placeholder' => 'bill.form.supplier.placeholder',
+                // The supplier of the purchase being edited stays, archived since or not.
                 'query_builder' => static fn (EntityRepository $repository) => $repository->createQueryBuilder('c')
-                    ->andWhere('c.isSupplier = true'),
+                    ->andWhere('c.isSupplier = true')
+                    ->andWhere('c.archived IS NULL OR c.archived = false OR c.id = :current')
+                    ->setParameter('current', $existingSupplier?->getId(), UlidType::NAME),
                 // In franchise en base, the VAT questions only matter for a
                 // business abroad: the page shows them for such a supplier.
                 'choice_attr' => fn (Client $supplier): array => $vatExempt && $this->foreignSales->isBusinessAbroad($supplier) ? ['data-abroad' => '1'] : [],

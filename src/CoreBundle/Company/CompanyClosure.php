@@ -226,35 +226,20 @@ final readonly class CompanyClosure
      */
     public function purge(Company $company): void
     {
-        // Archived documents go with the company too: hidden by the filter,
-        // they would escape the cascade and, on SQLite, stay behind.
-        $filters = $this->entityManager->getFilters();
-        $archivable = $filters->isEnabled('archivable');
+        // Read before the memberships go with the company.
+        $recipients = $this->notifier?->recipients($company) ?? [];
+        $companyId = $company->getId();
 
-        if ($archivable) {
-            $filters->disable('archivable');
-        }
+        // Before the rows go: a subscription at the payment provider
+        // is found through them.
+        $this->events?->dispatch(new CompanyPurging($company));
+        $this->archive?->record($company);
 
-        try {
-            // Read before the memberships go with the company.
-            $recipients = $this->notifier?->recipients($company) ?? [];
-            $companyId = $company->getId();
-
-            // Before the rows go: a subscription at the payment provider
-            // is found through them.
-            $this->events?->dispatch(new CompanyPurging($company));
-            $this->archive?->record($company);
-
-            $this->context->during($company, fn () => $this->companies->deleteCompany($companyId));
-            $this->archive?->removeFiles($companyId);
-            // The database cascades took the rows; the files they pointed at
-            // are removed here, or nothing ever would.
-            $this->files?->remove($companyId);
-        } finally {
-            if ($archivable) {
-                $filters->enable('archivable');
-            }
-        }
+        $this->context->during($company, fn () => $this->companies->deleteCompany($companyId));
+        $this->archive?->removeFiles($companyId);
+        // The database cascades took the rows; the files they pointed at
+        // are removed here, or nothing ever would.
+        $this->files?->remove($companyId);
 
         $this->notifier?->notify($company, ClosureNotice::Deleted, $recipients);
     }
