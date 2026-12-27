@@ -16,6 +16,7 @@ namespace Augias\UserBundle\Onboarding\Journey;
 use const JSON_THROW_ON_ERROR;
 use Augias\CoreBundle\Company\CompanyBankDetails;
 use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Entity\Company;
 use Augias\ElectronicInvoicingBundle\Onboarding\ElectronicInvoicingOnboarding;
 use Augias\UserBundle\Entity\User;
 use Augias\UserBundle\Entity\UserSetting;
@@ -51,6 +52,8 @@ use function json_encode;
  */
 final readonly class SetupJourney
 {
+    private const array NOT_CLIENTS_ONLY = [SetupStep::ElectronicInvoicing, SetupStep::Documents];
+
     public function __construct(
         private UserSettingRepository $settings,
         private EntityManagerInterface $entityManager,
@@ -69,8 +72,16 @@ final readonly class SetupJourney
         $hasCompany = $this->companySelector->getCompany() instanceof Ulid && ! $user->getCompanies()->isEmpty();
         $progress = $hasCompany ? $this->einvoicing->progress() : null;
 
+        // A company only there to pay for its owner's clients sends nothing in
+        // its own name: who it is, for our invoices, is all it needs.
+        $clientsOnly = $hasCompany && $this->isClientsOnly();
+
         $steps = [];
         foreach (SetupStep::cases() as $step) {
+            if ($clientsOnly && in_array($step, self::NOT_CLIENTS_ONLY, true)) {
+                continue;
+            }
+
             $done = match ($step) {
                 SetupStep::Company => $hasCompany,
                 SetupStep::Identity => $progress->identityDone ?? false,
@@ -155,6 +166,11 @@ final readonly class SetupJourney
      */
     public function finishedMessage(User $user): array
     {
+        // Without the dashboard, whose list keeps what was left for later.
+        if ($this->isClientsOnly()) {
+            return ['success', 'onboarding.flash.clients_only'];
+        }
+
         $later = false;
 
         foreach ($this->steps($user) as $journeyStep) {
@@ -166,6 +182,13 @@ final readonly class SetupJourney
         }
 
         return $later ? ['success', 'onboarding.flash.journey_done_later'] : ['success', 'onboarding.flash.onboarding_complete'];
+    }
+
+    private function isClientsOnly(): bool
+    {
+        $company = $this->companySelector->getCompany();
+
+        return $company instanceof Ulid && $this->entityManager->find(Company::class, $company)?->isClientsOnly() === true;
     }
 
     public function start(User $user): void

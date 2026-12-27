@@ -1265,6 +1265,8 @@ client_create: 'Add Client'
 clients: Clients
 close: Close
 company:
+    clients_only:
+        denied: 'This company is only there to manage those of your clients: it has no invoices or books in Augias. Open a client''s company, or choose to manage yours too from “My client companies”.'
     closing:
         email:
             scheduled:
@@ -3570,6 +3572,7 @@ onboarding:
         title: 'Your first client'
     identity:
         description: 'Type your SIREN, then "Look up": the business register fills in the rest. This appears on your invoices and is used for electronic invoicing.'
+        description_clients_only: 'Enter your SIREN, then “Look up”: the register of companies fills in the rest. These details are used on the invoices for your subscription.'
         title: 'Your company'
     journey:
         position: 'Step %position% of %count%'
@@ -3597,6 +3600,10 @@ onboarding:
         benefits: "Your company: its name, then its SIREN, address and VAT\nYour documents: logo and bank details\nTwo-factor authentication, which protects your account\nElectronic invoicing\nYour first client and your first invoice\n"
         description: "First, we'll need a bit of information about your business. This helps us customize your experience and ensures your invoices look professional."
         fields:
+            clients_only:
+                label: 'What do you want to manage in Augias?'
+                own: 'My company (I can add others later)'
+                clients: 'Only my clients'' companies: mine is there for the subscription'
             currency:
                 help: "The currency you'll use for invoices and quotes"
                 label: Currency
@@ -3629,6 +3636,7 @@ onboarding:
     flash:
         invoice_created: '🎉 Your first invoice is ready! You can edit it, send it to your client, or download a PDF.'
         einvoicing_not_connected: 'Your account is ready, but electronic invoicing is not active yet: connect your SUPER PDP account from the banner on the dashboard.'
+        clients_only: 'Your account is ready. Add a client''s company to get started.'
         journey_done_later: 'Your account is ready. What you left for later is waiting in the setup checklist.'
         onboarding_complete: "Welcome to Augias! You're all set up and ready to go."
     invoice:
@@ -4464,6 +4472,24 @@ saas:
         description: 'Pick a different plan. Upgrades take effect immediately. Downgrades, such as yearly to monthly, apply at the end of the period already paid.'
         heading: 'Change your plan'
         title: 'Change plan'
+    clients_only:
+        add: 'Add a client company'
+        empty_text: 'Add a client''s company to start their invoicing.'
+        empty_title: 'No client company yet'
+        full: 'Your plan covers no more companies. Change plan to add one.'
+        offer_action: 'Manage only my clients'' companies'
+        offer_text: 'You do your clients'' invoicing, and your own company''s is done elsewhere? Keep it for the subscription only: it no longer takes a place in the plan, and its invoice and accounting pages go away. You can go back later.'
+        offer_title: 'Not managing your own company in Augias?'
+        places: 'Client companies: %count% of the %max% included in your plan.'
+        places_unlimited: 'Client companies: %count%.'
+        start: 'Manage my company too'
+        start_full: 'To manage your company in Augias too, it needs a place in your plan, and none is left.'
+        start_text: 'It is only there for the subscription. If you want to do your invoices in it too, it will take a place in your plan.'
+        start_title: '%company%: your company'
+        started: 'Your company is now managed in Augias.'
+        stopped: 'Your company is now only there for the subscription.'
+        title: 'My client companies'
+        unavailable: 'This change is not possible: the company already holds data, or your plan has no place left.'
     company:
         access_other: 'You have access to other companies.'
         switch_to: 'Switch to %company%'
@@ -4538,6 +4564,7 @@ saas:
         covered_count: '%count% of %max%'
         covered_count_unlimited: '%count%'
         covered_help: 'Companies you open are covered by this subscription while there is room, this one included. Each keeps its own data.'
+        covered_help_clients_only: 'This company is there for the subscription and takes no place. Your clients'' companies are covered while there is room. Each keeps its own data.'
         current_plan: 'Current plan'
         ended: 'Ended on'
         first_payment: 'First payment'

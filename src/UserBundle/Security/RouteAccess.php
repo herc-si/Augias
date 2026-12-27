@@ -45,6 +45,6 @@ final readonly class RouteAccess
             return true;
         }
 
-        return $this->access->can($permission);
+        return $this->access->canOpen($route, $permission);
     }
 }

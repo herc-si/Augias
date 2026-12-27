@@ -11,7 +11,7 @@
 <div class="onboarding-step-card">
     <div class="step-icon">{{ ux_icon('tabler:id', {width: 32, height: 32}) }}</div>
     <h2 class="h2 text-center mb-2">{{ 'onboarding.identity.title'|trans }}</h2>
-    <p class="text-muted text-center lead mb-4">{{ 'onboarding.identity.description'|trans }}</p>
+    <p class="text-muted text-center lead mb-4">{{ (clientsOnly|default(false) ? 'onboarding.identity.description_clients_only' : 'onboarding.identity.description')|trans }}</p>
 
     {% if lookedUp is same as(true) and form.vars.value.registryName is null %}
         <twig:Ui:Alert type="info" icon="tabler:building">{{ 'einvoicing.setup.identity.found_unlisted'|trans }}</twig:Ui:Alert>

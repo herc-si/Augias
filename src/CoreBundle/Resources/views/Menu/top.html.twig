@@ -72,7 +72,7 @@
                    database search otherwise. Qualifiers (status:, amount:…) and their guide are
                    Meilisearch's, so they are only offered with it. #}
                 {% set advancedSearch = toggle('meilisearch_search') %}
-                    {{ include('@AugiasCore/Layout/_search.html.twig', {advancedSearch: advancedSearch}) }}
+                    {% if route_allowed('_search') %}{{ include('@AugiasCore/Layout/_search.html.twig', {advancedSearch: advancedSearch}) }}{% endif %}
             </div>
         </div>
 

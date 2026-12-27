@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace Augias\UserBundle\Onboarding\Action;
 
 use Augias\CoreBundle\Company\CompanyBankDetails;
+use Augias\CoreBundle\Company\CompanySelector;
+use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Form\Type\BicType;
 use Augias\CoreBundle\Form\Type\IbanType;
 use Augias\CoreBundle\Form\Type\ImageUploadType;
@@ -36,6 +38,8 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Uid\Ulid;
+use function array_map;
 use function array_search;
 use function assert;
 use function count;
@@ -60,6 +64,7 @@ final class OnboardingStep extends AbstractController
         private readonly SystemConfig $systemConfig,
         private readonly RefusedFields $refusedFields,
         private readonly PlatformConnectionGate $connectionGate,
+        private readonly CompanySelector $companySelector,
     ) {
     }
 
@@ -101,7 +106,7 @@ final class OnboardingStep extends AbstractController
             'currentStep' => $step->value,
             'step' => $current,
             'steps' => $steps,
-            'position' => (int) array_search($step, SetupStep::cases(), true) + 1,
+            'position' => (int) array_search($step, array_map(static fn (JourneyStep $journeyStep): SetupStep => $journeyStep->step, $steps), true) + 1,
             'count' => count($steps),
         ]);
     }
@@ -111,7 +116,15 @@ final class OnboardingStep extends AbstractController
      */
     private function identity(Request $request, User $user): array | Response
     {
-        $form = $this->identityForm($this->einvoicing->identity());
+        $clientsOnly = $this->isClientsOnly($user);
+        $identity = $this->einvoicing->identity();
+
+        // Its books are kept elsewhere: the revenue book is not offered.
+        if ($clientsOnly) {
+            $identity->revenueBook = null;
+        }
+
+        $form = $this->identityForm($identity);
         $form->handleRequest($request);
         $lookedUp = null;
 
@@ -123,6 +136,9 @@ final class OnboardingStep extends AbstractController
 
             if ($lookUp->isClicked()) {
                 $filled = $this->einvoicing->lookUp($typed);
+                if ($clientsOnly) {
+                    $filled->revenueBook = null;
+                }
                 // Found even when the name is not public (« diffusion partielle »).
                 $lookedUp = $filled->siren !== null && $this->einvoicing->registryHas($filled->siren);
                 // A new form over the filled data, without the errors of
@@ -137,7 +153,16 @@ final class OnboardingStep extends AbstractController
             }
         }
 
-        return ['form' => $form->createView(), 'lookedUp' => $lookedUp];
+        return ['form' => $form->createView(), 'lookedUp' => $lookedUp, 'clientsOnly' => $clientsOnly];
+    }
+
+    private function isClientsOnly(User $user): bool
+    {
+        $company = $this->companySelector->getCompany();
+
+        return $company instanceof Ulid && $user->getCompanies()->exists(
+            static fn (int $key, Company $candidate): bool => $candidate->isClientsOnly() && $candidate->getId()->equals($company),
+        );
     }
 
     /**

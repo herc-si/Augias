@@ -192,6 +192,7 @@ final readonly class OnboardingManager
         $company = new Company();
         $company->setName($data->companyName);
         $company->currency = $data->companyCurrency ?? $this->currencies->defaultCode();
+        $company->setClientsOnly($data->clientsOnly);
 
         $this->companyRepository->save($company);
 

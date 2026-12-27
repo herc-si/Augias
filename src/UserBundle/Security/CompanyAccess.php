@@ -52,6 +52,38 @@ final class CompanyAccess implements ResetInterface
         CompanyPermission::ManageSubscription,
     ];
 
+    /**
+     * What a company that only pays for its owner's clients has none of: its
+     * documents and its books are kept elsewhere.
+     */
+    private const array NOT_CLIENTS_ONLY = [
+        CompanyPermission::BillingRead,
+        CompanyPermission::BillingWrite,
+        CompanyPermission::AccountingRead,
+        CompanyPermission::AccountingWrite,
+    ];
+
+    /** Settings of documents and books it does not have. */
+    private const array ROUTES_NOT_CLIENTS_ONLY = [
+        '_einvoicing_providers',
+        '_einvoicing_setup',
+        '_einvoicing_setup_check',
+        '_einvoicing_setup_connect',
+        '_einvoicing_super_pdp_connect',
+        '_payment_settings_index',
+        '_settings_custom_fields',
+        '_settings_custom_fields_create',
+        '_settings_custom_fields_edit',
+        '_tax_rates',
+        '_tax_rates_add',
+        '_tax_rates_standard',
+        '_tax_rates_edit',
+        '_template_preview',
+    ];
+
+    /** Its people, on a page every member sees. */
+    private const string MEMBERS_ROUTE = '_users_list';
+
     /** @var array<string, Membership|null> */
     private array $memberships = [];
 
@@ -126,9 +158,40 @@ final class CompanyAccess implements ResetInterface
         return $this->membership()?->getCompany()->isClosing() ?? false;
     }
 
+    /**
+     * Whether the open company only pays for those its owner looks after.
+     */
+    public function isClientsOnly(): bool
+    {
+        return $this->membership()?->getCompany()->isClientsOnly() ?? false;
+    }
+
+    /**
+     * The right a page asks for, and the page itself where the company has no
+     * use for it.
+     */
+    public function canOpen(string $route, CompanyPermission $permission): bool
+    {
+        if ($this->isClientsOnly()) {
+            if (self::MEMBERS_ROUTE === $route) {
+                return $this->role()?->can($permission) ?? false;
+            }
+
+            if (in_array($route, self::ROUTES_NOT_CLIENTS_ONLY, true)) {
+                return false;
+            }
+        }
+
+        return $this->can($permission);
+    }
+
     public function can(CompanyPermission $permission): bool
     {
         if ($this->isClosing() && ! in_array($permission, self::WHILE_CLOSING, true)) {
+            return false;
+        }
+
+        if ($this->isClientsOnly() && in_array($permission, self::NOT_CLIENTS_ONLY, true)) {
             return false;
         }
 

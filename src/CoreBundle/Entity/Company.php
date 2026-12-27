@@ -150,6 +150,14 @@ class Company implements Stringable, SubscribableInterface
     #[Assert\Hostname(requireTld: true)]
     private ?string $customDomain = null;
 
+    /**
+     * Here to pay for the companies its owner looks after, and nothing else:
+     * its own invoices and books are kept elsewhere, so none of their pages
+     * opens in it (see CompanyAccess), and it takes no place in its plan.
+     */
+    #[ORM\Column(name: 'clients_only', type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $clientsOnly = false;
+
     // Related entities: Only added here to enable orphan removal
     /**
      * @var Collection<int, ApiTokenHistory>
@@ -401,6 +409,18 @@ class Company implements Stringable, SubscribableInterface
         $this->closureRemindedAt = null;
         $this->closureReason = null;
         $this->closureScheduledAt = null;
+
+        return $this;
+    }
+
+    public function isClientsOnly(): bool
+    {
+        return $this->clientsOnly;
+    }
+
+    public function setClientsOnly(bool $clientsOnly): self
+    {
+        $this->clientsOnly = $clientsOnly;
 
         return $this;
     }
