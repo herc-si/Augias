@@ -142,7 +142,7 @@ final class SidebarMenuTest extends KernelTestCase
         // Nothing is declared from these books.
         $accounting = $management->getChild('accounting.menu.main');
         self::assertInstanceOf(ItemInterface::class, $accounting);
-        self::assertSame(['accounting.menu.overview', 'accounting.menu.ereporting'], $this->names($accounting));
+        self::assertSame(['accounting.menu.overview', 'accounting.menu.form_2035', 'accounting.menu.ereporting'], $this->names($accounting));
     }
 
     private function sidebar(): ItemInterface

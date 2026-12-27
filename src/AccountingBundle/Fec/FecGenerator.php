@@ -171,7 +171,7 @@ final readonly class FecGenerator
         $book = $entry->getBook();
         $zero = BigDecimal::zero();
         $treasury = FecAccounts::treasury($entry->getSettlementMethod());
-        $counterpart = FecAccounts::counterpart($book, $entry->getActivityNature());
+        $counterpart = FecAccounts::counterpart($book, $entry->getActivityNature(), $entry->getHeading());
         $incoming = LedgerBook::Revenue === $book;
 
         // Money in: the bank is debited, the sale and its VAT credited. Money

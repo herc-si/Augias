@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\AccountingBundle\Service;
 
 use Augias\AccountingBundle\Enum\LedgerBook;
+use Augias\AccountingBundle\Enum\TaxHeading;
 use Augias\AccountingBundle\Model\AccountingProfile;
 use Augias\AccountingBundle\Regime\Fr\LiberalProfessionRegime;
 use Augias\AccountingBundle\Regime\RegimeInterface;
@@ -114,6 +115,22 @@ final readonly class CompanyBooks
         return $book === LedgerBook::Purchase && self::isLiberalProfession($profile)
             ? 'accounting.entry.add_expense_bnc'
             : $book->addTranslationKey();
+    }
+
+    public function filesForm2035(AccountingProfile $profile): bool
+    {
+        return self::isLiberalProfession($profile);
+    }
+
+    /**
+     * The headings an entry of this book is filed under; none where the
+     * company's profit is not declared from its books.
+     *
+     * @return list<TaxHeading>
+     */
+    public function headings(AccountingProfile $profile, LedgerBook $book): array
+    {
+        return self::isLiberalProfession($profile) ? TaxHeading::forBook($book) : [];
     }
 
     private static function isLiberalProfession(AccountingProfile $profile): bool

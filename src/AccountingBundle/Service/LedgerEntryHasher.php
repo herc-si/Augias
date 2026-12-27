@@ -16,6 +16,7 @@ namespace Augias\AccountingBundle\Service;
 use Augias\AccountingBundle\Entity\LedgerEntry;
 use Augias\AccountingBundle\Enum\ActivityNature;
 use Augias\AccountingBundle\Enum\SettlementMethod;
+use Augias\AccountingBundle\Enum\TaxHeading;
 use function array_map;
 use function hash;
 use function implode;
@@ -91,6 +92,13 @@ final readonly class LedgerEntryHasher
             $fields[] = (string) $entry->getNetAmount();
             $fields[] = (string) $entry->getTaxAmount();
             $fields[] = $this->breakdown($entry);
+        }
+
+        // Appended and named, only when there is one, for the same reason: a
+        // profit is declared from it, and a book sealed before it existed
+        // still hashes to what it did.
+        if ($entry->getHeading() instanceof TaxHeading) {
+            $fields[] = 'heading=' . $entry->getHeading()->value;
         }
 
         return implode(self::SEPARATOR, $fields);

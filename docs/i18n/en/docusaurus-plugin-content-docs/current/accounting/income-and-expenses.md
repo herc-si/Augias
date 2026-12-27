@@ -40,9 +40,27 @@ Never write a patient's name, neither in the label nor in an attachment.
 
 Open `Expenses`, then `New expense`. Attach the receipt: on a phone you can take a picture of it. A supplier invoice entered as a purchase invoice goes into the expenses by itself when you record its payment: do not enter it twice.
 
-## What Augias does not do yet
+## Filing entries for form 2035
 
-Augias does not fill in form 2035 and computes neither your profit nor your contributions. The books are there to prepare it, on your own or with your accountant.
+Every entry has a `Heading`, which says where it goes on form 2035: `Purchases`, `Vehicle`, `Compulsory social contributions`, `Fees passed on`… Each choice comes with examples.
+
+- Income is filed under `Receipts` by default.
+- The payment of a purchase invoice takes the last heading used for that supplier.
+- An entry left `To be filed` can be completed later, as long as its period is not closed.
+
+Three headings stay out of the result: `Personal, not deductible` (money taken for yourself, income tax, loan capital), `Equipment to write off` (over €500 before tax) and `Not income` (own money paid in, loan received).
+
+:::tip
+A URSSAF payment mixes several headings: compulsory contributions, deductible CSG, non-deductible CSG, training levy. Write one entry per part, from your payment schedule.
+:::
+
+## Reading the Form 2035 page
+
+Open `Accounting` → `Form 2035`. Your income and expenses for the year are laid out by line and box, as on page 2035-A of the 2026 form. A warning shows what is still to be filed, with its amount. `Export` downloads a CSV file for your accountant.
+
+:::warning
+This page helps prepare the return, it does not send it. The result shown leaves out the corrections of page 2035-B: writing equipment off, private use of the car or telephone, mileage scale, Madelin ceilings, exemptions. Augias does not compute your contributions either. Have the return checked by your accountant or management association.
+:::
 
 ## See also
 

@@ -1,0 +1,18 @@
+{#
+ # This file is part of Augias project.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+<tr{% if strong|default(false) %} class="fw-semibold"{% endif %}>
+    <td class="text-secondary d-none d-sm-table-cell">{{ line }}</td>
+    <td>
+        {{ ('accounting.form_2035.lines.' ~ line)|trans }}
+        {% if detail|default('') %}<div class="text-secondary small">{{ detail }}</div>{% endif %}
+    </td>
+    <td class="text-secondary">{{ box }}</td>
+    <td class="text-end text-nowrap{{ amount.isZero ? ' text-secondary' }}">{{ amount.isZero ? '—' : amount|formatCurrency(currency) }}</td>
+</tr>
