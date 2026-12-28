@@ -16,7 +16,9 @@ namespace Augias\PaymentBundle\Tests\Twig\Components;
 
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Test\LiveComponentTest;
+use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Entity\PaymentMethod;
+use Augias\PaymentBundle\Enum\PaymentStatus;
 use Augias\PaymentBundle\Factory\PaymentFactories;
 use Augias\PaymentBundle\Gateway\ConnectionTest;
 use Augias\PaymentBundle\PayPal\PayPalClient;
@@ -260,6 +262,35 @@ final class PaymentSettingsTest extends LiveComponentTest
         )->actingAs($this->getUser());
 
         $this->assertMatchesHtmlSnapshot($this->replaceChecksum($component->render()->toString()));
+    }
+
+    /**
+     * Refused only once confirmed, and in English (28/12/2026): the page says
+     * beforehand that a method already used stays, and how to stop offering it.
+     */
+    public function testAMethodAlreadyUsedIsNotOfferedForDeletion(): void
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $company = $em->getReference(Company::class, $this->company->getId());
+        $method = new PaymentMethod();
+        $method->setName('Carte')->setGatewayName('carte')->setFactoryName('offline')->setEnabled(true);
+        $method->setCompany($company);
+        $em->persist($method);
+        $em->flush();
+
+        $render = fn (): string => $this->createLiveComponent(name: PaymentSettings::class, data: ['method' => 'carte'], client: $this->client)->actingAs($this->getUser())->render()->toString();
+        self::assertStringContainsString('showDeleteConfirmation', $render());
+
+        $payment = new Payment();
+        $payment->setMethod($method)->setStatus(PaymentStatus::Captured)->setTotalAmount(300)->setCurrencyCode('EUR');
+        $payment->setCompany($company);
+        $em->persist($payment);
+        $em->flush();
+        $em->clear();
+
+        $html = $render();
+        self::assertStringContainsString('has already been used for a payment', $html);
+        self::assertStringNotContainsString('data-live-action-param="showDeleteConfirmation"', $html);
     }
 
     public function testShowDeleteConfirmation(): void

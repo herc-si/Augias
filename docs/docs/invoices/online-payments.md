@@ -16,7 +16,7 @@ Sur le service hébergé, le paiement en ligne est compris à partir de l'offre 
 
 Sur le service hébergé, vous n'avez aucune clé à copier : vous créez votre compte Stripe depuis Augias.
 
-1. Ouvrez `Système` → `Moyens de paiement`.
+1. Ouvrez `Paramètres` → `Moyens de paiement`.
 2. Sous `Passerelles de paiement en ligne`, choisissez `Stripe Checkout`, puis `Configurer`.
 3. Cliquez sur `Continuer avec Stripe`. Vous arrivez sur le site de Stripe, qui vous demande un numéro de téléphone, votre activité, votre pièce d'identité et votre IBAN.
 4. À la fin, Stripe vous ramène dans Augias. Le moyen de paiement `Carte bancaire` est activé dès que Stripe accepte les cartes.
@@ -65,7 +65,7 @@ Sur un moyen déjà enregistré, la clé secrète n'est jamais réaffichée : la
 
 ## Modifier ou supprimer
 
-La colonne `Moyens de paiement actifs` liste vos moyens de paiement, pour les modifier ou les supprimer. Sur téléphone, les deux colonnes deviennent les onglets `Passerelles` et `Actifs`.
+La colonne `Moyens de paiement actifs` liste vos moyens de paiement, pour les modifier ou les supprimer. Un moyen qui a déjà servi à un paiement ne se supprime pas : décochez `Activé` pour ne plus le proposer. Sur téléphone, les deux colonnes deviennent les onglets `Passerelles` et `Actifs`.
 
 ## Ce que voit le client
 

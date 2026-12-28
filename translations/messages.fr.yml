@@ -4165,6 +4165,8 @@ payment:
             confirm_suffix: 'Cette action supprimera le moyen de paiement de façon irréversible.'
             subtitle: 'Cette action est irréversible'
             title: 'Supprimer le moyen de paiement'
+        delete_used: 'Ce moyen a déjà servi à un paiement : il ne peut pas être supprimé. Désactivez-le pour ne plus le proposer.'
+        deleted: 'Moyen de paiement supprimé.'
         password:
             hint: 'Laissez ce champ vide pour conserver la valeur existante'
         save: 'Enregistrer le moyen de paiement'
@@ -4180,7 +4182,7 @@ payment:
             open: 'Voir mon compte Stripe'
             text: 'Votre compte Stripe est déjà relié à Augias.'
         flash:
-            failed: 'Stripe ne répond pas comme prévu pour le moment. Réessayez dans quelques minutes.'
+            failed: 'Stripe n''a pas accepté la demande. Réessayez dans quelques minutes ; si le message revient, contactez l''assistance.'
             pending: 'Stripe n''a pas encore ouvert les paiements par carte : il lui manque une information, ou il vérifie celles que vous avez données.'
             ready: 'Votre compte Stripe est prêt : vos clients peuvent payer leurs factures par carte.'
         method_name: 'Carte bancaire'

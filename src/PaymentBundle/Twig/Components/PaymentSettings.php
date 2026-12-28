@@ -295,6 +295,15 @@ final class PaymentSettings extends AbstractController
         return $this->redirectToRoute('_payment_settings_index');
     }
 
+    /**
+     * A method a payment was made with stays: it says how the invoice was paid.
+     */
+    #[ExposeInTemplate]
+    public function isUsed(): bool
+    {
+        return count($this->paymentMethod()->getPayments()) > 0;
+    }
+
     #[LiveAction]
     public function showDeleteConfirmation(): void
     {
@@ -320,14 +329,14 @@ final class PaymentSettings extends AbstractController
             return $this->redirectToRoute('_payment_settings_index');
         }
 
-        if (count($paymentMethod->getPayments()) > 0) {
-            $session->getFlashBag()->add(FlashResponse::FLASH_ERROR, 'Unable to delete payment method as there are payments associated with it');
+        if ($this->isUsed()) {
+            $session->getFlashBag()->add(FlashResponse::FLASH_ERROR, 'payment.settings.delete_used');
 
             return $this->redirectToRoute('_payment_settings_index');
         }
 
         $this->repository->delete($paymentMethod);
-        $session->getFlashBag()->add(FlashResponse::FLASH_INFO, 'Payment method deleted');
+        $session->getFlashBag()->add(FlashResponse::FLASH_INFO, 'payment.settings.deleted');
         return $this->redirectToRoute('_payment_settings_index');
     }
 }

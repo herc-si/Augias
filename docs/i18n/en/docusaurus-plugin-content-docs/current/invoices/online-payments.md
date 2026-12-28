@@ -16,7 +16,7 @@ On the hosted service, online payments come with the Solo plan and above. See [Y
 
 On the hosted service, there is no key to copy: you open your Stripe account from Augias.
 
-1. Open `System` → `Payment Methods`.
+1. Open `Settings` → `Payment Methods`.
 2. Under `Online payment gateways`, pick `Stripe Checkout`, then `Configure`.
 3. Click `Continue with Stripe`. You land on Stripe's site, which asks for a phone number, your business details, your identity document and your IBAN.
 4. At the end, Stripe brings you back to Augias. The `Bank card` payment method is turned on as soon as Stripe accepts cards.
@@ -65,7 +65,7 @@ On a method already saved, the secret key is never shown again: leave the field 
 
 ## Change or delete
 
-The `Active Payment Methods` column lists your payment methods, to change or delete them. On a phone, the two columns become the `Marketplace` and `Active` tabs.
+The `Active Payment Methods` column lists your payment methods, to change or delete them. A method already used for a payment cannot be deleted: untick `Enabled` to stop offering it. On a phone, the two columns become the `Marketplace` and `Active` tabs.
 
 ## What the client sees
 

@@ -139,7 +139,9 @@
 
         <twig:block name="footer">
             <div class="d-flex justify-content-between align-items-center gap-3">
-                {% if paymentMethod.id is not empty %}
+                {% if paymentMethod.id is not empty and this.used %}
+                    <span class="text-secondary small">{{ 'payment.settings.delete_used'|trans }}</span>
+                {% elseif paymentMethod.id is not empty %}
                     <button type="button"
                             class="btn btn-outline-danger"
                             data-action="live#action"

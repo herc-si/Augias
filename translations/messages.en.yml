@@ -4165,6 +4165,8 @@ payment:
             confirm_suffix: 'This will remove the payment method and cannot be reversed.'
             subtitle: 'This action cannot be undone'
             title: 'Delete Payment Method'
+        delete_used: 'This method has already been used for a payment: it cannot be deleted. Disable it to stop offering it.'
+        deleted: 'Payment method deleted.'
         password:
             hint: 'Keep this empty to keep the existing value'
         save: 'Save Payment Method'
@@ -4180,7 +4182,7 @@ payment:
             open: 'See my Stripe account'
             text: 'Your Stripe account is already connected to Augias.'
         flash:
-            failed: 'Stripe does not answer as expected for now. Try again in a few minutes.'
+            failed: 'Stripe did not accept the request. Try again in a few minutes; if the message comes back, contact support.'
             pending: 'Stripe has not opened card payments yet: something is missing, or it is checking what you gave.'
             ready: 'Your Stripe account is ready: your clients can pay their invoices by card.'
         method_name: 'Bank card'
