@@ -5,7 +5,7 @@ description: Quelles données Augias traite, à quel titre, avec qui, et pendant
 
 # Politique de confidentialité
 
-Dernière mise à jour : 25 décembre 2026
+Dernière mise à jour : 28 décembre 2026
 
 ## 1. Deux rôles qu'il faut distinguer
 
@@ -41,7 +41,7 @@ Concrètement : c'est à vous d'avoir une base légale pour traiter les données
 
 Les données de vos clients et de votre activité : clients et contacts (nom, adresse électronique, adresses postales), devis, factures, factures récurrentes, avoirs, encaissements et remboursements, taxes et remises, produits du catalogue, relances, écritures comptables et **pièces justificatives que vous téléversez**, factures fournisseurs et factures électroniques reçues, notifications.
 
-Ces contenus sont libres : leur nature exacte dépend de ce que vous y saisissez. Si vous y déposez des données sensibles au sens de l'article 9 du RGPD, c'est votre décision et votre responsabilité.
+Ces contenus sont libres : leur nature exacte dépend de ce que vous y saisissez. Si vous y déposez des données sensibles au sens de l'article 9 du RGPD, c'est votre décision et votre responsabilité. Le service n'est pas certifié pour l'hébergement de données de santé : n'y enregistrez pas de telles données (article 9 des [conditions générales](./conditions-generales.md)).
 
 ## 3. Bases légales
 
