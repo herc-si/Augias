@@ -18,6 +18,7 @@ use Augias\CoreBundle\Traits\Entity\CompanyAware;
 use Augias\CoreBundle\Traits\Entity\TimeStampable;
 use Augias\InvoiceBundle\Enum\AllocationKind;
 use Augias\InvoiceBundle\Repository\CreditNoteAllocationRepository;
+use Augias\PaymentBundle\Entity\Payment;
 use Brick\Math\BigInteger;
 use Brick\Math\BigNumber;
 use DateTimeImmutable;
@@ -41,6 +42,7 @@ use Symfony\Component\Uid\Ulid;
 #[ORM\Table(name: CreditNoteAllocation::TABLE_NAME)]
 #[ORM\Index(name: 'idx_allocation_credit_note', columns: ['credit_note_id'])]
 #[ORM\Index(name: 'idx_allocation_invoice', columns: ['invoice_id'])]
+#[ORM\Index(name: 'idx_allocation_payment', columns: ['payment_id'])]
 #[ORM\Entity(repositoryClass: CreditNoteAllocationRepository::class)]
 #[ORM\AssociationOverrides([new ORM\AssociationOverride(name: 'company', inversedBy: 'creditNoteAllocations')])]
 class CreditNoteAllocation
@@ -68,6 +70,14 @@ class CreditNoteAllocation
     #[ORM\ManyToOne(targetEntity: Invoice::class, inversedBy: 'creditNoteAllocations')]
     #[ORM\JoinColumn(name: 'invoice_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?Invoice $invoice = null;
+
+    /**
+     * The payment a refund gives back, when Augias knows it: the books take
+     * how it was settled from it.
+     */
+    #[ORM\ManyToOne(targetEntity: Payment::class)]
+    #[ORM\JoinColumn(name: 'payment_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?Payment $payment = null;
 
     #[ORM\Column(name: 'kind', type: Types::STRING, length: 20, enumType: AllocationKind::class)]
     private AllocationKind $kind;
@@ -115,6 +125,18 @@ class CreditNoteAllocation
     public function setInvoice(?Invoice $invoice): self
     {
         $this->invoice = $invoice;
+
+        return $this;
+    }
+
+    public function getPayment(): ?Payment
+    {
+        return $this->payment;
+    }
+
+    public function setPayment(?Payment $payment): self
+    {
+        $this->payment = $payment;
 
         return $this;
     }

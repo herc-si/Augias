@@ -21,6 +21,7 @@ use Augias\InvoiceBundle\Enum\AllocationKind;
 use Augias\InvoiceBundle\Exception\AllocationException;
 use Augias\InvoiceBundle\Model\CreditNoteGraph;
 use Augias\InvoiceBundle\Repository\CreditNoteAllocationRepository;
+use Augias\PaymentBundle\Entity\Payment;
 use Brick\Math\BigNumber;
 use Brick\Math\Exception\MathException;
 use DateTimeImmutable;
@@ -74,6 +75,7 @@ final readonly class CreditNoteAllocator
         ?Invoice $invoice = null,
         ?DateTimeImmutable $on = null,
         ?string $notes = null,
+        ?Payment $payment = null,
     ): CreditNoteAllocation {
         // A draft owes nothing: it has not been handed over, and the client has
         // no claim on a document they have never seen.
@@ -101,7 +103,8 @@ final readonly class CreditNoteAllocator
             ->setKind($kind)
             ->setAmount($amount)
             ->setAllocatedOn($on ?? $this->clock->now())
-            ->setNotes($notes);
+            ->setNotes($notes)
+            ->setPayment($payment);
 
         $allocation->setCompany($creditNote->getCompany());
         $creditNote->addAllocation($allocation);

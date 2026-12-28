@@ -127,6 +127,8 @@ final class CreditNoteLedgerTest extends KernelTestCase
         self::assertSame('2026-05-20', $entry->getEntryDate()->format('Y-m-d'));
         self::assertSame(ActivityNature::ServicesBnc, $entry->getActivityNature());
         self::assertSame('Johnston PLC', $entry->getCounterpartyName());
+        // Typed in by hand: how it was paid back is not known.
+        self::assertNull($entry->getSettlementMethod());
     }
 
     /**
