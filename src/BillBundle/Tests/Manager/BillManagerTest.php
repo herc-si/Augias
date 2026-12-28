@@ -271,4 +271,5 @@ final class BillManagerTest extends TestCase
         $entityManager->shouldReceive('flush');
 
         return new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository))->createFromReceipt($receipt);
-    }}
+    }
+}

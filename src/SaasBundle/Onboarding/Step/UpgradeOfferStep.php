@@ -26,4 +26,5 @@ final class UpgradeOfferStep extends AbstractOnboardingEmailStep
     public static function priority(): int
     {
         return 40;
-    }}
+    }
+}

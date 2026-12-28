@@ -22,7 +22,7 @@ final class CustomFieldTargetTest extends TestCase
 {
     public function testCases(): void
     {
-        self::assertSame(['CLIENT', 'CONTACT'], array_column(CustomFieldTarget::cases(), 'value'));
+        self::assertSame(['CLIENT', 'CONTACT', 'INVOICE', 'QUOTE'], array_column(CustomFieldTarget::cases(), 'value'));
     }
 
     public function testLabel(): void
