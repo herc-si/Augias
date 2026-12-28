@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\SaasBundle\Tests\Payment\Stripe;
 
+use Augias\AccountingBundle\Enum\SettlementMethod;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Test\Factory\CompanyFactory;
 use Augias\CoreBundle\Test\Traits\DoctrineTestTrait;
@@ -95,6 +96,9 @@ final class SubscriptionRefundCreditorTest extends KernelTestCase
         self::assertSame(AllocationKind::Refund, $allocation->getKind());
         self::assertSame('re_1', $allocation->getNotes());
         self::assertSame('2026-09-03', $allocation->getAllocatedOn()->format('Y-m-d'), 'On the day the money left.');
+        // The books read there how it was paid back: online, as it came in.
+        self::assertSame('in_1', $allocation->getPayment()?->getReference());
+        self::assertSame(SettlementMethod::Online, SettlementMethod::fromGatewayName($allocation->getPayment()->getMethod()?->getGatewayName()));
 
         $invoice = $this->em->find(Invoice::class, $invoice->getId());
         self::assertSame(InvoiceStatus::Paid, $invoice?->getStatus(), 'The invoice stays issued and paid: the credit note takes it back.');

@@ -139,6 +139,7 @@ final readonly class SubscriptionRefundCreditor
                 null,
                 $refundedOn,
                 implode(', ', $this->refundIds($charge)) ?: (string) ($charge['id'] ?? ''),
+                $payment,
             );
 
             $this->deliver($creditNote);
