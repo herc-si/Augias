@@ -61,6 +61,7 @@ final class SystemConfigTest extends KernelTestCase
             'accounting/primary_activity' => 'services_bnc',
             'accounting/regime' => null,
             'accounting/vat_exempt' => '0',
+            'accounting/vat_exempt_ground' => 'franchise',
             'accounting/vat_exempt_mention' => 'TVA non applicable, article 293 B du CGI',
             'accounting/vat_on_debits' => '0',
             'accounting/vat_periodicity' => null,

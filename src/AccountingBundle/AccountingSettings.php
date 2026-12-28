@@ -47,6 +47,8 @@ final class AccountingSettings
     final public const string VAT_EXEMPT = SystemConfig::VAT_EXEMPT_CONFIG_PATH;
 
     /** The legal wording printed on invoices and quotes when VAT-exempt. */
+    final public const string VAT_EXEMPT_GROUND = SystemConfig::VAT_EXEMPT_GROUND_CONFIG_PATH;
+
     final public const string VAT_EXEMPT_MENTION = SystemConfig::VAT_EXEMPT_MENTION_CONFIG_PATH;
 
     /**

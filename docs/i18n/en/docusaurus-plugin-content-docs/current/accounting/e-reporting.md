@@ -26,6 +26,8 @@ The three switches are separate. Only documents dated from that day are reported
 
 For a small or micro business, reporting becomes required on 1 September 2027. Until then, it is up to you. If you make such sales with reporting off, Augias shows a reminder three months before that date, then an alert once it is past.
 
+Care exempt from VAT (article 261, 4-1° of the CGI) is not reported: the two switches for sales then have no effect. See [Income and expenses](./income-and-expenses.md).
+
 ## What is reported
 
 ### Sales to private individuals

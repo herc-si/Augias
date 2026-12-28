@@ -13,6 +13,8 @@
     <p class="text-muted text-center lead mb-4">{{ 'onboarding.einvoicing.description'|trans }}</p>
 
     {# Not asked (Rémi, 09/12/2026): switched on for a new company, and said where to turn it off. #}
+    {# Nothing to say to a health professional: care is not reported. #}
+    {% if ereporting_concerns('private') %}
     {% set reportingRequiredOn = ereporting_required_on() %}
     <div class="step-benefits" id="onboarding-ereporting">
         <div class="d-flex align-items-start gap-2">
@@ -33,6 +35,8 @@
             </div>
         </div>
     </div>
+
+    {% endif %}
 
     {% if step.done %}
         <p class="text-center mb-4">{{ 'einvoicing.setup.platform.connected'|trans({'%name%': progress.platform.name}) }}</p>

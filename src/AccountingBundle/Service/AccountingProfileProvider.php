@@ -51,8 +51,7 @@ final readonly class AccountingProfileProvider
         return new AccountingProfile(
             regimeCode: $regimeCode,
             vatExempt: $this->bool(AccountingSettings::VAT_EXEMPT, $company),
-            vatExemptMention: $this->trimmed(AccountingSettings::VAT_EXEMPT_MENTION, $company)
-                ?? AccountingSettings::DEFAULT_VAT_EXEMPT_MENTION,
+            vatExemptMention: $this->systemConfig->vatExemptMention($company),
             activityStartDate: $this->date(AccountingSettings::ACTIVITY_START_DATE, $company),
             primaryActivity: $this->activityNature($company),
             declarationPeriodicity: $this->periodicity($company),
@@ -84,8 +83,7 @@ final readonly class AccountingProfileProvider
 
     public function vatExemptMention(?Company $company = null): string
     {
-        return $this->trimmed(AccountingSettings::VAT_EXEMPT_MENTION, $company)
-            ?? AccountingSettings::DEFAULT_VAT_EXEMPT_MENTION;
+        return $this->systemConfig->vatExemptMention($company);
     }
 
     private function trimmed(string $key, ?Company $company): ?string

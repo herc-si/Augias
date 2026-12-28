@@ -144,6 +144,7 @@ final class SetupJourneyTest extends WebTestCase
         $config = self::getContainer()->get(SystemConfig::class);
         self::assertSame(LiberalProfessionRegime::CODE, $config->get(AccountingSettings::REGIME, $company));
         self::assertTrue($config->isVatExempt($company));
+        self::assertSame('Exonération de TVA, article 261, 4-1° du CGI', $config->vatExemptMention($company));
     }
 
     public function testAMistypedIbanDoesNotLoseTheLogo(): void

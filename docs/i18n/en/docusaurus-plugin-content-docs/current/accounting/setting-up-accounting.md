@@ -51,6 +51,7 @@ This does not apply if you are not liable for VAT (franchise en base), or if all
 | `Start of activity` | Used to scale a first, partial year's limits down pro rata, and to work out how long ACRE runs. |
 | `Declaration frequency` | `Monthly` or `Quarterly`. Also the rhythm your books are closed on. |
 | `Not liable for VAT` | Suppresses VAT on invoices and quotes, and prints the legal wording below on them. |
+| `Reason for the exemption` | `Franchise en base` (article 293 B) or `Care given by a health professional` (article 261, 4-1°). It decides the wording printed and the code on the electronic invoice. |
 | `VAT exemption wording` | Printed on every invoice and quote while you are not liable for VAT. |
 | `Flat-rate income tax option` | Pay income tax as a percentage of turnover alongside your contributions, instead of on your annual return. |
 | `ACRE relief` | Reduces the social contribution rate for the first months of activity. |

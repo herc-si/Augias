@@ -19,6 +19,7 @@ use Augias\ClientBundle\Registry\CompanyRegistry;
 use Augias\ClientBundle\Registry\RegistryCompany;
 use Augias\ClientBundle\Registry\RegistryUnavailable;
 use Augias\CoreBundle\Company\CompanyBankDetails;
+use Augias\CoreBundle\Enum\VatExemptGround;
 use Augias\ElectronicInvoicingBundle\Onboarding\CompanyIdentity;
 use Augias\ElectronicInvoicingBundle\Onboarding\ElectronicInvoicingOnboarding;
 use Augias\McpBundle\Mcp\Attribute\McpScopeRequired;
@@ -169,7 +170,11 @@ final readonly class CompanySetupTools
         $accounting = $this->where('menu.top.settings', 'settings.page.tab.accounting');
         $add('regime', $this->filled(AccountingSettings::REGIME) ? self::OK : self::MISSING, $this->regime(), $accounting, '_settings', ['section' => 'accounting']);
         $add('activity_start_date', $this->filled(AccountingSettings::ACTIVITY_START_DATE) ? self::OK : self::ADVISED, $this->config->get(AccountingSettings::ACTIVITY_START_DATE), $accounting, '_settings', ['section' => 'accounting']);
-        $add('vat', self::OK, $this->translator->trans($vatExempt ? 'assistant.setup.value.vat_exempt' : 'assistant.setup.value.vat_liable') . ($vatExempt ? ' — ' . $this->config->vatExemptMention() : ''), $accounting, '_settings', ['section' => 'accounting']);
+        $add('vat', self::OK, $this->translator->trans(match (true) {
+            ! $vatExempt => 'assistant.setup.value.vat_liable',
+            VatExemptGround::Care === $this->config->vatExemptGround() => 'assistant.setup.value.vat_exempt_care',
+            default => 'assistant.setup.value.vat_exempt',
+        }) . ($vatExempt ? ' — ' . $this->config->vatExemptMention() : ''), $accounting, '_settings', ['section' => 'accounting']);
 
         if (! $vatExempt) {
             $add('tax_rates', $this->taxes->taxRatesConfigured() ? self::OK : self::MISSING, null, $this->translator->trans('menu.top.tax'), '_tax_rates');

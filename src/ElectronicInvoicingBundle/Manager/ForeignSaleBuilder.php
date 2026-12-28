@@ -367,7 +367,7 @@ final readonly class ForeignSaleBuilder
     {
         return null === $vatNumber
             ? ['Z', null, null]
-            : ['E', $this->systemConfig->vatExemptMention($document->getCompany()), 'VATEX-FR-FRANCHISE'];
+            : ['E', $this->systemConfig->vatExemptMention($document->getCompany()), $this->systemConfig->vatExemptGround($document->getCompany())->vatexCode()];
     }
 
     /**

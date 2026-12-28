@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\ElectronicInvoicingBundle\Reform;
 
 use Augias\CoreBundle\Entity\Company;
+use Augias\CoreBundle\Enum\VatExemptGround;
 use Augias\ElectronicInvoicingBundle\Entity\ElectronicInvoiceProviderSetting;
 use Augias\ElectronicInvoicingBundle\Enum\ReportedSales;
 use Augias\SettingsBundle\SystemConfig;
@@ -40,10 +41,22 @@ final readonly class SalesReporting
     ) {
     }
 
-    /** The day it was switched on, null while it is off. */
+    /**
+     * Whether $sales are reported at all. Care exempt under article 261 is
+     * outside the reform, whoever pays for it; what the same company buys
+     * abroad is not care, and stays in.
+     */
+    public function concerns(ReportedSales $sales, ?Company $company = null): bool
+    {
+        return ReportedSales::PurchasesAbroad === $sales
+            || ! $this->systemConfig->isVatExempt($company)
+            || VatExemptGround::Care !== $this->systemConfig->vatExemptGround($company);
+    }
+
+    /** The day it was switched on, null while it is off or has no purpose. */
     public function switchedOnSince(ReportedSales $sales, ?Company $company = null): ?DateTimeImmutable
     {
-        return self::day($this->systemConfig->get($sales->settingPath(), $company));
+        return $this->concerns($sales, $company) ? self::day($this->systemConfig->get($sales->settingPath(), $company)) : null;
     }
 
     /**

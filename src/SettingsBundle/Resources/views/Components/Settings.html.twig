@@ -373,6 +373,9 @@
                                 <div class="border rounded p-3 mb-4" id="{{ switch.id }}">
                                     {{ form_widget(form[switch.field], {label: (switch.key ~ '.label')|trans, label_attr: {class: 'checkbox-switch'}, attr: {'aria-describedby': switch.id ~ '-help'}}) }}
                                     <div class="text-muted small mt-1" id="{{ switch.id }}-help">
+                                        {% if not ereporting_concerns(switch.sales) %}
+                                            {{ 'einvoicing.ereporting.switch.care'|trans }}
+                                        {% else %}
                                         {{ (switch.key ~ '.help')|trans }}
                                         {# The company's own date: a mid-sized or large one reports a year before a small one. #}
                                         {% if reportingRequiredOn %}
@@ -383,6 +386,7 @@
                                             {% endif %}
                                         {% endif %}
                                         {% if reportingSince %}{{ 'einvoicing.ereporting.switch.since'|trans({'%date%': reportingSince|format_date('long')}) }}{% endif %}
+                                        {% endif %}
                                     </div>
                                 </div>
                             {% endfor %}
