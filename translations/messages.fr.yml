@@ -336,7 +336,7 @@ accounting:
         submitted_on: 'Déclarée le %date%.'
         title: 'Déclarations %year%'
         total_due: Total à payer
-        turnover: 'Chiffre d''affaires de la période'
+        turnover: 'Chiffre d''affaires de la période, hors TVA'
         view_title: 'Déclaration %period%'
         warning:
             foreign_currency: 'Certaines écritures sont enregistrées dans une autre devise et ne sont pas comprises dans ces totaux.'
@@ -551,7 +551,7 @@ accounting:
         vat_franchise_tolerance: 'Seuil de TVA (majoré)'
     turnover:
         empty: Aucun encaissement enregistré cette année.
-        subtitle: 'Encaissements depuis le 1er janvier — c''est ce que mesurent les plafonds.'
+        subtitle: 'Encaissements hors TVA depuis le 1er janvier — c''est ce que mesurent les plafonds.'
         subtitle_income: 'Reçues depuis le 1er janvier.'
         title: 'Chiffre d''affaires %year%'
         title_income: 'Recettes %year%'
@@ -1234,6 +1234,7 @@ client:
             list: 'Sélectionnez les contacts auxquels envoyer %type%'
     create:
         success: 'Client enregistré avec succès !'
+        success_supplier: 'Fournisseur enregistré avec succès !'
     custom_fields: 'Champs personnalisés'
     delete:
         confirm:
@@ -2754,6 +2755,7 @@ export:
     closure_archive: 'Archive de fermeture'
 feature:
     available_on_plan: 'Disponible avec le plan %plan% et supérieur.'
+    paid_only: "Votre offre comprend cette fonctionnalité, mais elle ne s'ouvre qu'avec un abonnement payé : elle n'est pas disponible pendant l'essai."
     not_in_any_plan: "Cette fonctionnalité n'est incluse dans aucune offre pour le moment."
     upgrade_required: 'Cette fonctionnalité nécessite une mise à niveau'
     upgrade_to: 'Passer au plan %plan%'

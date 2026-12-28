@@ -2,6 +2,7 @@
  # This file is part of Augias package.
  #
  # (c) Pierre du Plessis <open-source@solidworx.co>
+ # (c) HERC SI <opensource@herc-si.fr>
  #
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
@@ -16,5 +17,6 @@
 {% block profile_content %}
     {% include '@AugiasCore/Feature/_gated_page.html.twig' with {
         feature: 'rest_api_access',
+        paid_only: feature_enabled('rest_api_access'),
     } only %}
 {% endblock profile_content %}

@@ -336,7 +336,7 @@ accounting:
         submitted_on: 'Filed on %date%.'
         title: '%year% declarations'
         total_due: Total due
-        turnover: Turnover for the period
+        turnover: 'Turnover for the period, before VAT'
         view_title: '%period% declaration'
         warning:
             foreign_currency: 'Some entries are booked in another currency and are not included in these totals.'
@@ -551,7 +551,7 @@ accounting:
         vat_franchise_tolerance: 'VAT threshold (upper limit)'
     turnover:
         empty: Nothing received yet this year.
-        subtitle: Received since 1 January — what the limits are measured against.
+        subtitle: Received since 1 January, before VAT — what the limits are measured against.
         subtitle_income: 'Received since 1 January.'
         title: '%year% turnover'
         title_income: '%year% income'
@@ -1234,6 +1234,7 @@ client:
             list: 'Select contacts to send %type% to'
     create:
         success: 'Client Successfully Saved!'
+        success_supplier: 'Supplier saved successfully!'
     custom_fields: 'Custom fields'
     delete:
         confirm:
@@ -2754,6 +2755,7 @@ export:
     closure_archive: 'Closure archive'
 feature:
     available_on_plan: 'Available on the %plan% plan and higher.'
+    paid_only: 'Your plan includes this feature, but it opens with a paid subscription: it is not available during the trial.'
     not_in_any_plan: 'This feature is not included in any plan at the moment.'
     upgrade_required: 'This feature requires an upgrade'
     upgrade_to: 'Upgrade to %plan%'

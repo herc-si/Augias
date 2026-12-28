@@ -428,6 +428,8 @@ final readonly class FinanceTools
             'currency' => $turnover->currencyCode,
             'total' => (string) $turnover->total(),
             'by_activity' => $byNature,
+            // The VAT collected is not turnover.
+            'before_vat' => true,
             // Receipts in another currency are not converted nor counted here.
             'other_currencies_left_out' => $turnover->foreignCurrencies,
         ];

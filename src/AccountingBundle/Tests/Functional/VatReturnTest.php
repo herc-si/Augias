@@ -171,6 +171,8 @@ final class VatReturnTest extends KernelTestCase
         self::assertNotSame($social->getId(), $vat->getId());
         self::assertSame(DeclarationKind::Vat, $vat->getKind());
         self::assertSame('20000', (string) $vat->getTotalDue());
+        // The caterer of the recette, 28/12/2026: contributions on the VAT too.
+        self::assertSame('100000', (string) $social->getTotalTurnover(), 'The VAT collected is not turnover.');
         self::assertNull($vat->getRateVersion(), 'VAT comes from the documents, not from a rate table that can go stale.');
     }
 

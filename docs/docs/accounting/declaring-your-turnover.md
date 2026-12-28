@@ -12,6 +12,8 @@ Augias calcule ce que vous avez à déclarer et ce que cela vous coûtera. Il ne
 
 Ouvrez `Comptabilité` → `Vue d'ensemble` dans le menu latéral. La carte du chiffre d'affaires, titrée avec l'année (`Chiffre d'affaires 2026`), montre ce que vous avez encaissé depuis le 1er janvier, par activité quand il y en a plusieurs, et une barre pour chaque seuil qui a quelque chose à mesurer.
 
+Si vous facturez la TVA, ce chiffre est **hors TVA** : la taxe encaissée revient à l'État, elle ne compte ni dans les seuils ni dans les cotisations. Le livre des recettes, lui, garde le montant reçu et la TVA de chaque écriture.
+
 Trois seuils s'appliquent en micro-entreprise :
 
 | Seuil | Signification |
@@ -57,11 +59,11 @@ La déclaration détaille ce que vous devez au lieu de donner un seul total, par
 | Colonne | Signification |
 | --- | --- |
 | `Ligne` | Le prélèvement : `Cotisations sociales`, `Contribution à la formation professionnelle`, `Versement libératoire de l'impôt sur le revenu`. |
-| `Base` | Le chiffre d'affaires auquel le taux s'applique. |
+| `Base` | Le chiffre d'affaires hors TVA auquel le taux s'applique. |
 | `Taux` | Le pourcentage appliqué. |
 | `Montant` | Ce que coûte la ligne. |
 
-Le `Chiffre d'affaires de la période` figure au-dessus et le `Total dû` en dessous. Quand l'ACRE s'applique, la ligne sociale devient `Cotisations sociales (exonération ACRE appliquée)`.
+Le `Chiffre d'affaires de la période, hors TVA` figure au-dessus et le `Total dû` en dessous. Quand l'ACRE s'applique, la ligne sociale devient `Cotisations sociales (exonération ACRE appliquée)`.
 
 Une période sans encaissement le dit : *Aucun encaissement sur cette période : il n'y a rien à déclarer.*
 

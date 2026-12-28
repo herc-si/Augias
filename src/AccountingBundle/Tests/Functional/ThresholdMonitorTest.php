@@ -187,6 +187,22 @@ final class ThresholdMonitorTest extends KernelTestCase
     }
 
     /**
+     * The VAT collected belongs to the State: neither the limits nor the
+     * contributions are measured on it (recette, 28/12/2026). A receipt that
+     * carries none counts whole.
+     */
+    public function testTheVatCollectedIsNotTurnover(): void
+    {
+        $this->revenue(868_00, new DateTimeImmutable('2026-01-20'), vat: 83_00);
+        $this->revenue(100_00, new DateTimeImmutable('2026-01-21'));
+
+        $turnover = $this->turnoverCalculator()
+            ->yearToDate($this->companyReference(), 'EUR', new DateTimeImmutable('2026-06-30'));
+
+        self::assertSame('88500', (string) $turnover->total());
+    }
+
+    /**
      * The first of January is inside the year, which sounds too obvious to test
      * until you see how it was lost: the range was bound as a datetime against
      * a DATE column, so on SQLite `2026-01-01` compared as a string against
@@ -260,7 +276,7 @@ final class ThresholdMonitorTest extends KernelTestCase
         return new TurnoverCalculator(self::getContainer()->get(LedgerEntryRepository::class));
     }
 
-    private function revenue(int $amount, DateTimeImmutable $on, string $currencyCode = 'EUR', ActivityNature $nature = ActivityNature::ServicesBnc): void
+    private function revenue(int $amount, DateTimeImmutable $on, string $currencyCode = 'EUR', ActivityNature $nature = ActivityNature::ServicesBnc, ?int $vat = null): void
     {
         $entry = new LedgerEntry()
             ->setBook(LedgerBook::Revenue)
@@ -270,6 +286,10 @@ final class ThresholdMonitorTest extends KernelTestCase
             ->setAmount(BigInteger::of($amount))
             ->setCurrencyCode($currencyCode)
             ->setActivityNature($nature);
+
+        if ($vat !== null) {
+            $entry->setTax(BigInteger::of($amount - $vat), BigInteger::of($vat), []);
+        }
 
         $entry->setCompany($this->companyReference());
 

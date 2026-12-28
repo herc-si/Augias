@@ -230,7 +230,7 @@ class ClientForm extends AbstractController
 
         $this->manager->flush();
 
-        $this->addFlash('success', 'client.create.success');
+        $this->addFlash('success', $client->isClient() ? 'client.create.success' : 'client.create.success_supplier');
         return $this->redirectToRoute('_clients_view', [
             'id' => $client->getId(),
         ]);

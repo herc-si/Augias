@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -56,7 +57,7 @@ final class Add extends AbstractController
 
             $session = $request->getSession();
             assert($session instanceof Session);
-            $session->getFlashBag()->add('success', 'client.create.success');
+            $session->getFlashBag()->add('success', $client->isClient() ? 'client.create.success' : 'client.create.success_supplier');
 
             return new RedirectResponse($this->router->generate('_clients_view', ['id' => $client->getId()]));
         }
