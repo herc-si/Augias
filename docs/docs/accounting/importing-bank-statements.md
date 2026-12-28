@@ -40,7 +40,7 @@ Préférez `CAMT.053` ou `OFX` quand votre banque les propose : ils portent la r
 
 L'onglet `À rapprocher` liste les opérations dont rien dans Augias ne rend encore compte. À côté de chacune, Augias propose ce qu'elle est le plus probablement, parmi les documents de même montant exactement :
 
-- `Paiement déjà enregistré` : un paiement que vous avez déjà saisi. Le rapprochement ne fait que l'y relier.
+- `Paiement déjà enregistré` : un paiement que vous avez déjà saisi. Le rapprochement ne fait que l'y relier. Un paiement Stripe se reconnaît aussi à son montant net, frais déduits, quand Stripe le verse seul ; un versement qui en regroupe plusieurs n'est pas reconnu.
 - `Encaisser la facture` : une facture encore due. Le rapprochement enregistre son paiement par virement à la date retenue par la banque, et la facture passe payée quand il ne reste plus rien à payer.
 - `Payer la facture fournisseur` : la même chose pour une facture fournisseur.
 

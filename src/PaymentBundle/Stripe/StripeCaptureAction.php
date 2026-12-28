@@ -51,6 +51,8 @@ final class StripeCaptureAction implements ActionInterface, ApiAwareInterface
 
     public const string DETAIL_STATUS = 'stripe_status';
 
+    public const string DETAIL_INTENT = 'stripe_payment_intent';
+
     public const string CAPTURED = 'captured';
 
     public const string CANCELLED = 'cancelled';
@@ -175,7 +177,7 @@ final class StripeCaptureAction implements ActionInterface, ApiAwareInterface
 
         if ('paid' === ($session['payment_status'] ?? null)) {
             $details[self::DETAIL_STATUS] = self::CAPTURED;
-            $details['stripe_payment_intent'] = is_string($session['payment_intent'] ?? null) ? $session['payment_intent'] : null;
+            $details[self::DETAIL_INTENT] = is_string($session['payment_intent'] ?? null) ? $session['payment_intent'] : null;
         } else {
             // Back without paying (the "back" link, or a declined card left
             // there): the page is closed, so it cannot be paid later behind

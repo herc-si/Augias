@@ -80,6 +80,30 @@ final readonly class StripeCheckoutClient
     }
 
     /**
+     * The payment, with the fee Stripe kept on it.
+     *
+     * @return array<string, mixed>
+     */
+    public function paymentIntent(StripeKeys $keys, string $id): array
+    {
+        return $this->request($keys, 'GET', 'payment_intents/' . rawurlencode($id) . '?expand[]=latest_charge.balance_transaction', []);
+    }
+
+    /**
+     * Gives money back on the card. The key has to allow it: writing charges
+     * and refunds, which taking a payment does not need.
+     *
+     * @return array<string, mixed>
+     */
+    public function refund(StripeKeys $keys, string $paymentIntent, int $amount, string $idempotencyKey): array
+    {
+        return $this->request($keys, 'POST', 'refunds', [
+            'headers' => ['Content-Type' => 'application/x-www-form-urlencoded', 'Idempotency-Key' => $idempotencyKey],
+            'body' => http_build_query(['payment_intent' => $paymentIntent, 'amount' => $amount]),
+        ]);
+    }
+
+    /**
      * What Stripe answers this key, nothing created: one session listed (to
      * read), and one asked for without its parameters (to write), which
      * Stripe turns down as incomplete only when the key may create one.
@@ -147,7 +171,9 @@ final readonly class StripeCheckoutClient
         if ($status >= 300) {
             $message = is_array($data['error'] ?? null) && is_string($data['error']['message'] ?? null) ? $data['error']['message'] : 'no message';
 
-            throw new RuntimeException(sprintf('Stripe %s %s failed (HTTP %d): %s', $method, $path, $status, $message));
+            $code = is_array($data['error'] ?? null) && is_string($data['error']['code'] ?? null) ? $data['error']['code'] : null;
+
+            throw new StripeApiException(sprintf('Stripe %s %s failed (HTTP %d): %s', $method, $path, $status, $message), $status, $code);
         }
 
         /** @var array<string, mixed> $data */

@@ -1541,6 +1541,20 @@ create_new: 'Créer nouveau'
 create_now: 'Créez-en un maintenant.'
 created: Créé
 credit_note:
+    stripe_refund:
+        offer: 'Cette facture a été payée par carte avec Stripe : vous pouvez rendre l''argent au client depuis ici.'
+        button: 'Rembourser sur la carte du client'
+        amount: 'Montant à rembourser'
+        warning: 'Stripe rend l''argent sur la carte du client, et le remboursement s''enregistre sur l''avoir et dans vos livres. Un remboursement ne s''annule pas. Stripe garde ses frais sur le paiement d''origine.'
+        confirm: 'Rembourser maintenant'
+        done: 'Le remboursement est parti chez Stripe et il est enregistré sur l''avoir.'
+        refused:
+            amount: 'Ce montant dépasse ce qui peut être rendu sur la carte. Rien n''a été remboursé.'
+            already: 'Ce paiement est déjà remboursé chez Stripe. Rien de plus n''a été rendu : enregistrez ce remboursement avec le formulaire de l''avoir.'
+            changed: 'L''avoir a changé depuis l''ouverture de cette page. Rien n''a été remboursé : vérifiez le reste dû et recommencez.'
+            failed: 'Stripe a refusé le remboursement. Rien n''a été rendu ni enregistré. Votre tableau de bord Stripe en donne la raison.'
+            permission: 'Votre clé Stripe ne permet pas de rembourser. Rien n''a été rendu : donnez-lui l''écriture sur « Charges and Refunds » dans Stripe, ou remboursez depuis votre tableau de bord Stripe.'
+            unknown: 'Stripe n''a pas répondu. Vérifiez dans votre tableau de bord Stripe si le remboursement est parti avant de recommencer.'
     copy_lines:
         help: 'Remplace les lignes de l''avoir par celles de la facture ; retirez ensuite ce que vous ne créditez pas.'
         label: 'Reprendre les lignes de la facture'
@@ -3864,6 +3878,13 @@ onboarding:
         label: Progression
 optional: Facultatif
 payment:
+    fees:
+        title: 'Frais de paiement en ligne'
+        help: 'Ce que Stripe a gardé sur les paiements de vos clients. Votre chiffre d''affaires reste le montant payé par le client. À comparer avec la facture que Stripe vous adresse.'
+        month: 'Mois'
+        paid: 'Payé par le client'
+        fee: 'Frais Stripe'
+        net: 'Net reçu'
     action:
         pay: 'Payer maintenant'
         record: 'Enregistrer le paiement'

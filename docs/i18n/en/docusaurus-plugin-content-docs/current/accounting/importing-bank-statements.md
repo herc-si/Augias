@@ -40,7 +40,7 @@ Prefer `CAMT.053` or `OFX` when your bank offers them: they carry the bank's own
 
 The `To reconcile` tab lists the operations nothing in Augias accounts for yet. Next to each one, Augias suggests what it most likely is, among the documents with exactly the same amount:
 
-- `Payment already recorded` — a payment you have already entered. Matching only ties the operation to it.
+- `Payment already recorded` — a payment you have already entered. Matching only ties the operation to it. A Stripe payment is also recognised by its net amount, once the fee is taken, when Stripe pays it out on its own; a payout covering several is not.
 - `Collect invoice` — an invoice still owed. Matching records its payment as a bank transfer on the date the bank booked it, and the invoice is marked paid once nothing is left to pay.
 - `Pay supplier invoice` — the same for a supplier bill.
 

@@ -17,12 +17,12 @@ This step is optional. For a single company, the key is simpler.
 - Each company has its own Stripe account, in France and in euros. Its clients' money goes there directly.
 - The company pays Stripe's fees. Your installation takes no commission.
 - The account is an Express one: the company signs in with a code received by text message or e-mail, without a password.
-- The company handles its refunds and disputes in its Stripe dashboard, which it opens from Augias.
+- The company refunds its clients from the credit note, in Augias, or from its Stripe dashboard, where it also handles disputes.
 
 ## Connect the installation
 
 1. In your Stripe account, enable [Connect](https://dashboard.stripe.com/connect) and fill in your platform profile.
-2. Copy that account's secret key.
+2. Copy that account's secret key, or create a restricted key with write access to accounts and account links (Accounts v2), "Checkout Sessions" and "Charges and Refunds", and read access to "PaymentIntents".
 3. Give it to Augias through an environment variable:
 
    ```text

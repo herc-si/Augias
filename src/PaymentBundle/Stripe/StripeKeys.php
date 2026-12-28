@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace Augias\PaymentBundle\Stripe;
 
+use Augias\PaymentBundle\Entity\PaymentMethod;
+use function trim;
+
 /**
  * Whose Stripe account the gateway's actions call: the company's own secret
  * key, as typed in its payment settings, or the account it opened from
@@ -25,5 +28,20 @@ final readonly class StripeKeys
         public string $secretKey,
         public ?string $connectedAccount = null,
     ) {
+    }
+
+    /**
+     * Null when the method is not Stripe's, or has neither a key nor an account.
+     */
+    public static function of(?PaymentMethod $method): ?self
+    {
+        if (! $method instanceof PaymentMethod || StripeGatewayFactory::NAME !== $method->getFactoryName()) {
+            return null;
+        }
+
+        $account = StripeConnector::accountOf($method);
+        $key = trim((string) ($method->getConfig()['secret_key'] ?? ''));
+
+        return null === $account && '' === $key ? null : new self($key, $account);
     }
 }

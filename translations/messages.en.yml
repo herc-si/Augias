@@ -1541,6 +1541,20 @@ create_new: 'Create New'
 create_now: 'Create one now.'
 created: Created
 credit_note:
+    stripe_refund:
+        offer: 'This invoice was paid by card through Stripe: you can give the money back to the client from here.'
+        button: 'Refund the client''s card'
+        amount: 'Amount to refund'
+        warning: 'Stripe gives the money back on the client''s card, and the refund is recorded on the credit note and in your books. A refund cannot be undone. Stripe keeps its fee on the original payment.'
+        confirm: 'Refund now'
+        done: 'The refund was sent to Stripe and recorded on the credit note.'
+        refused:
+            amount: 'This is more than can go back on the card. Nothing was refunded.'
+            already: 'This payment is already refunded at Stripe. Nothing more was given back: record that refund with the credit note''s form.'
+            changed: 'The credit note has changed since this page was opened. Nothing was refunded: check what is left and try again.'
+            failed: 'Stripe refused the refund. Nothing was given back or recorded. Your Stripe dashboard says why.'
+            permission: 'Your Stripe key does not allow refunds. Nothing was given back: give it write access to "Charges and Refunds" at Stripe, or refund from your Stripe dashboard.'
+            unknown: 'Stripe did not answer. Check in your Stripe dashboard whether the refund went through before trying again.'
     copy_lines:
         help: 'Replaces the credit note lines with the invoice lines; then remove what you do not credit.'
         label: 'Copy the invoice lines'
@@ -3864,6 +3878,13 @@ onboarding:
         label: Progress
 optional: Optional
 payment:
+    fees:
+        title: 'Online payment fees'
+        help: 'What Stripe kept on your clients'' payments. Your revenue is still the amount the client paid. Compare it with the invoice Stripe sends you.'
+        month: 'Month'
+        paid: 'Paid by the client'
+        fee: 'Stripe fee'
+        net: 'Net received'
     action:
         pay: 'Pay Now'
         record: 'Record the payment'

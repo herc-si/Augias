@@ -88,6 +88,17 @@ The page of an issued credit note shows a `Settlement` box with what is `Still o
 2. Enter the `Amount`, at most what is still owed, the `Date` and, if needed, `Notes`.
 3. Click `Record`.
 
+### Refund the client's card
+
+If the credited invoice was paid by card through Stripe, the page of the issued credit note shows `Refund the client's card`. Check the amount, then click `Refund now`: Stripe gives the money back on the card, and the refund is recorded on the credit note and in your books. Do not fill in the settlement form as well.
+
+- A refund cannot be undone.
+- You can give back only part of it, never more than the client paid by card.
+- Stripe keeps its fee on the original payment.
+- If Stripe refuses, nothing is given back or recorded, and Augias says why.
+
+With a restricted key, give it write access to "Charges and Refunds" at Stripe. A refund already made in your Stripe dashboard is recorded with the kind `Refunded`, as above.
+
 ### Use a credit note on a new invoice
 
 A credit note left on the client's credit comes off an invoice when it is settled. On the invoice, click `Record a payment`: the payment page shows the client's `Open credit notes`. Click `Use the credit notes`: they are set against the invoice, oldest first, for at most what is still owed. If something is left to pay, the payment page comes back to record it; otherwise the invoice moves to **Paid**.

@@ -88,6 +88,17 @@ La page d'un avoir émis affiche un cadre `Règlement` avec le `Reste dû`. Pour
 2. Saisissez le `Montant`, au plus le reste dû, la `Date` et, si besoin, des `Notes`.
 3. Cliquez sur `Enregistrer`.
 
+### Rembourser sur la carte du client
+
+Si la facture concernée a été payée par carte avec Stripe, la page de l'avoir émis affiche `Rembourser sur la carte du client`. Vérifiez le montant, puis cliquez sur `Rembourser maintenant` : Stripe rend l'argent sur la carte, et le remboursement s'enregistre sur l'avoir et dans vos livres. Ne remplissez pas en plus le formulaire `Règlement`.
+
+- Un remboursement ne s'annule pas.
+- Vous pouvez n'en rendre qu'une partie, jamais plus que ce que le client a payé par carte.
+- Stripe garde ses frais sur le paiement d'origine.
+- Si Stripe refuse, rien n'est rendu ni enregistré, et Augias affiche la raison.
+
+Avec une clé restreinte, donnez-lui l'écriture sur « Charges and Refunds » dans Stripe. Un remboursement déjà fait dans votre tableau de bord Stripe s'enregistre avec la nature `Remboursé`, comme ci-dessus.
+
 ### Utiliser un avoir sur une nouvelle facture
 
 Un avoir resté au crédit du client se déduit d'une facture au moment de la régler. Sur la facture, cliquez sur `Enregistrer un paiement` : la page de paiement affiche les `Avoirs disponibles` du client. Cliquez sur `Utiliser les avoirs` : ils sont imputés sur la facture, du plus ancien au plus récent, pour au plus ce qui reste dû. S'il reste quelque chose à payer, la page de paiement revient pour l'enregistrer ; sinon la facture passe **Payée**.

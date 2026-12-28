@@ -90,7 +90,10 @@ final readonly class Reconciler
 
     private function linkPayment(BankTransaction $line, Payment $payment): void
     {
-        if (! $line->isCredit() || ! BigInteger::of((string) $payment->getTotalAmount())->isEqualTo($line->getAmount())) {
+        // Stripe pays out what is left once its fee is taken.
+        $matches = $line->getAmount()->isEqualTo((int) $payment->getTotalAmount()) || $line->getAmount()->isEqualTo($payment->getNet());
+
+        if (! $line->isCredit() || ! $matches) {
             throw new ReconciliationRefused('amount_mismatch');
         }
 

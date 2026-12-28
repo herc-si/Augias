@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -21,7 +22,10 @@ use Augias\InvoiceBundle\DTO\CreditNoteAllocationDTO;
 use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Enum\CreditNoteStatus;
 use Augias\InvoiceBundle\Form\Type\CreditNoteAllocationType;
+use Augias\InvoiceBundle\Form\Type\StripeRefundType;
 use Augias\InvoiceBundle\Service\CreditNoteAllocator;
+use Augias\PaymentBundle\Stripe\StripeRefunder;
+use Brick\Math\BigInteger;
 use Brick\Math\BigNumber;
 use Brick\Math\Exception\MathException;
 use Carbon\CarbonImmutable;
@@ -53,12 +57,13 @@ final readonly class View
         private FormFactoryInterface $formFactory,
         private RouterInterface $router,
         private DocumentLanguage $language,
+        private StripeRefunder $refunder,
         private ?ElectronicInvoiceManagerInterface $electronicInvoiceManager = null,
     ) {
     }
 
     /**
-     * @return array{creditNote: CreditNote, remaining: BigNumber, allocationForm: FormView|null, electronicOnIssue: bool, showElectronicInvoiceAction: bool}|Response
+     * @return array{creditNote: CreditNote, remaining: BigNumber, allocationForm: FormView|null, refundForm: FormView|null, electronicOnIssue: bool, showElectronicInvoiceAction: bool}|Response
      * @throws LoaderError
      * @throws MathException
      * @throws MpdfException
@@ -81,6 +86,7 @@ final readonly class View
         }
 
         $remaining = $this->allocator->remaining($creditNote);
+        $refundable = $this->refunder->refundable($creditNote);
 
         return [
             'creditNote' => $creditNote,
@@ -89,6 +95,13 @@ final readonly class View
             // a document the client actually holds.
             'allocationForm' => $creditNote->isIssued() && $remaining->isPositive()
                 ? $this->allocationForm($creditNote, $remaining)->createView()
+                : null,
+            // On the card the invoice was paid with.
+            'refundForm' => $refundable > 0
+                ? $this->formFactory->create(StripeRefundType::class, ['amount' => BigInteger::of($refundable), 'owed' => (string) $this->refunder->owed($creditNote)], [
+                    'action' => $this->router->generate('_credit_notes_refund_by_card', ['id' => $creditNote->getId()]),
+                    'currency' => $creditNote->getClient()->getCurrency(),
+                ])->createView()
                 : null,
             // To a business client, an issued credit note is sent through the
             // platform; offered by hand when it has not gone through.

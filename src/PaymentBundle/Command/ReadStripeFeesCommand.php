@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of Augias project.
+ *
+ * (c) Pierre du Plessis <open-source@solidworx.co>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
+namespace Augias\PaymentBundle\Command;
+
+use Augias\PaymentBundle\Stripe\StripeFeeReader;
+use SolidWorx\Platform\PlatformBundle\Console\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Scheduler\Attribute\AsCronTask;
+use function sprintf;
+
+/**
+ * @see StripeFeeReader
+ */
+#[AsCommand(
+    name: 'augias:payments:read-stripe-fees',
+    description: 'Ask Stripe what it kept on the payments of the last days',
+)]
+#[AsCronTask('#hourly', schedule: 'read_stripe_fees')]
+final class ReadStripeFeesCommand extends Command
+{
+    public function __construct(
+        private readonly StripeFeeReader $reader,
+    ) {
+        parent::__construct();
+    }
+
+    protected function handle(): int
+    {
+        $this->io->success(sprintf('Read the fee of %d Stripe payment(s)', $this->reader->readMissing()));
+
+        return self::SUCCESS;
+    }
+}

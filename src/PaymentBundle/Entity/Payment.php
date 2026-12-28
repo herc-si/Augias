@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -141,6 +142,14 @@ class Payment extends BasePayment
     #[ORM\Column(name: 'notes', type: Types::TEXT, nullable: true)]
     #[Groups(['searchable'])]
     private ?string $notes = null;
+
+    /**
+     * What the payment provider kept, in the minor unit of the payment's
+     * currency; null while it is not known. A cost of the company's: the client
+     * paid the whole amount, which is what the books record.
+     */
+    #[ORM\Column(name: 'fee', type: Types::INTEGER, nullable: true)]
+    private ?int $fee = null;
 
     public function getId(): ?Ulid
     {
@@ -318,6 +327,28 @@ class Payment extends BasePayment
         $this->notes = $notes;
 
         return $this;
+    }
+
+    #[Ignore]
+    public function getFee(): ?int
+    {
+        return $this->fee;
+    }
+
+    public function setFee(?int $fee): self
+    {
+        $this->fee = $fee;
+
+        return $this;
+    }
+
+    /**
+     * What reaches the company's bank.
+     */
+    #[Ignore]
+    public function getNet(): int
+    {
+        return (int) $this->getTotalAmount() - (int) $this->fee;
     }
 
     #[Groups(['searchable'])]

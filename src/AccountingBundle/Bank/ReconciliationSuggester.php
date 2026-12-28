@@ -82,12 +82,14 @@ final readonly class ReconciliationSuggester
             ->from(Payment::class, 'p')
             ->where('p.status = :captured')
             ->andWhere('p.currencyCode = :currency')
-            ->andWhere('p.totalAmount = :amount')
+            // Or what is left of it: Stripe pays out less its fee.
+            ->andWhere('p.totalAmount = :amount OR p.totalAmount - p.fee = :amount')
             ->andWhere('p.completed BETWEEN :from AND :to')
             ->andWhere('NOT EXISTS (SELECT 1 FROM ' . BankTransaction::class . ' t WHERE t.payment = p)')
             ->setParameter('captured', PaymentStatus::Captured->value)
             ->setParameter('currency', $currency)
-            ->setParameter('amount', (string) $amount)
+            // A number, not a string: SQLite never finds a computed amount equal to text.
+            ->setParameter('amount', $amount->toInt(), Types::INTEGER)
             ->setParameter('from', $line->getBookingDate()->modify('-' . self::DAYS . ' days'), Types::DATETIME_IMMUTABLE)
             ->setParameter('to', $line->getBookingDate()->modify('+' . (self::DAYS + 1) . ' days'), Types::DATETIME_IMMUTABLE)
             ->getQuery()
