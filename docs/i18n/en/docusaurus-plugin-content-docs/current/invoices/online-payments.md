@@ -75,7 +75,7 @@ Stripe keeps its fee on each payment and pays you the rest. Augias shows it with
 - under `Payments`, a table of the months of the year and their total: paid by your clients, fees, net received;
 - in [Sales and purchases](../using-augias/reports.md#sales-and-purchases) and on the dashboard, the year's total of the fees, taken off what is `Left`.
 
-Your revenue is still the amount the client paid: that is what goes into your books. The fee is an expense; record Stripe's invoice in your purchases, under a supplier whose name contains "Stripe": the reports do not deduct it a second time.
+Your revenue is still the amount the client paid: that is what goes into your books. The fee is an expense; record Stripe's invoice in your purchases, under a supplier whose name contains "Stripe": the reports do not deduct it a second time. For another Stripe service, [untick the box on the purchase](../using-augias/reports.md#sales-and-purchases).
 
 If you pasted a restricted key, it must be allowed to read payments. Otherwise the fees are not shown; payments still go through.
 

@@ -13,7 +13,7 @@
 
 {% block content %}
     <div class="form-page">
-        {{ form_start(form) }}
+        {{ form_start(form, {attr: {'data-controller': 'stripe-fees', 'data-action': 'change->stripe-fees#update input->stripe-fees#update'}}) }}
         {{ form_errors(form) }}
 
         <div class="form-page-container form-page-container--narrow">
@@ -68,7 +68,10 @@
                                 <div class="form-field">{{ form_row(form.tax) }}</div>
                             {% endif %}
                             <div class="form-field form-field-wide">{{ form_row(form.label) }}</div>
-                            <div class="form-field">{{ form_row(form.counterpartyName) }}</div>
+                            <div class="form-field" {{ stimulus_target('stripe-fees', 'name') }}>{{ form_row(form.counterpartyName) }}</div>
+                            {% if form.stripeFees is defined %}
+                                <div class="form-field form-field-wide d-none" {{ stimulus_target('stripe-fees', 'question') }}>{{ form_row(form.stripeFees) }}</div>
+                            {% endif %}
                             {% if form.heading is defined %}
                                 <div class="form-field form-field-wide">{{ form_row(form.heading) }}</div>
                             {% endif %}

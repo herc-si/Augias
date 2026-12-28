@@ -62,6 +62,8 @@ La colonne `Achats et frais` reprend vos factures fournisseurs et les dépenses 
 
 La colonne `Frais Stripe` apparaît dès que Stripe a gardé des frais sur les paiements de vos clients, au jour de chaque paiement. La facture que Stripe vous adresse porte sur le même argent : quand vous l'enregistrez dans vos achats, Augias la retire de la colonne `Achats et frais`, à hauteur des frais déjà comptés, et l'écrit sous le tableau. Il la reconnaît au nom du fournisseur, qui doit contenir « Stripe ».
 
+Pour une facture de Stripe qui porte sur un autre service, décochez `Cette facture correspond aux frais Stripe déjà comptés` sur l'achat : elle compte alors en entier. Si elle regroupe les frais et un autre service, laissez la case cochée : seuls les frais déjà comptés sont retirés. La case n'apparaît que lorsque le fournisseur est Stripe, et se corrige à tout moment avec `Modifier` dans la liste des achats, même une fois l'achat payé ; elle existe aussi sur une dépense saisie à la main dans vos livres. Une ligne de banque payée à Stripe compte toujours en entier, puisque Stripe retient ses frais avant de vous verser l'argent.
+
 La colonne `Cotisations et impôt` apparaît dès que vos [déclarations](../accounting/declaring-your-turnover.md) vous coûtent quelque chose :
 
 | Ce qui est compté | D'où vient le montant |

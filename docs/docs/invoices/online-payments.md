@@ -75,7 +75,7 @@ Stripe garde ses frais sur chaque paiement et vous verse le reste. Augias les af
 - dans `Paiements`, un tableau des mois de l'année et leur total : payé par vos clients, frais, net reçu ;
 - dans [Ventes et achats](../using-augias/reports.md#ventes-et-achats) et sur le tableau de bord, le total des frais de l'année, déduit de ce qu'il vous `Reste`.
 
-Votre chiffre d'affaires reste le montant payé par le client : c'est lui qui est inscrit dans vos livres. Les frais sont une dépense ; enregistrez la facture de Stripe dans vos achats, sous un fournisseur dont le nom contient « Stripe » : les rapports ne la déduisent pas une seconde fois.
+Votre chiffre d'affaires reste le montant payé par le client : c'est lui qui est inscrit dans vos livres. Les frais sont une dépense ; enregistrez la facture de Stripe dans vos achats, sous un fournisseur dont le nom contient « Stripe » : les rapports ne la déduisent pas une seconde fois. Pour un autre service de Stripe, [décochez la case prévue sur l'achat](../using-augias/reports.md#ventes-et-achats).
 
 Si vous avez collé une clé restreinte, elle doit pouvoir lire les paiements. Sinon, les frais ne s'affichent pas ; les paiements, eux, passent normalement.
 

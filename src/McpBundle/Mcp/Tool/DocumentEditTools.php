@@ -249,11 +249,11 @@ final readonly class DocumentEditTools
      *
      * @param string               $bill_id Purchase ULID
      * @param array<string, mixed> $changes Any of: bill_number, issue_date, due_date, received_date (ISO-8601 or null), total_amount, tax_amount
-     *                                      (minor unit), supply_type, supplier_vat_on_debits, category_id, notes, supplier_id
+     *                                      (minor unit), supply_type, supplier_vat_on_debits, stripe_fees, category_id, notes, supplier_id
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'update_bill', description: 'Change a purchase that is not paid: changes is an object with any of bill_number, issue_date, due_date, received_date, total_amount, tax_amount (minor unit), supply_type, supplier_vat_on_debits, category_id, notes, supplier_id.')]
+    #[McpTool(name: 'update_bill', description: 'Change a purchase that is not paid: changes is an object with any of bill_number, issue_date, due_date, received_date, total_amount, tax_amount (minor unit), supply_type, supplier_vat_on_debits, stripe_fees, category_id, notes, supplier_id. stripe_fees only matters when the supplier is Stripe: true (default) for the invoice of the fees already counted on the payments, false for another service.')]
     #[McpScopeRequired(McpScope::Write)]
     public function updateBill(string $bill_id, #[Schema(type: 'object', additionalProperties: true)] array $changes): array
     {
@@ -280,9 +280,10 @@ final readonly class DocumentEditTools
                     : $bill->setTaxAmount($this->amount($value, 'tax_amount')),
                 'supply_type' => $bill->setSupplyType(SupplyType::tryFrom(\is_string($value) ? $value : '') ?? throw new ToolCallException('supply_type must be "services" or "goods".')),
                 'supplier_vat_on_debits' => $bill->setSupplierVatOnDebits((bool) $value),
+                'stripe_fees' => $bill->setStripeFees((bool) $value),
                 'category_id' => $bill->setCategory($this->purchaseCategory($value)),
                 'supplier_id' => $bill->setSupplier($this->supplier($value)),
-                default => throw new ToolCallException(sprintf('Unknown field "%s". Accepted: bill_number, issue_date, due_date, received_date, total_amount, tax_amount, supply_type, supplier_vat_on_debits, category_id, notes, supplier_id.', (string) $key)),
+                default => throw new ToolCallException(sprintf('Unknown field "%s". Accepted: bill_number, issue_date, due_date, received_date, total_amount, tax_amount, supply_type, supplier_vat_on_debits, stripe_fees, category_id, notes, supplier_id.', (string) $key)),
             };
         }
 

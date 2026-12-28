@@ -39,6 +39,7 @@ use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Enum\PaymentStatus;
+use Augias\PaymentBundle\Stripe\StripeSupplier;
 use Augias\SettingsBundle\SystemConfig;
 use Brick\Math\BigDecimal;
 use Brick\Math\BigInteger;
@@ -54,7 +55,6 @@ use function array_unique;
 use function array_values;
 use function ksort;
 use function min;
-use function preg_match;
 use function range;
 use function sprintf;
 
@@ -81,7 +81,8 @@ use function sprintf;
  * What Stripe keeps on the payments of the clients has its own column, by the
  * day of the payment: it never reaches the bank account. The invoice Stripe
  * sends for it, once recorded as a purchase, is the same money: it is taken
- * off the purchases, up to the fees known.
+ * off the purchases, up to the fees known. Not one said to be for another
+ * service, nor what the bank account paid Stripe: fees are kept, not paid.
  *
  * Then what the activity costs on top: the social contributions and the flat
  * income-tax payment of each declared period, and, in franchise en base, the
@@ -138,10 +139,10 @@ final readonly class SalesAndPurchases
 
         /** @var array<string, array<int, BigInteger>> $billedByStripe by currency and month */
         $billedByStripe = [];
-        $addPurchase = static function (string $currency, DateTimeInterface $date, BigInteger $amount, ?string $seller) use ($add, &$billedByStripe): void {
+        $addPurchase = static function (string $currency, DateTimeInterface $date, BigInteger $amount, bool $stripeFees) use ($add, &$billedByStripe): void {
             $add($currency, $date, 'purchases', $amount);
 
-            if (1 === preg_match('/\bstripe\b/i', (string) $seller)) {
+            if ($stripeFees) {
                 $month = (int) $date->format('n');
                 $billedByStripe[$currency][$month] = ($billedByStripe[$currency][$month] ?? BigInteger::zero())->plus($amount);
             }
@@ -164,7 +165,7 @@ final readonly class SalesAndPurchases
                 }
 
                 $cost = $this->cost($bill, $bill->getTotalAmount(), $purchaseVatIsCost);
-                $addPurchase($bill->getCurrencyCode(), $date, $bill->isCreditNote() ? $cost->negated() : $cost, $bill->getSupplier()->getName());
+                $addPurchase($bill->getCurrencyCode(), $date, $bill->isCreditNote() ? $cost->negated() : $cost, $this->isForStripeFees($bill));
             }
         } else {
             foreach ($this->received($from, $to) as $line) {
@@ -176,12 +177,12 @@ final readonly class SalesAndPurchases
             }
 
             foreach ($this->paidToSuppliers($from, $to) as $payment) {
-                $addPurchase($payment->getCurrencyCode(), $payment->getPaidDate(), $this->cost($payment->getBill(), $payment->getAmount(), $purchaseVatIsCost), $payment->getBill()->getSupplier()->getName());
+                $addPurchase($payment->getCurrencyCode(), $payment->getPaidDate(), $this->cost($payment->getBill(), $payment->getAmount(), $purchaseVatIsCost), $this->isForStripeFees($payment->getBill()));
             }
 
             foreach ($this->refundedBySuppliers($from, $to) as $refund) {
                 $creditNote = $refund->getCreditNote();
-                $addPurchase($creditNote->getCurrencyCode(), $refund->getAllocatedOn(), $this->cost($creditNote, $refund->getAmount(), $purchaseVatIsCost)->negated(), $creditNote->getSupplier()->getName());
+                $addPurchase($creditNote->getCurrencyCode(), $refund->getAllocatedOn(), $this->cost($creditNote, $refund->getAmount(), $purchaseVatIsCost)->negated(), $this->isForStripeFees($creditNote));
             }
         }
 
@@ -197,7 +198,7 @@ final readonly class SalesAndPurchases
             if ($entry->getBook() === LedgerBook::Revenue) {
                 $add($entry->getCurrencyCode(), $entry->getEntryDate(), 'sales', $counted->toBigInteger());
             } else {
-                $addPurchase($entry->getCurrencyCode(), $entry->getEntryDate(), $counted->toBigInteger(), $entry->getCounterpartyName() . ' ' . $entry->getLabel());
+                $addPurchase($entry->getCurrencyCode(), $entry->getEntryDate(), $counted->toBigInteger(), $entry->isStripeFees() && $entry->getSource() === LedgerEntrySource::Manual && StripeSupplier::isNamedIn($entry->getCounterpartyName()));
             }
         }
 
@@ -265,6 +266,11 @@ final readonly class SalesAndPurchases
         }
 
         return ['months' => $months, 'sales' => $zero, 'purchases' => $zero, 'fees' => $zero, 'feesBilled' => $zero, 'contributions' => $zero, 'estimated' => $zero, 'balance' => $zero];
+    }
+
+    private function isForStripeFees(Bill $bill): bool
+    {
+        return $bill->isStripeFees() && StripeSupplier::isNamedIn($bill->getSupplier()->getName());
     }
 
     /**

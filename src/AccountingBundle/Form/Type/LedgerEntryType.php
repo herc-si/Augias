@@ -33,6 +33,7 @@ use Money\Currency;
 use Override;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
@@ -137,6 +138,15 @@ final class LedgerEntryType extends AbstractType
                 'placeholder' => '',
                 'disabled' => $mirrorsAPayment,
             ]);
+
+        // Only shown for Stripe, by the page.
+        if ($options['book'] !== LedgerBook::Revenue && ! $mirrorsAPayment) {
+            $builder->add('stripeFees', CheckboxType::class, [
+                'label' => 'accounting.entry.form.stripe_fees',
+                'help' => 'bill.form.stripe_fees.help',
+                'required' => false,
+            ]);
+        }
 
         // Never locked: what the money was for is a judgement, which neither a
         // payment nor a bill makes.

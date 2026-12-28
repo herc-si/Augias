@@ -33,7 +33,7 @@
         </div>
     {% endif %}
 
-    {{ form_start(form, {attr: {'data-controller': 'bill-vat', 'data-action': 'change->bill-vat#update input->bill-vat#update'}}) }}
+    {{ form_start(form, {attr: {'data-controller': 'bill-vat stripe-fees', 'data-action': 'change->bill-vat#update input->bill-vat#update change->stripe-fees#update input->stripe-fees#update'}}) }}
 
     {{ form_errors(form) }}
 
@@ -67,11 +67,14 @@
                         <div class="form-field">
                             {{ form_row(form.creditedBill) }}
                         </div>
-                        <div class="form-field">
+                        <div class="form-field" {{ stimulus_target('stripe-fees', 'name') }}>
                             {{ form_row(form.supplier) }}
                         </div>
-                        <div class="form-field">
+                        <div class="form-field" {{ stimulus_target('stripe-fees', 'name') }}>
                             {{ form_row(form.newSupplierName) }}
+                        </div>
+                        <div class="form-field form-field-wide d-none" {{ stimulus_target('stripe-fees', 'question') }}>
+                            {{ form_row(form.stripeFees) }}
                         </div>
                         <div class="form-field">
                             {{ form_row(form.billNumber) }}

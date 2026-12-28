@@ -283,22 +283,39 @@ final class SalesAndPurchasesTest extends WebTestCase
         self::assertSame(8_300, $this->report(SalesAndPurchases::CASH)['EUR']['balance']->toInt());
     }
 
+    /**
+     * Another service of Stripe is a cost of its own, even when the invoice
+     * of the fees is not recorded (Rémi, 28/12/2026).
+     */
+    public function testAnotherServiceOfStripeCountsInFull(): void
+    {
+        $this->vatExempt(true);
+        $this->stripePayment(10_000, 500, '2026-06-10');
+        $this->entry(LedgerBook::Expense, 1_000, '2026-07-01')->setCounterpartyName('Stripe')->setStripeFees(false);
+        // Fees are kept, never paid from the bank account.
+        $this->entry(LedgerBook::Expense, 200, '2026-07-02')->setCounterpartyName('Stripe')->setSource(LedgerEntrySource::BankLine);
+        $bill = $this->stripeBill(300, '2026-07-03');
+        $bill->setStripeFees(false);
+        $this->em->flush();
+
+        foreach ([SalesAndPurchases::CASH, SalesAndPurchases::ACCRUAL] as $basis) {
+            $year = $this->report($basis)['EUR'];
+            self::assertSame(1_500, $year['purchases']->toInt());
+            self::assertSame(0, $year['feesBilled']->toInt());
+            self::assertSame(500, $year['fees']->toInt());
+        }
+
+        // Said to be the fees, it is only counted once.
+        $bill->setStripeFees(true);
+        $this->em->flush();
+        self::assertSame(1_200, $this->report(SalesAndPurchases::CASH)['EUR']['purchases']->toInt());
+    }
+
     public function testASupplierBillOfStripeForLastDecemberIsNotDeductedEither(): void
     {
         $this->vatExempt(true);
         $this->stripePayment(10_000, 500, '2025-12-20');
-        $company = $this->em->find(Company::class, $this->company->getId());
-        self::assertInstanceOf(Company::class, $company);
-        $supplier = $this->em->find(Client::class, ClientFactory::createOne(['company' => $this->company, 'name' => 'Stripe', 'currencyCode' => 'EUR', 'isSupplier' => true])->getId());
-        self::assertInstanceOf(Client::class, $supplier);
-        $bill = new Bill();
-        $bill->setSupplier($supplier)->setCurrencyCode('EUR')->setCompany($company);
-        $bill->setTotalAmount(BigInteger::of(500))->setIssueDate(new DateTimeImmutable('2026-01-02'))->setStatus(BillStatus::Paid);
-        $this->em->persist($bill);
-        $payment = new BillPayment();
-        $payment->setCompany($company);
-        $payment->setBill($bill)->setAmount(BigInteger::of(500))->setCurrencyCode('EUR')->setPaidDate(new DateTimeImmutable('2026-01-03'))->setMethod(BillPaymentMethod::CreditCard);
-        $this->em->persist($payment);
+        $this->stripeBill(500, '2026-01-02');
         $this->em->flush();
 
         foreach ([SalesAndPurchases::CASH, SalesAndPurchases::ACCRUAL] as $basis) {
@@ -306,6 +323,24 @@ final class SalesAndPurchasesTest extends WebTestCase
             self::assertSame(0, $year['fees']->toInt(), 'Kept in December: counted that year.');
             self::assertSame(0, $year['purchases']->toInt());
         }
+    }
+
+    private function stripeBill(int $amount, string $on): Bill
+    {
+        $company = $this->em->find(Company::class, $this->company->getId());
+        self::assertInstanceOf(Company::class, $company);
+        $supplier = $this->em->find(Client::class, ClientFactory::createOne(['company' => $this->company, 'name' => 'Stripe', 'currencyCode' => 'EUR', 'isSupplier' => true])->getId());
+        self::assertInstanceOf(Client::class, $supplier);
+        $bill = new Bill();
+        $bill->setSupplier($supplier)->setCurrencyCode('EUR')->setCompany($company);
+        $bill->setTotalAmount(BigInteger::of($amount))->setIssueDate(new DateTimeImmutable($on))->setStatus(BillStatus::Paid);
+        $this->em->persist($bill);
+        $payment = new BillPayment();
+        $payment->setCompany($company);
+        $payment->setBill($bill)->setAmount(BigInteger::of($amount))->setCurrencyCode('EUR')->setPaidDate(new DateTimeImmutable($on))->setMethod(BillPaymentMethod::CreditCard);
+        $this->em->persist($payment);
+
+        return $bill;
     }
 
     private function stripePayment(int $amount, int $fee, string $on): void

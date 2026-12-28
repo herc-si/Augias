@@ -62,6 +62,8 @@ The `Purchases and expenses` column holds your supplier invoices and the expense
 
 The `Stripe fees` column shows as soon as Stripe kept fees on your clients' payments, on the day of each payment. The invoice Stripe sends you is for the same money: when you record it in your purchases, Augias takes it off the `Purchases and expenses` column, up to the fees already counted, and says so under the table. It recognises it by the supplier's name, which must contain "Stripe".
 
+For a Stripe invoice for another service, untick `This invoice is for the Stripe fees already counted` on the purchase: it then counts in full. If it holds both the fees and another service, leave the box ticked: only the fees already counted are taken off. The box only shows when the supplier is Stripe, and can be changed at any time with `Edit` in the purchase list, even once the purchase is paid; it is also on an expense written by hand in your books. A bank line paid to Stripe always counts in full, since Stripe keeps its fees before paying you out.
+
 The `Contributions and tax` column shows as soon as your [declarations](../accounting/declaring-your-turnover.md) cost you something:
 
 | What is counted | Where the amount comes from |
