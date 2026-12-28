@@ -12,6 +12,8 @@ Augias works out what you have to report and what it will cost you. It files not
 
 Open `Accounting` → `Overview` in the sidebar. The turnover card, headed with the current year (`2026 turnover`), shows what you have received since 1 January, split by activity when there is more than one, and a bar for every limit that has something to measure.
 
+If you charge VAT, this figure is **before VAT**: the tax you collect belongs to the State and counts neither towards the limits nor towards the contributions. The revenue book keeps the amount received and the VAT of each entry.
+
 Three limits apply under the French micro-entreprise regime:
 
 | Limit | What it means |
@@ -57,11 +59,11 @@ The declaration itemises what you owe rather than giving one total, because that
 | Column | Meaning |
 |---|---|
 | `Line` | The charge — `Social contributions`, `Professional training levy`, `Flat-rate income tax`. |
-| `Base` | The turnover the rate was applied to. |
+| `Base` | The turnover before VAT the rate was applied to. |
 | `Rate` | The percentage used. |
 | `Amount` | What that line costs. |
 
-`Turnover for the period` sits above them and `Total due` below. When ACRE applies, the social line reads `Social contributions (ACRE relief applied)`.
+`Turnover for the period, before VAT` sits above them and `Total due` below. When ACRE applies, the social line reads `Social contributions (ACRE relief applied)`.
 
 A period with no receipts says so: *Nothing was received in this period, so there is nothing to declare.*
 

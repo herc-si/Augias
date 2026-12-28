@@ -147,6 +147,11 @@ class LedgerEntryRepository extends EntityRepository
      * is deliberate: converting silently would invent an exchange rate the
      * books never saw.
      *
+     * Before tax where tax was taken out: the VAT collected belongs to the
+     * State, and neither the ceilings nor the contributions are measured on it
+     * (recette, 28/12/2026: a caterer charging VAT was asked contributions on
+     * it). An entry that carries none counts for what was received.
+     *
      * Doctrine hydrates the enum column into an {@see ActivityNature} even in
      * an array result, which is why the nature is not a plain string here.
      *
@@ -160,7 +165,7 @@ class LedgerEntryRepository extends EntityRepository
     ): array {
         /** @var list<array{nature: ActivityNature|null, currency: string, total: string}> $rows */
         $rows = $this->createQueryBuilder('e')
-            ->select('e.activityNature AS nature', 'e.currencyCode AS currency', 'SUM(e.amount) AS total')
+            ->select('e.activityNature AS nature', 'e.currencyCode AS currency', 'SUM(COALESCE(e.netAmount, e.amount)) AS total')
             ->andWhere('e.company = :company')
             ->andWhere('e.book = :book')
             ->andWhere('e.entryDate >= :from')

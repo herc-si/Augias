@@ -101,9 +101,10 @@
                 {% else %}
                     {# No plan on sale includes it. Sending the customer to
                        "their administrator" — themselves, usually — told them
-                       nothing they could act on. #}
+                       nothing they could act on. Or their own plan does, and the
+                       page is closed for the length of the trial (API keys). #}
                     <p class="text-muted mb-2">
-                        {{ 'feature.not_in_any_plan'|trans }}
+                        {{ (paid_only|default(false) ? 'feature.paid_only' : 'feature.not_in_any_plan')|trans }}
                     </p>
                     {% set plans_url = optional_path('saas_subscription_plans') %}
                     {% if plans_url and route_allowed('saas_subscription_plans') %}

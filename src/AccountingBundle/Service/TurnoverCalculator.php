@@ -29,6 +29,7 @@ use function array_keys;
  *
  * It is the book that is summed, not the invoices: under a cash-basis regime
  * turnover is what was received, and the two differ by every unpaid invoice.
+ * It is counted before tax, the VAT collected being nobody's turnover.
  * The split by activity nature comes from the entries themselves, since a
  * company may take money of more than one kind and the ceilings and rates
  * differ per kind.
