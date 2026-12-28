@@ -223,6 +223,14 @@ class LedgerEntry
     private bool $lateEntry = false;
 
     /**
+     * Said of an expense paid to Stripe only: it is for the fees Stripe kept on the
+     * payments, which the reports count already. Unticked for another
+     * service of theirs, a cost of its own.
+     */
+    #[ORM\Column(name: 'stripe_fees', type: Types::BOOLEAN, options: ['default' => true])]
+    private bool $stripeFees = true;
+
+    /**
      * SHA-256 over this entry's canonical fields and the previous entry's hash.
      * Set at closing time; null while the period is open.
      */
@@ -652,6 +660,18 @@ class LedgerEntry
     public function setPeriod(?AccountingPeriod $period): self
     {
         $this->period = $period;
+
+        return $this;
+    }
+
+    public function isStripeFees(): bool
+    {
+        return $this->stripeFees;
+    }
+
+    public function setStripeFees(bool $stripeFees): self
+    {
+        $this->stripeFees = $stripeFees;
 
         return $this;
     }

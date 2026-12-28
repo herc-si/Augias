@@ -72,9 +72,10 @@ The `Active Payment Methods` column lists your payment methods, to change or del
 Stripe keeps its fee on each payment and pays you the rest. Augias shows it within the hour:
 
 - on the invoice, in the `Online payment fees` box: what the client paid, the fee, and the net you receive;
-- under `Payments`, a table of the last three months, to compare with the invoice Stripe sends you.
+- under `Payments`, a table of the months of the year and their total: paid by your clients, fees, net received;
+- in [Sales and purchases](../using-augias/reports.md#sales-and-purchases) and on the dashboard, the year's total of the fees, taken off what is `Left`.
 
-Your revenue is still the amount the client paid: that is what goes into your books. The fee is an expense; record Stripe's invoice in your purchases.
+Your revenue is still the amount the client paid: that is what goes into your books. The fee is an expense; record Stripe's invoice in your purchases, under a supplier whose name contains "Stripe": the reports do not deduct it a second time. For another Stripe service, [untick the box on the purchase](../using-augias/reports.md#sales-and-purchases).
 
 If you pasted a restricted key, it must be allowed to read payments. Otherwise the fees are not shown; payments still go through.
 

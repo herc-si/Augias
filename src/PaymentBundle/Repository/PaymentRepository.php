@@ -513,7 +513,7 @@ class PaymentRepository extends EntityRepository
      *
      * @return list<array{Ulid, Ulid}> the payment's id, then its company's
      */
-    public function findIdsWithoutFee(string $factory, DateTimeImmutable $now): array
+    public function findIdsWithoutFee(string $factory, DateTimeImmutable $from): array
     {
         $rows = $this->createQueryBuilder('p')
             ->select('p.id AS id', 'c.id AS company')
@@ -526,7 +526,7 @@ class PaymentRepository extends EntityRepository
             ->orderBy('p.completed', 'ASC')
             ->setParameter('factory', $factory)
             ->setParameter('captured', PaymentStatus::Captured->value)
-            ->setParameter('from', $now->modify('-7 days'), Types::DATETIME_IMMUTABLE)
+            ->setParameter('from', $from, Types::DATETIME_IMMUTABLE)
             ->getQuery()
             ->getArrayResult();
 

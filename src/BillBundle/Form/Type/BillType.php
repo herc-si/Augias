@@ -123,6 +123,12 @@ final class BillType extends AbstractType
                     ->setParameter('purchase', BillKind::Invoice->value)
                     ->orderBy('b.issueDate', 'DESC'),
             ])
+            // Only shown for Stripe, by the page.
+            ->add('stripeFees', CheckboxType::class, [
+                'label' => 'bill.form.stripe_fees.label',
+                'help' => 'bill.form.stripe_fees.help',
+                'required' => false,
+            ])
             ->add('billNumber', null, ['label' => 'bill.form.bill_number.label', 'required' => false])
             ->add('issueDate', DateType::class, [
                 'label' => 'bill.form.issue_date.label',

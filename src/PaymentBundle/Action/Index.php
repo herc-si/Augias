@@ -40,7 +40,7 @@ final readonly class Index
     {
         return [
             'stats' => $this->paymentStats->getStatistics(),
-            'fees' => $this->payments->feesByMonth(CarbonImmutable::now()->startOfMonth()->subMonths(2)),
+            'fees' => $this->payments->feesByMonth(CarbonImmutable::now()->startOfYear()),
         ];
     }
 }

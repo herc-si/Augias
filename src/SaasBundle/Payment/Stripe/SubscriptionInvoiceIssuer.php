@@ -87,7 +87,7 @@ use function strtoupper;
  */
 final readonly class SubscriptionInvoiceIssuer
 {
-    private const string PAYMENT_GATEWAY = 'stripe';
+    public const string PAYMENT_GATEWAY = 'stripe';
 
     public function __construct(
         private StripeApi $api,

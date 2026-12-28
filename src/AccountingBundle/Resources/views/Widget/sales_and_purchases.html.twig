@@ -27,12 +27,12 @@
         {% set cells = [
             [income_and_expenses() ? 'layout.income' : 'report.balance.sales', table.sales, ''],
             [income_and_expenses() ? 'layout.expenses' : 'report.balance.purchases', table.purchases, ''],
-        ]|merge(table.contributions.isZero ? [] : [['report.balance.contributions', table.contributions, '']])|merge([
+        ]|merge(table.fees.isZero ? [] : [['report.balance.fees', table.fees, '']])|merge(table.contributions.isZero ? [] : [['report.balance.contributions', table.contributions, '']])|merge([
             ['dashboard.sales_and_purchases.left', table.balance, table.balance.isNegative ? ' text-danger' : ' text-success'],
         ]) %}
         <div class="row g-3{{ not loop.last ? ' mb-3' }}">
             {% for cell in cells %}
-                <div class="{{ cells|length > 3 ? 'col-6 col-md-3' : 'col-4' }}">
+                <div class="{{ cells|length > 4 ? 'col-6 col-md' : (cells|length > 3 ? 'col-6 col-md-3' : 'col-4') }}">
                     <div class="text-secondary small">{{ cell[0]|trans }}</div>
                     <div class="h3 mb-0 text-nowrap{{ cell[2] }}">{{ cell[1]|formatCurrency(currency) }}</div>
                 </div>

@@ -390,6 +390,7 @@ accounting:
             section_description: 'Les colonnes que le livre doit porter : la date du mouvement, sa nature, le tiers et la pièce justificative.'
             section_title: 'Détail de l''écriture'
             settlement_method: Mode de règlement
+            stripe_fees: 'Cette dépense correspond aux frais Stripe déjà comptés'
             tax: TVA
             tax_help: 'Le taux contenu dans le montant encaissé ou payé, et non ajouté à celui-ci. À laisser vide pour une opération hors du champ de la TVA.'
             tax_help_exempt: 'Sans objet : cette entreprise est en franchise en base, ses livres ne portent donc aucune taxe.'
@@ -711,6 +712,7 @@ assistant:
         subject: 'Objet'
         supplier_id: 'Fournisseur'
         supplier_name: 'Fournisseur'
+        stripe_fees: 'Frais Stripe déjà comptés'
         supplier_vat_on_debits: 'TVA sur les débits'
         supply_type: 'Nature'
         tax_amount: 'Dont TVA'
@@ -904,6 +906,9 @@ bill:
             help: "Seulement pour un achat à une entreprise établie à l'étranger qui ne facture pas de TVA : vous la déclarez vous-même (autoliquidation), due et déductible sur la même déclaration."
             label: 'Taux de la TVA autoliquidée'
             placeholder: '20 % (taux normal)'
+        stripe_fees:
+            help: "Augias compte déjà ce que Stripe garde sur chaque paiement : cochée, cette facture n'est pas déduite une seconde fois. Décochez pour un autre service de Stripe, qui compte alors en entier dans vos dépenses. Si la facture regroupe les deux, laissez coché."
+            label: 'Cette facture correspond aux frais Stripe déjà comptés'
         supplier_vat_on_debits:
             help: "Cochez si la facture porte la mention « Option pour le paiement de la taxe d'après les débits » : la TVA sur les services se déduit alors à la date de la facture, et non au paiement."
             label: 'Le fournisseur a opté pour les débits'
@@ -1803,7 +1808,7 @@ dashboard:
         year_subtitle: 'Reçu et payé depuis le 1er janvier, avant vos cotisations à venir'
     sales_and_purchases:
         title: 'Ventes et achats %year%'
-        subtitle: 'Encaissé et payé depuis le 1er janvier, cotisations déduites'
+        subtitle: 'Encaissé et payé depuis le 1er janvier, frais et cotisations déduits'
         details: 'Détail par mois'
         left: 'Reste'
         empty: 'Aucune vente ni aucun achat en %year% pour l’instant.'
@@ -3906,6 +3911,7 @@ payment:
         paid: 'Payé par le client'
         fee: 'Frais Stripe'
         net: 'Net reçu'
+        total: 'Total de l''année'
     action:
         pay: 'Payer maintenant'
         record: 'Enregistrer le paiement'
@@ -4969,6 +4975,9 @@ report:
         month: 'Mois'
         sales: 'Ventes'
         purchases: 'Achats et frais'
+        fees: 'Frais Stripe'
+        fees_billed: 'Vos achats contiennent aussi %amount% facturés par Stripe : ils sont déjà dans les frais Stripe et ne sont pas comptés deux fois.'
+        note_fees: "Frais Stripe : ce que Stripe a gardé sur les paiements de vos clients, au jour du paiement. Seuls les frais qu'Augias a pu lire chez Stripe sont comptés."
         contributions: 'Cotisations et impôt'
         balance: 'Reste'
         estimated: 'estimé'

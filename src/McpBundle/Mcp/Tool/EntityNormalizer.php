@@ -279,6 +279,7 @@ final class EntityNormalizer
             'balance' => $bill->getBalance()->getAmount(),
             'supply_type' => $bill->getSupplyType()->value,
             'supplier_vat_on_debits' => $bill->isSupplierVatOnDebits(),
+            'stripe_fees' => $bill->isStripeFees(),
             'issue_date' => $this->date($bill->getIssueDate()),
             'received_date' => $this->date($bill->getReceivedDate()),
             'due_date' => $this->date($bill->getDueDate()),

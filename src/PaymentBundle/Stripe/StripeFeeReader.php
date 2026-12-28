@@ -48,16 +48,18 @@ final readonly class StripeFeeReader
     }
 
     /**
+     * @param int $days how far back to look
+     *
      * @return int how many fees were found
      */
-    public function readMissing(): int
+    public function readMissing(int $days = 7): int
     {
         $previous = $this->companySelector->getCompany();
         $this->companySelector->reset();
         $found = 0;
 
         try {
-            foreach ($this->payments->findIdsWithoutFee(StripeGatewayFactory::NAME, CarbonImmutable::now()) as [$id, $companyId]) {
+            foreach ($this->payments->findIdsWithoutFee(StripeGatewayFactory::NAME, CarbonImmutable::now()->subDays($days)) as [$id, $companyId]) {
                 $this->entityManager->clear();
                 $this->companySelector->switchCompany($companyId);
                 $payment = $this->payments->find($id);

@@ -133,29 +133,40 @@
                 <h3 class="card-title">{{ 'payment.fees.title'|trans }}</h3>
             </div>
             <div class="card-body">
-                <p class="text-secondary mb-0">{{ 'payment.fees.help'|trans }}</p>
-            </div>
-            <div class="table-responsive">
-                <table class="table card-table">
-                    <thead>
-                        <tr>
-                            <th>{{ 'payment.fees.month'|trans }}</th>
-                            <th class="text-end">{{ 'payment.fees.paid'|trans }}</th>
-                            <th class="text-end">{{ 'payment.fees.fee'|trans }}</th>
-                            <th class="text-end">{{ 'payment.fees.net'|trans }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in fees %}
+                <p class="text-secondary">{{ 'payment.fees.help'|trans }}</p>
+                <div class="table-responsive report-table">
+                    <table class="table table-vcenter mb-0 report-stacked">
+                        <thead>
                             <tr>
-                                <td>{{ row.month|format_date(pattern: 'MMMM y') }}</td>
-                                <td class="text-end">{{ row.paid|formatCurrency(row.currency) }}</td>
-                                <td class="text-end">{{ row.fee|formatCurrency(row.currency) }}</td>
-                                <td class="text-end">{{ row.net|formatCurrency(row.currency) }}</td>
+                                <th>{{ 'payment.fees.month'|trans }}</th>
+                                <th class="text-end">{{ 'payment.fees.paid'|trans }}</th>
+                                <th class="text-end">{{ 'payment.fees.fee'|trans }}</th>
+                                <th class="text-end">{{ 'payment.fees.net'|trans }}</th>
                             </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {% for row in fees %}
+                                <tr>
+                                    <td class="report-row-title">{{ row.month|format_date(pattern: 'MMMM y') }}</td>
+                                    <td class="text-end text-nowrap" data-label="{{ 'payment.fees.paid'|trans }}">{{ row.paid|formatCurrency(row.currency) }}</td>
+                                    <td class="text-end text-nowrap" data-label="{{ 'payment.fees.fee'|trans }}">{{ row.fee|formatCurrency(row.currency) }}</td>
+                                    <td class="text-end text-nowrap" data-label="{{ 'payment.fees.net'|trans }}">{{ row.net|formatCurrency(row.currency) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            {% for currency in fees|map(row => row.currency)|reduce((all, one) => one in all ? all : all|merge([one]), []) %}
+                                {% set rows = fees|filter(row => row.currency == currency) %}
+                                <tr class="fw-semibold report-total">
+                                    <td class="report-row-title">{{ 'payment.fees.total'|trans }}</td>
+                                    <td class="text-end text-nowrap" data-label="{{ 'payment.fees.paid'|trans }}">{{ rows|reduce((sum, row) => sum + row.paid, 0)|formatCurrency(currency) }}</td>
+                                    <td class="text-end text-nowrap" data-label="{{ 'payment.fees.fee'|trans }}">{{ rows|reduce((sum, row) => sum + row.fee, 0)|formatCurrency(currency) }}</td>
+                                    <td class="text-end text-nowrap" data-label="{{ 'payment.fees.net'|trans }}">{{ rows|reduce((sum, row) => sum + row.net, 0)|formatCurrency(currency) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tfoot>
+                    </table>
+                </div>
             </div>
         </div>
     {% endif %}

@@ -39,6 +39,7 @@ use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Entity\PaymentMethod;
 use Augias\PaymentBundle\Enum\PaymentStatus;
+use Augias\PaymentBundle\Stripe\StripeSupplier;
 use Augias\SettingsBundle\SystemConfig;
 use Brick\Math\BigDecimal;
 use Brick\Math\BigInteger;
@@ -77,6 +78,12 @@ use function sprintf;
  * What was spent without a supplier's bill — the expenses and purchases
  * written by hand in the books — counts with the purchases.
  *
+ * What Stripe keeps on the payments of the clients has its own column, by the
+ * day of the payment: it never reaches the bank account. The invoice Stripe
+ * sends for it, once recorded as a purchase, is the same money: it is taken
+ * off the purchases, up to the fees known. Not one said to be for another
+ * service, nor what the bank account paid Stripe: fees are kept, not paid.
+ *
  * Then what the activity costs on top: the social contributions and the flat
  * income-tax payment of each declared period, and, in franchise en base, the
  * VAT self-assessed on services bought abroad, which the company pays and
@@ -113,7 +120,7 @@ final readonly class SalesAndPurchases
     }
 
     /**
-     * @return array<string, array{months: array<int, array{sales: BigInteger, purchases: BigInteger, contributions: BigInteger, balance: BigInteger, estimated: bool}>, sales: BigInteger, purchases: BigInteger, contributions: BigInteger, estimated: BigInteger, balance: BigInteger}> keyed by currency code, months 1 to 12; `estimated` is the part of the contributions not declared yet
+     * @return array<string, array{months: array<int, array{sales: BigInteger, purchases: BigInteger, fees: BigInteger, contributions: BigInteger, balance: BigInteger, estimated: bool}>, sales: BigInteger, purchases: BigInteger, fees: BigInteger, feesBilled: BigInteger, contributions: BigInteger, estimated: BigInteger, balance: BigInteger}> keyed by currency code, months 1 to 12; `estimated` is the part of the contributions not declared yet, `feesBilled` the part of the fees also recorded as purchases, taken off these
      */
     public function forYear(int $year, string $basis = self::CASH, ?DateTimeImmutable $today = null): array
     {
@@ -128,6 +135,17 @@ final readonly class SalesAndPurchases
             $report[$currency] ??= $this->emptyTable();
             $month = (int) $date->format('n');
             $report[$currency]['months'][$month][$side] = $report[$currency]['months'][$month][$side]->plus($amount);
+        };
+
+        /** @var array<string, array<int, BigInteger>> $billedByStripe by currency and month */
+        $billedByStripe = [];
+        $addPurchase = static function (string $currency, DateTimeInterface $date, BigInteger $amount, bool $stripeFees) use ($add, &$billedByStripe): void {
+            $add($currency, $date, 'purchases', $amount);
+
+            if ($stripeFees) {
+                $month = (int) $date->format('n');
+                $billedByStripe[$currency][$month] = ($billedByStripe[$currency][$month] ?? BigInteger::zero())->plus($amount);
+            }
         };
 
         if (self::ACCRUAL === $basis) {
@@ -147,7 +165,7 @@ final readonly class SalesAndPurchases
                 }
 
                 $cost = $this->cost($bill, $bill->getTotalAmount(), $purchaseVatIsCost);
-                $add($bill->getCurrencyCode(), $date, 'purchases', $bill->isCreditNote() ? $cost->negated() : $cost);
+                $addPurchase($bill->getCurrencyCode(), $date, $bill->isCreditNote() ? $cost->negated() : $cost, $this->isForStripeFees($bill));
             }
         } else {
             foreach ($this->received($from, $to) as $line) {
@@ -159,12 +177,12 @@ final readonly class SalesAndPurchases
             }
 
             foreach ($this->paidToSuppliers($from, $to) as $payment) {
-                $add($payment->getCurrencyCode(), $payment->getPaidDate(), 'purchases', $this->cost($payment->getBill(), $payment->getAmount(), $purchaseVatIsCost));
+                $addPurchase($payment->getCurrencyCode(), $payment->getPaidDate(), $this->cost($payment->getBill(), $payment->getAmount(), $purchaseVatIsCost), $this->isForStripeFees($payment->getBill()));
             }
 
             foreach ($this->refundedBySuppliers($from, $to) as $refund) {
                 $creditNote = $refund->getCreditNote();
-                $add($creditNote->getCurrencyCode(), $refund->getAllocatedOn(), 'purchases', $this->cost($creditNote, $refund->getAmount(), $purchaseVatIsCost)->negated());
+                $addPurchase($creditNote->getCurrencyCode(), $refund->getAllocatedOn(), $this->cost($creditNote, $refund->getAmount(), $purchaseVatIsCost)->negated(), $this->isForStripeFees($creditNote));
             }
         }
 
@@ -176,7 +194,29 @@ final readonly class SalesAndPurchases
 
             $net = $entry->getNetAmount();
             $counted = $purchaseVatIsCost || null === $net ? $entry->getAmount() : $net;
-            $add($entry->getCurrencyCode(), $entry->getEntryDate(), $entry->getBook() === LedgerBook::Revenue ? 'sales' : 'purchases', $counted->toBigInteger());
+
+            if ($entry->getBook() === LedgerBook::Revenue) {
+                $add($entry->getCurrencyCode(), $entry->getEntryDate(), 'sales', $counted->toBigInteger());
+            } else {
+                $addPurchase($entry->getCurrencyCode(), $entry->getEntryDate(), $counted->toBigInteger(), $entry->isStripeFees() && $entry->getSource() === LedgerEntrySource::Manual && StripeSupplier::isNamedIn($entry->getCounterpartyName()));
+            }
+        }
+
+        // The invoice of last December's fees is recorded in January.
+        $lastDecember = [];
+
+        foreach ($this->fees($from->modify('-1 month'), $to) as $line) {
+            if ($line['date'] < $from) {
+                $lastDecember[$line['currency']] = ($lastDecember[$line['currency']] ?? BigInteger::zero())->plus($line['fee']);
+
+                continue;
+            }
+
+            $add($line['currency'], $line['date'], 'fees', $line['fee']);
+        }
+
+        foreach ($billedByStripe as $currency => $months) {
+            $report[$currency] = $this->countFeesOnce($report[$currency] ?? $this->emptyTable(), $months, $lastDecember[$currency] ?? BigInteger::zero());
         }
 
         foreach ($this->contributions($year, $today) as $line) {
@@ -195,14 +235,15 @@ final readonly class SalesAndPurchases
 
         foreach ($report as $currency => $table) {
             foreach ($table['months'] as $month => $row) {
-                $row['balance'] = $row['sales']->minus($row['purchases'])->minus($row['contributions']);
+                $row['balance'] = $row['sales']->minus($row['purchases'])->minus($row['fees'])->minus($row['contributions']);
                 $table['months'][$month] = $row;
                 $table['sales'] = $table['sales']->plus($row['sales']);
                 $table['purchases'] = $table['purchases']->plus($row['purchases']);
+                $table['fees'] = $table['fees']->plus($row['fees']);
                 $table['contributions'] = $table['contributions']->plus($row['contributions']);
             }
 
-            $table['balance'] = $table['sales']->minus($table['purchases'])->minus($table['contributions']);
+            $table['balance'] = $table['sales']->minus($table['purchases'])->minus($table['fees'])->minus($table['contributions']);
             $report[$currency] = $table;
         }
 
@@ -212,7 +253,7 @@ final readonly class SalesAndPurchases
     }
 
     /**
-     * @return array{months: array<int, array{sales: BigInteger, purchases: BigInteger, contributions: BigInteger, balance: BigInteger, estimated: bool}>, sales: BigInteger, purchases: BigInteger, contributions: BigInteger, estimated: BigInteger, balance: BigInteger}
+     * @return array{months: array<int, array{sales: BigInteger, purchases: BigInteger, fees: BigInteger, contributions: BigInteger, balance: BigInteger, estimated: bool}>, sales: BigInteger, purchases: BigInteger, fees: BigInteger, feesBilled: BigInteger, contributions: BigInteger, estimated: BigInteger, balance: BigInteger}
      */
     private function emptyTable(): array
     {
@@ -221,10 +262,66 @@ final readonly class SalesAndPurchases
         $months = [];
 
         foreach (range(1, 12) as $month) {
-            $months[$month] = ['sales' => $zero, 'purchases' => $zero, 'contributions' => $zero, 'balance' => $zero, 'estimated' => false];
+            $months[$month] = ['sales' => $zero, 'purchases' => $zero, 'fees' => $zero, 'contributions' => $zero, 'balance' => $zero, 'estimated' => false];
         }
 
-        return ['months' => $months, 'sales' => $zero, 'purchases' => $zero, 'contributions' => $zero, 'estimated' => $zero, 'balance' => $zero];
+        return ['months' => $months, 'sales' => $zero, 'purchases' => $zero, 'fees' => $zero, 'feesBilled' => $zero, 'contributions' => $zero, 'estimated' => $zero, 'balance' => $zero];
+    }
+
+    private function isForStripeFees(Bill $bill): bool
+    {
+        return $bill->isStripeFees() && StripeSupplier::isNamedIn($bill->getSupplier()->getName());
+    }
+
+    /**
+     * Takes the invoices of Stripe off the purchases, as far as the fees of
+     * the year, and of the December before it, already count them.
+     *
+     * @param array{months: array<int, array{sales: BigInteger, purchases: BigInteger, fees: BigInteger, contributions: BigInteger, balance: BigInteger, estimated: bool}>, sales: BigInteger, purchases: BigInteger, fees: BigInteger, feesBilled: BigInteger, contributions: BigInteger, estimated: BigInteger, balance: BigInteger} $table
+     * @param array<int, BigInteger> $billed by month
+     * @param BigInteger $left the fees of the December before
+     *
+     * @return array{months: array<int, array{sales: BigInteger, purchases: BigInteger, fees: BigInteger, contributions: BigInteger, balance: BigInteger, estimated: bool}>, sales: BigInteger, purchases: BigInteger, fees: BigInteger, feesBilled: BigInteger, contributions: BigInteger, estimated: BigInteger, balance: BigInteger}
+     */
+    private function countFeesOnce(array $table, array $billed, BigInteger $left): array
+    {
+        foreach ($table['months'] as $row) {
+            $left = $left->plus($row['fees']);
+        }
+
+        ksort($billed);
+
+        foreach ($billed as $month => $amount) {
+            $once = BigInteger::min($amount, $left);
+
+            if ($once->isPositive()) {
+                $table['months'][$month]['purchases'] = $table['months'][$month]['purchases']->minus($once);
+                $table['feesBilled'] = $table['feesBilled']->plus($once);
+                $left = $left->minus($once);
+            }
+        }
+
+        return $table;
+    }
+
+    /**
+     * What Stripe kept on the payments received, when it is known.
+     *
+     * @return list<array{currency: string, date: DateTimeInterface, fee: BigInteger}>
+     */
+    private function fees(DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        $rows = $this->entityManager->createQueryBuilder()
+            ->select('p.currencyCode AS currency', 'p.created AS day', 'p.fee AS fee')
+            ->from(Payment::class, 'p')
+            ->where('p.fee IS NOT NULL')
+            ->andWhere('p.created BETWEEN :from AND :to')
+            ->setParameter('from', $from, Types::DATETIME_IMMUTABLE)
+            ->setParameter('to', $to, Types::DATETIME_IMMUTABLE)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(static fn (array $row): array => ['currency' => (string) $row['currency'], 'date' => $row['day'], 'fee' => BigInteger::of((int) $row['fee'])], $rows);
     }
 
     /**

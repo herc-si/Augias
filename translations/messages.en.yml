@@ -390,6 +390,7 @@ accounting:
             section_description: 'The columns the book has to carry: the date the money moved, what it was for, the counterparty and the supporting document.'
             section_title: Entry details
             settlement_method: Settlement method
+            stripe_fees: 'This expense is for the Stripe fees already counted'
             tax: VAT
             tax_help: 'The rate contained in the amount received or paid — not added to it. Leave empty for an operation outside the scope of VAT.'
             tax_help_exempt: 'Not applicable: this company is under the VAT exemption scheme, so its books carry no tax.'
@@ -711,6 +712,7 @@ assistant:
         subject: 'Subject'
         supplier_id: 'Supplier'
         supplier_name: 'Supplier'
+        stripe_fees: 'Stripe fees already counted'
         supplier_vat_on_debits: 'VAT on debits'
         supply_type: 'Supply'
         tax_amount: 'Of which VAT'
@@ -904,6 +906,9 @@ bill:
             help: 'Only for a purchase from a business established abroad that charges no VAT: you account for it yourself (reverse charge), due and deductible on the same return.'
             label: 'Reverse-charge VAT rate'
             placeholder: '20% (standard rate)'
+        stripe_fees:
+            help: "Augias already counts what Stripe keeps on each payment: ticked, this invoice is not deducted a second time. Untick it for another Stripe service, which then counts in full in your expenses. If the invoice holds both, leave it ticked."
+            label: 'This invoice is for the Stripe fees already counted'
         supplier_vat_on_debits:
             help: 'Tick if the bill says "Option pour le paiement de la taxe d''après les débits": the VAT on services is then deductible on the bill''s date, not on payment.'
             label: 'The supplier opted for VAT on debits'
@@ -1803,7 +1808,7 @@ dashboard:
         year_subtitle: 'Received and paid since 1 January, before contributions to come'
     sales_and_purchases:
         title: 'Sales and purchases %year%'
-        subtitle: 'Received and paid since 1 January, contributions deducted'
+        subtitle: 'Received and paid since 1 January, fees and contributions deducted'
         details: 'Month by month'
         left: 'Left'
         empty: 'No sale nor purchase in %year% yet.'
@@ -3906,6 +3911,7 @@ payment:
         paid: 'Paid by the client'
         fee: 'Stripe fee'
         net: 'Net received'
+        total: 'Total for the year'
     action:
         pay: 'Pay Now'
         record: 'Record the payment'
@@ -4970,6 +4976,9 @@ report:
         month: 'Month'
         sales: 'Sales'
         purchases: 'Purchases and expenses'
+        fees: 'Stripe fees'
+        fees_billed: 'Your purchases also hold %amount% billed by Stripe: they are already in the Stripe fees and are not counted twice.'
+        note_fees: "Stripe fees: what Stripe kept on your clients' payments, on the day of the payment. Only the fees Augias could read from Stripe are counted."
         contributions: 'Contributions and tax'
         balance: 'Left'
         estimated: 'estimate'

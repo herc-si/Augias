@@ -72,9 +72,10 @@ La colonne `Moyens de paiement actifs` liste vos moyens de paiement, pour les mo
 Stripe garde ses frais sur chaque paiement et vous verse le reste. Augias les affiche dans l'heure qui suit :
 
 - sur la facture, dans le cadre `Frais de paiement en ligne` : ce que le client a payé, les frais, et le net que vous recevez ;
-- dans `Paiements`, un tableau des trois derniers mois, à comparer avec la facture que Stripe vous adresse.
+- dans `Paiements`, un tableau des mois de l'année et leur total : payé par vos clients, frais, net reçu ;
+- dans [Ventes et achats](../using-augias/reports.md#ventes-et-achats) et sur le tableau de bord, le total des frais de l'année, déduit de ce qu'il vous `Reste`.
 
-Votre chiffre d'affaires reste le montant payé par le client : c'est lui qui est inscrit dans vos livres. Les frais sont une dépense ; enregistrez la facture de Stripe dans vos achats.
+Votre chiffre d'affaires reste le montant payé par le client : c'est lui qui est inscrit dans vos livres. Les frais sont une dépense ; enregistrez la facture de Stripe dans vos achats, sous un fournisseur dont le nom contient « Stripe » : les rapports ne la déduisent pas une seconde fois. Pour un autre service de Stripe, [décochez la case prévue sur l'achat](../using-augias/reports.md#ventes-et-achats).
 
 Si vous avez collé une clé restreinte, elle doit pouvoir lire les paiements. Sinon, les frais ne s'affichent pas ; les paiements, eux, passent normalement.
 

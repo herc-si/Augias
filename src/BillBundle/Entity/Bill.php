@@ -149,6 +149,14 @@ class Bill implements Journalled
     private bool $supplierVatOnDebits = false;
 
     /**
+     * Said of a purchase from Stripe only: it is for the fees Stripe kept on the
+     * payments, which the reports count already. Unticked for another
+     * service of theirs, a cost of its own.
+     */
+    #[ORM\Column(name: 'stripe_fees', type: Types::BOOLEAN, options: ['default' => true])]
+    private bool $stripeFees = true;
+
+    /**
      * The French rate of the VAT the company accounts for itself on a
      * purchase from a business abroad that charged none (reverse charge,
      * CGI art. 283-1 and 283-2; intra-Community acquisitions, art. 256 bis).
@@ -354,6 +362,18 @@ class Bill implements Journalled
     public function setSupplyType(SupplyType $supplyType): self
     {
         $this->supplyType = $supplyType;
+
+        return $this;
+    }
+
+    public function isStripeFees(): bool
+    {
+        return $this->stripeFees;
+    }
+
+    public function setStripeFees(bool $stripeFees): self
+    {
+        $this->stripeFees = $stripeFees;
 
         return $this;
     }
