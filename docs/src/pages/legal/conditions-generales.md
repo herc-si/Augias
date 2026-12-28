@@ -5,7 +5,7 @@ description: Conditions générales d'utilisation et de vente du service héberg
 
 # Conditions générales d'utilisation et de vente
 
-Dernière mise à jour : 27 décembre 2026. Pour les Clients inscrits avant cette date, les modifications des articles 5 et 8 s'appliquent à compter du 1er février 2027.
+Dernière mise à jour : 28 décembre 2026. Pour les Clients inscrits avant cette date, les modifications des articles 5, 8 et 9 s'appliquent à compter du 1er février 2027.
 
 ## 1. Objet
 
@@ -101,6 +101,8 @@ Le Client demeure seul responsable du contenu qu'il saisit : l'exactitude de sa 
 **Le service est un outil, non un conseil.** Il n'a ni la qualité d'expert-comptable, ni celle de conseil fiscal ou juridique. Les seuils, taux, régimes et rythmes de déclaration que l'application affiche sont des aides à la saisie, dont la vérification incombe au Client et à son conseil.
 
 **Le service n'est pas un logiciel ou système de caisse certifié** au sens du 3° bis du I de l'article 286 du code général des impôts. Lorsque le Client est assujetti à la TVA et reçoit des paiements de particuliers, le service n'en permet l'enregistrement que si la comptabilité du Client y est tenue : chaque paiement enregistré y donne alors lieu, automatiquement et sans intervention humaine, à une écriture comptable, ce qui le fait sortir du champ de cette obligation. Le Client qui enregistre par ailleurs ses encaissements dans un autre outil, notamment une caisse enregistreuse ou un terminal de vente, demeure seul responsable de la conformité de celui-ci.
+
+**Le service n'est pas certifié pour l'hébergement de données de santé** (article L. 1111-8 du code de la santé publique) et n'est pas destiné à en recevoir. Le Client est responsable des données qu'il saisit : il lui revient de ne pas y enregistrer de telles données, notamment celles qui associent un patient à des soins.
 
 ## 10. Données du Client
 
