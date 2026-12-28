@@ -272,5 +272,4 @@ final class BillManagerTest extends TestCase
 
         return new BillManager($entityManager, new SupplierResolver($entityManager, $clientRepository))->createFromReceipt($receipt);
     }
-
 }

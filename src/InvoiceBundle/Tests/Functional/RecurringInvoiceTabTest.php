@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -16,7 +17,12 @@ namespace Augias\InvoiceBundle\Tests\Functional;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Test\LiveComponentTest;
+use Augias\CronBundle\Enum\ScheduleEndType;
+use Augias\CronBundle\Enum\ScheduleRecurringType;
+use Augias\InvoiceBundle\Entity\RecurringOptions;
+use Augias\InvoiceBundle\Enum\RecurringInvoiceStatus;
 use Augias\InvoiceBundle\Test\Factory\RecurringInvoiceFactory;
+use Carbon\CarbonImmutable;
 
 /**
  * Recurring invoices have no sidebar entry — these tabs are the only way
@@ -54,6 +60,30 @@ final class RecurringInvoiceTabTest extends LiveComponentTest
 
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
         self::assertStringContainsString('10%', $crawler->filter('.totals-row-discount')->text());
+    }
+
+    /**
+     * The status was compared with its text: the card never showed (28/12/2026).
+     */
+    public function testAnActiveRecurringInvoiceShowsItsNextDates(): void
+    {
+        $options = new RecurringOptions()
+            ->setType(ScheduleRecurringType::MONTHLY)
+            ->setDays([1])
+            ->setEndType(ScheduleEndType::NEVER);
+        $invoice = RecurringInvoiceFactory::createOne([
+            'company' => $this->company,
+            'client' => ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR']),
+            'status' => RecurringInvoiceStatus::Active,
+            'dateStart' => CarbonImmutable::now()->subMonth(),
+            'recurringOptions' => $options,
+        ]);
+
+        $this->client->loginUser($this->getUser());
+        $crawler = $this->client->request('GET', '/invoices/recurring/view/' . $invoice->getId());
+
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertCount(5, $crawler->filter('.occurrence-item'));
     }
 
     /**
