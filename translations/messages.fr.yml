@@ -1803,7 +1803,7 @@ dashboard:
         year_subtitle: 'Reçu et payé depuis le 1er janvier, avant vos cotisations à venir'
     sales_and_purchases:
         title: 'Ventes et achats %year%'
-        subtitle: 'Encaissé et payé depuis le 1er janvier, cotisations déduites'
+        subtitle: 'Encaissé et payé depuis le 1er janvier, frais et cotisations déduits'
         details: 'Détail par mois'
         left: 'Reste'
         empty: 'Aucune vente ni aucun achat en %year% pour l’instant.'

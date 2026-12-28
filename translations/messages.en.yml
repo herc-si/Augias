@@ -1803,7 +1803,7 @@ dashboard:
         year_subtitle: 'Received and paid since 1 January, before contributions to come'
     sales_and_purchases:
         title: 'Sales and purchases %year%'
-        subtitle: 'Received and paid since 1 January, contributions deducted'
+        subtitle: 'Received and paid since 1 January, fees and contributions deducted'
         details: 'Month by month'
         left: 'Left'
         empty: 'No sale nor purchase in %year% yet.'
