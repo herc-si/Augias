@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\SettingsBundle;
 
 use Augias\CoreBundle\Entity\Company;
+use Augias\CoreBundle\Enum\VatExemptGround;
 use Augias\SettingsBundle\Repository\SettingsRepository;
 use Money\Currency;
 use RuntimeException;
@@ -59,6 +60,9 @@ class SystemConfig
      * {@see self::ELECTRONIC_INVOICING_CONFIG_PATH}, which InvoiceBundle seeds under `invoice/`.
      */
     final public const string VAT_EXEMPT_CONFIG_PATH = 'accounting/vat_exempt';
+
+    /** Why it is: see VatExemptGround. */
+    final public const string VAT_EXEMPT_GROUND_CONFIG_PATH = 'accounting/vat_exempt_ground';
 
     final public const string VAT_EXEMPT_MENTION_CONFIG_PATH = 'accounting/vat_exempt_mention';
 
@@ -161,11 +165,23 @@ class SystemConfig
         return ! $this->isVatExempt($company) && ('1' === $value || 'true' === $value);
     }
 
+    /** Meaningless for a company that charges VAT: ask isVatExempt() first. */
+    public function vatExemptGround(?Company $company = null): VatExemptGround
+    {
+        return VatExemptGround::tryFrom(trim((string) $this->get(self::VAT_EXEMPT_GROUND_CONFIG_PATH, $company))) ?? VatExemptGround::Franchise;
+    }
+
+    /**
+     * The company's own wording, or else its ground's. The standard wording of
+     * another ground is not its own: it is what was filled in before the ground
+     * was changed, and it would quote the wrong article.
+     */
     public function vatExemptMention(?Company $company = null): string
     {
         $mention = trim((string) $this->get(self::VAT_EXEMPT_MENTION_CONFIG_PATH, $company));
+        $standard = array_map(static fn (VatExemptGround $ground): string => $ground->mention(), VatExemptGround::cases());
 
-        return '' === $mention ? self::DEFAULT_VAT_EXEMPT_MENTION : $mention;
+        return '' === $mention || in_array($mention, $standard, true) ? $this->vatExemptGround($company)->mention() : $mention;
     }
 
     public function getCurrency(): Currency

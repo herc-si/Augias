@@ -88,9 +88,6 @@ final readonly class FacturXInvoiceBuilder
     /** The tax identifier label that holds a registered e-invoicing address. */
     private const string ELECTRONIC_ADDRESS_LABEL = TaxIdentifierType::ELECTRONIC_ADDRESS;
 
-    /** The exemption reason code for a French company in franchise en base (BT-121). */
-    private const string VATEX_FRANCHISE = 'VATEX-FR-FRANCHISE';
-
     /** UNTDID 2475 "5": the tax falls due on the invoice date. */
     private const string VAT_DUE_ON_INVOICE_DATE = '5';
 
@@ -771,14 +768,14 @@ final readonly class FacturXInvoiceBuilder
         return match ($category) {
             // BR-O-10: category "O" needs an exemption reason code or text.
             TaxCategory::OutOfScope => ['Non soumis à la TVA', ZugferdVATExemptionReasonCode::VATEX_EU_O],
-            // The equivalent rule for "E". In franchise en base the French code
-            // is VATEX-FR-FRANCHISE, next to the company's own wording — the
-            // article 293 B mention it is required to carry, so the receiving
+            // The equivalent rule for "E". An exempt company has the French code
+            // of its ground — franchise en base, or care — next to its own
+            // wording, the article it is required to quote, so the receiving
             // platform sees the same reason the printed invoice does. Any other
             // exemption keeps the text alone: no single code fits every basis.
             TaxCategory::Exempt => [
                 $this->exemptionText(),
-                $this->systemConfig->isVatExempt() ? self::VATEX_FRANCHISE : null,
+                $this->systemConfig->isVatExempt() ? $this->systemConfig->vatExemptGround()->vatexCode() : null,
             ],
             default => [null, null],
         };

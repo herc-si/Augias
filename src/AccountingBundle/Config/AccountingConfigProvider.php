@@ -22,7 +22,9 @@ use Augias\AccountingBundle\Form\Type\FiscalYearStartMonthChoiceType;
 use Augias\AccountingBundle\Form\Type\LockDateType;
 use Augias\AccountingBundle\Form\Type\PensionFundChoiceType;
 use Augias\AccountingBundle\Form\Type\RegimeChoiceType;
+use Augias\AccountingBundle\Form\Type\VatExemptGroundChoiceType;
 use Augias\AccountingBundle\Form\Type\VatPeriodicityChoiceType;
+use Augias\CoreBundle\Enum\VatExemptGround;
 use Augias\SettingsBundle\Config\ProviderInterface;
 use Augias\SettingsBundle\DTO\Config;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -113,6 +115,13 @@ final class AccountingConfigProvider implements ProviderInterface
                 'accounting.settings.vat_exempt.description',
                 CheckboxType::class,
                 ['label' => 'accounting.settings.vat_exempt.label'],
+            ),
+            new Config(
+                AccountingSettings::VAT_EXEMPT_GROUND,
+                VatExemptGround::Franchise->value,
+                'accounting.settings.vat_exempt_ground.description',
+                VatExemptGroundChoiceType::class,
+                ['label' => 'accounting.settings.vat_exempt_ground.label'],
             ),
             new Config(
                 AccountingSettings::VAT_EXEMPT_MENTION,

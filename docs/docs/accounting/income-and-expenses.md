@@ -14,8 +14,10 @@ Augias ne remplace pas votre logiciel de soins : la feuille de soins et la tél�
 
 ## Choisir ce mode
 
-- À la création du compte ou d'une société, répondez `Je suis professionnel de santé libéral` à `Votre activité`. Augias choisit aussi le régime `France — Profession libérale au réel (BNC, déclaration 2035)` et ne facture pas de TVA.
-- Pour une société qui existe déjà, ouvrez `Paramètres`, changez `Votre activité`, puis choisissez le `Régime fiscal` dans l'onglet `Comptabilité`. Changer d'activité ne change pas le régime.
+- À la création du compte ou d'une société, répondez `Je suis professionnel de santé libéral` à `Votre activité`. Augias choisit aussi le régime `France — Profession libérale au réel (BNC, déclaration 2035)` et ne facture pas de TVA : le `Motif d'exonération` est celui des soins (article 261, 4-1° du CGI).
+- Pour une société qui existe déjà, ouvrez `Paramètres`, changez `Votre activité`, puis choisissez le `Régime fiscal` dans l'onglet `Comptabilité`. Changer d'activité ne change ni le régime, ni le `Motif d'exonération` : choisissez `Soins d'un professionnel de santé` dans le même onglet.
+
+Vos soins exonérés ne sont pas déclarés dans l'e-reporting. Vos achats à des entreprises étrangères le sont toujours. Si vous avez aussi une activité qui n'est pas du soin, demandez à votre comptable quel motif choisir : il vaut pour toute la société.
 
 ## Ce qui change
 

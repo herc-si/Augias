@@ -135,6 +135,29 @@ final class EReportingRemindersTest extends KernelTestCase
         self::assertNull($this->reminder('2027-09-01'));
     }
 
+    /** Exempt care is outside the reform; what is bought abroad is not. */
+    public function testCareIsNotReported(): void
+    {
+        $this->french();
+        $this->sale(private: true);
+        $config = self::getContainer()->get(SystemConfig::class);
+        $reporting = self::getContainer()->get(SalesReporting::class);
+        $config->set(SystemConfig::VAT_EXEMPT_CONFIG_PATH, '1');
+        self::assertNotNull($this->reminder('2027-09-01'), 'In franchise, sales to private individuals are reported.');
+
+        $config->set(SystemConfig::VAT_EXEMPT_GROUND_CONFIG_PATH, 'care');
+        self::assertNull($this->reminder('2027-09-01'));
+
+        foreach (ReportedSales::cases() as $sales) {
+            $config->set($sales->settingPath(), '2027-01-01');
+            self::assertSame(ReportedSales::PurchasesAbroad === $sales, null !== $reporting->switchedOnSince($sales), $sales->name);
+        }
+
+        // Charging VAT again, the ground left behind no longer counts.
+        $config->set(SystemConfig::VAT_EXEMPT_CONFIG_PATH, '0');
+        self::assertNotNull($reporting->switchedOnSince(ReportedSales::PrivateIndividuals));
+    }
+
     private function reminder(string $now): ?EReportingReminder
     {
         $container = self::getContainer();

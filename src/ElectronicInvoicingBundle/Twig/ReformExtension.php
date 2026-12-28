@@ -74,6 +74,13 @@ final readonly class ReformExtension
         return $this->obligation->requiredOn();
     }
 
+    /** False for care exempt from VAT: there is nothing to switch on. */
+    #[AsTwigFunction('ereporting_concerns')]
+    public function concerns(string $sales): bool
+    {
+        return $this->reporting->concerns(ReportedSales::from($sales));
+    }
+
     #[AsTwigFunction('ereporting_since')]
     public function reportingSince(string $sales): ?DateTimeImmutable
     {

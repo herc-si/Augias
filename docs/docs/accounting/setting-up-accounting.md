@@ -51,6 +51,7 @@ Rien de tout cela ne s'applique si vous n'êtes pas assujetti à la TVA (franchi
 | `Début d'activité` | Sert à proratiser les seuils d'une première année incomplète et à calculer la durée de l'ACRE. |
 | `Périodicité de déclaration` | `Mensuelle` ou `Trimestrielle`. C'est aussi le rythme de clôture de vos livres. |
 | `Non assujetti à la TVA` | Supprime la TVA des factures et des devis, et y imprime la mention ci-dessous. |
+| `Motif d'exonération` | `Franchise en base` (article 293 B) ou `Soins d'un professionnel de santé` (article 261, 4-1°). La mention imprimée et le code de la facture électronique en dépendent. |
 | `Mention d'exonération de TVA` | Imprimée sur chaque facture et chaque devis tant que vous n'êtes pas assujetti à la TVA. |
 | `Option pour le versement libératoire` | Payer l'impôt sur le revenu en pourcentage du chiffre d'affaires avec vos cotisations, plutôt que sur votre déclaration annuelle. |
 | `Exonération ACRE` | Réduit le taux des cotisations sociales les premiers mois d'activité. |

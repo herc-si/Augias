@@ -14,8 +14,10 @@ Augias does not replace your care software: care claims and their transmission s
 
 ## Choosing this mode
 
-- When you create the account or a company, answer `I am a self-employed health professional` to `Your activity`. Augias also picks the `France — Liberal profession taxed on profit (BNC, form 2035)` regime and charges no VAT.
-- For an existing company, open `Settings`, change `Your activity`, then pick the `Tax regime` on the `Accounting` tab. Changing the activity does not change the regime.
+- When you create the account or a company, answer `I am a self-employed health professional` to `Your activity`. Augias also picks the `France — Liberal profession taxed on profit (BNC, form 2035)` regime and charges no VAT: the `Reason for the exemption` is the one for care (article 261, 4-1° of the CGI).
+- For an existing company, open `Settings`, change `Your activity`, then pick the `Tax regime` on the `Accounting` tab. Changing the activity changes neither the regime nor the `Reason for the exemption`: pick `Care given by a health professional` on the same tab.
+
+Your exempt care is not declared through e-reporting. Your purchases from businesses abroad still are. If you also have an activity that is not care, ask your accountant which reason to pick: it applies to the whole company.
 
 ## What changes
 

@@ -83,6 +83,10 @@ final readonly class EReportingReminders
         $reminders = [];
 
         foreach (ReportedSales::cases() as $sales) {
+            if (! $this->reporting->concerns($sales)) {
+                continue;
+            }
+
             $switchedOn = $this->reporting->switchedOnSince($sales) instanceof DateTimeImmutable;
 
             if ($switchedOn && $hasPlatform) {

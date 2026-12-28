@@ -87,6 +87,13 @@ final readonly class EReportingExtension
             return null;
         }
 
+        $report = $this->reports->findForSource($document->getCompany()->getId(), $document instanceof CreditNote ? ReportKind::CreditNote : ReportKind::Transaction, $id);
+
+        // Exempt care: nothing to declare, unless it was before the ground was set.
+        if (! $report instanceof ElectronicReport && ! $this->salesReporting->concerns($sales, $document->getCompany())) {
+            return null;
+        }
+
         $from = $this->salesReporting->startsOn($sales, $document->getCompany(), $setting);
         $date = $document instanceof CreditNote ? $document->getCreditNoteDate() : $document->getInvoiceDate();
 
@@ -94,7 +101,7 @@ final readonly class EReportingExtension
             'waiting' => $from instanceof DateTimeImmutable && $date->format('Y-m-d') >= $from->format('Y-m-d'),
             'sales' => $sales,
             'switchedOn' => $from instanceof DateTimeImmutable,
-            'report' => $this->reports->findForSource($document->getCompany()->getId(), $document instanceof CreditNote ? ReportKind::CreditNote : ReportKind::Transaction, $id),
+            'report' => $report,
             'texts' => 'einvoicing.ereporting.invoice.',
         ];
     }

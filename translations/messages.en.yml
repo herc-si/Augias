@@ -519,6 +519,9 @@ accounting:
         vat_exempt:
             description: 'Suppresses VAT on invoices and quotes, and prints the legal wording below on them.'
             label: 'Not liable for VAT'
+        vat_exempt_ground:
+            description: 'Decides the wording printed and the code on the electronic invoice. Exempt care is not declared through e-reporting.'
+            label: 'Reason for the exemption'
         vat_exempt_mention:
             description: 'Printed on every invoice and quote while you are not liable for VAT.'
             label: 'VAT exemption wording'
@@ -551,6 +554,9 @@ accounting:
         subtitle_income: 'Received since 1 January.'
         title: '%year% turnover'
         title_income: '%year% income'
+    vat_exempt_ground:
+        franchise: 'Franchise en base (article 293 B of the CGI)'
+        care: 'Care given by a health professional (article 261, 4-1° of the CGI)'
     vat_exempt:
         'no': 'Liable for VAT'
         'yes': 'Not liable for VAT'
@@ -782,6 +788,7 @@ assistant:
             einvoicing_unverified: 'Platform connected, account awaiting verification'
             none: 'none'
             payment_methods: 'Online (card, PayPal): %online%. Offline, recorded by hand: %offline%'
+            vat_exempt_care: 'Care exempt from VAT'
             vat_exempt: 'VAT franchise (not liable)'
             vat_liable: 'Liable to VAT'
     speak: 'Speak'
@@ -2319,6 +2326,7 @@ einvoicing:
             dashboard: 'Go to the dashboard'
     ereporting:
         switch:
+            care: 'No effect for you: your care is exempt from VAT (article 261, 4-1° of the CGI), and Augias does not declare it.'
             label: 'Report my sales to private individuals (e-reporting)'
             locked: 'Compulsory for your company since %date%: it can no longer be turned off.'
             save_to_activate: 'It is not on yet: click “Save” to switch it on.'

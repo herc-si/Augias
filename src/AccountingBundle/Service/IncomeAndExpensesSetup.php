@@ -16,6 +16,7 @@ namespace Augias\AccountingBundle\Service;
 use Augias\AccountingBundle\AccountingSettings;
 use Augias\AccountingBundle\Regime\Fr\LiberalProfessionRegime;
 use Augias\CoreBundle\Enum\CompanyWorkflow;
+use Augias\CoreBundle\Enum\VatExemptGround;
 use Augias\SettingsBundle\SystemConfig;
 
 /**
@@ -39,5 +40,7 @@ final readonly class IncomeAndExpensesSetup
         $this->systemConfig->set(SystemConfig::WORKFLOW_CONFIG_PATH, CompanyWorkflow::IncomeAndExpenses->value);
         $this->systemConfig->set(AccountingSettings::REGIME, LiberalProfessionRegime::CODE);
         $this->systemConfig->set(AccountingSettings::VAT_EXEMPT, '1');
+        $this->systemConfig->set(AccountingSettings::VAT_EXEMPT_GROUND, VatExemptGround::Care->value);
+        $this->systemConfig->set(AccountingSettings::VAT_EXEMPT_MENTION, VatExemptGround::Care->mention());
     }
 }

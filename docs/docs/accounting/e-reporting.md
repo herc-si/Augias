@@ -26,6 +26,8 @@ Les trois réglages sont indépendants. Seuls les documents datés à partir de 
 
 Pour une PME ou une micro-entreprise, la déclaration devient obligatoire le 1er septembre 2027. D'ici là, vous êtes libre de l'activer ou non. Si vous faites de telles ventes sans l'avoir activée, Augias affiche un rappel trois mois avant cette date, puis une alerte une fois la date passée.
 
+Les soins exonérés de TVA (article 261, 4-1° du CGI) ne sont pas déclarés : les deux réglages des ventes sont alors sans effet. Voir [Recettes et dépenses](./income-and-expenses.md).
+
 ## Ce qui est déclaré
 
 ### Ventes aux particuliers

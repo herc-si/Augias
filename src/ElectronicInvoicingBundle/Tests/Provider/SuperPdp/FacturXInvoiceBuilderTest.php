@@ -343,6 +343,25 @@ final class FacturXInvoiceBuilderTest extends KernelTestCase
         );
     }
 
+    /** Care is exempt on another ground: its article and its code, not the franchise's. */
+    public function testCareIsExemptUnderItsOwnArticle(): void
+    {
+        $config = self::getContainer()->get(SystemConfig::class);
+        $config->set(SystemConfig::VAT_EXEMPT_CONFIG_PATH, '1');
+        $config->set(SystemConfig::VAT_EXEMPT_GROUND_CONFIG_PATH, 'care');
+
+        $xml = $this->xmlOf(false, SupplyType::Services);
+
+        self::assertStringContainsString('article 261, 4-1° du CGI', $xml);
+        self::assertStringContainsString('<ram:ExemptionReasonCode>VATEX-FR-CGI261-4</ram:ExemptionReasonCode>', $xml);
+        self::assertStringNotContainsString('293 B', $xml);
+        self::assertStringNotContainsString('FRANCHISE', $xml);
+
+        // A wording of the company's own is kept.
+        $config->set(SystemConfig::VAT_EXEMPT_MENTION_CONFIG_PATH, 'Soins exonérés');
+        self::assertSame('Soins exonérés', $config->vatExemptMention());
+    }
+
     /**
      * A company in franchise en base: every line on the invoice, in category
      * E, with the article 293 B mention as the exemption reason. From

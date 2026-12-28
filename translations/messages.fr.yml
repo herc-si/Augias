@@ -519,6 +519,9 @@ accounting:
         vat_exempt:
             description: 'Supprime la TVA sur les factures et les devis, et y imprime la mention légale ci-dessous.'
             label: 'Non assujetti à la TVA'
+        vat_exempt_ground:
+            description: 'La mention imprimée et le code de la facture électronique en dépendent. Des soins exonérés ne sont pas déclarés dans l''e-reporting.'
+            label: 'Motif d''exonération'
         vat_exempt_mention:
             description: 'Imprimée sur chaque facture et chaque devis tant que vous n''êtes pas assujetti à la TVA.'
             label: 'Mention d''exonération de TVA'
@@ -551,6 +554,9 @@ accounting:
         subtitle_income: 'Reçues depuis le 1er janvier.'
         title: 'Chiffre d''affaires %year%'
         title_income: 'Recettes %year%'
+    vat_exempt_ground:
+        franchise: 'Franchise en base (article 293 B du CGI)'
+        care: 'Soins d''un professionnel de santé (article 261, 4-1° du CGI)'
     vat_exempt:
         'no': 'Assujetti à la TVA'
         'yes': 'Non assujetti à la TVA'
@@ -782,6 +788,7 @@ assistant:
             einvoicing_unverified: 'Plateforme connectée, compte en attente de vérification'
             none: 'aucun'
             payment_methods: 'En ligne (carte, PayPal) : %online%. Hors ligne, à enregistrer à la main : %offline%'
+            vat_exempt_care: 'Soins exonérés de TVA'
             vat_exempt: 'Franchise en base de TVA'
             vat_liable: 'Assujettie à la TVA'
     speak: 'Parler'
@@ -2319,6 +2326,7 @@ einvoicing:
             dashboard: 'Aller au tableau de bord'
     ereporting:
         switch:
+            care: 'Sans effet pour vous : vos soins sont exonérés de TVA (article 261, 4-1° du CGI), Augias ne les déclare pas.'
             label: 'Déclarer mes ventes aux particuliers (e-reporting)'
             locked: 'Obligatoire pour votre entreprise depuis le %date% : elle ne peut plus être désactivée.'
             save_to_activate: 'Elle n''est pas encore activée : cliquez sur « Enregistrer » pour l''activer.'
