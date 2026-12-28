@@ -155,6 +155,17 @@
                             </tr>
                         {% endfor %}
                     </tbody>
+                    <tfoot>
+                        {% for currency in fees|map(row => row.currency)|reduce((all, one) => one in all ? all : all|merge([one]), []) %}
+                            {% set rows = fees|filter(row => row.currency == currency) %}
+                            <tr class="fw-semibold">
+                                <td>{{ 'payment.fees.total'|trans }}</td>
+                                <td class="text-end">{{ rows|reduce((sum, row) => sum + row.paid, 0)|formatCurrency(currency) }}</td>
+                                <td class="text-end">{{ rows|reduce((sum, row) => sum + row.fee, 0)|formatCurrency(currency) }}</td>
+                                <td class="text-end">{{ rows|reduce((sum, row) => sum + row.net, 0)|formatCurrency(currency) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tfoot>
                 </table>
             </div>
         </div>

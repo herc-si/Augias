@@ -74,20 +74,20 @@ final readonly class SalesAndPurchases
     /**
      * Semicolons, a decimal comma and a byte order mark, as the other reports.
      *
-     * @param array<string, array{months: array<int, array{sales: BigInteger, purchases: BigInteger, contributions: BigInteger, balance: BigInteger, estimated: bool}>, sales: BigInteger, purchases: BigInteger, contributions: BigInteger, estimated: BigInteger, balance: BigInteger}> $tables
+     * @param array<string, array{months: array<int, array{sales: BigInteger, purchases: BigInteger, fees: BigInteger, contributions: BigInteger, balance: BigInteger, estimated: bool}>, sales: BigInteger, purchases: BigInteger, fees: BigInteger, feesBilled: BigInteger, contributions: BigInteger, estimated: BigInteger, balance: BigInteger}> $tables
      */
     private function csv(array $tables, int $year, string $basis): Response
     {
         $t = fn (string $key): string => $this->translator->trans('report.balance.' . $key);
 
-        $csv = "\xEF\xBB\xBF" . implode(';', [$t('month'), $this->translator->trans('report.column.currency'), $t('sales'), $t('purchases'), $t('contributions'), $t('balance')]) . "\r\n";
+        $csv = "\xEF\xBB\xBF" . implode(';', [$t('month'), $this->translator->trans('report.column.currency'), $t('sales'), $t('purchases'), $t('fees'), $t('contributions'), $t('balance')]) . "\r\n";
 
         foreach ($tables as $currency => $table) {
             foreach ($table['months'] as $month => $row) {
-                $csv .= implode(';', [sprintf('%04d-%02d', $year, $month), $currency, $this->amount($row['sales']), $this->amount($row['purchases']), $this->amount($row['contributions']), $this->amount($row['balance'])]) . "\r\n";
+                $csv .= implode(';', [sprintf('%04d-%02d', $year, $month), $currency, $this->amount($row['sales']), $this->amount($row['purchases']), $this->amount($row['fees']), $this->amount($row['contributions']), $this->amount($row['balance'])]) . "\r\n";
             }
 
-            $csv .= implode(';', [(string) $year, $currency, $this->amount($table['sales']), $this->amount($table['purchases']), $this->amount($table['contributions']), $this->amount($table['balance'])]) . "\r\n";
+            $csv .= implode(';', [(string) $year, $currency, $this->amount($table['sales']), $this->amount($table['purchases']), $this->amount($table['fees']), $this->amount($table['contributions']), $this->amount($table['balance'])]) . "\r\n";
         }
 
         return new Response($csv, Response::HTTP_OK, [

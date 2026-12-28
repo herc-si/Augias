@@ -3906,6 +3906,7 @@ payment:
         paid: 'Payé par le client'
         fee: 'Frais Stripe'
         net: 'Net reçu'
+        total: 'Total de l''année'
     action:
         pay: 'Payer maintenant'
         record: 'Enregistrer le paiement'
@@ -4969,6 +4970,9 @@ report:
         month: 'Mois'
         sales: 'Ventes'
         purchases: 'Achats et frais'
+        fees: 'Frais Stripe'
+        fees_billed: 'Vos achats contiennent aussi %amount% facturés par Stripe : ils sont déjà dans les frais Stripe et ne sont pas comptés deux fois.'
+        note_fees: "Frais Stripe : ce que Stripe a gardé sur les paiements de vos clients, au jour du paiement. Seuls les frais qu'Augias a pu lire chez Stripe sont comptés."
         contributions: 'Cotisations et impôt'
         balance: 'Reste'
         estimated: 'estimé'

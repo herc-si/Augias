@@ -51,6 +51,16 @@ parameters:
 			count: 1
 			path: src/SaasBundle/Tests/Payment/Stripe/SubscriptionRefundCreditorTest.php
 		-
+			message: '#^Service "Augias\\SaasBundle\\Payment\\Stripe\\SubscriptionInvoiceIssuer" is not registered in the container\.$#'
+			identifier: symfonyContainer.serviceNotFound
+			count: 1
+			path: src/SaasBundle/Tests/Payment/Stripe/SubscriptionFeeReaderTest.php
+		-
+			message: '#^Service "Augias\\SaasBundle\\Payment\\Stripe\\SubscriptionFeeReader" is not registered in the container\.$#'
+			identifier: symfonyContainer.serviceNotFound
+			count: 1
+			path: src/SaasBundle/Tests/Payment/Stripe/SubscriptionFeeReaderTest.php
+		-
 			message: '#^Service "Augias\\SaasBundle\\Payment\\Stripe\\StripeCheckoutReturn" is not registered in the container\.$#'
 			identifier: symfonyContainer.serviceNotFound
 			count: 1

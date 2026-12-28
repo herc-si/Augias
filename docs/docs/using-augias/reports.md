@@ -60,6 +60,8 @@ Les ventes sont comptées hors taxes et hors débours. Un paiement compte pour l
 
 La colonne `Achats et frais` reprend vos factures fournisseurs et les dépenses que vous avez saisies vous-même dans vos livres (un billet de train, un abonnement sans facture dans Augias). Elle les compte hors de la TVA que vous récupérez ; [en franchise de TVA](../accounting/supplier-invoices.md#en-franchise-de-tva), vous ne la récupérez pas, et ils sont comptés tels que payés.
 
+La colonne `Frais Stripe` apparaît dès que Stripe a gardé des frais sur les paiements de vos clients, au jour de chaque paiement. La facture que Stripe vous adresse porte sur le même argent : quand vous l'enregistrez dans vos achats, Augias la retire de la colonne `Achats et frais`, à hauteur des frais déjà comptés, et l'écrit sous le tableau. Il la reconnaît au nom du fournisseur, qui doit contenir « Stripe ».
+
 La colonne `Cotisations et impôt` apparaît dès que vos [déclarations](../accounting/declaring-your-turnover.md) vous coûtent quelque chose :
 
 | Ce qui est compté | D'où vient le montant |

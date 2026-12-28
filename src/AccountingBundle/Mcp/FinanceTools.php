@@ -189,7 +189,7 @@ final readonly class FinanceTools
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'get_sales_and_purchases', description: 'What the company sold, bought and has left over a calendar year, month by month: sales (excl. tax and disbursements), purchases (supplier bills and the expenses written in the books, all of them, paid or not by basis), social contributions and flat income tax (as declared, or as Augias computes them until they are, flagged estimated), and the balance left. Use it for « combien j\'ai gagné / acheté », « ce qu\'il me reste », « bilan », « cotisations ». Basis "cash" (default) or "accrual". Needs mcp:finance.')]
+    #[McpTool(name: 'get_sales_and_purchases', description: 'What the company sold, bought and has left over a calendar year, month by month: sales (excl. tax and disbursements), purchases (supplier bills and the expenses written in the books, all of them, paid or not by basis), the fees Stripe kept on the clients\' payments, social contributions and flat income tax (as declared, or as Augias computes them until they are, flagged estimated), and the balance left. Use it for « combien j\'ai gagné / acheté », « ce qu\'il me reste », « frais Stripe », « bilan », « cotisations ». Basis "cash" (default) or "accrual". Needs mcp:finance.')]
     #[McpScopeRequired(McpScope::Finance)]
     public function getSalesAndPurchases(?int $year = null, string $basis = SalesAndPurchases::CASH): array
     {
@@ -212,7 +212,7 @@ final readonly class FinanceTools
             $months = [];
 
             foreach ($table['months'] as $month => $row) {
-                if ($row['sales']->isZero() && $row['purchases']->isZero() && $row['contributions']->isZero()) {
+                if ($row['sales']->isZero() && $row['purchases']->isZero() && $row['fees']->isZero() && $row['contributions']->isZero()) {
                     continue;
                 }
 
@@ -220,6 +220,7 @@ final readonly class FinanceTools
                     'month' => sprintf('%04d-%02d', $year, $month),
                     'sales_total' => (string) $row['sales'],
                     'purchases_total' => (string) $row['purchases'],
+                    'stripe_fees_total' => (string) $row['fees'],
                     'contributions_total' => (string) $row['contributions'],
                     'balance' => (string) $row['balance'],
                     'contributions_estimated' => $row['estimated'],
@@ -230,6 +231,7 @@ final readonly class FinanceTools
                 'currency' => $currency,
                 'sales_total' => (string) $table['sales'],
                 'purchases_total' => (string) $table['purchases'],
+                'stripe_fees_total' => (string) $table['fees'],
                 'contributions_total' => (string) $table['contributions'],
                 'contributions_estimated_total' => (string) $table['estimated'],
                 'balance' => (string) $table['balance'],

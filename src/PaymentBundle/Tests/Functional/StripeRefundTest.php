@@ -221,7 +221,7 @@ final class StripeRefundTest extends WebTestCase
         $card = $this->client->request('GET', '/invoices/view/' . $payment->getInvoice()?->getId())->filter('#invoice-payment-fees')->text();
         self::assertStringContainsString('0.30', $card);
         self::assertStringContainsString('2.70', $card);
-        self::assertStringContainsString('2.70', $this->client->request('GET', '/payments')->filter('#payment-fees')->text());
+        self::assertStringContainsString('2.70', $this->client->request('GET', '/payments')->filter('#payment-fees tfoot')->text(), 'The total of the year.');
     }
 
     private function refundForm(): Form

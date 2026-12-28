@@ -16,6 +16,7 @@ namespace Augias\PaymentBundle\Command;
 use Augias\PaymentBundle\Stripe\StripeFeeReader;
 use SolidWorx\Platform\PlatformBundle\Console\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Scheduler\Attribute\AsCronTask;
 use function sprintf;
 
@@ -35,9 +36,14 @@ final class ReadStripeFeesCommand extends Command
         parent::__construct();
     }
 
+    protected function configure(): void
+    {
+        $this->addOption('days', null, InputOption::VALUE_REQUIRED, 'How many days back to look', '7');
+    }
+
     protected function handle(): int
     {
-        $this->io->success(sprintf('Read the fee of %d Stripe payment(s)', $this->reader->readMissing()));
+        $this->io->success(sprintf('Read the fee of %d Stripe payment(s)', $this->reader->readMissing((int) $this->io->getOption('days'))));
 
         return self::SUCCESS;
     }

@@ -3906,6 +3906,7 @@ payment:
         paid: 'Paid by the client'
         fee: 'Stripe fee'
         net: 'Net received'
+        total: 'Total for the year'
     action:
         pay: 'Pay Now'
         record: 'Record the payment'
@@ -4970,6 +4971,9 @@ report:
         month: 'Month'
         sales: 'Sales'
         purchases: 'Purchases and expenses'
+        fees: 'Stripe fees'
+        fees_billed: 'Your purchases also hold %amount% billed by Stripe: they are already in the Stripe fees and are not counted twice.'
+        note_fees: "Stripe fees: what Stripe kept on your clients' payments, on the day of the payment. Only the fees Augias could read from Stripe are counted."
         contributions: 'Contributions and tax'
         balance: 'Left'
         estimated: 'estimate'

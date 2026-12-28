@@ -68,8 +68,9 @@ final readonly class IncomeAndExpensesWidget implements WidgetInterface
         foreach ($this->report->forYear((int) $now->format('Y'), SalesAndPurchases::CASH) as $currency => $table) {
             $row = $table['months'][$month];
             $income[$currency] = $row['sales'];
-            $expenses[$currency] = $row['purchases'];
-            $left[$currency] = $row['sales']->minus($row['purchases']);
+            // With what Stripe kept: it is not in the bank account either.
+            $expenses[$currency] = $row['purchases']->plus($row['fees']);
+            $left[$currency] = $row['sales']->minus($expenses[$currency]);
         }
 
         return [

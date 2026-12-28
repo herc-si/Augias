@@ -136,8 +136,8 @@ final class SalesAndPurchasesTest extends WebTestCase
             ->assertSeeElement('a[href$="/invoices/reports/sales-and-purchases"]');
 
         $csv = $browser->visit('/invoices/reports/sales-and-purchases.csv?year=2026')->assertSuccessful()->content();
-        self::assertStringContainsString('2026-03;EUR;900,00;0,00;0,00;900,00', $csv);
-        self::assertStringContainsString('2026;EUR;900,00;200,00;0,00;700,00', $csv);
+        self::assertStringContainsString('2026-03;EUR;900,00;0,00;0,00;0,00;900,00', $csv);
+        self::assertStringContainsString('2026;EUR;900,00;200,00;0,00;0,00;700,00', $csv);
     }
 
     /**
@@ -225,6 +225,95 @@ final class SalesAndPurchasesTest extends WebTestCase
 
         $shares = $spread->invoke($report, BigInteger::of(1_000), 4, 6, $months);
         self::assertSame([6 => 1_000], array_map(static fn (BigInteger $share): int => $share->toInt(), $shares), 'No sale: on the last month.');
+    }
+
+    /**
+     * 0,30 € kept on 3 €: a cost, on its own, though the client paid 3 €.
+     */
+    public function testWhatStripeKeptComesOffWhatIsLeft(): void
+    {
+        $this->vatExempt(true);
+        $this->stripePayment(300, 30, '2026-06-10');
+
+        foreach ([SalesAndPurchases::CASH, SalesAndPurchases::ACCRUAL] as $basis) {
+            $june = $this->report($basis)['EUR']['months'][6];
+            self::assertSame(30, $june['fees']->toInt());
+            self::assertSame(0, $june['purchases']->toInt());
+        }
+
+        $year = $this->report(SalesAndPurchases::CASH)['EUR'];
+        self::assertSame(300, $year['sales']->toInt(), 'The turnover stays what the client paid.');
+        self::assertSame(30, $year['fees']->toInt());
+        self::assertSame(270, $year['balance']->toInt());
+
+        $user = UserFactory::createOne(['companies' => [$this->company]]);
+        $this->em->clear();
+        $user = $this->em->find(User::class, $user->getId());
+        self::assertInstanceOf(User::class, $user);
+        $this->browser()->actingAs($user)
+            ->visit('/invoices/reports/sales-and-purchases?year=2026')
+            ->assertSuccessful()
+            ->assertSeeIn('.report-table thead', 'Stripe fees')
+            ->assertSeeIn('.report-total', '0.30')
+            ->assertNotSeeElement('.report-fees-billed');
+    }
+
+    /**
+     * Stripe's own invoice is the same money: recorded as a purchase, it is
+     * not deducted a second time (Rémi, 28/12/2026).
+     */
+    public function testTheInvoiceStripeSendsIsNotDeductedTwice(): void
+    {
+        $this->vatExempt(true);
+        $this->stripePayment(10_000, 500, '2026-06-10');
+        $this->entry(LedgerBook::Expense, 500, '2026-07-01')->setCounterpartyName('Stripe Payments Europe, Ltd.');
+        // Another supplier stays a purchase.
+        $this->entry(LedgerBook::Expense, 1_000, '2026-07-02');
+        $this->em->flush();
+
+        $year = $this->report(SalesAndPurchases::CASH)['EUR'];
+        self::assertSame(500, $year['fees']->toInt());
+        self::assertSame(500, $year['feesBilled']->toInt());
+        self::assertSame(1_000, $year['purchases']->toInt());
+        self::assertSame(8_500, $year['balance']->toInt());
+
+        // What Stripe bills beyond the fees known is still a cost.
+        $this->entry(LedgerBook::Expense, 200, '2026-08-01')->setCounterpartyName('STRIPE');
+        $this->em->flush();
+        self::assertSame(8_300, $this->report(SalesAndPurchases::CASH)['EUR']['balance']->toInt());
+    }
+
+    public function testASupplierBillOfStripeForLastDecemberIsNotDeductedEither(): void
+    {
+        $this->vatExempt(true);
+        $this->stripePayment(10_000, 500, '2025-12-20');
+        $company = $this->em->find(Company::class, $this->company->getId());
+        self::assertInstanceOf(Company::class, $company);
+        $supplier = $this->em->find(Client::class, ClientFactory::createOne(['company' => $this->company, 'name' => 'Stripe', 'currencyCode' => 'EUR', 'isSupplier' => true])->getId());
+        self::assertInstanceOf(Client::class, $supplier);
+        $bill = new Bill();
+        $bill->setSupplier($supplier)->setCurrencyCode('EUR')->setCompany($company);
+        $bill->setTotalAmount(BigInteger::of(500))->setIssueDate(new DateTimeImmutable('2026-01-02'))->setStatus(BillStatus::Paid);
+        $this->em->persist($bill);
+        $payment = new BillPayment();
+        $payment->setCompany($company);
+        $payment->setBill($bill)->setAmount(BigInteger::of(500))->setCurrencyCode('EUR')->setPaidDate(new DateTimeImmutable('2026-01-03'))->setMethod(BillPaymentMethod::CreditCard);
+        $this->em->persist($payment);
+        $this->em->flush();
+
+        foreach ([SalesAndPurchases::CASH, SalesAndPurchases::ACCRUAL] as $basis) {
+            $year = $this->report($basis)['EUR'];
+            self::assertSame(0, $year['fees']->toInt(), 'Kept in December: counted that year.');
+            self::assertSame(0, $year['purchases']->toInt());
+        }
+    }
+
+    private function stripePayment(int $amount, int $fee, string $on): void
+    {
+        $client = ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR']);
+        $invoice = InvoiceFactory::createOne(['company' => $this->company, 'client' => $client, 'status' => InvoiceStatus::Draft, 'invoiceDate' => new DateTimeImmutable($on)]);
+        $this->amounts(Invoice::class, $invoice->getId(), ['total' => $amount, 'tax' => 0, 'disbursementTotal' => 0, 'balance' => 0]);
+        PaymentFactory::createOne(['company' => $this->company, 'client' => $client, 'invoice' => $invoice, 'status' => PaymentStatus::Captured, 'totalAmount' => $amount, 'fee' => $fee, 'currencyCode' => 'EUR', 'created' => new DateTimeImmutable($on . ' 10:00:00'), 'method' => PaymentMethodFactory::new(['company' => $this->company, 'gatewayName' => 'stripe'])]);
     }
 
     private function documents(): void
