@@ -153,6 +153,6 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_accounting_bank_reconcile', '/bank-lines/{id}/{action}')
         ->controller(BankReconcile::class)
-        ->requirements(['action' => 'match|ignore|reopen'])
+        ->requirements(['action' => 'match|file|ignore|reopen'])
         ->methods(['POST']);
 };

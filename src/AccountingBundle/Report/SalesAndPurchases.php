@@ -264,8 +264,8 @@ final readonly class SalesAndPurchases
     }
 
     /**
-     * What was written by hand in the books: money received with no invoice in
-     * Augias, spending with no bill. What the application writes there mirrors
+     * What was written in the books by hand or from a bank statement: money
+     * received with no invoice in Augias, spending with no bill. What the application writes there mirrors
      * a payment, already counted.
      *
      * @return list<LedgerEntry>
@@ -277,10 +277,10 @@ final readonly class SalesAndPurchases
             ->select('e')
             ->from(LedgerEntry::class, 'e')
             ->where('e.book IN (:books)')
-            ->andWhere('e.source = :manual')
+            ->andWhere('e.source IN (:sources)')
             ->andWhere('e.entryDate BETWEEN :from AND :to')
             ->setParameter('books', [LedgerBook::Revenue->value, LedgerBook::Expense->value, LedgerBook::Purchase->value])
-            ->setParameter('manual', LedgerEntrySource::Manual->value)
+            ->setParameter('sources', [LedgerEntrySource::Manual->value, LedgerEntrySource::BankLine->value])
             ->setParameter('from', $from, Types::DATE_IMMUTABLE)
             ->setParameter('to', $to, Types::DATE_IMMUTABLE)
             ->getQuery()

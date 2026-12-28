@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\AccountingBundle\Action\Bank;
 
+use Augias\AccountingBundle\Bank\LineFiler;
 use Augias\AccountingBundle\Bank\ReconciliationSuggester;
 use Augias\AccountingBundle\Entity\BankAccount;
 use Augias\AccountingBundle\Enum\BankTransactionStatus;
@@ -38,6 +39,7 @@ final readonly class Index
         private BankAccountRepository $accounts,
         private BankTransactionRepository $transactions,
         private ReconciliationSuggester $suggester,
+        private LineFiler $filer,
         private SystemConfig $systemConfig,
         private CompanyBankDetails $bankDetails,
     ) {
@@ -89,6 +91,7 @@ final readonly class Index
             'status' => $status,
             'lines' => $lines,
             'suggestions' => $suggestions,
+            'filings' => $this->filer->filings($lines),
             'unmatched' => $current instanceof BankAccount ? $this->transactions->countUnmatched($current) : 0,
             'defaultCurrency' => $this->systemConfig->getCurrency()->getCode(),
         ];

@@ -194,6 +194,14 @@ accounting:
             invoice: 'Encaisser la facture %number% — %counterparty%'
             bill_payment: 'Règlement déjà enregistré — %number% %counterparty%'
             bill: 'Payer la facture fournisseur %number% — %counterparty%'
+            entry: 'Écriture déjà saisie — %number%, %counterparty%'
+        file:
+            heading: 'Choisir une rubrique'
+            payer: 'Qui a payé (patient : son numéro de dossier)'
+            payee: 'Qui a été payé'
+            income: 'Enregistrer la recette'
+            expense: 'Enregistrer la dépense'
+            patients: 'N''écrivez jamais le nom d''un patient : mettez son numéro de dossier ou de facture. Les noms du relevé ne sont pas recopiés dans vos recettes.'
         import:
             title: 'Importer un relevé'
             help: "CAMT.053 (XML), OFX ou CSV. Réimporter un relevé déjà importé n'ajoute rien en double."
@@ -216,6 +224,7 @@ accounting:
             replace: 'Vos factures portent un autre IBAN. Celui de ce compte peut le remplacer.'
             submit: 'Mettre sur mes factures'
         flash:
+            file: 'Opération enregistrée dans vos livres.'
             account_added: 'Le compte bancaire a été ajouté.'
             account_deleted: 'Le compte bancaire a été supprimé.'
             on_invoices: 'Ce compte figure désormais sur vos factures. Vérifiez le BIC.'
@@ -235,6 +244,9 @@ accounting:
             currency: 'Ce relevé est en %statement%, le compte en %account%.'
             other_account: "Ce relevé est celui du compte %statement%, pas du compte %account%. Importez-le dans le bon compte."
         refused:
+            heading_required: 'Choisissez une rubrique pour cette opération.'
+            counterparty_required: 'Indiquez qui a payé ou été payé. Pour un patient, son numéro de dossier.'
+            books_locked: 'Vos livres sont clôturés à cette date : cette opération ne peut plus y être ajoutée ni retirée.'
             unknown_kind: 'Rapprochement inconnu.'
             not_found: 'Le document proposé a disparu entre-temps.'
             amount_mismatch: "Les montants ne correspondent pas."
@@ -407,6 +419,7 @@ accounting:
             invoice_refund_goods: 'Remboursement client : marchandises'
             invoice_refund_with_disbursement: 'Remboursement client, hors %disbursed% de débours'
         source:
+            bank_line: 'Relevé bancaire'
             bill_cancelled: 'Facture fournisseur annulée'
             bill_payment: 'Paiement fournisseur'
             bill_received: 'Facture fournisseur reçue'

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\AccountingBundle\Tests\Functional;
 
+use Augias\AccountingBundle\Service\IncomeAndExpensesSetup;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Company\CompanyBankDetails;
@@ -84,6 +85,39 @@ final class BankPageTest extends WebTestCase
         $invoice = $this->em->find(Invoice::class, $invoice->getId());
         self::assertInstanceOf(Invoice::class, $invoice);
         self::assertSame(InvoiceStatus::Paid, $invoice->getStatus());
+    }
+
+    /**
+     * A nurse's statement: the line goes into the books under its heading, and
+     * the payer's name, maybe a patient's, is asked for and not suggested.
+     */
+    public function testALiberalProfessionFilesALineFromThePage(): void
+    {
+        self::getContainer()->get(SystemConfig::class)->set(SystemConfig::LOCALE_CONFIG_PATH, 'fr');
+        self::getContainer()->get(SystemConfig::class)->set(SystemConfig::CURRENCY_CONFIG_PATH, 'EUR');
+        self::getContainer()->get(IncomeAndExpensesSetup::class)->apply();
+        $owner = $this->member(CompanyRole::Owner);
+
+        $browser = $this->browser()->actingAs($owner)->visit('/accounting/bank')->assertSuccessful();
+        $token = $browser->crawler()->filter('form[action="/accounting/bank-accounts"] input[name=_token]')->attr('value');
+        $browser->post('/accounting/bank-accounts', ['body' => ['_token' => $token, 'name' => 'Compte pro', 'iban' => '', 'currency' => 'EUR']])->assertSuccessful();
+
+        $file = (string) tempnam(sys_get_temp_dir(), 'stmt');
+        file_put_contents($file, "Date;Libellé;Montant\n24/09/2026;VIR MME DURAND;35,00\n");
+        $browser->attachFile('statement', $file)->click('Importer')->assertSuccessful()->assertSee('le nom d\'un patient');
+
+        $form = $browser->crawler()->filter('form[action$="/file"]');
+        self::assertSame('receipts', $form->filter('option[selected]')->attr('value'));
+        self::assertSame('', $form->filter('input[name=counterparty]')->attr('value'));
+
+        $browser->post((string) $form->attr('action'), ['body' => ['_token' => $token, 'heading' => 'receipts', 'counterparty' => '']])
+            ->assertSuccessful()
+            ->assertSee('Indiquez qui a payé')
+            ->post((string) $form->attr('action'), ['body' => ['_token' => $token, 'heading' => 'receipts', 'counterparty' => 'Dossier 1042']])
+            ->assertSuccessful()
+            ->assertSee('Opération enregistrée dans vos livres.')
+            ->visit('/accounting/bank?status=matched')
+            ->assertSeeIn('a.small[href*="entr"]', 'Recettes');
     }
 
     /**

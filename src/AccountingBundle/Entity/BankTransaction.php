@@ -39,6 +39,10 @@ use function mb_substr;
  * out. Matching never writes the books itself; the payment does, as it always
  * has, so a line matched to an existing payment adds nothing twice.
  *
+ * Under a liberal profession's books a line may be tied to a {@see LedgerEntry}
+ * instead: money with no document behind it, written from the line itself or
+ * already typed in by hand.
+ *
  * The fingerprint is what makes a statement safe to import again: a hash of
  * the line, with the bank's own reference when it gives one.
  *
@@ -93,6 +97,10 @@ class BankTransaction
     #[ORM\ManyToOne(targetEntity: BillPayment::class)]
     #[ORM\JoinColumn(name: 'bill_payment_id', nullable: true, onDelete: 'SET NULL')]
     private ?BillPayment $billPayment = null;
+
+    #[ORM\ManyToOne(targetEntity: LedgerEntry::class)]
+    #[ORM\JoinColumn(name: 'ledger_entry_id', nullable: true, onDelete: 'SET NULL')]
+    private ?LedgerEntry $ledgerEntry = null;
 
     public function __construct(BankAccount $bankAccount, DateTimeImmutable $bookingDate, BigNumber $amount, string $label, string $fingerprint)
     {
@@ -178,10 +186,26 @@ class BankTransaction
         return $this->billPayment;
     }
 
+    public function getLedgerEntry(): ?LedgerEntry
+    {
+        return $this->ledgerEntry;
+    }
+
+    public function matchLedgerEntry(LedgerEntry $ledgerEntry): self
+    {
+        $this->ledgerEntry = $ledgerEntry;
+        $this->payment = null;
+        $this->billPayment = null;
+        $this->status = BankTransactionStatus::Matched;
+
+        return $this;
+    }
+
     public function matchPayment(Payment $payment): self
     {
         $this->payment = $payment;
         $this->billPayment = null;
+        $this->ledgerEntry = null;
         $this->status = BankTransactionStatus::Matched;
 
         return $this;
@@ -191,6 +215,7 @@ class BankTransaction
     {
         $this->billPayment = $billPayment;
         $this->payment = null;
+        $this->ledgerEntry = null;
         $this->status = BankTransactionStatus::Matched;
 
         return $this;
@@ -200,6 +225,7 @@ class BankTransaction
     {
         $this->payment = null;
         $this->billPayment = null;
+        $this->ledgerEntry = null;
         $this->status = BankTransactionStatus::Ignored;
 
         return $this;
@@ -213,6 +239,7 @@ class BankTransaction
     {
         $this->payment = null;
         $this->billPayment = null;
+        $this->ledgerEntry = null;
         $this->status = BankTransactionStatus::Unmatched;
 
         return $this;

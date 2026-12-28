@@ -14,8 +14,12 @@ declare(strict_types=1);
 namespace Augias\AccountingBundle\Bank;
 
 use Augias\AccountingBundle\Entity\BankTransaction;
+use Augias\AccountingBundle\Entity\LedgerEntry;
 use Augias\AccountingBundle\Enum\BankTransactionStatus;
+use Augias\AccountingBundle\Enum\LedgerBook;
+use Augias\AccountingBundle\Enum\LedgerEntrySource;
 use Augias\AccountingBundle\Repository\BankTransactionRepository;
+use Augias\AccountingBundle\Service\LedgerLockDate;
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Entity\BillPayment;
 use Augias\BillBundle\Enum\BillPaymentMethod;
@@ -54,6 +58,7 @@ final readonly class Reconciler
         private BillPaymentManager $billPayments,
         private EventDispatcherInterface $eventDispatcher,
         private CashRegisterGateInterface $cashRegister,
+        private LedgerLockDate $lockDate,
     ) {
     }
 
@@ -72,6 +77,7 @@ final readonly class Reconciler
             Suggestion::INVOICE => $this->payInvoice($line, $this->find(Invoice::class, $id)),
             Suggestion::BILL_PAYMENT => $this->linkBillPayment($line, $this->find(BillPayment::class, $id)),
             Suggestion::BILL => $this->payBill($line, $this->find(Bill::class, $id)),
+            Suggestion::ENTRY => $this->linkEntry($line, $this->find(LedgerEntry::class, $id)),
             default => throw new ReconciliationRefused('unknown_kind'),
         };
     }
@@ -82,8 +88,24 @@ final readonly class Reconciler
         $this->entityManager->flush();
     }
 
+    /**
+     * An entry written from the line goes with it: left in the books, it
+     * would be counted twice once the line is filed again.
+     *
+     * @throws ReconciliationRefused
+     */
     public function reopen(BankTransaction $line): void
     {
+        $entry = $line->getLedgerEntry();
+
+        if ($entry instanceof LedgerEntry && LedgerEntrySource::BankLine === $entry->getSource()) {
+            if ($entry->isLocked() || $this->lockDate->shuts($entry)) {
+                throw new ReconciliationRefused('books_locked');
+            }
+
+            $this->entityManager->remove($entry);
+        }
+
         $line->reopen();
         $this->entityManager->flush();
     }
@@ -99,6 +121,22 @@ final readonly class Reconciler
         }
 
         $line->matchPayment($payment);
+        $this->entityManager->flush();
+    }
+
+    private function linkEntry(BankTransaction $line, LedgerEntry $entry): void
+    {
+        $sameWay = $line->isCredit() === (LedgerBook::Revenue === $entry->getBook());
+
+        if (LedgerEntrySource::Manual !== $entry->getSource() || ! $sameWay || ! $entry->getAmount()->toBigInteger()->isEqualTo($line->getAmount()->abs())) {
+            throw new ReconciliationRefused('amount_mismatch');
+        }
+
+        if ($this->transactions->isLedgerEntryMatched($entry)) {
+            throw new ReconciliationRefused('already_matched');
+        }
+
+        $line->matchLedgerEntry($entry);
         $this->entityManager->flush();
     }
 

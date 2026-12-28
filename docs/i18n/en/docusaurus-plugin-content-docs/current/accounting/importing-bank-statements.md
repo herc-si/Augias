@@ -45,8 +45,11 @@ The `To reconcile` tab lists the operations nothing in Augias accounts for yet. 
 - `Pay supplier invoice` — the same for a supplier bill.
 
 Suggestions that mention the invoice number or the other party's name come first.
+- `Entry already recorded`: an entry you typed in your books by hand. Reconciling only links to it.
 
 Click the suggestion that is right. When none is, record the payment from the invoice as usual, or click `Set aside` for an operation that has nothing to match, such as a transfer between your own accounts. `Undo` puts a reconciled or set-aside operation back in the list; it does not delete the payment that was recorded.
+
+If you are a liberal profession taxed on its profit, without VAT, an operation can also go into your books with no invoice: see [Filing an operation from the bank page](./income-and-expenses.md#filing-an-operation-from-the-bank-page).
 
 Payments recorded this way go into your books like any other, on the date of the bank operation.
 

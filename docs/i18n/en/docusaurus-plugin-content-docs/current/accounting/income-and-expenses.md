@@ -62,6 +62,22 @@ Three headings stay out of the result: `Personal, not deductible` (money taken f
 A URSSAF payment mixes several headings: compulsory contributions, deductible CSG, non-deductible CSG, training levy. Write one entry per part, from your payment schedule.
 :::
 
+## Filing an operation from the bank page
+
+Most of your money moves with no invoice: transfers from the health insurance, contributions, fuel. [Import your statement](./importing-bank-statements.md), then deal with each operation in the `Accounting` → `Bank` list:
+
+1. Choose the heading. For money in, `Receipts` is already chosen.
+2. Say who paid, or who was paid.
+3. Click `Record the income` or `Record the expense`.
+
+The next operation of the same party comes with its heading and name already filled in: one click is enough. `Undo` takes the entry back out of your books, as long as they are not closed on that date.
+
+For a payment to split between several headings, such as URSSAF's, write your entries by hand, then click `Set aside`.
+
+:::warning
+For a patient's payment, write their file or invoice number, never their name. Augias does not copy the names on the statement into your income.
+:::
+
 ## Reading the Form 2035 page
 
 Open `Accounting` → `Form 2035`. Your income and expenses for the year are laid out by line and box, as on page 2035-A of the 2026 form. A warning shows what is still to be filed, with its amount. `Export as CSV` downloads a CSV file for your accountant.

@@ -194,6 +194,14 @@ accounting:
             invoice: 'Collect invoice %number% — %counterparty%'
             bill_payment: 'Payment already recorded — %number% %counterparty%'
             bill: 'Pay supplier invoice %number% — %counterparty%'
+            entry: 'Entry already recorded — %number%, %counterparty%'
+        file:
+            heading: 'Choose a heading'
+            payer: 'Who paid (patient: their file number)'
+            payee: 'Who was paid'
+            income: 'Record the income'
+            expense: 'Record the expense'
+            patients: 'Never write a patient''s name: use their file or invoice number. Names on the statement are not copied into your income.'
         import:
             title: 'Import a statement'
             help: 'CAMT.053 (XML), OFX or CSV. Importing a statement again adds nothing twice.'
@@ -216,6 +224,7 @@ accounting:
             replace: 'Your invoices carry another IBAN. This account''s can replace it.'
             submit: 'Put on my invoices'
         flash:
+            file: 'Transaction recorded in your books.'
             account_added: 'The bank account was added.'
             account_deleted: 'The bank account was deleted.'
             on_invoices: 'This account is now on your invoices. Check the BIC.'
@@ -235,6 +244,9 @@ accounting:
             currency: 'This statement is in %statement%, the account in %account%.'
             other_account: "This statement is for the account %statement%, not %account%. Import it into the right account."
         refused:
+            heading_required: 'Choose a heading for this transaction.'
+            counterparty_required: 'Say who paid or was paid. For a patient, their file number.'
+            books_locked: 'Your books are closed on that date: this transaction can no longer be added to or removed from them.'
             unknown_kind: 'Unknown reconciliation.'
             not_found: 'The proposed document has gone in the meantime.'
             amount_mismatch: 'The amounts do not match.'
@@ -407,6 +419,7 @@ accounting:
             invoice_refund_goods: 'Refund to client: goods'
             invoice_refund_with_disbursement: 'Refund to client, excluding %disbursed% of disbursements'
         source:
+            bank_line: 'Bank statement'
             bill_cancelled: 'Supplier bill cancelled'
             bill_payment: 'Supplier payment'
             bill_received: 'Supplier bill received'

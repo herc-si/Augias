@@ -43,10 +43,13 @@ L'onglet `À rapprocher` liste les opérations dont rien dans Augias ne rend enc
 - `Paiement déjà enregistré` : un paiement que vous avez déjà saisi. Le rapprochement ne fait que l'y relier.
 - `Encaisser la facture` : une facture encore due. Le rapprochement enregistre son paiement par virement à la date retenue par la banque, et la facture passe payée quand il ne reste plus rien à payer.
 - `Payer la facture fournisseur` : la même chose pour une facture fournisseur.
+- `Écriture déjà saisie` : une écriture que vous avez saisie à la main dans vos livres. Le rapprochement ne fait que l'y relier.
 
 Les propositions qui citent le numéro de facture ou le nom de l'autre partie viennent en premier.
 
 Cliquez sur la bonne proposition. Si aucune ne convient, enregistrez le paiement depuis la facture comme d'habitude, ou cliquez sur `Écarter` pour une opération qui n'a rien à rapprocher, comme un virement entre vos propres comptes. `Annuler` remet dans la liste une opération rapprochée ou écartée ; le paiement enregistré n'est pas supprimé.
+
+Si vous exercez une profession libérale imposée sur son bénéfice, sans TVA, une opération peut aussi entrer dans vos livres sans facture : voir [Classer une opération depuis la banque](./income-and-expenses.md#classer-une-opération-depuis-la-banque).
 
 Les paiements enregistrés ainsi entrent dans vos livres comme les autres, à la date de l'opération bancaire.
 
