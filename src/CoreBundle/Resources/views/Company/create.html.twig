@@ -83,7 +83,9 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-12">{{ form_row(form.workflow) }}</div>
+                                        {% if form.workflow is defined %}
+                                            <div class="col-12">{{ form_row(form.workflow) }}</div>
+                                        {% endif %}
                                     </div>
                                 </div>
 

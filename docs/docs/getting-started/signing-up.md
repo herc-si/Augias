@@ -34,7 +34,7 @@ L'adresse vérifiée, Augias vous guide en cinq étapes, `Mise en route`. Les de
 
 Saisissez le `Nom de la société`, tel qu'il doit figurer sur vos factures et vos devis, et la `Devise` (l'euro par défaut).
 
-Indiquez aussi `Votre activité`. Un professionnel de santé libéral (infirmier, kiné, orthophoniste…) est payé par l'Assurance maladie et les mutuelles, sans facture à ses patients : Augias lui montre d'abord ses recettes, ses dépenses et sa banque. Voir [Recettes et dépenses d'abord](../accounting/income-and-expenses.md).
+Si vous avez installé Augias vous-même, indiquez aussi `Votre activité` (le service en ligne ne pose pas cette question). Un professionnel de santé libéral (infirmier, kiné, orthophoniste…) est payé par l'Assurance maladie et les mutuelles, sans facture à ses patients : Augias lui montre d'abord ses recettes, ses dépenses et sa banque. Voir [Recettes et dépenses d'abord](../accounting/income-and-expenses.md).
 
 Sur le service hébergé, répondez aussi à `Que voulez-vous gérer dans Augias ?`. Si vous tenez seulement la facturation de vos clients, et pas celle de votre société, choisissez `Seulement les sociétés de mes clients` : la mise en route se limite alors à votre société, son identité et la sécurité. Voir [Gérer seulement les sociétés de ses clients](./subscription.md#gérer-seulement-les-sociétés-de-ses-clients).
 

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -13,6 +14,7 @@ declare(strict_types=1);
 
 namespace Augias\SettingsBundle\Twig\Components;
 
+use Augias\CoreBundle\Company\CareProfile;
 use Augias\CoreBundle\Generator\BillingIdGenerator;
 use Augias\CoreBundle\Response\FlashResponse;
 use Augias\SaasBundle\Service\SubscriptionService;
@@ -74,6 +76,7 @@ final class Settings extends AbstractController
         private readonly string $customDomainDnsRecord = '',
         private readonly ?CompanyAccess $access = null,
         private readonly ?BillingIdGenerator $billingIdGenerator = null,
+        private readonly ?CareProfile $careProfile = null,
     ) {
     }
 
@@ -152,6 +155,16 @@ final class Settings extends AbstractController
         // was configured, and they are the one thing here worth taking.
         if ($this->access?->pass() instanceof SupportPass && is_array($settings['email'] ?? null)) {
             unset($settings['email']['sending_options']);
+        }
+
+        if ($this->careProfile?->isOffered() === false) {
+            if (is_array($settings['system']['company'] ?? null)) {
+                unset($settings['system']['company']['workflow']);
+            }
+
+            if (is_array($settings['accounting'] ?? null)) {
+                unset($settings['accounting']['vat_exempt_ground']);
+            }
         }
 
         return $settings;
