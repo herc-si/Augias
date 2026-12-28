@@ -25,6 +25,12 @@
 
     <p class="text-secondary">{{ 'accounting.bank.intro'|trans }}</p>
 
+    {% if filings is not empty %}
+        <twig:Ui:Alert type="warning" icon="tabler:shield-lock">
+            <p class="mb-0">{{ 'accounting.bank.file.patients'|trans }}</p>
+        </twig:Ui:Alert>
+    {% endif %}
+
     {% if accounts is not empty %}
         <ul class="nav nav-tabs mb-3">
             {% for candidate in accounts %}
@@ -93,8 +99,25 @@
                                                             </form>
                                                         {% endif %}
                                                     {% else %}
-                                                        <span class="text-secondary small">{{ 'accounting.bank.no_suggestion'|trans }}</span>
+                                                        {% if filings[line.id ~ ''] is not defined %}
+                                                            <span class="text-secondary small">{{ 'accounting.bank.no_suggestion'|trans }}</span>
+                                                        {% endif %}
                                                     {% endfor %}
+                                                    {% set filing = filings[line.id ~ ''] ?? null %}
+                                                    {% if filing and canWrite %}
+                                                        <form method="post" action="{{ path('_accounting_bank_reconcile', {'id': line.id, 'action': 'file'}) }}" class="d-flex flex-column gap-1 my-1">
+                                                            <input type="hidden" name="_token" value="{{ token }}">
+                                                            <input type="hidden" name="status" value="{{ shown }}">
+                                                            <select name="heading" class="form-select form-select-sm" required aria-label="{{ 'accounting.entry.form.heading'|trans }}">
+                                                                <option value="">{{ 'accounting.bank.file.heading'|trans }}</option>
+                                                                {% for heading in filing.headings %}
+                                                                    <option value="{{ heading.value }}"{{ filing.heading == heading ? ' selected' }}>{{ heading.translationKey|trans }}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                            <input name="counterparty" class="form-control form-control-sm" required maxlength="255" value="{{ filing.counterparty }}" placeholder="{{ (line.credit ? 'accounting.bank.file.payer' : 'accounting.bank.file.payee')|trans }}" aria-label="{{ (line.credit ? 'accounting.bank.file.payer' : 'accounting.bank.file.payee')|trans }}">
+                                                            <button class="btn btn-sm btn-primary">{{ (line.credit ? 'accounting.bank.file.income' : 'accounting.bank.file.expense')|trans }}</button>
+                                                        </form>
+                                                    {% endif %}
                                                     {% if canWrite %}
                                                         <form method="post" action="{{ path('_accounting_bank_reconcile', {'id': line.id, 'action': 'ignore'}) }}">
                                                             <input type="hidden" name="_token" value="{{ token }}">
@@ -108,6 +131,8 @@
                                                         <a href="{{ path('_invoices_view', {'id': line.payment.invoice.id}) }}" class="small">{{ invoice_number(line.payment.invoice) }}</a>
                                                     {% elseif line.billPayment %}
                                                         <a href="{{ path('_bills_view', {'id': line.billPayment.bill.id}) }}" class="small">{{ line.billPayment.bill.billNumber }}</a>
+                                                    {% elseif line.ledgerEntry %}
+                                                        <a href="{{ path('_accounting_entry_edit', {'id': line.ledgerEntry.id}) }}" class="small">{{ line.ledgerEntry.heading ? line.ledgerEntry.heading.translationKey|trans : line.ledgerEntry.label }}</a>
                                                     {% endif %}
                                                     {% if canWrite %}
                                                         <form method="post" action="{{ path('_accounting_bank_reconcile', {'id': line.id, 'action': 'reopen'}) }}" class="d-inline">

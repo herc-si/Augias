@@ -357,17 +357,17 @@ final readonly class AccountingWriteTools
 
     /**
      * Reconcile a bank statement line: match it with a payment, an invoice,
-     * a purchase payment or a purchase (see the suggestions of
-     * list_bank_transactions), set it aside, or reopen it.
+     * a purchase payment, a purchase or an entry written by hand (see the
+     * suggestions of list_bank_transactions), set it aside, or reopen it.
      *
      * @param string      $bank_transaction_id Statement line ULID
      * @param string      $action              match, ignore or reopen
-     * @param string|null $kind                For match: payment, invoice, bill_payment or bill
+     * @param string|null $kind                For match: payment, invoice, bill_payment, bill or entry
      * @param string|null $target_id           For match: the ULID of that record
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'reconcile_bank_transaction', description: 'Reconcile a bank statement line: action "match" with kind (payment, invoice, bill_payment, bill) and target_id from the suggestions of list_bank_transactions, "ignore", or "reopen". Needs mcp:finance and mcp:write.')]
+    #[McpTool(name: 'reconcile_bank_transaction', description: 'Reconcile a bank statement line: action "match" with kind (payment, invoice, bill_payment, bill, entry) and target_id from the suggestions of list_bank_transactions, "ignore", or "reopen" (which also deletes the entry when it was written from the line itself). Needs mcp:finance and mcp:write.')]
     #[McpScopeRequired(McpScope::Finance)]
     #[McpScopeRequired(McpScope::Write)]
     public function reconcileBankTransaction(string $bank_transaction_id, string $action, ?string $kind = null, ?string $target_id = null): array
@@ -401,6 +401,7 @@ final readonly class AccountingWriteTools
             'status' => $line->getStatus()->value,
             'matched_payment_id' => $line->getPayment()?->getId()?->toRfc4122(),
             'matched_bill_payment_id' => $line->getBillPayment()?->getId()?->toRfc4122(),
+            'matched_ledger_entry_id' => $line->getLedgerEntry()?->getId()?->toRfc4122(),
         ];
     }
 

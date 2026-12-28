@@ -62,6 +62,22 @@ Trois rubriques restent hors du résultat : `Personnel, non déductible` (prél�
 Un prélèvement de l'Urssaf mélange plusieurs rubriques : cotisations obligatoires, CSG déductible, CSG non déductible, formation professionnelle. Saisissez une écriture par part, d'après votre échéancier.
 :::
 
+## Classer une opération depuis la banque
+
+L'essentiel de votre argent circule sans facture : virements de l'assurance maladie, cotisations, carburant. [Importez votre relevé](./importing-bank-statements.md), puis traitez chaque opération dans la liste `Comptabilité` → `Banque` :
+
+1. Choisissez la rubrique. Pour une rentrée d'argent, `Recettes` est déjà choisi.
+2. Indiquez qui a payé, ou qui a été payé.
+3. Cliquez sur `Enregistrer la recette` ou `Enregistrer la dépense`.
+
+L'opération suivante de la même personne ou du même organisme arrive avec sa rubrique et son nom déjà remplis : un clic suffit. `Annuler` retire l'écriture de vos livres, tant qu'ils ne sont pas clôturés à cette date.
+
+Pour un prélèvement à répartir entre plusieurs rubriques, comme celui de l'Urssaf, saisissez vos écritures à la main puis cliquez sur `Écarter`.
+
+:::warning
+Pour le paiement d'un patient, écrivez son numéro de dossier ou de facture, jamais son nom. Augias ne recopie pas les noms du relevé dans vos recettes.
+:::
+
 ## Lire la page Déclaration 2035
 
 Ouvrez `Comptabilité` → `Déclaration 2035`. Vos recettes et vos dépenses de l'année y sont rangées par ligne et par case, comme sur la page 2035-A du formulaire de 2026. Un avertissement signale ce qui reste à classer, avec son montant. `Exporter en CSV` télécharge un fichier CSV pour votre comptable.

@@ -543,6 +543,7 @@ final readonly class FinanceTools
             'status' => $line->getStatus()->value,
             'matched_payment_id' => $line->getPayment()?->getId()?->toRfc4122(),
             'matched_bill_payment_id' => $line->getBillPayment()?->getId()?->toRfc4122(),
+            'matched_ledger_entry_id' => $line->getLedgerEntry()?->getId()?->toRfc4122(),
         ];
 
         if ($line->getStatus() === BankTransactionStatus::Unmatched) {

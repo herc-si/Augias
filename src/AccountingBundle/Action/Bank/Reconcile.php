@@ -13,9 +13,11 @@ declare(strict_types=1);
 
 namespace Augias\AccountingBundle\Action\Bank;
 
+use Augias\AccountingBundle\Bank\LineFiler;
 use Augias\AccountingBundle\Bank\Reconciler;
 use Augias\AccountingBundle\Bank\ReconciliationRefused;
 use Augias\AccountingBundle\Entity\BankTransaction;
+use Augias\AccountingBundle\Enum\TaxHeading;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -32,6 +34,7 @@ final readonly class Reconcile
 {
     public function __construct(
         private Reconciler $reconciler,
+        private LineFiler $filer,
         private CsrfTokenManagerInterface $csrf,
         private RouterInterface $router,
         private TranslatorInterface $translator,
@@ -54,6 +57,7 @@ final readonly class Reconcile
         try {
             match ($action) {
                 'match' => $this->reconciler->match($line, (string) $request->request->get('kind'), (string) $request->request->get('target')),
+                'file' => $this->filer->file($line, TaxHeading::tryFrom((string) $request->request->get('heading')), (string) $request->request->get('counterparty')),
                 'ignore' => $this->reconciler->ignore($line),
                 default => $this->reconciler->reopen($line),
             };

@@ -30,6 +30,9 @@ final readonly class Suggestion
 
     public const string BILL = 'bill';
 
+    /** An entry typed in the books by hand: the line only confirms it. */
+    public const string ENTRY = 'entry';
+
     public function __construct(
         public string $kind,
         public string $id,

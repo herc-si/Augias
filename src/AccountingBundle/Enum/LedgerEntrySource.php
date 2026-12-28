@@ -75,6 +75,9 @@ enum LedgerEntrySource: string
      */
     case BillRefund = 'bill_refund';
 
+    /** A bank line filed under a heading, with no document behind it: its source id is the line. */
+    case BankLine = 'bank_line';
+
     case Manual = 'manual';
 
     public function getLabel(): string
@@ -92,6 +95,7 @@ enum LedgerEntrySource: string
             self::BillReceived => 'Supplier bill received',
             self::BillCancelled => 'Supplier bill cancelled',
             self::BillRefund => 'Supplier refund',
+            self::BankLine => 'Bank statement',
             self::Manual => 'Manual entry',
         };
     }
@@ -111,6 +115,7 @@ enum LedgerEntrySource: string
             self::BillReceived => 'accounting.entry.source.bill_received',
             self::BillCancelled => 'accounting.entry.source.bill_cancelled',
             self::BillRefund => 'accounting.entry.source.bill_refund',
+            self::BankLine => 'accounting.entry.source.bank_line',
             self::Manual => 'accounting.entry.source.manual',
         };
     }

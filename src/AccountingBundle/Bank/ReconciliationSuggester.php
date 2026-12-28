@@ -14,6 +14,9 @@ declare(strict_types=1);
 namespace Augias\AccountingBundle\Bank;
 
 use Augias\AccountingBundle\Entity\BankTransaction;
+use Augias\AccountingBundle\Entity\LedgerEntry;
+use Augias\AccountingBundle\Enum\LedgerBook;
+use Augias\AccountingBundle\Enum\LedgerEntrySource;
 use Augias\BillBundle\Entity\Bill;
 use Augias\BillBundle\Entity\BillPayment;
 use Augias\BillBundle\Enum\BillStatus;
@@ -27,6 +30,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\String\UnicodeString;
 use function abs;
+use function array_map;
 use function array_slice;
 use function max;
 use function str_contains;
@@ -60,7 +64,7 @@ final readonly class ReconciliationSuggester
      */
     public function suggest(BankTransaction $line): array
     {
-        $suggestions = $line->isCredit() ? $this->forMoneyIn($line) : $this->forMoneyOut($line);
+        $suggestions = [...($line->isCredit() ? $this->forMoneyIn($line) : $this->forMoneyOut($line)), ...$this->entries($line)];
 
         usort($suggestions, static fn (Suggestion $a, Suggestion $b): int => $b->score <=> $a->score);
 
@@ -209,6 +213,43 @@ final readonly class ReconciliationSuggester
         }
 
         return $suggestions;
+    }
+
+    /**
+     * What was typed in the books by hand: tying the line to it keeps it from
+     * being written a second time.
+     *
+     * @return list<Suggestion>
+     */
+    private function entries(BankTransaction $line): array
+    {
+        /** @var list<LedgerEntry> $entries */
+        $entries = $this->entityManager->createQueryBuilder()
+            ->select('e')
+            ->from(LedgerEntry::class, 'e')
+            ->where('e.source = :manual')
+            ->andWhere('e.book IN (:books)')
+            ->andWhere('e.currencyCode = :currency')
+            ->andWhere('e.amount = :amount')
+            ->andWhere('e.entryDate BETWEEN :from AND :to')
+            ->andWhere('NOT EXISTS (SELECT 1 FROM ' . BankTransaction::class . ' t WHERE t.ledgerEntry = e)')
+            ->setParameter('manual', LedgerEntrySource::Manual->value)
+            ->setParameter('books', $line->isCredit() ? [LedgerBook::Revenue->value] : [LedgerBook::Purchase->value, LedgerBook::Expense->value])
+            ->setParameter('currency', $line->getBankAccount()->getCurrencyCode())
+            ->setParameter('amount', (string) $line->getAmount()->abs())
+            ->setParameter('from', $line->getBookingDate()->modify('-' . self::DAYS . ' days'), Types::DATE_IMMUTABLE)
+            ->setParameter('to', $line->getBookingDate()->modify('+' . self::DAYS . ' days'), Types::DATE_IMMUTABLE)
+            ->getQuery()
+            ->getResult();
+
+        return array_map(fn (LedgerEntry $entry): Suggestion => new Suggestion(
+            Suggestion::ENTRY,
+            (string) $entry->getId(),
+            $entry->getLabel(),
+            $entry->getCounterpartyName(),
+            $entry->getEntryDate(),
+            60 + $this->bonus($line, (string) $entry->getDocumentReference(), $entry->getCounterpartyName(), $entry->getEntryDate()),
+        ), $entries);
     }
 
     private function bonus(BankTransaction $line, string $number, string $name, ?DateTimeImmutable $date): int

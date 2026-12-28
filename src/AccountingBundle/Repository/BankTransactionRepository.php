@@ -15,8 +15,10 @@ namespace Augias\AccountingBundle\Repository;
 
 use Augias\AccountingBundle\Entity\BankAccount;
 use Augias\AccountingBundle\Entity\BankTransaction;
+use Augias\AccountingBundle\Entity\LedgerEntry;
 use Augias\AccountingBundle\Enum\BankTransactionStatus;
 use Augias\BillBundle\Entity\BillPayment;
+use Augias\CoreBundle\Entity\Company;
 use Augias\PaymentBundle\Entity\Payment;
 use Brick\Math\BigNumber;
 use DateTimeImmutable;
@@ -94,6 +96,32 @@ class BankTransactionRepository extends EntityRepository
             ->setParameter('status', BankTransactionStatus::Unmatched->value)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    /**
+     * The lines tied to an entry of the books, latest first: enough of them to
+     * know the parties a company deals with.
+     *
+     * @return list<BankTransaction>
+     */
+    public function findFiled(Company $company, int $limit = 500): array
+    {
+        /** @var list<BankTransaction> */
+        return $this->createQueryBuilder('t')
+            ->addSelect('e')
+            ->join('t.ledgerEntry', 'e')
+            ->andWhere('t.company = :company')
+            ->setParameter('company', $company->getId(), UlidType::NAME)
+            ->orderBy('t.bookingDate', 'DESC')
+            ->addOrderBy('t.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function isLedgerEntryMatched(LedgerEntry $entry): bool
+    {
+        return null !== $this->findOneBy(['ledgerEntry' => $entry]);
     }
 
     public function isPaymentMatched(Payment $payment): bool
