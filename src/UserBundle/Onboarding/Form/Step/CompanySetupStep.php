@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -13,6 +14,7 @@ declare(strict_types=1);
 
 namespace Augias\UserBundle\Onboarding\Form\Step;
 
+use Augias\CoreBundle\Company\CareProfile;
 use Augias\CoreBundle\Form\Type\CompanyWorkflowType;
 use Augias\MoneyBundle\Form\Type\CurrencyType;
 use SolidWorx\Toggler\ToggleInterface;
@@ -29,6 +31,7 @@ final class CompanySetupStep extends AbstractType
 {
     public function __construct(
         private readonly ToggleInterface $toggle,
+        private readonly CareProfile $careProfile,
     ) {
     }
 
@@ -50,7 +53,9 @@ final class CompanySetupStep extends AbstractType
             'help' => 'onboarding.company.fields.currency.help',
         ]);
 
-        $builder->add('workflow', CompanyWorkflowType::class, ['help' => 'company.workflow.help']);
+        if ($this->careProfile->isOffered()) {
+            $builder->add('workflow', CompanyWorkflowType::class, ['help' => 'company.workflow.help']);
+        }
 
         // Only where one company may pay for others: on the service.
         if ($this->toggle->isActive('saas_enabled')) {

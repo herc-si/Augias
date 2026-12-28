@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -13,6 +14,7 @@ declare(strict_types=1);
 
 namespace Augias\UserBundle\Tests\Onboarding\Form\Step;
 
+use Augias\CoreBundle\Company\CareProfile;
 use Augias\CoreBundle\Tests\FormTestCase;
 use Augias\UserBundle\Onboarding\Form\Step\CompanySetupStep;
 use Override;
@@ -29,7 +31,7 @@ final class CompanySetupStepTest extends FormTestCase
         $toggle = $this->createStub(ToggleInterface::class);
         $toggle->method('isActive')->willReturnCallback(fn (): bool => $this->service);
 
-        return [new PreloadedExtension([new CompanySetupStep($toggle)], [])];
+        return [new PreloadedExtension([new CompanySetupStep($toggle, new CareProfile($toggle))], [])];
     }
 
     public function testTheServiceAsksWhatIsManaged(): void
@@ -38,6 +40,14 @@ final class CompanySetupStepTest extends FormTestCase
 
         $this->service = true;
         self::assertTrue($this->factory->create(CompanySetupStep::class)->has('clientsOnly'));
+    }
+
+    public function testTheServiceDoesNotOfferTheHealthProfile(): void
+    {
+        self::assertTrue($this->factory->create(CompanySetupStep::class)->has('workflow'));
+
+        $this->service = true;
+        self::assertFalse($this->factory->create(CompanySetupStep::class)->has('workflow'));
     }
 
     public function testSubmit(): void

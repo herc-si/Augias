@@ -12,6 +12,12 @@ This mode is for self-employed health professionals: nurses, physiotherapists, s
 Augias does not replace your care software: care claims and their transmission stay in your approved software.
 :::
 
+:::warning[Not on the online service]
+This mode only exists when you install Augias yourself. A patient's name, or their file number, can be health data, and hosting that data for someone else takes a certification (health data hosting, HDS) the online service does not have. Do not record any health data there.
+
+If your installation runs at a hosting provider, that provider must be HDS certified. Also check where your backups go, and what you send to the assistant.
+:::
+
 ## Choosing this mode
 
 - When you create the account or a company, answer `I am a self-employed health professional` to `Your activity`. Augias also picks the `France — Liberal profession taxed on profit (BNC, form 2035)` regime and charges no VAT: the `Reason for the exemption` is the one for care (article 261, 4-1° of the CGI).

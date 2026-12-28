@@ -12,6 +12,12 @@ Ce mode s'adresse aux professionnels de santé libéraux : infirmiers, kinésith
 Augias ne remplace pas votre logiciel de soins : la feuille de soins et la télétransmission restent dans votre logiciel agréé.
 :::
 
+:::warning[Pas sur le service en ligne]
+Ce mode n'existe que si vous installez Augias vous-même. Le nom d'un patient, ou son numéro de dossier, peut être une donnée de santé, et héberger ces données pour quelqu'un d'autre demande une certification (hébergeur de données de santé, HDS) que le service en ligne n'a pas. N'y enregistrez aucune donnée de santé.
+
+Si votre installation est chez un hébergeur, il doit être certifié HDS. Vérifiez aussi où vont vos sauvegardes, et ce que vous envoyez à l'assistant.
+:::
+
 ## Choisir ce mode
 
 - À la création du compte ou d'une société, répondez `Je suis professionnel de santé libéral` à `Votre activité`. Augias choisit aussi le régime `France — Profession libérale au réel (BNC, déclaration 2035)` et ne facture pas de TVA : le `Motif d'exonération` est celui des soins (article 261, 4-1° du CGI).

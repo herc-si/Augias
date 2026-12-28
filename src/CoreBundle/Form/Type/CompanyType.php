@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -13,6 +14,7 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Form\Type;
 
+use Augias\CoreBundle\Company\CareProfile;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Enum\CompanyWorkflow;
 use Augias\MoneyBundle\Currency\CurrencyPolicy;
@@ -30,6 +32,7 @@ final class CompanyType extends AbstractType
 {
     public function __construct(
         private readonly CurrencyPolicy $currencies,
+        private readonly CareProfile $careProfile,
     ) {
     }
 
@@ -44,12 +47,15 @@ final class CompanyType extends AbstractType
                 'label' => 'form.field.currency',
                     'placeholder' => 'form.placeholder.choose_currency',
                 ]
-            )
-            ->add('workflow', CompanyWorkflowType::class, [
+            );
+
+        if ($this->careProfile->isOffered()) {
+            $builder->add('workflow', CompanyWorkflowType::class, [
                 'mapped' => false,
                 'data' => CompanyWorkflow::Invoicing->value,
                 'help' => 'company.workflow.help',
             ]);
+        }
 
         // A new company starts in the deployment's currency rather than on
         // an empty choice.
