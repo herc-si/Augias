@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -88,6 +89,39 @@ final class ClientTest extends ApiTestCase
             '@id' => '/api/clients',
             '@type' => 'Collection',
         ], $data);
+    }
+
+    /**
+     * The address of an existing client, sent in place of a new one, used to be
+     * answered with that client (GHSA-f4fw-x2vr-6r6w).
+     */
+    public function testTheAddressOfAClientIsNotTakenForANewOne(): void
+    {
+        $client = ClientFactory::createOne(['name' => 'Already There']);
+
+        $response = self::$client->request('POST', '/api/clients', [
+            'headers' => ['content-type' => 'application/ld+json', 'accept' => 'application/ld+json'],
+            'json' => $this->getIriFromResource($client),
+        ]);
+
+        self::assertResponseStatusCodeSame(400);
+        self::assertStringNotContainsString('Already There', $response->getContent(false));
+    }
+
+    public function testTheAddressOfAnotherCompanysClientGivesNothingAway(): void
+    {
+        $otherCompany = CompanyFactory::new()->create();
+        self::getContainer()->get(CompanySelector::class)->switchCompany($otherCompany->getId());
+        $foreignClient = ClientFactory::createOne(['company' => $otherCompany, 'name' => 'Not Yours']);
+        self::getContainer()->get(CompanySelector::class)->switchCompany($this->company->getId());
+
+        $response = self::$client->request('POST', '/api/clients', [
+            'headers' => ['content-type' => 'application/ld+json', 'accept' => 'application/ld+json'],
+            'json' => $this->getIriFromResource($foreignClient),
+        ]);
+
+        self::assertResponseStatusCodeSame(400);
+        self::assertStringNotContainsString('Not Yours', $response->getContent(false));
     }
 
     public function testCannotAccessClientFromDifferentCompany(): void
