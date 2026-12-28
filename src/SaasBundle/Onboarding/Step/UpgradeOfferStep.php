@@ -27,5 +27,4 @@ final class UpgradeOfferStep extends AbstractOnboardingEmailStep
     {
         return 40;
     }
-
 }

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -35,7 +36,7 @@ final readonly class ViewRecurring
     {
         // Get next 5 upcoming occurrences for active invoices
         $nextOccurrences = [];
-        if ($invoice->getStatus() === RecurringInvoiceStatus::Active->value) {
+        if ($invoice->getStatus() === RecurringInvoiceStatus::Active) {
             $nextOccurrences = iterator_to_array(
                 $this->recurringSchedule->getNextOccurrences($invoice->getRecurringOptions(), 5)
             );
