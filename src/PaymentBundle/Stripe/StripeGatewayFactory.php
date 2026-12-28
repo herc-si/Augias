@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -40,10 +41,14 @@ final class StripeGatewayFactory extends GatewayFactory
         ]);
 
         if (false == $config['payum.api']) {
-            $config['payum.default_options'] = ['secret_key' => ''];
+            $config['payum.default_options'] = ['secret_key' => '', StripeConnector::CONFIG_ACCOUNT => ''];
             $config->defaults($config['payum.default_options']);
             $config['payum.required_options'] = ['secret_key'];
             $config['payum.api'] = static function (ArrayObject $config): StripeKeys {
+                if ((string) $config[StripeConnector::CONFIG_ACCOUNT] !== '') {
+                    return new StripeKeys('', (string) $config[StripeConnector::CONFIG_ACCOUNT]);
+                }
+
                 $config->validateNotEmpty($config['payum.required_options']);
 
                 return new StripeKeys((string) $config['secret_key']);

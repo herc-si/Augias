@@ -16,17 +16,24 @@ namespace Augias\PaymentBundle\Tests\Twig\Components;
 
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Test\LiveComponentTest;
+use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Entity\PaymentMethod;
+use Augias\PaymentBundle\Enum\PaymentStatus;
 use Augias\PaymentBundle\Factory\PaymentFactories;
 use Augias\PaymentBundle\Gateway\ConnectionTest;
 use Augias\PaymentBundle\PayPal\PayPalClient;
+use Augias\PaymentBundle\Repository\PaymentMethodRepository;
 use Augias\PaymentBundle\Stripe\StripeCheckoutClient;
+use Augias\PaymentBundle\Stripe\StripeConnectClient;
+use Augias\PaymentBundle\Stripe\StripeConnector;
 use Augias\PaymentBundle\Twig\Components\PaymentSettings;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
+use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Translation\IdentityTranslator;
 
 final class PaymentSettingsTest extends LiveComponentTest
 {
@@ -116,6 +123,48 @@ final class PaymentSettingsTest extends LiveComponentTest
         self::assertInstanceOf(PaymentMethod::class, $saved);
         self::assertSame('Carte bancaire', $saved->getName());
         self::assertSame('rk_live_saved', $saved->getConfig()['secret_key'] ?? null);
+    }
+
+    /**
+     * Turned on by hand before Stripe agrees, it would send the clients to a
+     * page that cannot open; and the account's id is not the user's to set.
+     */
+    public function testAnAccountWaitingOnStripeCannotBeTurnedOnByHand(): void
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $method = new PaymentMethod();
+        $method->setName('Carte bancaire')->setGatewayName(StripeConnector::GATEWAY_NAME)->setFactoryName('augias_stripe')->setConfig([StripeConnector::CONFIG_ACCOUNT => 'acct_1'])->setEnabled(false);
+        $method->setCompany($em->getReference(Company::class, $this->company->getId()));
+        $em->persist($method);
+        $em->flush();
+
+        $component = $this->createLiveComponent(name: PaymentSettings::class, data: ['method' => StripeConnector::GATEWAY_NAME], client: $this->client)->actingAs($this->getUser());
+        self::assertStringContainsString('data-stripe-connect="pending"', $component->render()->toString());
+        $component->set('payment_methods', ['name' => 'Carte', 'enabled' => true])->call('save');
+
+        $em->clear();
+        $saved = $em->getRepository(PaymentMethod::class)->findOneBy(['gatewayName' => StripeConnector::GATEWAY_NAME]);
+        self::assertInstanceOf(PaymentMethod::class, $saved);
+        self::assertSame('Carte', $saved->getName());
+        self::assertFalse($saved->isEnabled());
+        self::assertSame('acct_1', StripeConnector::accountOf($saved));
+    }
+
+    public function testACompanyMayStillTypeItsOwnStripeKey(): void
+    {
+        $container = self::getContainer();
+        $container->set(StripeConnector::class, new StripeConnector(
+            new StripeConnectClient(new MockHttpClient(), 'rk_test_platform'),
+            $container->get(PaymentMethodRepository::class),
+            $container->get(EntityManagerInterface::class),
+            $container->get(RouterInterface::class),
+            new IdentityTranslator(),
+        ));
+
+        $component = $this->createLiveComponent(name: PaymentSettings::class, data: ['method' => 'stripe_checkout'], client: $this->client)->actingAs($this->getUser());
+
+        self::assertStringNotContainsString('payment_methods[config][secret_key]', $component->render()->toString());
+        self::assertStringContainsString('payment_methods[config][secret_key]', $component->call('useOwnStripeKey')->render()->toString());
     }
 
     public function testSavePaymentSettings(): void
@@ -213,6 +262,37 @@ final class PaymentSettingsTest extends LiveComponentTest
         )->actingAs($this->getUser());
 
         $this->assertMatchesHtmlSnapshot($this->replaceChecksum($component->render()->toString()));
+    }
+
+    /**
+     * Refused only once confirmed, and in English (28/12/2026): the page says
+     * beforehand that a method already used stays, and how to stop offering it.
+     */
+    public function testAMethodAlreadyUsedIsNotOfferedForDeletion(): void
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $company = $em->getReference(Company::class, $this->company->getId());
+        $method = new PaymentMethod();
+        $method->setName('Carte')->setGatewayName('carte')->setFactoryName('offline')->setEnabled(true);
+        $method->setCompany($company);
+        $em->persist($method);
+        $em->flush();
+
+        $render = fn (): string => $this->createLiveComponent(name: PaymentSettings::class, data: ['method' => 'carte'], client: $this->client)->actingAs($this->getUser())->render()->toString();
+        self::assertStringContainsString('showDeleteConfirmation', $render());
+
+        $payment = new Payment();
+        $payment->setMethod($method)->setStatus(PaymentStatus::Captured);
+        $payment->setTotalAmount(300);
+        $payment->setCurrencyCode('EUR');
+        $payment->setCompany($company);
+        $em->persist($payment);
+        $em->flush();
+        $em->clear();
+
+        $html = $render();
+        self::assertStringContainsString('has already been used for a payment', $html);
+        self::assertStringNotContainsString('data-live-action-param="showDeleteConfirmation"', $html);
     }
 
     public function testShowDeleteConfirmation(): void
