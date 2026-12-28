@@ -576,6 +576,9 @@ final class LedgerFeeder
             ->setAmount($amount->minus($disbursed)->negated())
             ->setCurrencyCode($currency)
             ->setActivityNature($profile->primaryActivity)
+            // Given back the way it was paid. A refund typed in by hand does not
+            // say how it was made, and nothing is guessed.
+            ->setSettlementMethod($allocation->getPayment() instanceof Payment ? SettlementMethod::fromGatewayName($allocation->getPayment()->getMethod()?->getGatewayName()) : null)
             ->setCounterparty($client)
             ->setReverses($reversed);
 

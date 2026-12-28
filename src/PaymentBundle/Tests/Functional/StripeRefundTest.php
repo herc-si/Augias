@@ -13,6 +13,11 @@ declare(strict_types=1);
 
 namespace Augias\PaymentBundle\Tests\Functional;
 
+use Augias\AccountingBundle\AccountingSettings;
+use Augias\AccountingBundle\Entity\LedgerEntry;
+use Augias\AccountingBundle\Enum\LedgerEntrySource;
+use Augias\AccountingBundle\Enum\SettlementMethod;
+use Augias\AccountingBundle\Regime\Fr\MicroEntrepriseRegime;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Discount;
@@ -34,6 +39,7 @@ use Augias\PaymentBundle\Stripe\StripeFeeReader;
 use Augias\PaymentBundle\Stripe\StripeGatewayFactory;
 use Augias\PaymentBundle\Stripe\StripeRefunder;
 use Augias\PaymentBundle\Test\Factory\PaymentMethodFactory;
+use Augias\SettingsBundle\SystemConfig;
 use Augias\UserBundle\Test\Factory\UserFactory;
 use Brick\Math\BigInteger;
 use Carbon\CarbonImmutable;
@@ -87,6 +93,8 @@ final class StripeRefundTest extends WebTestCase
         self::getContainer()->get(CompanySelector::class)->switchCompany($this->company->getId());
         $this->client->loginUser(UserFactory::createOne(['companies' => [$this->company]]));
 
+        self::getContainer()->get(SystemConfig::class)->set(AccountingSettings::REGIME, MicroEntrepriseRegime::CODE);
+
         $method = PaymentMethodFactory::createOne([
             'company' => $this->company,
             'gatewayName' => StripeConnector::GATEWAY_NAME,
@@ -139,6 +147,12 @@ final class StripeRefundTest extends WebTestCase
         $creditNote = $this->reload();
         self::assertSame(CreditNoteStatus::Settled, $creditNote->getStatus());
         self::assertCount(1, $creditNote->getAllocations());
+
+        // In the books, given back the way it was paid.
+        $entries = $this->em->getRepository(LedgerEntry::class)->findBy(['source' => LedgerEntrySource::InvoiceRefund]);
+        self::assertCount(1, $entries);
+        self::assertSame('-300', (string) $entries[0]->getAmount());
+        self::assertSame(SettlementMethod::Online, $entries[0]->getSettlementMethod());
 
         // Clicked twice: nothing more leaves the account.
         $this->client->submit($form);

@@ -141,6 +141,7 @@ final readonly class StripeRefunder
             AllocationKind::Refund,
             BigInteger::of($amount),
             notes: is_string($refund['id'] ?? null) ? 'Stripe ' . $refund['id'] : null,
+            payment: $payment,
         );
     }
 
