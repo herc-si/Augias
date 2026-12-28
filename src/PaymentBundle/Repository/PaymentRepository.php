@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -38,6 +39,7 @@ use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
 use function array_map;
+use function array_values;
 
 /**
  * @extends EntityRepository<Payment>
@@ -503,5 +505,63 @@ class PaymentRepository extends EntityRepository
             ->getArrayResult();
 
         return array_map(static fn (array $row): array => [$row['id'], $row['company']], $rows);
+    }
+
+    /**
+     * The payments of this gateway, every company's, whose fee is not known
+     * yet, over the last week.
+     *
+     * @return list<array{Ulid, Ulid}> the payment's id, then its company's
+     */
+    public function findIdsWithoutFee(string $factory, DateTimeImmutable $now): array
+    {
+        $rows = $this->createQueryBuilder('p')
+            ->select('p.id AS id', 'c.id AS company')
+            ->join('p.company', 'c')
+            ->join('p.method', 'm')
+            ->where('m.factoryName = :factory')
+            ->andWhere('p.status = :captured')
+            ->andWhere('p.fee IS NULL')
+            ->andWhere('p.completed >= :from')
+            ->orderBy('p.completed', 'ASC')
+            ->setParameter('factory', $factory)
+            ->setParameter('captured', PaymentStatus::Captured->value)
+            ->setParameter('from', $now->modify('-7 days'), Types::DATETIME_IMMUTABLE)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(static fn (array $row): array => [$row['id'], $row['company']], $rows);
+    }
+
+    /**
+     * What the payments of each month brought, and what the provider kept, for
+     * those whose fee is known.
+     *
+     * @return list<array{month: string, currency: string, paid: int, fee: int, net: int}> latest month first
+     */
+    public function feesByMonth(DateTimeImmutable $from): array
+    {
+        /** @var list<Payment> $payments */
+        $payments = $this->createQueryBuilder('p')
+            ->where('p.fee IS NOT NULL')
+            ->andWhere('p.completed >= :from')
+            ->orderBy('p.completed', 'DESC')
+            ->setParameter('from', $from, Types::DATETIME_IMMUTABLE)
+            ->getQuery()
+            ->getResult();
+
+        $months = [];
+
+        foreach ($payments as $payment) {
+            $month = (string) $payment->getCompleted()?->format('Y-m-01');
+            $currency = (string) $payment->getCurrencyCode();
+            $row = $months[$month . $currency] ?? ['month' => $month, 'currency' => $currency, 'paid' => 0, 'fee' => 0, 'net' => 0];
+            $row['paid'] += (int) $payment->getTotalAmount();
+            $row['fee'] += (int) $payment->getFee();
+            $row['net'] += $payment->getNet();
+            $months[$month . $currency] = $row;
+        }
+
+        return array_values($months);
     }
 }

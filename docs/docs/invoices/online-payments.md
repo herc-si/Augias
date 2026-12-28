@@ -67,6 +67,21 @@ Sur un moyen déjà enregistré, la clé secrète n'est jamais réaffichée : la
 
 La colonne `Moyens de paiement actifs` liste vos moyens de paiement, pour les modifier ou les supprimer. Un moyen qui a déjà servi à un paiement ne se supprime pas : décochez `Activé` pour ne plus le proposer. Sur téléphone, les deux colonnes deviennent les onglets `Passerelles` et `Actifs`.
 
+## Voir les frais de Stripe
+
+Stripe garde ses frais sur chaque paiement et vous verse le reste. Augias les affiche dans l'heure qui suit :
+
+- sur la facture, dans le cadre `Frais de paiement en ligne` : ce que le client a payé, les frais, et le net que vous recevez ;
+- dans `Paiements`, un tableau des trois derniers mois, à comparer avec la facture que Stripe vous adresse.
+
+Votre chiffre d'affaires reste le montant payé par le client : c'est lui qui est inscrit dans vos livres. Les frais sont une dépense ; enregistrez la facture de Stripe dans vos achats.
+
+Si vous avez collé une clé restreinte, elle doit pouvoir lire les paiements. Sinon, les frais ne s'affichent pas ; les paiements, eux, passent normalement.
+
+## Rembourser un client
+
+Quand une facture a été payée par carte avec Stripe, son avoir propose `Rembourser sur la carte du client` : voir [Régler un avoir](./credit-notes.md#rembourser-sur-la-carte-du-client).
+
 ## Ce que voit le client
 
 Dès qu'un moyen de paiement en ligne est activé, l'e-mail de la facture et sa page en ligne affichent `Payer maintenant`. Le client est envoyé sur la page de paiement de Stripe ou de PayPal, puis revient sur sa facture. Le paiement est enregistré et la facture passe au statut **Payée**, sans rien faire de votre côté.

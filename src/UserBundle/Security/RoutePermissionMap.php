@@ -169,6 +169,7 @@ final class RoutePermissionMap
         '_credit_notes_allocate' => CompanyPermission::BillingWrite,
         '_credit_notes_create' => CompanyPermission::BillingWrite,
         '_credit_notes_edit' => CompanyPermission::BillingWrite,
+        '_credit_notes_refund_by_card' => CompanyPermission::BillingWrite,
         '_credit_notes_send' => CompanyPermission::BillingWrite,
         '_einvoicing_incoming_respond' => CompanyPermission::BillingWrite,
         '_einvoicing_send' => CompanyPermission::BillingWrite,

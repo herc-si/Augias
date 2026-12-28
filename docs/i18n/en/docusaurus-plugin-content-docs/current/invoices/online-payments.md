@@ -67,6 +67,21 @@ On a method already saved, the secret key is never shown again: leave the field 
 
 The `Active Payment Methods` column lists your payment methods, to change or delete them. A method already used for a payment cannot be deleted: untick `Enabled` to stop offering it. On a phone, the two columns become the `Marketplace` and `Active` tabs.
 
+## See Stripe's fees
+
+Stripe keeps its fee on each payment and pays you the rest. Augias shows it within the hour:
+
+- on the invoice, in the `Online payment fees` box: what the client paid, the fee, and the net you receive;
+- under `Payments`, a table of the last three months, to compare with the invoice Stripe sends you.
+
+Your revenue is still the amount the client paid: that is what goes into your books. The fee is an expense; record Stripe's invoice in your purchases.
+
+If you pasted a restricted key, it must be allowed to read payments. Otherwise the fees are not shown; payments still go through.
+
+## Refund a client
+
+When an invoice was paid by card through Stripe, its credit note offers `Refund the client's card`: see [Settle a credit note](./credit-notes.md#refund-the-clients-card).
+
 ## What the client sees
 
 As soon as an online payment method is enabled, the invoice email and its online page show `Pay Now`. The client goes to Stripe's or PayPal's payment page, then comes back to the invoice. The payment is recorded and the invoice becomes **Paid**, with nothing to do on your side.

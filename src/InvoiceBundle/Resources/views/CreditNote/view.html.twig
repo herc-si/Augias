@@ -226,6 +226,15 @@
                         <p class="text-muted mb-0">{{ 'credit_note.allocation.none'|trans }}</p>
                     {% endif %}
 
+                    {% if refundForm|default(null) and route_allowed('_credit_notes_refund_by_card') %}
+                        <hr />
+                        <p class="text-secondary small mb-2">{{ 'credit_note.stripe_refund.offer'|trans }}</p>
+                        <button type="button" class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#credit-note-refund-modal">
+                            {{ ux_icon('tabler:receipt-refund', {width: 18, height: 18}) }}
+                            {{ 'credit_note.stripe_refund.button'|trans }}
+                        </button>
+                    {% endif %}
+
                     {% if allocationForm %}
                         <hr />
                         {{ form_start(allocationForm) }}
@@ -292,6 +301,16 @@
                 {{ 'credit_note.modal.send_confirm.confirm_issue'|trans }}
             </a>
         </twig:block>
+    </twig:Ui:Modal>
+{% endif %}
+
+{% if refundForm|default(null) and route_allowed('_credit_notes_refund_by_card') %}
+    <twig:Ui:Modal id="credit-note-refund-modal" title="{{ 'credit_note.stripe_refund.button'|trans }}" :centered="true">
+        {{ form_start(refundForm) }}
+            <p>{{ 'credit_note.stripe_refund.warning'|trans }}</p>
+            {{ form_row(refundForm.amount) }}
+            <button type="submit" class="btn btn-danger w-100">{{ 'credit_note.stripe_refund.confirm'|trans }}</button>
+        {{ form_end(refundForm) }}
     </twig:Ui:Modal>
 {% endif %}
 

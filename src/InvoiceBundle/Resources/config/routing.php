@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -22,6 +23,7 @@ use Augias\InvoiceBundle\Action\CreditNote\Allocate as CreditNoteAllocate;
 use Augias\InvoiceBundle\Action\CreditNote\Create as CreditNoteCreate;
 use Augias\InvoiceBundle\Action\CreditNote\Edit as CreditNoteEdit;
 use Augias\InvoiceBundle\Action\CreditNote\Index as CreditNoteIndex;
+use Augias\InvoiceBundle\Action\CreditNote\RefundByCard as CreditNoteRefundByCard;
 use Augias\InvoiceBundle\Action\CreditNote\Send as CreditNoteSend;
 use Augias\InvoiceBundle\Action\CreditNote\Transition as CreditNoteTransition;
 use Augias\InvoiceBundle\Action\CreditNote\View as CreditNoteView;
@@ -195,6 +197,11 @@ return static function (RoutingConfigurator $routingConfigurator): void {
         ->add('_credit_notes_allocate', '/credit-notes/allocate/{id}')
         ->methods(['POST'])
         ->controller(CreditNoteAllocate::class);
+
+    $routingConfigurator
+        ->add('_credit_notes_refund_by_card', '/credit-notes/refund-by-card/{id}')
+        ->methods(['POST'])
+        ->controller(CreditNoteRefundByCard::class);
 
     $routingConfigurator
         ->add('_action_credit_note', '/credit-notes/action/{action}/{id}')

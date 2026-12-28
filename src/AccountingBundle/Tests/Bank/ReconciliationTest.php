@@ -35,6 +35,7 @@ use Augias\InvoiceBundle\Entity\Line;
 use Augias\InvoiceBundle\Enum\InvoiceStatus;
 use Augias\PaymentBundle\Entity\Payment;
 use Augias\PaymentBundle\Entity\PaymentMethod;
+use Augias\PaymentBundle\Enum\PaymentStatus;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -215,6 +216,28 @@ final class ReconciliationTest extends AccountingWidgetTestCase
 
         // And the line proves nothing twice.
         self::assertSame([], $this->suggester()->suggest($this->importLine('VIR ACME FACT-2026-0042;120,00', '25/09/2026')));
+    }
+
+    /**
+     * Stripe pays 2,70 € for the 3 € the client paid (Rémi, 28/12/2026).
+     */
+    public function testAPaymentIsRecognisedByWhatIsLeftOnceTheFeeIsTaken(): void
+    {
+        $this->configureMicroEntreprise();
+        $payment = new Payment()->setStatus(PaymentStatus::Captured)->setCompleted(new DateTimeImmutable('2026-09-22'))->setFee(30);
+        $payment->setTotalAmount(300);
+        $payment->setCurrencyCode('EUR');
+        $payment->setCompany($this->companyReference());
+        $this->entityManager->persist($payment);
+        $this->entityManager->flush();
+
+        $line = $this->importLine('STRIPE;2,70');
+        $suggestions = $this->suggester()->suggest($line);
+        self::assertCount(1, $suggestions);
+        self::assertSame(Suggestion::PAYMENT, $suggestions[0]->kind);
+
+        $this->reconciler()->match($line, Suggestion::PAYMENT, $suggestions[0]->id);
+        self::assertSame($payment, $line->getPayment());
     }
 
     public function testAPaymentAlreadyRecordedIsOnlyConfirmed(): void
