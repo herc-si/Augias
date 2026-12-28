@@ -203,7 +203,7 @@ final class LineFilerTest extends AccountingWidgetTestCase
     private function line(int $cents, string $label): BankTransaction
     {
         if (! $this->account instanceof BankAccount) {
-            $this->account = new BankAccount('Compte pro', 'EUR');
+            $this->account = new BankAccount()->setName('Compte pro')->setCurrencyCode('EUR');
             $this->account->setCompany($this->companyReference());
             $this->entityManager->persist($this->account);
         }
