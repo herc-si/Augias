@@ -282,7 +282,9 @@ final class PaymentSettingsTest extends LiveComponentTest
         self::assertStringContainsString('showDeleteConfirmation', $render());
 
         $payment = new Payment();
-        $payment->setMethod($method)->setStatus(PaymentStatus::Captured)->setTotalAmount(300)->setCurrencyCode('EUR');
+        $payment->setMethod($method)->setStatus(PaymentStatus::Captured);
+        $payment->setTotalAmount(300);
+        $payment->setCurrencyCode('EUR');
         $payment->setCompany($company);
         $em->persist($payment);
         $em->flush();

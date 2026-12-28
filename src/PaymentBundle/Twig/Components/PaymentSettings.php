@@ -299,7 +299,7 @@ final class PaymentSettings extends AbstractController
      * A method a payment was made with stays: it says how the invoice was paid.
      */
     #[ExposeInTemplate]
-    public function isUsed(): bool
+    public function hasPayments(): bool
     {
         return count($this->paymentMethod()->getPayments()) > 0;
     }
@@ -329,7 +329,7 @@ final class PaymentSettings extends AbstractController
             return $this->redirectToRoute('_payment_settings_index');
         }
 
-        if ($this->isUsed()) {
+        if ($this->hasPayments()) {
             $session->getFlashBag()->add(FlashResponse::FLASH_ERROR, 'payment.settings.delete_used');
 
             return $this->redirectToRoute('_payment_settings_index');
