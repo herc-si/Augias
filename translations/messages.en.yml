@@ -1349,6 +1349,46 @@ client:
             submit: 'See the preview'
             title: 'Your file'
     info: 'General Info'
+    intervention:
+        plural: Interventions
+        add: 'New intervention'
+        edit: 'Edit the intervention'
+        edit_short: Edit
+        bill: Invoice
+        billed: Invoiced
+        not_billed: 'To invoice'
+        see_invoice: 'View the invoice'
+        internal: 'Internal: your client sees neither the text nor the photos.'
+        photo_count: '{0}no photo|{1}one photo|]1,Inf[%count% photos'
+        empty:
+            title: 'No interventions'
+            description: 'Record the work done for this client, with before and after photos.'
+        delete:
+            label: Delete
+            message: 'Delete this intervention and its photos? An invoice already made does not change.'
+        form:
+            title: 'Work done'
+            date: Date
+            performed_by: 'Done by'
+            description: Details
+            photos: 'Add photos'
+            photos_help: 'Augias makes them smaller and erases where they were taken. 30 photos at most per intervention.'
+            caption: Caption
+            remove_photo: 'Delete this photo'
+            quote: Quote
+            invoice: Invoice
+        photo:
+            alt: 'Photo of the intervention'
+            preparing: 'Preparing the photos…'
+            ready: 'Photos ready to send: %count%'
+            too_many: 'An intervention takes %max% photos at most.'
+            unreadable: 'A photo could not be read. Send it as JPEG, PNG or WebP. No photo was added.'
+        flash:
+            created: 'The intervention has been saved.'
+            updated: 'The intervention has been changed.'
+            deleted: 'The intervention and its photos have been deleted.'
+            already_billed: 'This intervention is already invoiced.'
+            invalid_token: 'The page has expired. Try again.'
     invoices:
         empty:
             description: "Create an invoice when you're ready to bill this client."

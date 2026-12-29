@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Augias\InvoiceBundle\Action;
 
 use Augias\ClientBundle\Entity\Client;
+use Augias\ClientBundle\Repository\InterventionRepository;
 use Augias\CoreBundle\Billing\DefaultLineTax;
 use Augias\CoreBundle\Company\DocumentLanguage;
 use Augias\CoreBundle\Pdf\Generator;
@@ -48,6 +49,7 @@ final readonly class View
         private DocumentLanguage $language,
         private ?CreditNoteApplier $creditNoteApplier = null,
         private ?DefaultLineTax $defaultLineTax = null,
+        private ?InterventionRepository $interventions = null,
     ) {
     }
 
@@ -70,6 +72,7 @@ final readonly class View
         return [
             'invoice' => $invoice,
             'payments' => $this->paymentRepository->getPaymentsForInvoice($invoice),
+            'interventions' => $this->interventions?->findBy(['invoice' => $invoice], ['date' => 'ASC']) ?? [],
             'documentTemplate' => $this->templateResolver->customTemplate($invoice, BillingTemplateChannel::View),
             'showElectronicInvoiceAction' => $this->electronicInvoiceManager->isEligible($invoice),
             // What the issue and send confirmations announce: an invoice the

@@ -693,6 +693,27 @@
                 </div>
             {% endif %}
 
+            {#- The work it bills: internal, the client does not see it. -#}
+            {%- if interventions|default([])|length > 0 %}
+                <div class="doc-sidebar-card" id="invoice-interventions">
+                    <div class="doc-sidebar-card-header">
+                        <div class="doc-sidebar-card-icon">
+                            {{ ux_icon('tabler:tool', {width: 18, height: 18}) }}
+                        </div>
+                        <h3 class="doc-sidebar-card-title">{{ 'client.intervention.plural'|trans }}</h3>
+                    </div>
+                    <div class="doc-sidebar-card-body">
+                        {% for intervention in interventions %}
+                            <a href="{{ path('_clients_intervention_view', {'id': intervention.id}) }}" class="d-block{{ loop.first ? '' : ' mt-2' }}">
+                                {{ intervention.title }}
+                                <span class="d-block small text-secondary">{{ intervention.date|format_date('medium') }} · {{ 'client.intervention.photo_count'|trans({'%count%': intervention.photos|length}) }}</span>
+                            </a>
+                        {% endfor %}
+                        <div class="text-muted small mt-3">{{ 'client.intervention.internal'|trans }}</div>
+                    </div>
+                </div>
+            {%- endif %}
+
             {# Disbursement receipts: the supplier's document behind each advance #}
             {% if invoice.hasDisbursements %}
                 {% set canRemoveReceipts = workflow_can(invoice, 'edit') %}

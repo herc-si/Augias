@@ -109,6 +109,8 @@ final class RoutePermissionMap
         '_catalog_index' => CompanyPermission::BillingRead,
         '_categories_index' => CompanyPermission::BillingRead,
         '_clients_index' => CompanyPermission::BillingRead,
+        '_clients_intervention_photo' => CompanyPermission::BillingRead,
+        '_clients_intervention_view' => CompanyPermission::BillingRead,
         '_clients_view' => CompanyPermission::BillingRead,
         '_clients_addresses' => null, // Public data: French addresses, for any address form.
         '_clients_towns' => null, // Public data: the towns of a postcode, for any address form.
@@ -165,6 +167,10 @@ final class RoutePermissionMap
         '_clients_delete' => CompanyPermission::BillingWrite,
         '_clients_edit' => CompanyPermission::BillingWrite,
         '_clients_import' => CompanyPermission::BillingWrite,
+        '_clients_intervention_add' => CompanyPermission::BillingWrite,
+        '_clients_intervention_bill' => CompanyPermission::BillingWrite,
+        '_clients_intervention_delete' => CompanyPermission::BillingWrite,
+        '_clients_intervention_edit' => CompanyPermission::BillingWrite,
         '_clients_import_template' => CompanyPermission::BillingWrite,
         '_credit_notes_allocate' => CompanyPermission::BillingWrite,
         '_credit_notes_create' => CompanyPermission::BillingWrite,

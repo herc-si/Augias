@@ -1349,6 +1349,46 @@ client:
             submit: "Voir l'aperçu"
             title: 'Votre fichier'
     info: 'Informations générales'
+    intervention:
+        plural: Interventions
+        add: 'Nouvelle intervention'
+        edit: 'Modifier l''intervention'
+        edit_short: Modifier
+        bill: Facturer
+        billed: Facturée
+        not_billed: 'À facturer'
+        see_invoice: 'Voir la facture'
+        internal: 'Interne : votre client ne voit ni le texte ni les photos.'
+        photo_count: '{0}aucune photo|{1}une photo|]1,Inf[%count% photos'
+        empty:
+            title: 'Aucune intervention'
+            description: 'Notez le travail fait chez ce client, avec des photos avant et après.'
+        delete:
+            label: Supprimer
+            message: 'Supprimer cette intervention et ses photos ? Une facture déjà faite ne change pas.'
+        form:
+            title: 'Travail effectué'
+            date: Date
+            performed_by: 'Réalisé par'
+            description: Détails
+            photos: 'Ajouter des photos'
+            photos_help: 'Augias les réduit et efface le lieu de prise de vue. 30 photos au maximum par intervention.'
+            caption: Légende
+            remove_photo: 'Supprimer cette photo'
+            quote: Devis
+            invoice: Facture
+        photo:
+            alt: 'Photo de l''intervention'
+            preparing: 'Préparation des photos…'
+            ready: 'Photos prêtes à envoyer : %count%'
+            too_many: 'Une intervention accepte %max% photos au maximum.'
+            unreadable: 'Une photo n''a pas pu être lue. Envoyez-la en JPEG, PNG ou WebP. Aucune photo n''a été ajoutée.'
+        flash:
+            created: 'L''intervention a été enregistrée.'
+            updated: 'L''intervention a été modifiée.'
+            deleted: 'L''intervention et ses photos ont été supprimées.'
+            already_billed: 'Cette intervention est déjà facturée.'
+            invalid_token: 'La page a expiré. Recommencez.'
     invoices:
         empty:
             description: "Créez une facture lorsque vous êtes prêt à facturer ce client."

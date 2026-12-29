@@ -1,0 +1,58 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+<div class="py-3">
+    {% if client.interventions|length > 0 %}
+        {% if route_allowed('_clients_intervention_add') %}
+            <div class="d-flex justify-content-end mb-3">
+                <a href="{{ path('_clients_intervention_add', {'id': client.id}) }}" class="btn btn-primary">
+                    {{ ux_icon('tabler:plus', {width: 16, height: 16}) }}
+                    {{ 'client.intervention.add'|trans }}
+                </a>
+            </div>
+        {% endif %}
+        <div class="list-group">
+            {% for intervention in client.interventions %}
+                <a href="{{ path('_clients_intervention_view', {'id': intervention.id}) }}" class="list-group-item list-group-item-action" data-intervention="{{ intervention.id }}">
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <div class="fw-medium text-break">{{ intervention.title }}</div>
+                        <span class="badge {{ intervention.invoice ? 'bg-green-lt' : 'bg-secondary-lt' }}">{{ (intervention.invoice ? 'client.intervention.billed' : 'client.intervention.not_billed')|trans }}</span>
+                    </div>
+                    <div class="small text-secondary">{{ intervention.date|format_date('medium') }}{% if intervention.performedBy %} · {{ intervention.performedBy }}{% endif %}</div>
+                    {% if intervention.photos|length > 0 %}
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            {% for photo in intervention.photos|slice(0, 4) %}
+                                <img src="{{ path('_clients_intervention_photo', {'id': photo.id, 'size': 'thumbnail'}) }}" alt="{{ photo.caption ?: 'client.intervention.photo.alt'|trans }}" class="intervention-thumbnail" loading="lazy" width="72" height="72">
+                            {% endfor %}
+                            {% if intervention.photos|length > 4 %}
+                                <span class="align-self-center small text-secondary">+ {{ intervention.photos|length - 4 }}</span>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">
+            <div class="empty-icon">
+                {{ ux_icon('tabler:tool', {width: 48, height: 48}) }}
+            </div>
+            <p class="empty-title">{{ 'client.intervention.empty.title'|trans }}</p>
+            <p class="empty-subtitle text-secondary">{{ 'client.intervention.empty.description'|trans }}</p>
+            {% if route_allowed('_clients_intervention_add') %}
+                <div class="empty-action">
+                    <a href="{{ path('_clients_intervention_add', {'id': client.id}) }}" class="btn btn-primary">
+                        {{ ux_icon('tabler:plus', {width: 16, height: 16}) }}
+                        {{ 'client.intervention.add'|trans }}
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>

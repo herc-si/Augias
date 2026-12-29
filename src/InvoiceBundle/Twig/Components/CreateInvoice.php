@@ -17,6 +17,7 @@ namespace Augias\InvoiceBundle\Twig\Components;
 use Augias\CatalogBundle\Entity\Product;
 use Augias\CatalogBundle\Repository\ProductRepository;
 use Augias\ClientBundle\Entity\Client;
+use Augias\ClientBundle\Entity\Intervention;
 use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\CoreBundle\Billing\AppliesDefaultTerms;
 use Augias\CoreBundle\Billing\DefaultLineTax;
@@ -108,6 +109,13 @@ final class CreateInvoice extends AbstractController
      */
     #[LiveProp(writable: false)]
     public ?Quote $depositForQuote = null;
+
+    /**
+     * The intervention this invoice bills, if any: tied to it when the form
+     * is saved, like {@see $fromQuote}.
+     */
+    #[LiveProp(writable: false)]
+    public ?Intervention $fromIntervention = null;
 
     #[LiveProp(writable: true)]
     public ?string $previousClientId = null;
@@ -558,6 +566,14 @@ final class CreateInvoice extends AbstractController
 
         // Persist invoice (client cascades if new)
         $this->entityManager->persist($invoice);
+
+        // Still this client's: the form lets another be chosen.
+        if ($this->fromIntervention instanceof Intervention
+            && ! $this->fromIntervention->getInvoice() instanceof Invoice
+            && $this->fromIntervention->getClient() === $invoice->getClient()) {
+            $this->fromIntervention->setInvoice($invoice);
+        }
+
         $this->entityManager->flush();
 
         $newInvoiceId = $invoice->getId();

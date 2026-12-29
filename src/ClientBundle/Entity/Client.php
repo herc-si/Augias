@@ -270,6 +270,13 @@ class Client implements Stringable, Journalled
     #[ApiProperty(example: ['/api/clients/3fa85f64-5717-4562-b3fc-2c963f66afa6/address/3fa85f64-5717-4562-b3fc-2c963f66afa6'])]
     private Collection $addresses;
 
+    /**
+     * @var Collection<int, Intervention>
+     */
+    #[ORM\OneToMany(targetEntity: Intervention::class, mappedBy: 'client', cascade: ['remove'], fetch: 'EXTRA_LAZY', orphanRemoval: true)]
+    #[ORM\OrderBy(['date' => 'DESC', 'id' => 'DESC'])]
+    private Collection $interventions;
+
     #[ApiProperty(
         openapiContext: ['type' => 'number'],
         jsonSchemaContext: ['type' => 'number'],
@@ -289,6 +296,7 @@ class Client implements Stringable, Journalled
         $this->recurringInvoices = new ArrayCollection();
         $this->payments = new ArrayCollection();
         $this->addresses = new ArrayCollection();
+        $this->interventions = new ArrayCollection();
         $this->taxIdentifiers = new ArrayCollection();
 
         $this->setCredit(new Credit());
@@ -474,6 +482,17 @@ class Client implements Stringable, Journalled
     public function getInvoices(): Collection
     {
         return $this->invoices;
+    }
+
+    /**
+     * Latest first.
+     *
+     * @return Collection<int, Intervention>
+     */
+    #[Serialize\Ignore]
+    public function getInterventions(): Collection
+    {
+        return $this->interventions;
     }
 
     public function addRecurringInvoice(RecurringInvoice $invoice): self

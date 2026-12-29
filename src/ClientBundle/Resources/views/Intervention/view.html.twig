@@ -1,0 +1,95 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{% extends "@AugiasCore/Layout/default.html.twig" %}
+
+{% block page_title %}{{ intervention.title }}{% endblock page_title %}
+
+{% block content %}
+{% set client = intervention.client %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div>
+        <a href="{{ path('_clients_view', {'id': client.id, 'tab': 'interventions'}) }}" class="small">
+            {{ ux_icon('tabler:arrow-left', {width: 14, height: 14}) }}
+            {{ client.name }}
+        </a>
+        <h1 class="mb-1 text-break">{{ intervention.title }}</h1>
+        <div class="text-secondary">{{ intervention.date|format_date('long') }}{% if intervention.performedBy %} · {{ intervention.performedBy }}{% endif %}</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if route_allowed('_clients_intervention_delete') %}
+            <button type="button" class="btn btn-ghost text-danger" data-bs-toggle="modal" data-bs-target="#delete-intervention-modal">
+                {{ ux_icon('tabler:trash', {width: 16, height: 16}) }}
+                {{ 'client.intervention.delete.label'|trans }}
+            </button>
+        {% endif %}
+        {% if route_allowed('_clients_intervention_edit') %}
+            <a href="{{ path('_clients_intervention_edit', {'id': intervention.id}) }}" class="btn">
+                {{ ux_icon('tabler:pencil', {width: 16, height: 16}) }}
+                {{ 'client.intervention.edit_short'|trans }}
+            </a>
+        {% endif %}
+        {% if intervention.invoice %}
+            <a href="{{ path('_invoices_view', {'id': intervention.invoice.id}) }}" class="btn btn-primary">
+                {{ ux_icon('tabler:file-invoice', {width: 16, height: 16}) }}
+                {{ 'client.intervention.see_invoice'|trans }}
+            </a>
+        {% elseif route_allowed('_clients_intervention_bill') %}
+            <a href="{{ path('_clients_intervention_bill', {'id': intervention.id}) }}" class="btn btn-primary">
+                {{ ux_icon('tabler:file-invoice', {width: 16, height: 16}) }}
+                {{ 'client.intervention.bill'|trans }}
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        {% if intervention.description %}
+            <p class="text-break">{{ intervention.description|nl2br }}</p>
+        {% endif %}
+        {% if intervention.quote %}
+            <p><a href="{{ path('_quotes_view', {'id': intervention.quote.id}) }}">{{ 'client.intervention.form.quote'|trans }} {{ intervention.quote.quoteId }}</a></p>
+        {% endif %}
+        <p class="small text-secondary mb-0">
+            {{ ux_icon('tabler:lock', {width: 14, height: 14}) }}
+            {{ 'client.intervention.internal'|trans }}
+        </p>
+    </div>
+</div>
+
+{% if intervention.photos|length > 0 %}
+    <div class="row g-3" id="intervention-photos">
+        {% for photo in intervention.photos %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ path('_clients_intervention_photo', {'id': photo.id, 'size': 'full'}) }}" target="_blank" rel="noopener" class="card card-sm h-100">
+                    <img src="{{ path('_clients_intervention_photo', {'id': photo.id, 'size': 'thumbnail'}) }}" alt="{{ photo.caption ?: 'client.intervention.photo.alt'|trans }}" class="card-img-top intervention-photo" loading="lazy">
+                    {% if photo.caption %}<div class="card-body text-break">{{ photo.caption }}</div>{% endif %}
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% if route_allowed('_clients_intervention_delete') %}
+    <twig:Ui:Modal id="delete-intervention-modal" title="{{ 'action.confirm'|trans }}" status="danger" :centered="true">
+        <p>{{ 'client.intervention.delete.message'|trans }}</p>
+        <twig:block name="footer">
+            <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">{{ 'action.cancel'|trans }}</button>
+            <form method="post" action="{{ path('_clients_intervention_delete', {'id': intervention.id}) }}" class="d-inline">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_intervention' ~ intervention.id) }}">
+                <button type="submit" class="btn btn-danger">
+                    {{ ux_icon('tabler:trash', {width: 16, height: 16}) }}
+                    {{ 'client.intervention.delete.label'|trans }}
+                </button>
+            </form>
+        </twig:block>
+    </twig:Ui:Modal>
+{% endif %}
+{% endblock content %}
