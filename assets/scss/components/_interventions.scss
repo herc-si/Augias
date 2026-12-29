@@ -13,3 +13,15 @@
     aspect-ratio: 1;
     object-fit: cover;
 }
+
+.intervention-preview {
+    position: relative;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.intervention-preview-remove {
+    position: absolute;
+    top: 0;
+    right: 0;
+}

@@ -1,0 +1,40 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{% extends "@AugiasCore/Layout/default.html.twig" %}
+
+{% block page_title %}{{ 'client.intervention.add'|trans }}{% endblock page_title %}
+
+{% block content %}
+<div class="form-page">
+    <div class="form-page-container form-page-container--narrow">
+        <div class="form-page-header">
+            <div class="form-page-header-content">
+                <div class="form-page-icon">{{ ux_icon('tabler:tool', {width: 28, height: 28}) }}</div>
+                <div><h1 class="form-page-title">{{ 'client.intervention.add'|trans }}</h1></div>
+            </div>
+        </div>
+        <section class="form-page-section">
+            <div class="section-content">
+                {% if hasClients %}
+                    {{ form_start(form) }}
+                        {{ form_row(form.client) }}
+                        <button type="submit" class="btn btn-primary btn-save">{{ 'client.intervention.continue'|trans }}</button>
+                    {{ form_end(form) }}
+                {% else %}
+                    <p>{{ 'client.intervention.no_client'|trans }}</p>
+                    {% if route_allowed('_clients_add') %}
+                        <a href="{{ path('_clients_add') }}" class="btn btn-primary">{{ 'layout.create.client'|trans }}</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock content %}

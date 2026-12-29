@@ -75,7 +75,7 @@ final class SidebarMenuTest extends KernelTestCase
     {
         yield 'sales' => [
             SidebarSection::Sales,
-            ['quote.menu.main', 'invoice.menu.main', 'credit_note.menu.main', 'payment.menu.main', 'client.menu.main'],
+            ['quote.menu.main', 'invoice.menu.main', 'credit_note.menu.main', 'payment.menu.main', 'client.menu.main', 'client.intervention.plural'],
         ];
 
         yield 'purchases' => [SidebarSection::Purchases, ['bill.menu.main', 'supplier.menu.main']];
@@ -138,7 +138,7 @@ final class SidebarMenuTest extends KernelTestCase
 
         $invoicing = $management->getChild('menu.invoicing');
         self::assertInstanceOf(ItemInterface::class, $invoicing);
-        self::assertSame(['invoice.menu.main', 'credit_note.menu.main', 'payment.menu.main', 'client.menu.main'], $this->names($invoicing));
+        self::assertSame(['invoice.menu.main', 'credit_note.menu.main', 'payment.menu.main', 'client.menu.main', 'client.intervention.plural'], $this->names($invoicing));
         // Nothing is declared from these books.
         $accounting = $management->getChild('accounting.menu.main');
         self::assertInstanceOf(ItemInterface::class, $accounting);

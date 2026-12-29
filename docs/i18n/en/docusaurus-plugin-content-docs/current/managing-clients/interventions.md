@@ -10,15 +10,17 @@ An intervention records work done for a client: the date, what was done, by whom
 
 ## Record an intervention
 
-1. Open the client's page, `Interventions` tab.
-2. Click `New intervention`.
+1. Click `Create` → `New intervention`, from any page.
+2. Choose the client. From its page, `Interventions` tab, it is already chosen.
 3. Fill in `Work done` and `Date`. The rest is optional: `Done by`, `Details`, photos.
 4. Tie it to one of this client's quotes or invoices if you need to.
 5. Click `Save`.
 
 ## Add photos
 
-In `Add photos`, choose one or more pictures. On a phone, you can take them straight away.
+On a phone, `Take a photo` opens the camera. Do it again for each photo: they add up. `Add photos` picks pictures already taken, one or more at a time.
+
+The photos show below the field; the cross removes one before you save.
 
 - 30 photos at most per intervention, 10 MB at most per photo.
 - Augias keeps a smaller copy of each photo, the right way up. The original is not kept.
@@ -30,6 +32,10 @@ To add a caption (“before”, “after”) or delete a photo, open the interve
 A photo can show the inside of a home, or people. Ask your client first, and photograph only the work.
 :::
 
+## Find interventions
+
+`Sales` → `Interventions` lists those of all your clients. The page opens on `To invoice`; `All` also shows those already invoiced. The `Interventions` tab of a client's page shows only its own.
+
 ## Invoice an intervention
 
 On the intervention, click `Invoice`. The invoice form opens, already filled in:
@@ -38,6 +44,10 @@ On the intervention, click `Invoice`. The invoice form opens, already filled in:
 - otherwise with the work done. The price is left for you to enter.
 
 Nothing is saved until you save the invoice. The intervention is then marked `Invoiced`, and the invoice's page links to it.
+
+### Forgotten photos
+
+On the invoice's page, even once it is sent, `Add photos` is in the `Interventions` card, or in the `⋮` menu when there is no intervention yet. Augias then creates one, already tied to the invoice. The invoice does not change, and the photos stay internal.
 
 ## Delete an intervention
 

@@ -36,6 +36,13 @@ final class ClientMenu
                 ->route('_clients_index')
                 ->build(),
         );
+        SidebarSection::Sales->in($menu)->addChild(
+            'client.intervention.plural',
+            Options::create()
+                ->icon(Icon::INTERVENTION)
+                ->route('_clients_intervention_index')
+                ->build(),
+        );
     }
 
     #[MenuBuilder(name: 'sidebar', priority: MenuPriority::PRIORITY_SUPPLIER->value)]

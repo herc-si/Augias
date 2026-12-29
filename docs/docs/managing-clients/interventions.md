@@ -10,15 +10,17 @@ Une intervention garde la trace d'un travail fait chez un client : la date, ce q
 
 ## Enregistrer une intervention
 
-1. Ouvrez la fiche du client, onglet `Interventions`.
-2. Cliquez sur `Nouvelle intervention`.
+1. Cliquez sur `Créer` → `Nouvelle intervention`, depuis n'importe quelle page.
+2. Choisissez le client. Depuis sa fiche, onglet `Interventions`, il est déjà choisi.
 3. Indiquez le `Travail effectué` et la `Date`. Le reste est facultatif : `Réalisé par`, `Détails`, photos.
 4. Rattachez-la si besoin à un `Devis` ou à une `Facture` de ce client.
 5. Cliquez sur `Enregistrer`.
 
 ## Ajouter des photos
 
-Dans `Ajouter des photos`, choisissez une ou plusieurs images. Sur un téléphone, vous pouvez les prendre directement.
+Sur un téléphone, `Prendre une photo` ouvre l'appareil photo. Recommencez pour chaque photo : elles s'ajoutent les unes aux autres. `Ajouter des photos` choisit des images déjà prises, une ou plusieurs à la fois.
+
+Les photos s'affichent sous le champ ; la croix en retire une avant l'enregistrement.
 
 - 30 photos au maximum par intervention, 10 Mo au maximum par photo.
 - Augias garde une copie réduite de chaque photo, à l'endroit. L'original n'est pas conservé.
@@ -30,6 +32,10 @@ Pour ajouter une légende (« avant », « après ») ou supprimer une photo, ou
 Une photo peut montrer l'intérieur d'un logement ou des personnes. Demandez l'accord de votre client, et ne photographiez que le travail.
 :::
 
+## Retrouver les interventions
+
+Le menu `Ventes` → `Interventions` réunit celles de tous vos clients. La page s'ouvre sur `À facturer` ; `Toutes` montre aussi celles déjà facturées. L'onglet `Interventions` d'une fiche client ne montre que les siennes.
+
 ## Facturer une intervention
 
 Sur l'intervention, cliquez sur `Facturer`. Le formulaire de facture s'ouvre, déjà rempli :
@@ -38,6 +44,10 @@ Sur l'intervention, cliquez sur `Facturer`. Le formulaire de facture s'ouvre, d�
 - sinon avec le travail effectué. Il vous reste à saisir le prix.
 
 Rien n'est enregistré tant que vous n'enregistrez pas la facture. Ensuite, l'intervention est marquée `Facturée` et la page de la facture y renvoie.
+
+### Photos oubliées
+
+Sur la page de la facture, même déjà envoyée, `Ajouter des photos` se trouve dans la carte `Interventions`, ou dans le menu `⋮` s'il n'y a pas encore d'intervention. Dans ce cas, Augias en crée une, déjà rattachée à la facture. La facture ne change pas, et les photos restent internes.
 
 ## Supprimer une intervention
 
