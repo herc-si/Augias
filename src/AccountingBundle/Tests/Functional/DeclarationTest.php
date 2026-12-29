@@ -43,8 +43,10 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use function str_contains;
 
 /**
  * The declaration a user has to file, from the books it is derived from to the
@@ -128,6 +130,27 @@ final class DeclarationTest extends WebTestCase
         self::assertStringContainsString('Social contributions', $text);
         self::assertStringContainsString('26.1%', $text);
         self::assertStringContainsString('Professional training levy', $text);
+    }
+
+    /**
+     * Contributions on short lets are only due past a yearly amount the
+     * period's own figures do not show: the page says so.
+     */
+    #[TestWith([ActivityNature::ClassifiedLet, '6%', '€600.00', false])]
+    #[TestWith([ActivityNature::UnclassifiedLet, '0%', '€0.00', true])]
+    public function testAHolidayLetIsToldWhenContributionsAreDue(ActivityNature $nature, string $rate, string $due, bool $outOfScheme): void
+    {
+        $this->entry($nature);
+
+        $crawler = $this->client->request('GET', '/accounting/declarations/' . $this->period()->getId());
+
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertStringContainsString($rate, $crawler->filter('.card-table')->text());
+        self::assertStringContainsString($due, $crawler->filter('.card-table')->text());
+
+        $text = $crawler->filter('body')->text();
+        self::assertStringContainsString('exceed €23,000', $text);
+        self::assertSame($outOfScheme, str_contains($text, 'no longer under the micro-social scheme'));
     }
 
     public function testAnOpenPeriodProducesADraftAndOffersNoFilingForm(): void
@@ -260,7 +283,7 @@ final class DeclarationTest extends WebTestCase
         self::assertStringContainsString('Filed', $text, 'The nil quarter is a filed row now, not a gap.');
     }
 
-    private function entry(): void
+    private function entry(ActivityNature $nature = ActivityNature::ServicesBnc): void
     {
         $entry = new LedgerEntry()
             ->setBook(LedgerBook::Revenue)
@@ -269,7 +292,7 @@ final class DeclarationTest extends WebTestCase
             ->setCounterpartyName('Johnston PLC')
             ->setAmount(BigInteger::of(self::TURNOVER))
             ->setCurrencyCode('EUR')
-            ->setActivityNature(ActivityNature::ServicesBnc);
+            ->setActivityNature($nature);
 
         $company = $this->entityManager->find(Company::class, $this->company->getId());
         self::assertInstanceOf(Company::class, $company);

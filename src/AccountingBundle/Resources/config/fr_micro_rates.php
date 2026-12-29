@@ -85,7 +85,17 @@ return [
                 'sale_of_goods' => 20_310_000,
                 'services_bic' => 8_360_000,
                 'services_bnc' => 8_360_000,
+                // Meublés de tourisme, loi n° 2024-1039 du 19 novembre 2024 :
+                // Entreprendre.Service-Public, fiche F39451 (vérifiée le
+                // 06/11/2026). Aucun seuil de franchise de TVA pour eux ici :
+                // la location sans services para-hôteliers est exonérée
+                // (CGI art. 261 D, 4°).
+                'classified_let' => 8_360_000,
+                'unclassified_let' => 1_500_000,
             ],
+            // Recettes annuelles de location de courte durée au-delà desquelles
+            // des cotisations sociales sont dues (même fiche).
+            'holiday_let_social' => 2_300_000,
             // Inchangés : le seuil unique à 25 000 € a été abandonné par la loi
             // n° 2025-1044 du 3 novembre 2025, après deux ans de suspensions.
             'vat_franchise_base' => [
@@ -198,6 +208,9 @@ return [
                 'services_bic' => '21.2',
                 'services_bnc_ssi' => '26.1',
                 'services_bnc_cipav' => '23.2',
+                // Fiche F39451 ; pas de taux pour le meublé non classé, exclu
+                // du régime micro-social depuis le 1er janvier 2026.
+                'classified_let' => '6',
             ],
             'training' => [
                 'sale_of_goods' => '0.1',
@@ -208,6 +221,7 @@ return [
                 'sale_of_goods' => '1.0',
                 'services_bic' => '1.7',
                 'services_bnc' => '2.2',
+                'classified_let' => '1.7',
             ],
             'acre' => [
                 'reduction_percent' => '50',
@@ -231,6 +245,9 @@ return [
                 'services_bic' => '21.2',
                 'services_bnc_ssi' => '26.1',
                 'services_bnc_cipav' => '23.2',
+                // Fiche F39451 ; pas de taux pour le meublé non classé, exclu
+                // du régime micro-social depuis le 1er janvier 2026.
+                'classified_let' => '6',
             ],
             'training' => [
                 'sale_of_goods' => '0.1',
@@ -241,6 +258,7 @@ return [
                 'sale_of_goods' => '1.0',
                 'services_bic' => '1.7',
                 'services_bnc' => '2.2',
+                'classified_let' => '1.7',
             ],
             'acre' => [
                 'reduction_percent' => '25',

@@ -20,6 +20,7 @@ use Traversable;
 use function array_filter;
 use function array_values;
 use function count;
+use function in_array;
 
 /**
  * Every limit that applies to a company on a given date, keyed by
@@ -75,7 +76,8 @@ final readonly class ThresholdSet implements Countable, IteratorAggregate
     {
         return array_values(array_filter(
             $this->thresholds,
-            static fn (Threshold $threshold): bool => $threshold->nature === $nature || null === $threshold->nature,
+            static fn (Threshold $threshold): bool => $threshold->nature === $nature
+                || (null === $threshold->nature && ([] === $threshold->natures || in_array($nature, $threshold->natures, true))),
         ));
     }
 

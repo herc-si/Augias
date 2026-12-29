@@ -90,7 +90,7 @@ final readonly class MicroEntrepriseRegime implements RegimeInterface
     {
         $books = [LedgerBook::Revenue];
 
-        if ($profile->primaryActivity->isSaleOfGoods()) {
+        if ($profile->primaryActivity->isSaleOfGoods() || $profile->primaryActivity->isHolidayLet()) {
             $books[] = LedgerBook::Purchase;
         }
 
@@ -167,6 +167,12 @@ final readonly class MicroEntrepriseRegime implements RegimeInterface
             // the VAT thresholds are not prorated.
             $thresholds[] = $this->prorate($ceiling, $profile, $year);
 
+            // Letting without hotel-like services is exempt from VAT: there is
+            // no franchise to watch.
+            if ($nature->isHolidayLet()) {
+                continue;
+            }
+
             $thresholds[] = new Threshold(
                 sprintf('vat_franchise.base.%s', $nature->value),
                 'accounting.threshold.vat_franchise_base',
@@ -183,6 +189,19 @@ final readonly class MicroEntrepriseRegime implements RegimeInterface
                 $currency,
                 $nature,
                 wholeTurnover: $wholeTurnover,
+            );
+        }
+
+        $social = $this->rates->holidayLetSocialThreshold($on);
+
+        if (! $social->isZero()) {
+            // One limit for all short lets, classified or not. Not prorated.
+            $thresholds[] = new Threshold(
+                'holiday_let_social',
+                'accounting.threshold.holiday_let_social',
+                $social,
+                $currency,
+                natures: [ActivityNature::ClassifiedLet, ActivityNature::UnclassifiedLet],
             );
         }
 

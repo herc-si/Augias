@@ -55,6 +55,11 @@ final class FrenchRateTableTest extends TestCase
 
         foreach (ActivityNature::cases() as $nature) {
             self::assertTrue($table->microCeiling($nature, $on)->isPositive());
+
+            if ($nature->isHolidayLet()) {
+                continue;
+            }
+
             self::assertTrue($table->vatFranchiseBase($nature, $on)->isPositive());
             self::assertTrue($table->vatFranchiseTolerance($nature, $on)->isPositive());
             self::assertTrue($table->socialRate($nature, $on, PensionFund::Ssi)->isPositive());
@@ -73,6 +78,10 @@ final class FrenchRateTableTest extends TestCase
         $on = new DateTimeImmutable('2026-06-30');
 
         foreach (ActivityNature::cases() as $nature) {
+            if ($nature->isHolidayLet()) {
+                continue;
+            }
+
             self::assertTrue(
                 $table->vatFranchiseTolerance($nature, $on)
                     ->isGreaterThan($table->vatFranchiseBase($nature, $on)),

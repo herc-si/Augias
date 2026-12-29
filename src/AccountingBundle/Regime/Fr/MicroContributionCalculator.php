@@ -99,13 +99,15 @@ final readonly class MicroContributionCalculator implements ContributionCalculat
                 );
             }
 
-            if ($incomeTaxOption) {
+            $incomeTaxRate = $this->rates->incomeTaxRate($nature, $on);
+
+            if ($incomeTaxOption && ! $incomeTaxRate->isZero()) {
                 $lines[] = DeclarationLine::fromRate(
                     sprintf('income_tax.%s', $nature->value),
                     'accounting.declaration.line.income_tax',
                     DeclarationLine::KIND_INCOME_TAX,
                     $base,
-                    $this->rates->incomeTaxRate($nature, $on),
+                    $incomeTaxRate,
                     $turnover->currencyCode,
                     $nature,
                 );

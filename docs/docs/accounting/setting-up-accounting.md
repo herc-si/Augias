@@ -22,6 +22,20 @@ Au départ, seul le `Régime fiscal` compte. Trois régimes sont proposés :
 
 En micro-entreprise, vérifiez aussi l'`Activité principale` : vos cotisations en dépendent, et le champ est rempli d'avance avec `Prestations de services (BNC)`. Un artisan relève de `Prestations de services (BIC)`, un commerçant de `Vente de marchandises`.
 
+### Vous louez sur Airbnb ou Booking
+
+En micro-entreprise, choisissez `Meublé de tourisme classé` ou `Meublé de tourisme non classé`. Pour les recettes de 2026 :
+
+| | Classé | Non classé |
+| --- | --- | --- |
+| `Plafond du régime` | 83 600 € | 15 000 € |
+| Cotisations calculées | 6 % | aucune |
+
+- Les cotisations sociales ne sont dues qu'au-delà de 23 000 € de recettes de courte durée dans l'année. Augias vous prévient à l'approche de ce seuil ; en dessous, ne tenez pas compte du montant calculé.
+- Depuis 2026, un meublé non classé n'a plus accès au régime micro-social. Au-delà de 15 000 €, il relève du régime réel de la location meublée (amortissements, liasse fiscale), qu'Augias ne tient pas.
+- Enregistrez le loyer **avant** la commission de la plateforme, et la commission comme un achat.
+- Si vous proposez des services hôteliers (petit-déjeuner, ménage régulier, linge, accueil), la TVA peut s'appliquer : Augias ne suit pas ce seuil pour les meublés. Voyez un comptable.
+
 Les autres champs ont des valeurs par défaut qui fonctionnent : vous pouvez enregistrer et y revenir plus tard.
 
 ## Quand un régime est obligatoire
@@ -47,7 +61,7 @@ Rien de tout cela ne s'applique si vous n'êtes pas assujetti à la TVA (franchi
 | Champ | Rôle |
 | --- | --- |
 | `Régime fiscal` | Fixe les livres tenus, les seuils applicables et le calcul des cotisations. |
-| `Activité principale` | La valeur par défaut des écritures créées automatiquement : `Vente de marchandises`, `Prestations de services (BIC)` ou `Prestations de services (BNC)`. Modifiable sur chaque écriture. |
+| `Activité principale` | La valeur par défaut des écritures créées automatiquement : `Vente de marchandises`, `Prestations de services (BIC)`, `Prestations de services (BNC)`, `Meublé de tourisme classé` ou `Meublé de tourisme non classé`. Modifiable sur chaque écriture. |
 | `Début d'activité` | Sert à proratiser les seuils d'une première année incomplète et à calculer la durée de l'ACRE. |
 | `Périodicité de déclaration` | `Mensuelle` ou `Trimestrielle`. C'est aussi le rythme de clôture de vos livres. |
 | `Non assujetti à la TVA` | Supprime la TVA des factures et des devis, et y imprime la mention ci-dessous. |

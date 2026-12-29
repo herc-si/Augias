@@ -22,6 +22,20 @@ In the sidebar, open `Settings` → `Accounting`.
 
 As a micro-entrepreneur, check the `Main activity` too: it sets the contribution rate and defaults to `Services (BNC)`. A craftsman comes under `Services (BIC)`, a shopkeeper under `Sale of goods`.
 
+### You let on Airbnb or Booking
+
+As a micro-entrepreneur, choose `Classified holiday let` or `Unclassified holiday let`. For 2026 receipts:
+
+| | Classified | Unclassified |
+| --- | --- | --- |
+| `Regime ceiling` | €83,600 | €15,000 |
+| Contributions computed | 6% | none |
+
+- Social contributions are only due above €23,000 of short-let receipts in the year. Augias warns you as you get close; below that, disregard the amount computed.
+- Since 2026, an unclassified let no longer has access to the micro-social scheme. Above €15,000 it falls under the furnished letting regime on actual profit (depreciation, full tax return), which Augias does not keep.
+- Record the rent **before** the platform's commission, and the commission as a purchase.
+- If you offer hotel-like services (breakfast, regular cleaning, linen, reception), VAT may apply: Augias does not watch that threshold for lets. Ask an accountant.
+
 The remaining fields have working defaults, so you can save and come back to them later.
 
 ## When a regime is required
@@ -47,7 +61,7 @@ This does not apply if you are not liable for VAT (franchise en base), or if all
 | Field | What it does |
 |---|---|
 | `Tax regime` | Decides which books you keep, which limits apply and how your contributions are worked out. |
-| `Main activity` | Used as the default for entries created automatically: `Sale of goods`, `Services (BIC)` or `Services (BNC)`. You can change it on any individual entry. |
+| `Main activity` | Used as the default for entries created automatically: `Sale of goods`, `Services (BIC)`, `Services (BNC)`, `Classified holiday let` or `Unclassified holiday let`. You can change it on any individual entry. |
 | `Start of activity` | Used to scale a first, partial year's limits down pro rata, and to work out how long ACRE runs. |
 | `Declaration frequency` | `Monthly` or `Quarterly`. Also the rhythm your books are closed on. |
 | `Not liable for VAT` | Suppresses VAT on invoices and quotes, and prints the legal wording below on them. |

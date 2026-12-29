@@ -36,12 +36,20 @@ enum ActivityNature: string
     /** Prestations de services relevant des BNC (professions libérales). */
     case ServicesBnc = 'services_bnc';
 
+    /** Location d'un meublé de tourisme classé (Airbnb, Booking…) — BIC. */
+    case ClassifiedLet = 'classified_let';
+
+    /** Location d'un meublé de tourisme non classé — BIC, plafond de 15 000 €. */
+    case UnclassifiedLet = 'unclassified_let';
+
     public function getLabel(): string
     {
         return match ($this) {
             self::SaleOfGoods => 'Sale of goods',
             self::ServicesBic => 'Services (BIC)',
             self::ServicesBnc => 'Services (BNC)',
+            self::ClassifiedLet => 'Classified holiday let',
+            self::UnclassifiedLet => 'Unclassified holiday let',
         };
     }
 
@@ -51,6 +59,8 @@ enum ActivityNature: string
             self::SaleOfGoods => 'accounting.activity_nature.sale_of_goods',
             self::ServicesBic => 'accounting.activity_nature.services_bic',
             self::ServicesBnc => 'accounting.activity_nature.services_bnc',
+            self::ClassifiedLet => 'accounting.activity_nature.classified_let',
+            self::UnclassifiedLet => 'accounting.activity_nature.unclassified_let',
         };
     }
 
@@ -62,6 +72,11 @@ enum ActivityNature: string
     public function isSaleOfGoods(): bool
     {
         return $this === self::SaleOfGoods;
+    }
+
+    public function isHolidayLet(): bool
+    {
+        return $this === self::ClassifiedLet || $this === self::UnclassifiedLet;
     }
 
     /**
