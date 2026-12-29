@@ -345,6 +345,7 @@ final class InterventionTest extends LiveComponentTest
         self::assertSame('Ridge tile', $form->filter('[name="invoice[lines][0][description]"]')->text());
         self::assertSame('12', $form->filter('[name="invoice[lines][0][qty]"]')->attr('value'));
         self::assertSame('4.50', $form->filter('[name="invoice[lines][0][price]"]')->attr('value'));
+        self::assertStringContainsString('€54.00', $form->filter('.billing-totals-body')->text());
         self::assertSame('Time spent', $form->filter('[name="invoice[lines][1][description]"]')->text());
         self::assertSame('1.5', $form->filter('[name="invoice[lines][1][qty]"]')->attr('value'));
         self::assertSame('hour', $form->filter('[name="invoice[lines][1][unit]"] option[selected]')->attr('value'));
@@ -466,8 +467,8 @@ final class InterventionTest extends LiveComponentTest
     }
 
     /**
-     * @param array<string, string> $fields
-     * @param list<string>          $photos
+     * @param array<string, string|list<array<string, string>>> $fields
+     * @param list<string>                                      $photos
      */
     private function add(array $fields, array $photos = []): Crawler
     {

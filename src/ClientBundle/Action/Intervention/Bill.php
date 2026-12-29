@@ -18,6 +18,7 @@ use Augias\ClientBundle\Entity\Intervention;
 use Augias\ClientBundle\Entity\InterventionSupply;
 use Augias\CoreBundle\Billing\DefaultLineTax;
 use Augias\CoreBundle\Billing\DefaultSupplyType;
+use Augias\CoreBundle\Billing\TotalCalculator;
 use Augias\InvoiceBundle\Deposit\DepositBilling;
 use Augias\InvoiceBundle\DTO\InvoiceFormDTO;
 use Augias\InvoiceBundle\Entity\Invoice;
@@ -55,6 +56,7 @@ final class Bill extends AbstractController
         private readonly DefaultSupplyType $defaultSupplyType,
         private readonly DefaultLineTax $defaultLineTax,
         private readonly TaxAvailability $taxAvailability,
+        private readonly TotalCalculator $totalCalculator,
         private readonly FeatureGate $featureGate,
         private readonly ClockInterface $clock,
     ) {
@@ -122,6 +124,8 @@ final class Bill extends AbstractController
                 $dto->lines->add($this->line($supply)->setPosition($position));
             }
 
+            $this->openWithTotals($dto, $intervention);
+
             return $dto;
         }
 
@@ -134,6 +138,34 @@ final class Bill extends AbstractController
         ));
 
         return $dto;
+    }
+
+    /**
+     * What the summary reads when the form opens, before anything is changed.
+     * Worked out on copies: the lines of the form keep their rate to be chosen,
+     * and a total needs it settled.
+     */
+    private function openWithTotals(InvoiceFormDTO $dto, Intervention $intervention): void
+    {
+        $invoice = new Invoice()->setClient($intervention->getClient());
+
+        foreach ($intervention->getSupplies() as $supply) {
+            $line = $this->line($supply);
+
+            foreach ($line->getTaxes() as $lineTax) {
+                if ($lineTax->getTax() instanceof Tax) {
+                    $lineTax->snapshotFrom($lineTax->getTax());
+                }
+            }
+
+            $invoice->addLine($line);
+        }
+
+        $this->totalCalculator->calculateTotals($invoice);
+
+        $dto->total = (string) $invoice->getTotal();
+        $dto->baseTotal = (string) $invoice->getBaseTotal();
+        $dto->tax = (string) $invoice->getTax();
     }
 
     /**
