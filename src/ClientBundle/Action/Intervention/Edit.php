@@ -52,6 +52,7 @@ final class Edit extends AbstractController
             'form' => $form,
             'client' => $intervention->getClient(),
             'intervention' => $intervention,
+            'timeSpent' => $this->products->findForTimeSpent(),
             'products' => $this->products->findActiveForPicker(),
             'back' => $back,
         ]);

@@ -25,6 +25,7 @@ use Augias\ClientBundle\Action\Intervention\Delete as DeleteIntervention;
 use Augias\ClientBundle\Action\Intervention\Edit as EditIntervention;
 use Augias\ClientBundle\Action\Intervention\Index as InterventionIndex;
 use Augias\ClientBundle\Action\Intervention\Photo as InterventionPhoto;
+use Augias\ClientBundle\Action\Intervention\SharePhoto;
 use Augias\ClientBundle\Action\Intervention\View as ViewIntervention;
 use Augias\ClientBundle\Action\TownsOfPostcode;
 use Augias\ClientBundle\Action\View;
@@ -116,4 +117,9 @@ return static function (RoutingConfigurator $routingConfigurator): void {
         ->controller(InterventionPhoto::class)
         ->requirements(['size' => 'full|thumbnail'])
         ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_clients_intervention_photo_share', '/interventions/photo/{id}/share')
+        ->controller(SharePhoto::class)
+        ->methods(['POST']);
 };

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Action;
 
+use Augias\ClientBundle\Repository\InterventionPhotoRepository;
 use Augias\CoreBundle\Activity\DocumentActivityRecorder;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Company\DocumentLanguage;
@@ -56,6 +57,7 @@ class ViewBilling
         private readonly DocumentActivityRecorder $activity,
         private readonly PublicDocumentLocator $documents,
         private readonly DocumentLanguage $language,
+        private readonly InterventionPhotoRepository $photos,
     ) {
     }
 
@@ -161,6 +163,8 @@ class ViewBilling
             $options['entity'] => $entity,
             'title' => $options['entity'] . ' #' . $entityId,
             'template' => $options['template'],
+            // Of the work done, those the company chose to show.
+            'photos' => $entity instanceof Invoice ? $this->photos->shownOn($entity) : [],
             'documentTemplate' => $this->templateResolver->customTemplate($entity, BillingTemplateChannel::View),
         ];
     }

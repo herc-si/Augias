@@ -67,13 +67,29 @@
 {{ include('@AugiasClient/Intervention/_supplies.html.twig', {supplies: intervention.supplies}, with_context: false) }}
 
 {% if intervention.photos|length > 0 %}
+    <p class="small text-secondary">{{ 'client.intervention.photo.share_help'|trans }}</p>
     <div class="row g-3" id="intervention-photos">
         {% for photo in intervention.photos %}
-            <div class="col-6 col-md-4 col-lg-3">
-                <a href="{{ path('_clients_intervention_photo', {'id': photo.id, 'size': 'full'}) }}" target="_blank" rel="noopener" class="card card-sm h-100">
-                    <img src="{{ path('_clients_intervention_photo', {'id': photo.id, 'size': 'thumbnail'}) }}" alt="{{ photo.caption ?: 'client.intervention.photo.alt'|trans }}" class="card-img-top intervention-photo" loading="lazy">
-                    {% if photo.caption %}<div class="card-body text-break">{{ photo.caption }}</div>{% endif %}
-                </a>
+            <div class="col-6 col-md-4 col-lg-3" id="photo-{{ photo.id }}">
+                <div class="card card-sm h-100">
+                    <a href="{{ path('_clients_intervention_photo', {'id': photo.id, 'size': 'full'}) }}" target="_blank" rel="noopener">
+                        <img src="{{ path('_clients_intervention_photo', {'id': photo.id, 'size': 'thumbnail'}) }}" alt="{{ photo.caption ?: 'client.intervention.photo.alt'|trans }}" class="card-img-top intervention-photo" loading="lazy">
+                    </a>
+                    <div class="card-body d-flex flex-column gap-2">
+                        {% if photo.caption %}<div class="text-break">{{ photo.caption }}</div>{% endif %}
+                        {% if photo.clientVisible %}
+                            <div class="small text-success">{{ ux_icon('tabler:eye', {width: 14, height: 14}) }} {{ 'client.intervention.photo.shared'|trans }}</div>
+                        {% endif %}
+                        {% if route_allowed('_clients_intervention_photo_share') %}
+                            <form method="post" action="{{ path('_clients_intervention_photo_share', {'id': photo.id}) }}" class="mt-auto">
+                                <input type="hidden" name="_token" value="{{ csrf_token('share_photo' ~ photo.id) }}">
+                                <button type="submit" name="visible" value="{{ photo.clientVisible ? 0 : 1 }}" class="btn btn-sm w-100">
+                                    {{ (photo.clientVisible ? 'client.intervention.photo.unshare' : 'client.intervention.photo.share')|trans }}
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
         {% endfor %}
     </div>

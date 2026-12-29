@@ -81,6 +81,7 @@
                 <div class="section-content">
                     <h2 class="h3 mb-1">{{ 'client.intervention.supply.title'|trans }}</h2>
                     <p class="small text-secondary">{{ 'client.intervention.supply.help'|trans }}</p>
+                    {% if timeSpent is null %}<p class="small text-secondary">{{ 'client.intervention.supply.time_hint'|trans }}</p>{% endif %}
                     {{ form_errors(form.supplies) }}
                     <div data-intervention-supplies-target="list">
                         {% for row in form.supplies %}{{ _self.supply(row) }}{% endfor %}
@@ -96,7 +97,7 @@
                                 {% endfor %}
                             </select>
                         {% endif %}
-                        <button type="button" class="btn" data-action="intervention-supplies#add" data-description="{{ 'client.intervention.supply.time_label'|trans }}" data-unit="hour">
+                        <button type="button" class="btn" data-action="intervention-supplies#add" data-product="{{ timeSpent.id|default }}" data-description="{{ timeSpent.name|default('client.intervention.supply.time_label'|trans) }}" data-unit="hour">
                             {{ ux_icon('tabler:clock', {width: 16, height: 16}) }}
                             {{ 'client.intervention.supply.add_time'|trans }}
                         </button>

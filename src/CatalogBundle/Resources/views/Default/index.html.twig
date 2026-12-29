@@ -20,6 +20,13 @@
         {{ 'menu.top.categories'|trans }}
     </a>
     {% endif %}
+    {# What the hours noted on interventions are billed with. #}
+    {% if route_allowed('_catalog_edit') %}
+    <a class="btn" id="hourly-rate" href="{{ timeSpent ? path('_catalog_edit', {'id': timeSpent.id}) : path('_catalog_add', {'time_spent': 1}) }}">
+        {{ ux_icon('tabler:clock', {width: 18, height: 18}) }}
+        {{ (timeSpent ? 'catalog.time_spent.edit' : 'catalog.time_spent.set')|trans }}
+    </a>
+    {% endif %}
     {% if route_allowed('_catalog_add') %}
     <a class="btn btn-primary" href="{{ path('_catalog_add') }}">
         {{ ux_icon('tabler:plus', {width: 18, height: 18}) }}

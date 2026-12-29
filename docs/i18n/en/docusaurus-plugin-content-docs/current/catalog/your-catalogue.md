@@ -25,6 +25,7 @@ Open `Catalogue`, then click `Add an item`.
 - `Unit sale price` and `Sold by`: hour, day, flat rate, unit…
 - `Purchase price`: optional, used to work out the margin.
 - `Default tax`: applied to the line, can be changed case by case.
+- `Use for time spent`: hours noted on an [intervention](../managing-clients/interventions.md) are invoiced with this entry. One entry at a time, with the `Hour` unit. The `Enter my hourly rate` button of the `Catalogue` page creates it; it then becomes `Hourly rate`.
 - `Active`: an inactive item leaves the picker, without changing the documents that already use it.
 
 ## Using the catalogue on a document

@@ -18,10 +18,12 @@ use Augias\CatalogBundle\Enum\ProductType;
 use Augias\ClientBundle\Action\Intervention\Add;
 use Augias\ClientBundle\Action\Intervention\Bill;
 use Augias\ClientBundle\Action\Intervention\ChooseClient;
+use Augias\ClientBundle\Action\Intervention\ClientPhoto;
 use Augias\ClientBundle\Action\Intervention\Delete;
 use Augias\ClientBundle\Action\Intervention\Edit;
 use Augias\ClientBundle\Action\Intervention\Index;
 use Augias\ClientBundle\Action\Intervention\Photo;
+use Augias\ClientBundle\Action\Intervention\SharePhoto;
 use Augias\ClientBundle\Action\Intervention\View;
 use Augias\ClientBundle\DataGrid\InterventionGrid;
 use Augias\ClientBundle\Entity\Client;
@@ -73,6 +75,8 @@ use function unlink;
 #[CoversClass(InterventionGrid::class)]
 #[CoversClass(InterventionSupply::class)]
 #[CoversClass(InterventionSupplyType::class)]
+#[CoversClass(ClientPhoto::class)]
+#[CoversClass(SharePhoto::class)]
 #[CoversClass(Delete::class)]
 #[CoversClass(Edit::class)]
 #[CoversClass(Photo::class)]
@@ -111,7 +115,7 @@ final class InterventionTest extends LiveComponentTest
 
         self::assertStringContainsString('Boiler replaced', $page->filter('h1')->text());
         self::assertCount(2, $page->filter('#intervention-photos img'));
-        self::assertStringContainsString('your client sees neither', $page->filter('.card')->text());
+        self::assertStringContainsString('your client only sees', $page->filter('.card')->text());
 
         $photo = $this->intervention()->getPhotos()->first();
         self::assertInstanceOf(InterventionPhoto::class, $photo);
@@ -402,6 +406,93 @@ final class InterventionTest extends LiveComponentTest
         self::assertInstanceOf(InterventionSupply::class, $supply);
         self::assertNull($supply->getProduct());
         self::assertSame('Ridge tile', $supply->getDescription());
+    }
+
+    /**
+     * None is shown unless it is chosen, and the invoice's link opens those of
+     * that invoice alone.
+     */
+    public function testTheClientSeesOnlyThePhotographsChosenForThem(): void
+    {
+        $this->add(['title' => 'Private title'], [$this->photo(), $this->photo()]);
+        $intervention = $this->intervention();
+        $invoice = InvoiceFactory::createOne(['client' => $this->customer, 'company' => $this->company, 'archived' => null]);
+        $other = InvoiceFactory::createOne(['client' => $this->customer, 'company' => $this->company, 'archived' => null]);
+        $intervention->setInvoice($invoice);
+        $this->entityManager()->flush();
+
+        $page = '/view/invoice/' . $invoice->getUuid();
+        self::assertCount(0, $this->asTheClient($page)->filter('#work-photos'));
+        $last = $intervention->getPhotos()->last();
+        self::assertInstanceOf(InterventionPhoto::class, $last);
+        $hidden = (string) $last->getId();
+
+        $this->client->loginUser($this->getUser());
+        $view = $this->client->request('GET', '/clients/interventions/' . $intervention->getId());
+        $this->client->submit($view->filter('#intervention-photos form')->first()->selectButton('Show to the client')->form());
+        self::assertStringContainsString('Visible to the client', $this->client->followRedirect()->filter('#intervention-photos')->text());
+
+        $copy = $this->asTheClient($page);
+        self::assertCount(1, $copy->filter('#work-photos img'));
+        self::assertStringNotContainsString('Private title', $copy->text());
+
+        $link = (string) $copy->filter('#work-photos a')->attr('href');
+        self::assertSame(200, $this->statusOf($link));
+        self::assertSame('image/jpeg', $this->client->getResponse()->headers->get('Content-Type'));
+        self::assertSame(404, $this->statusOf($page . '/photo/' . $hidden . '/full'));
+        self::assertSame(404, $this->statusOf(str_replace((string) $invoice->getUuid(), (string) $other->getUuid(), $link)));
+
+        // Taken back, the address that worked no longer does.
+        $this->client->loginUser($this->getUser());
+        $view = $this->client->request('GET', '/clients/interventions/' . $intervention->getId());
+        $this->client->submit($view->filter('#intervention-photos form')->first()->selectButton('Stop showing')->form());
+        $this->client->getCookieJar()->clear();
+        self::assertSame(404, $this->statusOf($link));
+    }
+
+    public function testTheTimeSpentIsBilledAtTheRateOfTheCatalogue(): void
+    {
+        $page = $this->client->request('GET', '/catalog/');
+        $form = $this->client->click($page->filter('#hourly-rate')->link())->filter('form[name="product_form"], .form-page form')->form();
+        $values = $form->getPhpValues();
+        $name = (string) array_key_first($values);
+        self::assertSame('Labour', $values[$name]['name']);
+        $values[$name]['salePrice'] = '45';
+
+        $this->client->request('POST', $form->getUri(), [$name => ['unit' => 'day'] + $values[$name]]);
+        self::assertStringContainsString('choose the Hour unit', (string) $this->client->getResponse()->getContent());
+
+        $this->client->request('POST', $form->getUri(), $values);
+        self::assertTrue($this->client->getResponse()->isRedirect('/catalog/'));
+
+        // A second one takes its place.
+        $values[$name]['name'] = 'Night work';
+        $this->client->request('POST', $form->getUri(), $values);
+        $this->entityManager()->clear();
+        $rates = $this->entityManager()->getRepository(Product::class)->findBy(['timeSpent' => true]);
+        self::assertCount(1, $rates);
+        self::assertSame('Night work', $rates[0]->getName());
+
+        $button = $this->client->request('GET', '/clients/' . $this->customer->getId() . '/interventions/add')->filter('#intervention-supplies button[data-unit="hour"]');
+        self::assertSame((string) $rates[0]->getId(), $button->attr('data-product'));
+        self::assertSame('Night work', $button->attr('data-description'));
+        self::assertStringContainsString('Hourly rate', $this->client->request('GET', '/catalog/')->filter('#hourly-rate')->text());
+    }
+
+    private function asTheClient(string $path): Crawler
+    {
+        $this->client->getCookieJar()->clear();
+        $page = $this->client->request('GET', $path);
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        return $page;
+    }
+
+    private function statusOf(string $path): int
+    {
+        $this->client->request('GET', $path);
+
+        return $this->client->getResponse()->getStatusCode();
     }
 
     private function product(): Product

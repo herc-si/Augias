@@ -13,6 +13,9 @@ bill:
 category:
     constraint:
         at_least_one_usage: 'Choisissez au moins un usage : achats ou catalogue.'
+catalog:
+    time_spent:
+        hour: 'Le temps passé se facture à l''heure : choisissez l''unité Heure.'
 client:
     intervention:
         supply:

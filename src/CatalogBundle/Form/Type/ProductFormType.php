@@ -96,6 +96,11 @@ final class ProductFormType extends AbstractType
                 // matching filter in BillType.
                 'choices' => $this->categoryRepository->sortedForUsage(CategoryUsage::Catalog),
             ])
+            ->add('timeSpent', CheckboxType::class, [
+                'label' => 'catalog.form.time_spent.label',
+                'help' => 'catalog.form.time_spent.help',
+                'required' => false,
+            ])
             ->add('active', CheckboxType::class, [
                 'label' => 'catalog.form.active.label',
                 'help' => 'catalog.form.active.help',

@@ -1051,6 +1051,10 @@ billing:
     total: Total
     withholding: 'Withholding & adjustments'
 catalog:
+    time_spent:
+        name: 'Labour'
+        set: 'Enter my hourly rate'
+        edit: 'Hourly rate'
     action:
         add: "Add an item"
         created: "Item successfully created"
@@ -1085,6 +1089,9 @@ catalog:
             help: "Applied to the line automatically, still editable case by case."
             label: "Default tax"
             placeholder: "No tax"
+        time_spent:
+            label: 'Use for time spent'
+            help: 'Hours noted on an intervention will be invoiced with this entry. One entry at a time, sold by the hour.'
         type:
             label: "Supply"
         unit:
@@ -1365,7 +1372,7 @@ client:
         grid:
             client: Client
         see_invoice: 'View the invoice'
-        internal: 'Internal: your client sees neither the text nor the photos.'
+        internal: 'Internal: your client only sees the photos you choose to show.'
         photo_count: '{0}no photo|{1}one photo|]1,Inf[%count% photos'
         empty:
             title: 'No interventions'
@@ -1392,6 +1399,7 @@ client:
             description: 'Supply or work'
             time_label: 'Time spent'
             add_time: 'Time spent'
+            time_hint: 'For your hours to have a price, enter your hourly rate in the catalogue.'
             add_other: 'Other line'
             remove: 'Remove this line'
             with_quote: 'The quote fills this invoice. What was noted on site is not added to it: complete the lines if needed.'
@@ -1399,6 +1407,10 @@ client:
             alt: 'Photo of the intervention'
             take: 'Take a photo'
             remove: 'Remove this photo'
+            share: 'Show to the client'
+            unshare: 'Stop showing'
+            shared: 'Visible to the client'
+            share_help: 'A photo shown to the client appears, with its caption, on the online page of their invoice. It is not in the PDF.'
             preparing: 'Preparing the photos…'
             ready: 'Photos ready to send: %count%'
             too_many: 'An intervention takes %max% photos at most.'
@@ -3221,6 +3233,7 @@ invoice:
     email:
         send_failed: 'The invoice is issued, but the email did not go. Send it again with "Send to client"; if it happens again, contact support.'
     external:
+        photos: 'Photos of the work'
         footer:
             description: 'Open-source invoicing software for freelancers and small businesses'
             powered_by: 'Powered by'
