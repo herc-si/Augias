@@ -42,6 +42,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use RuntimeException;
+use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\DomCrawler\Crawler;
 use function array_map;
 use function file_put_contents;
@@ -252,8 +253,8 @@ final class InterventionTest extends LiveComponentTest
         self::assertInstanceOf(InterventionPhoto::class, $photo);
 
         $other = CompanyFactory::createOne();
-        $this->entityManager()->getConnection()->executeStatement('UPDATE client_interventions SET company_id = :company', ['company' => $other->getId()->toBinary()]);
-        $this->entityManager()->getConnection()->executeStatement('UPDATE client_intervention_photos SET company_id = :company', ['company' => $other->getId()->toBinary()]);
+        $this->entityManager()->getConnection()->executeStatement('UPDATE client_interventions SET company_id = :company', ['company' => $other->getId()], ['company' => UlidType::NAME]);
+        $this->entityManager()->getConnection()->executeStatement('UPDATE client_intervention_photos SET company_id = :company', ['company' => $other->getId()], ['company' => UlidType::NAME]);
         $this->entityManager()->clear();
 
         foreach (['', '/edit', '/invoice'] as $page) {
