@@ -439,6 +439,8 @@
                                                         type="button"
                                                         class="datagrid-action-btn datagrid-more-btn"
                                                         data-bs-toggle="dropdown"
+                                                        {# Placed on the window: the table scrolls sideways, and cuts what hangs below it. #}
+                                                        data-bs-popper-config='{"strategy":"fixed"}'
                                                         aria-expanded="false"
                                                         aria-label="{{ 'datagrid.more_actions'|trans }}"
                                                     >

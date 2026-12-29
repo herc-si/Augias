@@ -64,6 +64,8 @@
     </div>
 </div>
 
+{{ include('@AugiasClient/Intervention/_supplies.html.twig', {supplies: intervention.supplies}, with_context: false) }}
+
 {% if intervention.photos|length > 0 %}
     <div class="row g-3" id="intervention-photos">
         {% for photo in intervention.photos %}

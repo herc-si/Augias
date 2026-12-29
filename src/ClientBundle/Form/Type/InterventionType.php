@@ -70,6 +70,16 @@ final class InterventionType extends AbstractType
                 'required' => false,
                 'attr' => ['rows' => 5],
             ])
+            ->add('supplies', CollectionType::class, [
+                'label' => false,
+                'entry_type' => InterventionSupplyType::class,
+                'entry_options' => ['label' => false],
+                'allow_add' => true,
+                'allow_delete' => true,
+                'by_reference' => false,
+                'prototype_name' => '__supply__',
+                'error_bubbling' => false,
+            ])
             ->add('newPhotos', FileType::class, [
                 'label' => 'client.intervention.form.photos',
                 'help' => 'client.intervention.form.photos_help',

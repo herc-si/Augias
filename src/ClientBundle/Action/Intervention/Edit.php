@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\ClientBundle\Action\Intervention;
 
+use Augias\CatalogBundle\Repository\ProductRepository;
 use Augias\ClientBundle\Entity\Intervention;
 use Augias\ClientBundle\Form\Type\InterventionType;
 use Augias\ClientBundle\Intervention\InterventionFormHandler;
@@ -27,6 +28,7 @@ final class Edit extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly InterventionFormHandler $handler,
+        private readonly ProductRepository $products,
     ) {
     }
 
@@ -50,6 +52,7 @@ final class Edit extends AbstractController
             'form' => $form,
             'client' => $intervention->getClient(),
             'intervention' => $intervention,
+            'products' => $this->products->findActiveForPicker(),
             'back' => $back,
         ]);
     }

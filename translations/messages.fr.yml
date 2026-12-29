@@ -1386,6 +1386,15 @@ client:
             remove_photo: 'Supprimer cette photo'
             quote: Devis
             invoice: Facture
+        supply:
+            title: 'Fournitures et temps passé'
+            help: 'Notez ce que vous avez utilisé et vos heures, sans prix : il se met à la facturation.'
+            description: 'Fourniture ou travail'
+            time_label: 'Temps passé'
+            add_time: 'Temps passé'
+            add_other: 'Autre ligne'
+            remove: 'Retirer cette ligne'
+            with_quote: 'Le devis remplit cette facture. Ce qui a été noté sur place n''y est pas ajouté : complétez les lignes si besoin.'
         photo:
             alt: 'Photo de l''intervention'
             take: 'Prendre une photo'

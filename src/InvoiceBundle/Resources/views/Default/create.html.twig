@@ -21,6 +21,10 @@
         {# The form is handed over only when it comes back with errors. Built
            here, it would be kept as it was before the component put in its
            defaults (terms, contacts), and they never showed (21/12/2026). #}
+        {# The quote fills the invoice: what was noted on site is only reminded, so that nothing is billed twice. #}
+        {% if fromQuote|default(null) is not null and fromIntervention|default(null) is not null %}
+            {{ include('@AugiasClient/Intervention/_supplies.html.twig', {supplies: fromIntervention.supplies, hint: 'client.intervention.supply.with_quote'|trans}, with_context: false) }}
+        {% endif %}
         {# "??", not "|default": a draft has no number yet, its string is empty, and
            Twig takes an object whose string is empty for an empty value — the
            edit form lost its invoice and every save failed (08/10/2026). #}

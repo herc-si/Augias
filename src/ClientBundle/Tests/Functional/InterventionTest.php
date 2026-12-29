@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Augias\ClientBundle\Tests\Functional;
 
+use Augias\CatalogBundle\Entity\Product;
+use Augias\CatalogBundle\Enum\ProductType;
 use Augias\ClientBundle\Action\Intervention\Add;
 use Augias\ClientBundle\Action\Intervention\Bill;
 use Augias\ClientBundle\Action\Intervention\ChooseClient;
@@ -25,7 +27,9 @@ use Augias\ClientBundle\DataGrid\InterventionGrid;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Entity\Intervention;
 use Augias\ClientBundle\Entity\InterventionPhoto;
+use Augias\ClientBundle\Entity\InterventionSupply;
 use Augias\ClientBundle\Export\InterventionPhotosProvider;
+use Augias\ClientBundle\Form\Type\InterventionSupplyType;
 use Augias\ClientBundle\Intervention\InterventionFormHandler;
 use Augias\ClientBundle\Intervention\InterventionPhotos;
 use Augias\ClientBundle\Listener\Doctrine\InterventionPhotoFileListener;
@@ -40,6 +44,8 @@ use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\Line;
 use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
 use Augias\InvoiceBundle\Twig\Components\CreateInvoice;
+use Augias\QuoteBundle\Enum\QuoteStatus;
+use Augias\QuoteBundle\Test\Factory\QuoteFactory;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -65,6 +71,8 @@ use function unlink;
 #[CoversClass(ChooseClient::class)]
 #[CoversClass(Index::class)]
 #[CoversClass(InterventionGrid::class)]
+#[CoversClass(InterventionSupply::class)]
+#[CoversClass(InterventionSupplyType::class)]
 #[CoversClass(Delete::class)]
 #[CoversClass(Edit::class)]
 #[CoversClass(Photo::class)]
@@ -319,6 +327,96 @@ final class InterventionTest extends LiveComponentTest
         self::assertTrue($this->client->getResponse()->isRedirect('/invoices/view/' . $invoice->getId()));
     }
 
+    public function testSuppliesAndHoursBecomeTheLinesOfTheInvoice(): void
+    {
+        $product = $this->product();
+        $this->add(['title' => 'Roof repaired', 'supplies' => [
+            ['product' => (string) $product->getId(), 'description' => 'Ridge tile', 'qty' => '12', 'unit' => 'unit'],
+            ['product' => '', 'description' => 'Time spent', 'qty' => '1.5', 'unit' => 'hour'],
+        ]]);
+        $intervention = $this->intervention();
+        self::assertCount(2, $intervention->getSupplies());
+
+        $view = $this->client->request('GET', '/clients/interventions/' . $intervention->getId());
+        self::assertStringContainsString("1.5\u{00A0}hours", $view->filter('#intervention-supplies')->text(normalizeWhitespace: false));
+
+        $form = $this->client->request('GET', '/clients/interventions/' . $intervention->getId() . '/invoice');
+        self::assertSame('Roof repaired', $form->filter('[name="invoice[subject]"]')->attr('value'));
+        self::assertSame('Ridge tile', $form->filter('[name="invoice[lines][0][description]"]')->text());
+        self::assertSame('12', $form->filter('[name="invoice[lines][0][qty]"]')->attr('value'));
+        self::assertSame('4.50', $form->filter('[name="invoice[lines][0][price]"]')->attr('value'));
+        self::assertStringContainsString('€54.00', $form->filter('.billing-totals-body')->text());
+        self::assertSame('Time spent', $form->filter('[name="invoice[lines][1][description]"]')->text());
+        self::assertSame('1.5', $form->filter('[name="invoice[lines][1][qty]"]')->attr('value'));
+        self::assertSame('hour', $form->filter('[name="invoice[lines][1][unit]"] option[selected]')->attr('value'));
+    }
+
+    public function testWithAnAcceptedQuoteTheSuppliesAreOnlyReminded(): void
+    {
+        $quote = QuoteFactory::createOne(['client' => $this->customer, 'company' => $this->company, 'status' => QuoteStatus::Accepted, 'archived' => null]);
+        $this->add(['title' => 'Roof repaired', 'quote' => (string) $quote->getId(), 'supplies' => [
+            ['product' => '', 'description' => 'Zinc flashing', 'qty' => '2', 'unit' => 'metre'],
+        ]]);
+
+        $page = $this->client->request('GET', '/clients/interventions/' . $this->intervention()->getId() . '/invoice');
+
+        self::assertStringContainsString('Zinc flashing', $page->filter('#intervention-supplies')->text());
+        self::assertStringNotContainsString('Zinc flashing', $page->filter('form')->text());
+    }
+
+    public function testASupplyIsRemovedAndAWrongQuantityRefused(): void
+    {
+        $line = ['product' => '', 'description' => 'Time spent', 'qty' => '2', 'unit' => 'hour'];
+        $page = $this->add(['title' => 'Roof repaired', 'supplies' => [['qty' => '0'] + $line]]);
+        self::assertStringContainsString('Enter a quantity above zero', $page->filter('#intervention-supplies')->text());
+        self::assertSame(0, $this->entityManager()->getRepository(Intervention::class)->count());
+
+        $this->add(['title' => 'Roof repaired', 'supplies' => [$line, ['description' => 'Tile'] + $line]]);
+        $form = $this->client->request('GET', '/clients/interventions/' . $this->intervention()->getId() . '/edit')->filter('button.btn-save')->form();
+        $values = $form->getPhpValues();
+        unset($values['intervention']['supplies'][0]);
+        $this->client->request('POST', $form->getUri(), $values);
+
+        $this->entityManager()->clear();
+        $supplies = $this->intervention()->getSupplies();
+        self::assertCount(1, $supplies);
+        self::assertSame('Tile', $supplies->first() ? $supplies->first()->getDescription() : null);
+    }
+
+    public function testAProductGoneFromTheCatalogueLeavesItsName(): void
+    {
+        $product = $this->product();
+        $this->add(['title' => 'Roof repaired', 'supplies' => [
+            ['product' => (string) $product->getId(), 'description' => 'Ridge tile', 'qty' => '12', 'unit' => 'unit'],
+        ]]);
+
+        $id = $product->getId();
+        $this->entityManager()->clear();
+        $gone = $this->entityManager()->getRepository(Product::class)->find($id);
+        self::assertInstanceOf(Product::class, $gone);
+        $this->entityManager()->remove($gone);
+        $this->entityManager()->flush();
+        $this->entityManager()->clear();
+
+        $supply = $this->intervention()->getSupplies()->first();
+        self::assertInstanceOf(InterventionSupply::class, $supply);
+        self::assertNull($supply->getProduct());
+        self::assertSame('Ridge tile', $supply->getDescription());
+    }
+
+    private function product(): Product
+    {
+        $product = new Product()
+            ->setName('Ridge tile')
+            ->setSalePrice(BigInteger::of(450))
+            ->setType(ProductType::Product);
+        $product->setCompany($this->company);
+        $this->entityManager()->persist($product);
+        $this->entityManager()->flush();
+
+        return $product;
+    }
+
     public function testAnInvoiceForAnotherClientIsNotTiedToIt(): void
     {
         $this->add(['title' => 'Boiler replaced']);
@@ -369,8 +467,8 @@ final class InterventionTest extends LiveComponentTest
     }
 
     /**
-     * @param array<string, string> $fields
-     * @param list<string>          $photos
+     * @param array<string, string|list<array<string, string>>> $fields
+     * @param list<string>                                      $photos
      */
     private function add(array $fields, array $photos = []): Crawler
     {

@@ -16,6 +16,20 @@ An intervention records work done for a client: the date, what was done, by whom
 4. Tie it to one of this client's quotes or invoices if you need to.
 5. Click `Save`.
 
+## Note supplies and time spent
+
+In `Supplies and time spent`, add one line per item:
+
+- a product or service from your [catalogue](../catalog/your-catalogue.md);
+- `Time spent`, in hours;
+- `Other line`, for anything else.
+
+Enter the quantity only. The price comes with the invoice.
+
+:::tip
+Add your hourly rate to the catalogue, with the `Hour` unit: pick it here, and the invoice already has the price.
+:::
+
 ## Add photos
 
 On a phone, `Take a photo` opens the camera. Do it again for each photo: they add up. `Add photos` picks pictures already taken, one or more at a time.
@@ -41,7 +55,12 @@ A photo can show the inside of a home, or people. Ask your client first, and pho
 On the intervention, click `Invoice`. The invoice form opens, already filled in:
 
 - with the content of the quote, if it is accepted and not invoiced yet;
-- otherwise with the work done. The price is left for you to enter.
+- otherwise with one line per supply or time noted, and the work done as the invoice's subject;
+- with nothing noted, with the work done. The price is left for you to enter.
+
+A catalogue item takes the catalogue's price and VAT of that day. If you changed its unit, the price is left to enter, as for the other lines.
+
+With a quote, what you noted shows above the invoice without being added to it: nothing is billed twice.
 
 Nothing is saved until you save the invoice. The intervention is then marked `Invoiced`, and the invoice's page links to it.
 
