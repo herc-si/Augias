@@ -49,4 +49,4 @@ En brouillon, active ou en pause, `Modifier` (dans `⋮ Plus d'actions`) permet 
 
 ## Dupliquer
 
-`Dupliquer` (dans `⋮ Plus d'actions`) crée une nouvelle facture récurrente remplie à partir de celle-ci. Pratique pour reprendre un modèle qui fonctionne pour un autre client.
+`Dupliquer` (dans `⋮ Plus d'actions`) crée une nouvelle facture récurrente remplie à partir de celle-ci. La copie est un brouillon : elle ne génère aucune facture tant que vous ne l'avez pas activée. Pratique pour reprendre un modèle qui fonctionne pour un autre client.

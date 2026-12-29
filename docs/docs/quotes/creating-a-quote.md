@@ -19,7 +19,7 @@ Les contacts du client cochés sous `Envoyer le devis à :` recevront le devis p
 
 ## Numéro, objet et validité
 
-Le devis reçoit son numéro dès sa création. C'est le suivant dans la série des devis, `DEV-0001-2026` par défaut (voir [Numérotation des documents](../invoices/numbering.md)).
+Le devis reçoit son numéro dès sa création. C'est le suivant dans la série des devis, `DEV-0001-2026` par défaut (voir [Numérotation des documents](../invoices/numbering.md)). Si un autre devis a pris ce numéro pendant la saisie, le vôtre reçoit le suivant et un message vous le dit.
 
 L'`Objet` dit en quelques mots sur quoi porte le devis. Il s'affiche au-dessus des lignes.
 

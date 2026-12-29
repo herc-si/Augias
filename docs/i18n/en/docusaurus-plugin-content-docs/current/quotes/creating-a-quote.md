@@ -19,7 +19,7 @@ The client's contacts ticked under `Send quote to:` will receive the quote by em
 
 ## Number, subject and validity
 
-A quote gets its number as soon as it is created: the next one in the quote series, `DEV-0001-2026` by default (see [Document numbering](../invoices/numbering.md)).
+A quote gets its number as soon as it is created: the next one in the quote series, `DEV-0001-2026` by default (see [Document numbering](../invoices/numbering.md)). If another quote took that number while you were filling in the form, yours gets the next one and a message tells you so.
 
 The `Subject` says in a few words what the quote is about. It is shown above the lines.
 

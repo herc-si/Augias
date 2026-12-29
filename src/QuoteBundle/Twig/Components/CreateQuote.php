@@ -26,6 +26,8 @@ use Augias\CoreBundle\Billing\TotalCalculator;
 use Augias\CoreBundle\Contracts\EmailVerificationGateInterface;
 use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Enum\CustomFieldTarget;
+use Augias\CoreBundle\Generator\BillingIdGenerator;
+use Augias\CoreBundle\Generator\NumberingLock;
 use Augias\CoreBundle\Service\CustomField\CustomFieldFormWriter;
 use Augias\CoreBundle\Twig\Components\AppliesDefaultLineTax;
 use Augias\CoreBundle\Twig\Components\ManagesNoteLines;
@@ -37,6 +39,7 @@ use Augias\QuoteBundle\Enum\QuoteClientMode;
 use Augias\QuoteBundle\Form\Type\QuoteType;
 use Augias\QuoteBundle\Manager\QuoteFormManager;
 use Augias\QuoteBundle\Model\Graph;
+use Augias\QuoteBundle\Repository\QuoteRepository;
 use Augias\SaasBundle\Feature\Feature;
 use Augias\SettingsBundle\SystemConfig;
 use Augias\TaxBundle\Entity\Tax;
@@ -54,6 +57,7 @@ use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Workflow\WorkflowInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
@@ -117,6 +121,10 @@ final class CreateQuote extends AbstractController
         private readonly FeatureGate $featureGate,
         private readonly DefaultTerms $defaultTerms,
         private readonly DefaultLineTax $defaultLineTax,
+        private readonly NumberingLock $numberingLock,
+        private readonly BillingIdGenerator $billingIdGenerator,
+        private readonly QuoteRepository $quoteRepository,
+        private readonly TranslatorInterface $translator,
     ) {
         $this->dto = new QuoteFormDTO();
     }
@@ -413,6 +421,9 @@ final class CreateQuote extends AbstractController
         // as sent before its email is built: a PDF that failed left it saved,
         // the user tried again, and the client had two quotes (recette,
         // 21/12/2026). What the email puts on the queue goes back with it.
+        // The lock comes first and goes last: the next quote reads the number
+        // once this one is committed.
+        $this->numberingLock->hold($this->quote ?? new Quote());
         $connection = $this->entityManager->getConnection();
         $connection->beginTransaction();
 
@@ -423,6 +434,8 @@ final class CreateQuote extends AbstractController
             $connection->rollBack();
 
             throw $exception;
+        } finally {
+            $this->numberingLock->release();
         }
 
         return $response;
@@ -438,6 +451,13 @@ final class CreateQuote extends AbstractController
         // Client will be persisted via cascade when quote is saved
         if ($this->isEdit) {
             assert($this->quote instanceof Quote);
+
+            $number = $this->quote->getQuoteId();
+
+            if ($dto->quoteId !== $number && $this->quoteRepository->isNumberTaken($dto->quoteId)) {
+                $this->warnNumberTaken($dto->quoteId, $number);
+                $dto->quoteId = $number;
+            }
 
             $this->formManager->updateQuoteFromDTO($this->quote, $dto);
 
@@ -468,6 +488,13 @@ final class CreateQuote extends AbstractController
         }
 
         $quote = $this->formManager->createQuoteFromDTO($dto);
+
+        // The number was read when the form opened: another quote may have been
+        // saved with it since, from a second tab or by a colleague.
+        if ($this->quoteRepository->isNumberTaken($quote->getQuoteId())) {
+            $quote->setQuoteId($this->billingIdGenerator->generate($quote));
+            $this->warnNumberTaken($dto->quoteId, $quote->getQuoteId());
+        }
 
         // Apply state transitions
         if (! $quote->getId() instanceof Ulid) {
@@ -504,6 +531,11 @@ final class CreateQuote extends AbstractController
 
         $url = $this->router->generate('_quotes_view', ['id' => $quote->getId()]);
         return $this->redirect($url);
+    }
+
+    private function warnNumberTaken(string $taken, string $kept): void
+    {
+        $this->addFlash('warning', $this->translator->trans('quote.number_taken', ['%taken%' => $taken, '%number%' => $kept]));
     }
 
     #[ExposeInTemplate]

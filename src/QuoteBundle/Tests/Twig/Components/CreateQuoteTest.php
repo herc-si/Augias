@@ -19,6 +19,8 @@ use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Test\LiveComponentTest;
 use Augias\QuoteBundle\DTO\QuoteFormDTO;
 use Augias\QuoteBundle\Entity\Line;
+use Augias\QuoteBundle\Entity\Quote;
+use Augias\QuoteBundle\Repository\QuoteRepository;
 use Augias\QuoteBundle\Twig\Components\CreateQuote;
 use Augias\SettingsBundle\SystemConfig;
 use Augias\TaxBundle\Entity\Tax;
@@ -63,6 +65,35 @@ final class CreateQuoteTest extends LiveComponentTest
         $component->call($action);
 
         self::assertInstanceOf(RedirectResponse::class, $component->response());
+    }
+
+    /**
+     * Two forms opened together both show the next number; the second one
+     * saved took it again (29/12/2026).
+     */
+    public function testANumberTakenSinceTheFormOpenedIsNotUsedAgain(): void
+    {
+        $client = ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'EUR', 'contacts' => []]);
+        $forms = [];
+
+        foreach ([0, 1] as $i) {
+            $dto = new QuoteFormDTO();
+            $dto->client = $client;
+            $dto->lines->add(new Line()->setDescription('Pose')->setPrice(10000)->setQty(1));
+            $forms[$i] = $this->createLiveComponent(name: CreateQuote::class, data: ['dto' => $dto])->actingAs($this->getUser());
+            self::assertStringContainsString('DEV-0001', $forms[$i]->render()->toString());
+        }
+
+        foreach ($forms as $i => $form) {
+            $form->set('quote.subject', 'Chantier ' . $i);
+            $form->call('saveDraft');
+        }
+
+        $numbers = array_map(
+            static fn (Quote $quote): string => $quote->getQuoteId(),
+            self::getContainer()->get(QuoteRepository::class)->findBy(['client' => $client], ['quoteId' => 'ASC']),
+        );
+        self::assertSame(['DEV-0001', 'DEV-0002'], $numbers);
     }
 
     public function testCreateQuote(): void

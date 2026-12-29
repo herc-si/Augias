@@ -4602,6 +4602,7 @@ quote:
         exception:
             accept: 'Le devis ne peut pas être accepté'
             archive: 'Le devis ne peut pas être archivé'
+    number_taken: 'Le numéro %taken% est déjà celui d''un autre devis : celui-ci porte le numéro %number%.'
     valid_until: 'Valable jusqu''au'
     valid_until_help: 'Après cette date, le client ne peut plus accepter le devis depuis son lien. Laissé vide, le devis reste valable jusqu''à sa réponse.'
     view:

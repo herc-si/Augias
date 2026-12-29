@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -18,6 +19,7 @@ use Augias\ClientBundle\Entity\Contact;
 use Augias\ClientBundle\Repository\ClientRepository;
 use Augias\CoreBundle\Billing\TotalCalculator;
 use Augias\CoreBundle\Generator\BillingIdGenerator;
+use Augias\CoreBundle\Generator\NumberingLock;
 use Augias\InvoiceBundle\Deposit\DepositBilling;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Manager\InvoiceManager;
@@ -61,6 +63,7 @@ final readonly class QuoteWriteTools
         private InvoiceTaxBuilder $invoiceTaxBuilder,
         private TotalCalculator $totalCalculator,
         private BillingIdGenerator $billingIdGenerator,
+        private NumberingLock $numberingLock,
         private EntityManagerInterface $entityManager,
         private EntityNormalizer $normalizer,
         #[Autowire(service: 'state_machine.quote')]
@@ -114,6 +117,12 @@ final readonly class QuoteWriteTools
         $this->scopeGuard->require(McpScope::Write);
 
         $quote = $this->newQuote($client_id, $lines, $due, $discount_type, $discount_value, $terms, $notes, $subject, $contact_ids, $invoice_taxes, true);
+
+        $this->numberingLock->hold($quote);
+
+        if ($quote_id !== null && $quote_id !== '' && $this->quoteRepository->isNumberTaken($quote_id)) {
+            throw new ToolCallException(sprintf('Quote number %s is already used: omit quote_id to take the next one.', $quote_id));
+        }
 
         $quote->setQuoteId(
             $quote_id !== null && $quote_id !== ''
