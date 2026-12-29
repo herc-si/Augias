@@ -42,6 +42,7 @@ The lower half of the page has tabs:
 - `Info` *(default)* — shows the `Contacts` and `Addresses` cards.
 - `Quotes` — every quote issued to this client, with status and total. Counts shown in a badge on the tab.
 - `Invoices` — every invoice for this client, with status and total. Counts shown in a badge.
+- `Interventions`: the work done for this client, with photos. See [Keep track of interventions](./interventions.md).
 - `Payments` — appears only when at least one payment has been recorded against the client.
 
 Each of the document tabs is a list with the same row actions as the global Quotes / Invoices / Payments pages — see those areas of Augias for the per-document operations. From the client view, you can read the lists and click through to individual documents; you can't edit invoices or quotes inline here.

@@ -1,0 +1,94 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{% extends "@AugiasCore/Layout/default.html.twig" %}
+
+{% block page_title %}{{ (intervention ? 'client.intervention.edit' : 'client.intervention.add')|trans }}{% endblock page_title %}
+
+{% block content %}
+<div class="form-page">
+    {{ form_start(form, {attr: {
+        'data-controller': 'photo-upload',
+        'data-photo-upload-preparing-value': 'client.intervention.photo.preparing'|trans,
+        'data-photo-upload-ready-value': 'client.intervention.photo.ready'|trans,
+    }}) }}
+    {{ form_errors(form) }}
+
+    <div class="form-page-container form-page-container--narrow">
+        <div class="form-page-header">
+            <div class="form-page-header-content">
+                <div class="form-page-icon">
+                    {{ ux_icon('tabler:tool', {width: 28, height: 28}) }}
+                </div>
+                <div>
+                    <h1 class="form-page-title">{{ (intervention ? 'client.intervention.edit' : 'client.intervention.add')|trans }}</h1>
+                    <p class="form-page-subtitle">{{ client.name }} · {{ 'client.intervention.internal'|trans }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-page-sections">
+            <section class="form-page-section">
+                <div class="section-content">
+                    <div class="form-grid">
+                        <div class="form-field form-field-wide">{{ form_row(form.title) }}</div>
+                        <div class="form-field">{{ form_row(form.date) }}</div>
+                        <div class="form-field">{{ form_row(form.performedBy) }}</div>
+                        <div class="form-field form-field-wide">{{ form_row(form.description) }}</div>
+                        <div class="form-field form-field-wide">
+                            {{ form_row(form.newPhotos, {attr: {
+                                'data-photo-upload-target': 'input',
+                                'data-action': 'photo-upload#reduce',
+                            }}) }}
+                            <div class="small text-secondary" data-photo-upload-target="status" role="status"></div>
+                        </div>
+                        {% if form.quote is defined %}<div class="form-field">{{ form_row(form.quote) }}</div>{% endif %}
+                        {% if form.invoice is defined %}<div class="form-field">{{ form_row(form.invoice) }}</div>{% endif %}
+                    </div>
+                </div>
+            </section>
+
+            {% if form.photos|length > 0 %}
+                <section class="form-page-section">
+                    <div class="section-content">
+                        <div class="row g-3">
+                            {% for row in form.photos %}
+                                {% set photo = row.vars.data %}
+                                <div class="col-12 col-md-6 d-flex gap-3" data-photo="{{ photo.id }}">
+                                    <img src="{{ path('_clients_intervention_photo', {'id': photo.id, 'size': 'thumbnail'}) }}" alt="{{ photo.caption ?: 'client.intervention.photo.alt'|trans }}" class="intervention-thumbnail" loading="lazy" width="72" height="72">
+                                    <div class="flex-fill">
+                                        {{ form_row(row.caption) }}
+                                        {{ form_row(row.remove) }}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </section>
+            {% else %}
+                {% do form.photos.setRendered %}
+            {% endif %}
+        </div>
+
+        <div class="form-page-actions">
+            <div class="form-page-actions-inner">
+                <a href="{{ intervention ? path('_clients_intervention_view', {'id': intervention.id}) : path('_clients_view', {'id': client.id, 'tab': 'interventions'}) }}" class="btn btn-ghost">
+                    {{ ux_icon('tabler:arrow-left', {width: 18, height: 18}) }}
+                    {{ 'action.cancel'|trans }}
+                </a>
+                <button type="submit" class="btn btn-primary btn-save" data-photo-upload-target="submit">
+                    {{ ux_icon('tabler:device-floppy', {width: 18, height: 18}) }}
+                    {{ 'action.save'|trans }}
+                </button>
+            </div>
+        </div>
+    </div>
+    {{ form_end(form) }}
+</div>
+{% endblock content %}

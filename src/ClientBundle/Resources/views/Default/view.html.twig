@@ -163,11 +163,12 @@
     {# ========================================================================
        TABS SECTION
        ======================================================================== #}
+    {% set onInterventions = app.request.query.get('tab') == 'interventions' %}
     <div class="client-tabs-card card">
         <div class="card-header">
             <ul class="nav nav-tabs card-header-tabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#client-info" type="button" role="tab" aria-controls="client-info" aria-selected="true">
+                    <button class="nav-link{{ onInterventions ? '' : ' active' }}" id="info-tab" data-bs-toggle="tab" data-bs-target="#client-info" type="button" role="tab" aria-controls="client-info" aria-selected="{{ onInterventions ? 'false' : 'true' }}">
                         {{ ux_icon('tabler:info-circle', {width: 16, height: 16}) }}
                         <span>{{ 'client.view.tabs.info'|trans }}</span>
                     </button>
@@ -200,6 +201,13 @@
                         </button>
                     </li>
                 {% endif %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link{{ onInterventions ? ' active' : '' }}" id="interventions-tab" data-bs-toggle="tab" data-bs-target="#interventions" type="button" role="tab" aria-controls="interventions" aria-selected="{{ onInterventions ? 'true' : 'false' }}">
+                        {{ ux_icon('tabler:tool', {width: 16, height: 16}) }}
+                        <span>{{ 'client.intervention.plural'|trans }}</span>
+                        <span class="badge bg-secondary-lt">{{ client.interventions|length }}</span>
+                    </button>
+                </li>
                 {% if payments|length > 0 %}
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="payments-tab" data-bs-toggle="tab" data-bs-target="#payments" type="button" role="tab" aria-controls="payments" aria-selected="false">
@@ -215,7 +223,7 @@
         <div class="card-body">
             <div class="tab-content">
                 {# Info Tab #}
-                <div class="tab-pane fade show active" id="client-info" role="tabpanel" aria-labelledby="info-tab">
+                <div class="tab-pane fade{{ onInterventions ? '' : ' show active' }}" id="client-info" role="tabpanel" aria-labelledby="info-tab">
                     <twig:CustomFieldsList :target="enum('Augias\\CoreBundle\\Enum\\CustomFieldTarget').CLIENT" :recordId="client.id" />
                     <twig:ContactCollection :client="client" count="{{ client.contacts|length }}" />
                     <twig:AddressCollection :client="client" count="{{ client.addresses|length }}" />
@@ -237,6 +245,11 @@
                         {% include "@AugiasClient/credit_note_list.html.twig" %}
                     </div>
                 {% endif %}
+
+                {# Interventions Tab #}
+                <div class="tab-pane fade{{ onInterventions ? ' show active' : '' }}" id="interventions" role="tabpanel" aria-labelledby="interventions-tab">
+                    {% include "@AugiasClient/Intervention/_list.html.twig" %}
+                </div>
 
                 {# Payments Tab #}
                 {% if payments|length > 0 %}

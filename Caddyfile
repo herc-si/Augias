@@ -22,6 +22,8 @@
 		php_ini {
 			upload_max_filesize 10M
 			post_max_size 40M
+			# As many as an intervention takes: past PHP's 20, the others were dropped unsaid.
+			max_file_uploads 30
 		}
 		{$FRANKENPHP_CONFIG}
 	}

@@ -1,0 +1,15 @@
+// Photographs of the work done for a client: cropped to a square in lists,
+// whole once opened.
+
+.intervention-thumbnail {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: var(--tblr-border-radius);
+}
+
+.intervention-photo {
+    aspect-ratio: 1;
+    object-fit: cover;
+}

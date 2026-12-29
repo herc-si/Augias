@@ -18,6 +18,12 @@ use Augias\ClientBundle\Action\Edit;
 use Augias\ClientBundle\Action\Import;
 use Augias\ClientBundle\Action\ImportTemplate;
 use Augias\ClientBundle\Action\Index;
+use Augias\ClientBundle\Action\Intervention\Add as AddIntervention;
+use Augias\ClientBundle\Action\Intervention\Bill as BillIntervention;
+use Augias\ClientBundle\Action\Intervention\Delete as DeleteIntervention;
+use Augias\ClientBundle\Action\Intervention\Edit as EditIntervention;
+use Augias\ClientBundle\Action\Intervention\Photo as InterventionPhoto;
+use Augias\ClientBundle\Action\Intervention\View as ViewIntervention;
 use Augias\ClientBundle\Action\TownsOfPostcode;
 use Augias\ClientBundle\Action\View;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
@@ -67,4 +73,35 @@ return static function (RoutingConfigurator $routingConfigurator): void {
         ->add('_clients_delete', '/delete/{id}')
         ->controller(Delete::class)
         ->methods(['DELETE', 'POST']);
+
+    $routingConfigurator
+        ->add('_clients_intervention_add', '/{id}/interventions/add')
+        ->controller(AddIntervention::class)
+        ->methods(['GET', 'POST']);
+
+    $routingConfigurator
+        ->add('_clients_intervention_view', '/interventions/{id}')
+        ->controller(ViewIntervention::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_clients_intervention_edit', '/interventions/{id}/edit')
+        ->controller(EditIntervention::class)
+        ->methods(['GET', 'POST']);
+
+    $routingConfigurator
+        ->add('_clients_intervention_delete', '/interventions/{id}/delete')
+        ->controller(DeleteIntervention::class)
+        ->methods(['POST']);
+
+    $routingConfigurator
+        ->add('_clients_intervention_bill', '/interventions/{id}/invoice')
+        ->controller(BillIntervention::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_clients_intervention_photo', '/interventions/photo/{id}/{size}')
+        ->controller(InterventionPhoto::class)
+        ->requirements(['size' => 'full|thumbnail'])
+        ->methods(['GET']);
 };

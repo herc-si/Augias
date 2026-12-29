@@ -43,6 +43,7 @@ Le bas de la page a des onglets :
 - `Devis` : tous les devis de ce client, avec statut et total. Leur nombre figure sur l'onglet.
 - `Factures` : toutes ses factures, avec statut et total.
 - `Avoirs` : tous ses [avoirs](../invoices/credit-notes.md).
+- `Interventions` : le travail fait chez ce client, avec des photos. Voir [Suivre les interventions](./interventions.md).
 - `Paiements` : n'apparaît que si au moins un paiement a été enregistré pour ce client.
 
 Ces listes ont les mêmes actions que les pages Devis, Factures et Paiements. Depuis la fiche, vous consultez les listes et ouvrez chaque document ; vous ne modifiez pas les factures ou les devis sur place.
