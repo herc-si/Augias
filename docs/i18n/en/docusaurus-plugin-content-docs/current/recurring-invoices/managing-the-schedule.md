@@ -49,4 +49,4 @@ While a recurring invoice is `Draft`, `Active`, or `Paused`, click `Edit` from `
 
 ## Clone
 
-`Clone` (under `⋮ More Actions`) creates a new recurring invoice pre-filled from the current one. Useful when you have a working template and want to set up a near-identical schedule for another client.
+`Clone` (under `⋮ More Actions`) creates a new recurring invoice pre-filled from the current one. The copy is a draft: it generates no invoice until you activate it. Useful when you have a working template and want to set up a near-identical schedule for another client.

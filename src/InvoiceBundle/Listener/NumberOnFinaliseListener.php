@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -14,6 +15,7 @@ declare(strict_types=1);
 namespace Augias\InvoiceBundle\Listener;
 
 use Augias\CoreBundle\Generator\BillingIdGenerator;
+use Augias\CoreBundle\Generator\NumberingLock;
 use Augias\InvoiceBundle\Entity\CreditNote;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -42,6 +44,7 @@ final readonly class NumberOnFinaliseListener
 {
     public function __construct(
         private BillingIdGenerator $billingIdGenerator,
+        private NumberingLock $numberingLock,
     ) {
     }
 
@@ -54,6 +57,7 @@ final readonly class NumberOnFinaliseListener
         $invoice = $event->getSubject();
 
         if ($invoice instanceof Invoice && ! $invoice->isNumbered()) {
+            $this->numberingLock->hold($invoice);
             $invoice->setInvoiceId($this->billingIdGenerator->generate($invoice, ['field' => 'invoiceId']));
         }
     }
@@ -67,6 +71,7 @@ final readonly class NumberOnFinaliseListener
         $creditNote = $event->getSubject();
 
         if ($creditNote instanceof CreditNote && ! $creditNote->isNumbered()) {
+            $this->numberingLock->hold($creditNote);
             $creditNote->setCreditNoteId($this->billingIdGenerator->generate($creditNote, ['field' => 'creditNoteId']));
         }
     }

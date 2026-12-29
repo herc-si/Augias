@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -14,6 +15,7 @@ declare(strict_types=1);
 namespace Augias\QuoteBundle\Cloner;
 
 use Augias\CoreBundle\Generator\BillingIdGenerator;
+use Augias\CoreBundle\Generator\NumberingLock;
 use Augias\QuoteBundle\Entity\Line;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\QuoteBundle\Model\Graph;
@@ -32,6 +34,7 @@ final readonly class QuoteCloner
     public function __construct(
         private WorkflowInterface $quoteStateMachine,
         private BillingIdGenerator $billingIdGenerator,
+        private NumberingLock $numberingLock,
         private TaxSnapshotCopier $taxSnapshotCopier = new TaxSnapshotCopier(),
     ) {
     }
@@ -56,6 +59,7 @@ final readonly class QuoteCloner
         $newQuote->setTotal($quote->getTotal());
         $newQuote->setSubject($quote->getSubject());
         $newQuote->setTerms($quote->getTerms());
+        $this->numberingLock->hold($newQuote);
         $newQuote->setQuoteId($this->billingIdGenerator->generate($newQuote, ['field' => 'quoteId']));
 
         foreach ($quote->getUsers() as $user) {

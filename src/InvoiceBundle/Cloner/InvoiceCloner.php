@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -95,11 +96,12 @@ final readonly class InvoiceCloner
 
         array_map(static fn (Line $item): Invoice | RecurringInvoice => $newInvoice->addLine($item), iterator_to_array($this->addLine($invoice, $now)));
 
-        if ($newInvoice instanceof Invoice) {
-            foreach ($invoice->getInvoiceTaxes() as $sourceInvoiceTax) {
-                $newInvoice->addInvoiceTax($this->taxSnapshotCopier->copyInvoiceTax($sourceInvoiceTax));
-            }
+        foreach ($invoice->getInvoiceTaxes() as $sourceInvoiceTax) {
+            $newInvoice->addInvoiceTax($this->taxSnapshotCopier->copyInvoiceTax($sourceInvoiceTax));
+        }
 
+        // A recurring copy is left to the caller to save.
+        if ($newInvoice instanceof Invoice) {
             $this->invoiceManager->create($newInvoice);
         }
 

@@ -17,6 +17,7 @@ use Augias\ClientBundle\Entity\Client;
 use Augias\CoreBundle\Entity\Discount;
 use Augias\CoreBundle\Generator\BillingIdGenerator;
 use Augias\CoreBundle\Generator\BillingIdGenerator\AutoIncrementIdGenerator;
+use Augias\CoreBundle\Generator\NumberingLock;
 use Augias\InstallBundle\Test\EnsureApplicationInstalled;
 use Augias\QuoteBundle\Cloner\QuoteCloner;
 use Augias\QuoteBundle\Entity\Line;
@@ -101,6 +102,7 @@ final class QuoteClonerTest extends KernelTestCase
         $quoteCloner = new QuoteCloner(
             $quoteStateMachine,
             new BillingIdGenerator(new AutoIncrementIdGenerator(self::getContainer()->get('doctrine')), $config),
+            self::getContainer()->get(NumberingLock::class),
         );
 
         $newQuote = $quoteCloner->clone($quote);

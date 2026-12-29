@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -49,6 +50,14 @@ class QuoteRepository extends EntityRepository
         } catch (NoResultException | NonUniqueResultException) {
             return 0;
         }
+    }
+
+    /**
+     * Whether a quote of the company, archived ones included, has this number.
+     */
+    public function isNumberTaken(string $number): bool
+    {
+        return $number !== '' && $this->count(['quoteId' => $number]) > 0;
     }
 
     /**

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -20,6 +21,7 @@ use Augias\CoreBundle\Billing\TotalCalculator;
 use Augias\CoreBundle\Company\CompanySelector;
 use Augias\CoreBundle\Entity\Company;
 use Augias\CoreBundle\Generator\BillingIdGenerator;
+use Augias\CoreBundle\Generator\NumberingLock;
 use Augias\InvoiceBundle\Email\InvoiceEmail;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\Line;
@@ -99,6 +101,7 @@ final readonly class SubscriptionInvoiceIssuer
         private SystemConfig $systemConfig,
         private InvoiceManager $invoiceManager,
         private BillingIdGenerator $billingIdGenerator,
+        private NumberingLock $numberingLock,
         private TotalCalculator $totalCalculator,
         #[Autowire(service: 'state_machine.invoice')]
         private WorkflowInterface $invoiceStateMachine,
@@ -189,6 +192,7 @@ final readonly class SubscriptionInvoiceIssuer
             foreach ($this->recipients($client, $remote) as $contact) {
                 $invoice->addUser($contact);
             }
+            $this->numberingLock->hold($invoice);
             $invoice->setInvoiceId($this->billingIdGenerator->generate($invoice, ['field' => 'invoiceId']));
             $this->totalCalculator->calculateTotals($invoice);
 
