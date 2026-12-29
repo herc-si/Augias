@@ -40,6 +40,7 @@ final readonly class Threshold
      *                                           rather than that activity's own: the micro ceiling and the VAT
      *                                           thresholds of the sale of goods, which bound a mixed business's total
      *                                           (CGI art. 50-0 and 293 B), its services also bounded on their own
+     * @param list<ActivityNature> $natures      the activities counted together, for a limit on several but not all
      */
     public function __construct(
         public string $key,
@@ -49,6 +50,7 @@ final readonly class Threshold
         public ?ActivityNature $nature = null,
         public bool $prorated = false,
         public bool $wholeTurnover = false,
+        public array $natures = [],
     ) {
     }
 
@@ -59,7 +61,7 @@ final readonly class Threshold
      */
     public function appliesTo(TurnoverSummary $turnover): bool
     {
-        return ! (null === $this->nature ? $turnover->total() : $turnover->forNature($this->nature))->isZero();
+        return ! (null === $this->nature ? $this->measuredTurnover($turnover) : $turnover->forNature($this->nature))->isZero();
     }
 
     /**
@@ -69,6 +71,16 @@ final readonly class Threshold
      */
     public function measuredTurnover(TurnoverSummary $turnover): BigInteger
     {
+        if ([] !== $this->natures) {
+            $sum = BigInteger::zero();
+
+            foreach ($this->natures as $nature) {
+                $sum = $sum->plus($turnover->forNature($nature));
+            }
+
+            return $sum;
+        }
+
         return null === $this->nature || $this->wholeTurnover
             ? $turnover->total()
             : $turnover->forNature($this->nature);
@@ -116,6 +128,6 @@ final readonly class Threshold
             ->dividedBy($daysInYear, 0, RoundingMode::HalfUp)
             ->toBigInteger();
 
-        return new self($this->key, $this->labelKey, $prorated, $this->currencyCode, $this->nature, true, $this->wholeTurnover);
+        return new self($this->key, $this->labelKey, $prorated, $this->currencyCode, $this->nature, true, $this->wholeTurnover, $this->natures);
     }
 }

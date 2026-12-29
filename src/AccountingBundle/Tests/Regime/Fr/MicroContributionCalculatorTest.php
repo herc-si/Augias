@@ -274,6 +274,34 @@ final class MicroContributionCalculatorTest extends TestCase
         self::assertContains('accounting.declaration.warning.foreign_currency', $result->warnings);
     }
 
+    public function testAClassifiedLetPaysSixPercent(): void
+    {
+        $result = $this->calculate(
+            $this->turnover([ActivityNature::ClassifiedLet->value => self::TEN_THOUSAND_EUROS]),
+            $this->profile(['income_tax_option' => '1']),
+        );
+
+        self::assertSame(['social.classified_let', 'income_tax.classified_let'], array_column($result->lines, 'key'));
+        self::assertSame('60000', (string) $this->line($result, 'social.classified_let')->amount);
+        self::assertSame('17000', (string) $this->line($result, 'income_tax.classified_let')->amount);
+    }
+
+    /**
+     * Out of the micro-social scheme since 2026: the receipts are shown, and
+     * nothing is computed on them.
+     */
+    public function testNothingIsComputedForAnUnclassifiedLet(): void
+    {
+        $result = $this->calculate(
+            $this->turnover([ActivityNature::UnclassifiedLet->value => self::TEN_THOUSAND_EUROS]),
+            $this->profile(['income_tax_option' => '1']),
+        );
+
+        self::assertSame(['social.unclassified_let'], array_column($result->lines, 'key'));
+        self::assertTrue($result->totalDue()->isZero());
+        self::assertSame('1000000', (string) $result->turnover);
+    }
+
     private function calculate(
         TurnoverSummary $turnover,
         AccountingProfile $profile,

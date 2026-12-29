@@ -166,6 +166,8 @@ accounting:
         11: 'November'
         12: 'December'
     activity_nature:
+        classified_let: 'Classified holiday let'
+        unclassified_let: 'Unclassified holiday let'
         sale_of_goods: 'Sale of goods'
         services_bic: 'Services (BIC)'
         services_bnc: 'Services (BNC)'
@@ -340,6 +342,8 @@ accounting:
         view_title: '%period% declaration'
         warning:
             foreign_currency: 'Some entries are booked in another currency and are not included in these totals.'
+            holiday_let: 'Short lets: contributions are only due once your receipts for the year exceed €23,000. Below that, nothing is owed to Urssaf for them.'
+            unclassified_let: 'Since 1 January 2026, an unclassified let is no longer under the micro-social scheme: above €23,000, Augias does not compute its contributions. Ask an accountant or Urssaf.'
             mixed_activity: 'You have turnover in more than one activity. Mixed activities are also capped by a combined ceiling, which is not checked here.'
             rates_unverified: 'These rates have not been verified against an official source. Check them before filing.'
     declaration_status:
@@ -543,6 +547,7 @@ accounting:
         edit: 'Change settings'
         title: 'Accounting is not set up yet'
     threshold:
+        holiday_let_social: 'Contributions threshold (short lets)'
         micro_ceiling: 'Regime ceiling'
         of: of
         prorated: pro rata

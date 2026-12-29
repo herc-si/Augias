@@ -57,6 +57,15 @@ final class FrenchRateTable
     }
 
     /**
+     * Yearly receipts from short lets past which they owe social
+     * contributions, classified or not.
+     */
+    public function holidayLetSocialThreshold(DateTimeImmutable $on): BigInteger
+    {
+        return BigInteger::of((string) ($this->resolve('thresholds', $on)['holiday_let_social'] ?? 0));
+    }
+
+    /**
      * VAT franchise threshold — below this, no VAT is charged at all.
      */
     public function vatFranchiseBase(ActivityNature $nature, DateTimeImmutable $on): BigInteger
@@ -87,6 +96,7 @@ final class FrenchRateTable
             ActivityNature::ServicesBnc => $fund === PensionFund::Cipav
                 ? 'services_bnc_cipav'
                 : 'services_bnc_ssi',
+            ActivityNature::ClassifiedLet, ActivityNature::UnclassifiedLet => $nature->value,
         };
 
         return $this->rate($entry, 'social', $key);

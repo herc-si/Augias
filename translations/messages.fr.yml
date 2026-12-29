@@ -166,6 +166,8 @@ accounting:
         11: 'Novembre'
         12: 'Décembre'
     activity_nature:
+        classified_let: 'Meublé de tourisme classé'
+        unclassified_let: 'Meublé de tourisme non classé'
         sale_of_goods: 'Vente de marchandises'
         services_bic: 'Prestations de services (BIC)'
         services_bnc: 'Prestations de services (BNC)'
@@ -340,6 +342,8 @@ accounting:
         view_title: 'Déclaration %period%'
         warning:
             foreign_currency: 'Certaines écritures sont enregistrées dans une autre devise et ne sont pas comprises dans ces totaux.'
+            holiday_let: 'Location de courte durée : les cotisations ne sont dues que si vos recettes de l''année dépassent 23 000 €. En dessous, rien n''est à verser à l''Urssaf à ce titre.'
+            unclassified_let: 'Un meublé non classé ne relève plus du régime micro-social depuis le 1er janvier 2026 : au-delà de 23 000 €, Augias ne calcule pas ses cotisations. Voyez un comptable ou l''Urssaf.'
             mixed_activity: 'Vous avez du chiffre d''affaires sur plusieurs activités. Une activité mixte est aussi plafonnée globalement, ce qui n''est pas vérifié ici.'
             rates_unverified: 'Ces taux n''ont pas été vérifiés auprès d''une source officielle. Contrôlez-les avant de déclarer.'
     declaration_status:
@@ -543,6 +547,7 @@ accounting:
         edit: 'Modifier les réglages'
         title: 'La comptabilité n''est pas encore configurée'
     threshold:
+        holiday_let_social: 'Seuil des cotisations (location de courte durée)'
         micro_ceiling: 'Plafond du régime'
         of: de
         prorated: proratisé

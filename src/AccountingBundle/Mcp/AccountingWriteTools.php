@@ -99,7 +99,7 @@ final readonly class AccountingWriteTools
      * @param int|string  $amount             Amount including tax, in the minor unit (e.g. cents)
      * @param string      $settlement_method  One of: bank_transfer, check, credit_card, direct_debit, cash, online, other
      * @param string|null $document_reference Invoice or receipt number; required for a purchase claiming VAT
-     * @param string|null $activity_nature    For a receipt: sale_of_goods, services_bic or services_bnc (defaults to the main activity)
+     * @param string|null $activity_nature    For a receipt: sale_of_goods, services_bic, services_bnc, classified_let or unclassified_let (holiday lets, Airbnb-like) (defaults to the main activity)
      * @param string|null $tax_id             Tax rate included in the amount (not for a company in VAT franchise)
      * @param string|null $notes              Notes
      *
@@ -158,7 +158,7 @@ final readonly class AccountingWriteTools
             ->setNotes($notes);
 
         if ($ledgerBook === LedgerBook::Revenue) {
-            $entry->setActivityNature($activity_nature === null ? $profile->primaryActivity : (ActivityNature::tryFrom($activity_nature) ?? throw new ToolCallException('activity_nature must be sale_of_goods, services_bic or services_bnc.')));
+            $entry->setActivityNature($activity_nature === null ? $profile->primaryActivity : (ActivityNature::tryFrom($activity_nature) ?? throw new ToolCallException('activity_nature must be sale_of_goods, services_bic, services_bnc, classified_let or unclassified_let.')));
         }
 
         $headings = $this->books->headings($profile, $ledgerBook);

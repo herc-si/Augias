@@ -98,6 +98,13 @@
                      # it that could be out of date.
                      #}
                     {% if not is_vat %}
+                        {% set natures = lines|map(line => line.nature.value|default(''))|join(',') %}
+                        {% if 'classified_let' in natures %}
+                            <twig:Ui:Alert type="info" icon="tabler:info-circle">
+                                {{ 'accounting.declaration.warning.holiday_let'|trans }}
+                                {% if 'unclassified_let' in natures %}{{ 'accounting.declaration.warning.unclassified_let'|trans }}{% endif %}
+                            </twig:Ui:Alert>
+                        {% endif %}
                         {% if not ratesVerified %}
                             <twig:Ui:Alert type="warning" icon="tabler:alert-triangle">
                                 {{ 'accounting.declaration.warning.rates_unverified'|trans }}
