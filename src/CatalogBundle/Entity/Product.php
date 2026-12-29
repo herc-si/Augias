@@ -118,6 +118,14 @@ class Product implements Stringable
     #[ORM\Column(name: 'active', type: Types::BOOLEAN, options: ['default' => true])]
     private bool $active = true;
 
+    /**
+     * The entry hours noted on an intervention are billed with. One a company,
+     * see ProductRepository::keepOnlyForTimeSpent().
+     */
+    #[ORM\Column(name: 'time_spent', type: Types::BOOLEAN, options: ['default' => false])]
+    #[Assert\Expression('not value or this.isSoldByTheHour()', message: 'catalog.time_spent.hour')]
+    private bool $timeSpent = false;
+
     public function getId(): ?Ulid
     {
         return $this->id;
@@ -241,6 +249,23 @@ class Product implements Stringable
         $this->active = $active;
 
         return $this;
+    }
+
+    public function isTimeSpent(): bool
+    {
+        return $this->timeSpent;
+    }
+
+    public function setTimeSpent(bool $timeSpent): self
+    {
+        $this->timeSpent = $timeSpent;
+
+        return $this;
+    }
+
+    public function isSoldByTheHour(): bool
+    {
+        return QuantityUnit::Hour === $this->unit;
     }
 
     /**

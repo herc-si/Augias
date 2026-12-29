@@ -33,9 +33,9 @@ export default class InterventionSupplies extends Controller<HTMLElement> {
     }
 
     add(event: Event): void {
-        const { description = '', unit = '' } = (event.currentTarget as HTMLElement).dataset;
+        const { product = '', description = '', unit = '' } = (event.currentTarget as HTMLElement).dataset;
 
-        this.append({ description, unit }, description === '' ? 'description' : 'qty');
+        this.append({ product, description, unit }, description === '' ? 'description' : 'qty');
     }
 
     remove(event: Event): void {

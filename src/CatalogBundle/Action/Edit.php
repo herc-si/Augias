@@ -15,6 +15,7 @@ namespace Augias\CatalogBundle\Action;
 
 use Augias\CatalogBundle\Entity\Product;
 use Augias\CatalogBundle\Form\Type\ProductFormType;
+use Augias\CatalogBundle\Repository\ProductRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -32,6 +33,7 @@ final readonly class Edit
         private FormFactoryInterface $formFactory,
         private RouterInterface $router,
         private ManagerRegistry $doctrine,
+        private ProductRepository $products,
     ) {
     }
 
@@ -46,6 +48,10 @@ final readonly class Edit
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->doctrine->getManager()->flush();
+
+            if ($product->isTimeSpent()) {
+                $this->products->keepOnlyForTimeSpent($product);
+            }
 
             $session = $request->getSession();
             assert($session instanceof Session);

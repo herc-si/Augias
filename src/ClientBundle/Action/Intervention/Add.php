@@ -76,6 +76,7 @@ final class Add extends AbstractController
             'form' => $form,
             'client' => $client,
             'intervention' => null,
+            'timeSpent' => $this->products->findForTimeSpent(),
             'products' => $this->products->findActiveForPicker(),
             'back' => $invoice,
         ]);

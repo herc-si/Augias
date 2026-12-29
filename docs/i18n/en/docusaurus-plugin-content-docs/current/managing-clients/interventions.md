@@ -6,7 +6,7 @@ sidebar_position: 8
 
 # Keep track of interventions
 
-An intervention records work done for a client: the date, what was done, by whom, and photos. It is **internal**: your client sees neither the text nor the photos.
+An intervention records work done for a client: the date, what was done, by whom, and photos. It is **internal**: your client sees nothing of it, except the photos you choose to show.
 
 ## Record an intervention
 
@@ -27,7 +27,7 @@ In `Supplies and time spent`, add one line per item:
 Enter the quantity only. The price comes with the invoice.
 
 :::tip
-Add your hourly rate to the catalogue, with the `Hour` unit: pick it here, and the invoice already has the price.
+In `Catalogue`, click `Enter my hourly rate` and enter your price. `Time spent` then uses it, and the invoice already has the price of your hours.
 :::
 
 ## Add photos
@@ -64,9 +64,15 @@ With a quote, what you noted shows above the invoice without being added to it: 
 
 Nothing is saved until you save the invoice. The intervention is then marked `Invoiced`, and the invoice's page links to it.
 
+### Show photos to the client
+
+On the intervention's page, click `Show to the client` below a photo. None is shown until you choose it.
+
+The photo and its caption then appear on the online page of the attached invoice, the one the client opens from their email. They are not in the PDF. `Stop showing` takes it back at once.
+
 ### Forgotten photos
 
-On the invoice's page, even once it is sent, `Add photos` is in the `Interventions` card, or in the `⋮` menu when there is no intervention yet. Augias then creates one, already tied to the invoice. The invoice does not change, and the photos stay internal.
+On the invoice's page, even once it is sent, `Add photos` is in the `Interventions` card, or in the `⋮` menu when there is no intervention yet. Augias then creates one, already tied to the invoice. The invoice does not change, and the photos stay internal until you show them.
 
 ## Delete an intervention
 

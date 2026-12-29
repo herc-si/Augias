@@ -54,6 +54,10 @@ class InterventionPhoto
     #[Assert\Length(max: 125)]
     private ?string $caption = null;
 
+    /** Shown to the client with their invoice; never unless it is said. */
+    #[ORM\Column(name: 'client_visible', type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $clientVisible = false;
+
     /** The name the file had when it was sent — a label, never a path. */
     #[ORM\Column(name: 'filename', type: Types::STRING, length: 255)]
     private string $filename;
@@ -104,6 +108,18 @@ class InterventionPhoto
     public function setCaption(?string $caption): self
     {
         $this->caption = $caption;
+
+        return $this;
+    }
+
+    public function isClientVisible(): bool
+    {
+        return $this->clientVisible;
+    }
+
+    public function setClientVisible(bool $clientVisible): self
+    {
+        $this->clientVisible = $clientVisible;
 
         return $this;
     }

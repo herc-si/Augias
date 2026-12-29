@@ -437,6 +437,25 @@
                     </div>
                 {% endif %}
 
+                {# The work, in photographs: those chosen for the client, outside the document and never printed with it. #}
+                {% if photos|default([]) is not empty %}
+                    <div class="card mt-3 no-print" id="work-photos">
+                        <div class="card-header"><h3 class="card-title">{{ 'invoice.external.photos'|trans }}</h3></div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                {% for photo in photos %}
+                                    <div class="col-12 col-sm-6 col-md-4">
+                                        <a href="{{ path('_view_invoice_photo_external', {'uuid': invoice.uuid, 'id': photo.id, 'size': 'full'}) }}" target="_blank" rel="noopener" class="card card-sm h-100">
+                                            <img src="{{ path('_view_invoice_photo_external', {'uuid': invoice.uuid, 'id': photo.id, 'size': 'thumbnail'}) }}" alt="{{ photo.caption ?: 'client.intervention.photo.alt'|trans }}" class="card-img-top intervention-photo" loading="lazy">
+                                            {% if photo.caption %}<div class="card-body text-break">{{ photo.caption }}</div>{% endif %}
+                                        </a>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
                 {% if not hide_powered_by() %}
                     {# Footer #}
                     <div class="ext-doc-footer mt-5 no-print">

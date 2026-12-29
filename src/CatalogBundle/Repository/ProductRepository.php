@@ -61,4 +61,26 @@ final class ProductRepository extends EntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * What the time spent on an intervention is billed with, if it was said.
+     */
+    public function findForTimeSpent(): ?Product
+    {
+        return $this->findOneBy(['timeSpent' => true, 'active' => true]);
+    }
+
+    /**
+     * The last one chosen takes the place of the one before.
+     */
+    public function keepOnlyForTimeSpent(Product $product): void
+    {
+        foreach ($this->findBy(['timeSpent' => true]) as $other) {
+            if ($other !== $product) {
+                $other->setTimeSpent(false);
+            }
+        }
+
+        $this->getEntityManager()->flush();
+    }
 }

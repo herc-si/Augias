@@ -1051,6 +1051,10 @@ billing:
     total: Total
     withholding: 'Retenues et ajustements'
 catalog:
+    time_spent:
+        name: 'Main-d''œuvre'
+        set: 'Indiquer mon taux horaire'
+        edit: 'Taux horaire'
     action:
         add: "Ajouter un bien ou un service"
         created: "Fiche créée avec succès"
@@ -1085,6 +1089,9 @@ catalog:
             help: "Appliquée automatiquement à la ligne, modifiable au cas par cas."
             label: "Taxe par défaut"
             placeholder: "Aucune taxe"
+        time_spent:
+            label: 'Utiliser pour le temps passé'
+            help: 'Les heures notées sur une intervention seront facturées avec cette fiche. Une seule fiche à la fois, vendue à l''heure.'
         type:
             label: "Nature"
         unit:
@@ -1365,7 +1372,7 @@ client:
         grid:
             client: Client
         see_invoice: 'Voir la facture'
-        internal: 'Interne : votre client ne voit ni le texte ni les photos.'
+        internal: 'Interne : votre client ne voit que les photos que vous choisissez de lui montrer.'
         photo_count: '{0}aucune photo|{1}une photo|]1,Inf[%count% photos'
         empty:
             title: 'Aucune intervention'
@@ -1392,6 +1399,7 @@ client:
             description: 'Fourniture ou travail'
             time_label: 'Temps passé'
             add_time: 'Temps passé'
+            time_hint: 'Pour que vos heures aient leur prix, indiquez votre taux horaire dans le catalogue.'
             add_other: 'Autre ligne'
             remove: 'Retirer cette ligne'
             with_quote: 'Le devis remplit cette facture. Ce qui a été noté sur place n''y est pas ajouté : complétez les lignes si besoin.'
@@ -1399,6 +1407,10 @@ client:
             alt: 'Photo de l''intervention'
             take: 'Prendre une photo'
             remove: 'Retirer cette photo'
+            share: 'Montrer au client'
+            unshare: 'Ne plus montrer'
+            shared: 'Visible par le client'
+            share_help: 'Une photo montrée au client apparaît, avec sa légende, sur la page en ligne de sa facture. Elle n''est pas dans le PDF.'
             preparing: 'Préparation des photos…'
             ready: 'Photos prêtes à envoyer : %count%'
             too_many: 'Une intervention accepte %max% photos au maximum.'
@@ -3221,6 +3233,7 @@ invoice:
     email:
         send_failed: "La facture est émise, mais l'e-mail n'est pas parti. Renvoyez-la avec « Envoyer au client » ; si cela recommence, contactez l'assistance."
     external:
+        photos: 'Photos des travaux'
         footer:
             description: 'Logiciel de facturation open source pour freelances et petites entreprises'
             powered_by: 'Propulsé par'

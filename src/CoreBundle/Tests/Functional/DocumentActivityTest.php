@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Augias\CoreBundle\Tests\Functional;
 
+use Augias\ClientBundle\Repository\InterventionPhotoRepository;
 use Augias\ClientBundle\Test\Factory\ClientFactory;
 use Augias\ClientBundle\Test\Factory\ContactFactory;
 use Augias\CoreBundle\Action\ViewBilling;
@@ -285,6 +286,7 @@ final class DocumentActivityTest extends KernelTestCase
             $container->get(DocumentActivityRecorder::class),
             $container->get(PublicDocumentLocator::class),
             $container->get(DocumentLanguage::class),
+            self::getContainer()->get(InterventionPhotoRepository::class),
         );
     }
 }

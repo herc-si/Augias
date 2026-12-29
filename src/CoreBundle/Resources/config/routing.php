@@ -12,6 +12,7 @@ declare(strict_types=1);
  * with this source code in the file LICENSE.
  */
 
+use Augias\ClientBundle\Action\Intervention\ClientPhoto;
 use Augias\CoreBundle\Action\AccessLog;
 use Augias\CoreBundle\Action\CancelCompanyClosure;
 use Augias\CoreBundle\Action\Category\Add as CategoryAdd;
@@ -82,6 +83,12 @@ return static function (RoutingConfigurator $routingConfigurator): void {
         ->controller(ClientDownload::class)
         ->methods(['GET'])
         ->requirements(['uuid' => '[a-zA-Z0-9-]{36}', 'id' => '[0-9A-HJKMNP-TV-Z]{26}']);
+
+    $routingConfigurator
+        ->add('_view_invoice_photo_external', '/view/invoice/{uuid}/photo/{id}/{size}')
+        ->controller(ClientPhoto::class)
+        ->methods(['GET'])
+        ->requirements(['uuid' => '[a-zA-Z0-9-]{36}', 'id' => '[0-9A-HJKMNP-TV-Z]{26}', 'size' => 'full|thumbnail']);
 
     // What a phone installs, named after the instance, see WebManifest.
     $routingConfigurator

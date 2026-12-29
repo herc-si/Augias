@@ -13,16 +13,23 @@ declare(strict_types=1);
 
 namespace Augias\CatalogBundle\Action;
 
+use Augias\CatalogBundle\Entity\Product;
+use Augias\CatalogBundle\Repository\ProductRepository;
 use Symfony\Bridge\Twig\Attribute\Template;
 
-final class Index
+final readonly class Index
 {
+    public function __construct(
+        private ProductRepository $products,
+    ) {
+    }
+
     /**
-     * @return array{}
+     * @return array{timeSpent: Product|null}
      */
     #[Template('@AugiasCatalog/Default/index.html.twig')]
     public function __invoke(): array
     {
-        return [];
+        return ['timeSpent' => $this->products->findForTimeSpent()];
     }
 }

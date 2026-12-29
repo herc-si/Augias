@@ -25,6 +25,7 @@ Ouvrez `Catalogue`, puis cliquez sur `Ajouter un bien ou un service`.
 - `Prix de vente unitaire` et `Unité de vente` : heure, jour, forfait, unité…
 - `Prix d'achat` : facultatif, sert à calculer la marge.
 - `Taxe par défaut` : appliquée à la ligne, modifiable au cas par cas.
+- `Utiliser pour le temps passé` : les heures notées sur une [intervention](../managing-clients/interventions.md) sont facturées avec cette fiche. Une seule fiche à la fois, avec l'unité `Heure`. Le bouton `Indiquer mon taux horaire` de la page `Catalogue` la crée ; il devient ensuite `Taux horaire`.
 - `Fiche active` : une fiche inactive disparaît du sélecteur, sans rien changer aux documents qui l'utilisent déjà.
 
 ## Utiliser le catalogue sur un document

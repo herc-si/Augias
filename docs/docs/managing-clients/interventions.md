@@ -6,7 +6,7 @@ sidebar_position: 8
 
 # Suivre les interventions
 
-Une intervention garde la trace d'un travail fait chez un client : la date, ce qui a été fait, par qui, et des photos. Elle est **interne** : votre client ne voit ni le texte ni les photos.
+Une intervention garde la trace d'un travail fait chez un client : la date, ce qui a été fait, par qui, et des photos. Elle est **interne** : votre client n'en voit rien, sauf les photos que vous choisissez de lui montrer.
 
 ## Enregistrer une intervention
 
@@ -27,7 +27,7 @@ Dans `Fournitures et temps passé`, ajoutez une ligne par élément :
 Indiquez seulement la quantité. Le prix se met à la facturation.
 
 :::tip
-Ajoutez votre taux horaire au catalogue, avec l'unité `Heure` : choisissez-le ici, et la facture aura déjà le prix.
+Dans `Catalogue`, cliquez sur `Indiquer mon taux horaire` et saisissez votre prix. `Temps passé` l'utilise ensuite, et la facture a déjà le prix de vos heures.
 :::
 
 ## Ajouter des photos
@@ -64,9 +64,15 @@ Avec un devis, ce que vous avez noté s'affiche au-dessus de la facture, sans y 
 
 Rien n'est enregistré tant que vous n'enregistrez pas la facture. Ensuite, l'intervention est marquée `Facturée` et la page de la facture y renvoie.
 
+### Montrer des photos au client
+
+Sur la page de l'intervention, cliquez sur `Montrer au client` sous une photo. Aucune ne l'est tant que vous ne l'avez pas choisi.
+
+La photo et sa légende s'affichent alors sur la page en ligne de la facture rattachée, celle que le client ouvre depuis son e-mail. Elles ne sont pas dans le PDF. `Ne plus montrer` la retire aussitôt.
+
 ### Photos oubliées
 
-Sur la page de la facture, même déjà envoyée, `Ajouter des photos` se trouve dans la carte `Interventions`, ou dans le menu `⋮` s'il n'y a pas encore d'intervention. Dans ce cas, Augias en crée une, déjà rattachée à la facture. La facture ne change pas, et les photos restent internes.
+Sur la page de la facture, même déjà envoyée, `Ajouter des photos` se trouve dans la carte `Interventions`, ou dans le menu `⋮` s'il n'y a pas encore d'intervention. Dans ce cas, Augias en crée une, déjà rattachée à la facture. La facture ne change pas, et les photos restent internes tant que vous ne les montrez pas.
 
 ## Supprimer une intervention
 
