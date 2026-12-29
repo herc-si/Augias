@@ -1,0 +1,24 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{# What was used and the time spent, on the intervention and, with `hint`, beside the invoice made from its quote. #}
+{% if supplies|length > 0 %}
+    <div class="card mb-3" id="intervention-supplies">
+        <div class="card-header"><h3 class="card-title">{{ 'client.intervention.supply.title'|trans }}</h3></div>
+        {% if hint|default %}<div class="card-body pb-0 text-secondary">{{ hint }}</div>{% endif %}
+        <ul class="list-group list-group-flush">
+            {% for supply in supplies %}
+                <li class="list-group-item d-flex justify-content-between gap-3">
+                    <span class="text-break">{{ supply.description }}</span>
+                    <span class="text-nowrap">{{ supply|line_quantity }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}

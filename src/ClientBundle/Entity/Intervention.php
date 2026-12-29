@@ -91,10 +91,20 @@ class Intervention
     #[Assert\Valid]
     private Collection $photos;
 
+    /**
+     * @var Collection<int, InterventionSupply>
+     */
+    #[ORM\OneToMany(targetEntity: InterventionSupply::class, mappedBy: 'intervention', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\OrderBy(['id' => 'ASC'])]
+    #[Assert\Valid]
+    #[Assert\Count(max: 100)]
+    private Collection $supplies;
+
     public function __construct()
     {
         $this->date = new DateTimeImmutable('today');
         $this->photos = new ArrayCollection();
+        $this->supplies = new ArrayCollection();
     }
 
     public function getId(): ?Ulid
@@ -209,6 +219,29 @@ class Intervention
     public function removePhoto(InterventionPhoto $photo): self
     {
         $this->photos->removeElement($photo);
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, InterventionSupply>
+     */
+    public function getSupplies(): Collection
+    {
+        return $this->supplies;
+    }
+
+    public function addSupply(InterventionSupply $supply): self
+    {
+        $this->supplies->add($supply);
+        $supply->setIntervention($this);
+
+        return $this;
+    }
+
+    public function removeSupply(InterventionSupply $supply): self
+    {
+        $this->supplies->removeElement($supply);
 
         return $this;
     }

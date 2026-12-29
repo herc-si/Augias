@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace Augias\ClientBundle\Action\Intervention;
 
+use Augias\CatalogBundle\Entity\Product;
 use Augias\ClientBundle\Entity\Intervention;
+use Augias\ClientBundle\Entity\InterventionSupply;
 use Augias\CoreBundle\Billing\DefaultLineTax;
 use Augias\CoreBundle\Billing\DefaultSupplyType;
 use Augias\InvoiceBundle\Deposit\DepositBilling;
@@ -28,6 +30,10 @@ use Augias\InvoiceBundle\Repository\InvoiceRepository;
 use Augias\QuoteBundle\Entity\Quote;
 use Augias\QuoteBundle\Enum\QuoteStatus;
 use Augias\SaasBundle\Feature\Feature;
+use Augias\TaxBundle\Entity\LineTax;
+use Augias\TaxBundle\Entity\Tax;
+use Augias\TaxBundle\Service\TaxAvailability;
+use Brick\Math\BigInteger;
 use Carbon\CarbonImmutable;
 use Psr\Clock\ClockInterface;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
@@ -48,6 +54,7 @@ final class Bill extends AbstractController
         private readonly InvoiceRepository $invoiceRepository,
         private readonly DefaultSupplyType $defaultSupplyType,
         private readonly DefaultLineTax $defaultLineTax,
+        private readonly TaxAvailability $taxAvailability,
         private readonly FeatureGate $featureGate,
         private readonly ClockInterface $clock,
     ) {
@@ -107,6 +114,17 @@ final class Bill extends AbstractController
         $dto->client = $intervention->getClient();
         $dto->invoiceDate = CarbonImmutable::instance($this->clock->now());
         $dto->deliveryDate = $intervention->getDate();
+
+        if (! $intervention->getSupplies()->isEmpty()) {
+            $dto->subject = $intervention->getTitle();
+
+            foreach ($intervention->getSupplies() as $position => $supply) {
+                $dto->lines->add($this->line($supply)->setPosition($position));
+            }
+
+            return $dto;
+        }
+
         // The price is what is left to say.
         $dto->lines->add($this->defaultLineTax->open(
             new Line()
@@ -116,5 +134,30 @@ final class Bill extends AbstractController
         ));
 
         return $dto;
+    }
+
+    /**
+     * A product of the catalogue at its price of the day, with its VAT rate;
+     * anything else is left to be priced.
+     */
+    private function line(InterventionSupply $supply): Line
+    {
+        $product = $supply->getProduct();
+        $line = new Line()
+            ->setSupplyType($product?->getType()->supplyType() ?? ($this->defaultSupplyType)())
+            ->setDescription($supply->getDescription())
+            ->setQty($supply->getQty())
+            ->setUnit($supply->getUnit());
+
+        // Sold by the metre, noted in pieces: its price is not this one's.
+        if ($product instanceof Product && $product->getUnit() === $supply->getUnit()) {
+            $line->setPrice($product->getSalePrice() ?? BigInteger::zero());
+        }
+
+        $tax = $product?->getTax();
+
+        return $tax instanceof Tax && $this->taxAvailability->isOffered()
+            ? $line->addTax(new LineTax()->setTax($tax))
+            : $this->defaultLineTax->open($line, $supply->getIntervention()->getClient());
     }
 }

@@ -1386,6 +1386,15 @@ client:
             remove_photo: 'Delete this photo'
             quote: Quote
             invoice: Invoice
+        supply:
+            title: 'Supplies and time spent'
+            help: 'Note what you used and your hours, without prices: those come with the invoice.'
+            description: 'Supply or work'
+            time_label: 'Time spent'
+            add_time: 'Time spent'
+            add_other: 'Other line'
+            remove: 'Remove this line'
+            with_quote: 'The quote fills this invoice. What was noted on site is not added to it: complete the lines if needed.'
         photo:
             alt: 'Photo of the intervention'
             take: 'Take a photo'

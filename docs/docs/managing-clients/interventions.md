@@ -16,6 +16,20 @@ Une intervention garde la trace d'un travail fait chez un client : la date, ce q
 4. Rattachez-la si besoin à un `Devis` ou à une `Facture` de ce client.
 5. Cliquez sur `Enregistrer`.
 
+## Noter les fournitures et le temps passé
+
+Dans `Fournitures et temps passé`, ajoutez une ligne par élément :
+
+- un produit ou un service de votre [catalogue](../catalog/your-catalogue.md) ;
+- `Temps passé`, en heures ;
+- `Autre ligne`, pour tout le reste.
+
+Indiquez seulement la quantité. Le prix se met à la facturation.
+
+:::tip
+Ajoutez votre taux horaire au catalogue, avec l'unité `Heure` : choisissez-le ici, et la facture aura déjà le prix.
+:::
+
 ## Ajouter des photos
 
 Sur un téléphone, `Prendre une photo` ouvre l'appareil photo. Recommencez pour chaque photo : elles s'ajoutent les unes aux autres. `Ajouter des photos` choisit des images déjà prises, une ou plusieurs à la fois.
@@ -41,7 +55,12 @@ Le menu `Ventes` → `Interventions` réunit celles de tous vos clients. La page
 Sur l'intervention, cliquez sur `Facturer`. Le formulaire de facture s'ouvre, déjà rempli :
 
 - avec le contenu du devis, s'il est accepté et pas encore facturé ;
-- sinon avec le travail effectué. Il vous reste à saisir le prix.
+- sinon avec une ligne par fourniture ou temps noté, et le travail effectué comme objet de la facture ;
+- sans rien de noté, avec le travail effectué. Il vous reste à saisir le prix.
+
+Un élément du catalogue prend le prix et la TVA du catalogue ce jour-là. Si vous avez changé son unité, le prix reste à saisir, comme pour les autres lignes.
+
+Avec un devis, ce que vous avez noté s'affiche au-dessus de la facture, sans y être ajouté : rien n'est facturé deux fois.
 
 Rien n'est enregistré tant que vous n'enregistrez pas la facture. Ensuite, l'intervention est marquée `Facturée` et la page de la facture y renvoie.
 

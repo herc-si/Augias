@@ -147,6 +147,16 @@
     }
 }
 
+// Any other section, for as long as such a list is open in it.
+
+.form-page-section:has(.ts-wrapper.dropdown-active) {
+    overflow: visible;
+
+    > .section-header {
+        border-radius: var(--swp-radius-lg) var(--swp-radius-lg) 0 0;
+    }
+}
+
 // The "+" beside a dropdown, creating an entry without leaving the form
 // (category-quick-add controller). The button lines up with the field, not
 // with its label.
