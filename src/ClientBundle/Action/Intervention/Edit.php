@@ -16,6 +16,7 @@ namespace Augias\ClientBundle\Action\Intervention;
 use Augias\ClientBundle\Entity\Intervention;
 use Augias\ClientBundle\Form\Type\InterventionType;
 use Augias\ClientBundle\Intervention\InterventionFormHandler;
+use Augias\InvoiceBundle\Entity\Invoice;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,6 +32,8 @@ final class Edit extends AbstractController
 
     public function __invoke(Intervention $intervention, Request $request): Response
     {
+        // Opened from the invoice it was billed on: back to it.
+        $back = $request->query->getBoolean('from_invoice') ? $intervention->getInvoice() : null;
         $form = $this->createForm(InterventionType::class, $intervention, ['client' => $intervention->getClient()]);
         $form->handleRequest($request);
 
@@ -38,13 +41,16 @@ final class Edit extends AbstractController
             $this->entityManager->flush();
             $this->addFlash('success', 'client.intervention.flash.updated');
 
-            return $this->redirectToRoute('_clients_intervention_view', ['id' => $intervention->getId()]);
+            return $back instanceof Invoice
+                ? $this->redirectToRoute('_invoices_view', ['id' => $back->getId()])
+                : $this->redirectToRoute('_clients_intervention_view', ['id' => $intervention->getId()]);
         }
 
         return $this->render('@AugiasClient/Intervention/form.html.twig', [
             'form' => $form,
             'client' => $intervention->getClient(),
             'intervention' => $intervention,
+            'back' => $back,
         ]);
     }
 }

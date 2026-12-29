@@ -17,6 +17,8 @@ class Icon
 {
     final public const string CLIENT = 'users-group';
 
+    final public const string INTERVENTION = 'tool';
+
     final public const string INVOICE = 'file-invoice';
 
     final public const string QUOTE = 'file-text';

@@ -38,7 +38,7 @@ final readonly class IncomeAndExpensesMenu
         'accounting.book.expense' => 'wallet',
     ];
 
-    private const array INVOICING = ['invoice.menu.main', 'credit_note.menu.main', 'payment.menu.main', 'client.menu.main'];
+    private const array INVOICING = ['invoice.menu.main', 'credit_note.menu.main', 'payment.menu.main', 'client.menu.main', 'client.intervention.plural'];
 
     public function __construct(
         private CurrentWorkflow $workflow,

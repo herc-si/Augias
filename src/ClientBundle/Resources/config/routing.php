@@ -20,8 +20,10 @@ use Augias\ClientBundle\Action\ImportTemplate;
 use Augias\ClientBundle\Action\Index;
 use Augias\ClientBundle\Action\Intervention\Add as AddIntervention;
 use Augias\ClientBundle\Action\Intervention\Bill as BillIntervention;
+use Augias\ClientBundle\Action\Intervention\ChooseClient;
 use Augias\ClientBundle\Action\Intervention\Delete as DeleteIntervention;
 use Augias\ClientBundle\Action\Intervention\Edit as EditIntervention;
+use Augias\ClientBundle\Action\Intervention\Index as InterventionIndex;
 use Augias\ClientBundle\Action\Intervention\Photo as InterventionPhoto;
 use Augias\ClientBundle\Action\Intervention\View as ViewIntervention;
 use Augias\ClientBundle\Action\TownsOfPostcode;
@@ -77,6 +79,16 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_clients_intervention_add', '/{id}/interventions/add')
         ->controller(AddIntervention::class)
+        ->methods(['GET', 'POST']);
+
+    $routingConfigurator
+        ->add('_clients_intervention_index', '/interventions')
+        ->controller(InterventionIndex::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_clients_intervention_new', '/interventions/new')
+        ->controller(ChooseClient::class)
         ->methods(['GET', 'POST']);
 
     $routingConfigurator

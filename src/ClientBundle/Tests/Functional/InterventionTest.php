@@ -15,10 +15,13 @@ namespace Augias\ClientBundle\Tests\Functional;
 
 use Augias\ClientBundle\Action\Intervention\Add;
 use Augias\ClientBundle\Action\Intervention\Bill;
+use Augias\ClientBundle\Action\Intervention\ChooseClient;
 use Augias\ClientBundle\Action\Intervention\Delete;
 use Augias\ClientBundle\Action\Intervention\Edit;
+use Augias\ClientBundle\Action\Intervention\Index;
 use Augias\ClientBundle\Action\Intervention\Photo;
 use Augias\ClientBundle\Action\Intervention\View;
+use Augias\ClientBundle\DataGrid\InterventionGrid;
 use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Entity\Intervention;
 use Augias\ClientBundle\Entity\InterventionPhoto;
@@ -35,6 +38,7 @@ use Augias\CoreBundle\Test\LiveComponentTest;
 use Augias\InvoiceBundle\DTO\InvoiceFormDTO;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\Line;
+use Augias\InvoiceBundle\Test\Factory\InvoiceFactory;
 use Augias\InvoiceBundle\Twig\Components\CreateInvoice;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
@@ -58,6 +62,9 @@ use function unlink;
  */
 #[CoversClass(Add::class)]
 #[CoversClass(Bill::class)]
+#[CoversClass(ChooseClient::class)]
+#[CoversClass(Index::class)]
+#[CoversClass(InterventionGrid::class)]
 #[CoversClass(Delete::class)]
 #[CoversClass(Edit::class)]
 #[CoversClass(Photo::class)]
@@ -124,6 +131,90 @@ final class InterventionTest extends LiveComponentTest
         self::assertStringContainsString('A photo could not be read', $page->text());
         self::assertSame(0, $this->entityManager()->getRepository(Intervention::class)->count());
         self::assertSame(0, $this->entityManager()->getRepository(InterventionPhoto::class)->count());
+    }
+
+    public function testTheListOpensOnWhatIsLeftToInvoice(): void
+    {
+        $this->add(['title' => 'Boiler replaced']);
+
+        $page = $this->client->request('GET', '/clients/interventions');
+        self::assertStringContainsString('Boiler replaced', $page->filter('.page-body')->text());
+        self::assertStringContainsString('Johnston PLC', $page->filter('.page-body')->text());
+
+        $intervention = $this->intervention();
+        $intervention->setInvoice(InvoiceFactory::createOne(['client' => $intervention->getClient(), 'company' => $this->company, 'archived' => null]));
+        $this->entityManager()->flush();
+
+        $page = $this->client->request('GET', '/clients/interventions');
+        self::assertStringNotContainsString('Boiler replaced', $page->filter('.page-body')->text());
+        self::assertStringContainsString('Every intervention is invoiced', $page->filter('.page-body')->text());
+
+        $page = $this->client->request('GET', '/clients/interventions?all=1');
+        self::assertStringContainsString('Boiler replaced', $page->filter('.page-body')->text());
+    }
+
+    public function testANewOneAsksForTheClientUnlessThereIsOnlyOne(): void
+    {
+        $this->client->request('GET', '/clients/interventions/new');
+        self::assertTrue($this->client->getResponse()->isRedirect('/clients/' . $this->customer->getId() . '/interventions/add'));
+
+        $other = ClientFactory::createOne(['company' => $this->company, 'isClient' => true, 'archived' => null]);
+
+        $form = $this->client->request('GET', '/clients/interventions/new')->filter('button.btn-save')->form();
+        $this->client->request('POST', $form->getUri(), ['form' => [...$form->getPhpValues()['form'], 'client' => (string) $other->getId()]]);
+        self::assertTrue($this->client->getResponse()->isRedirect('/clients/' . $other->getId() . '/interventions/add'));
+    }
+
+    public function testForgottenPhotographsAreAddedFromTheInvoice(): void
+    {
+        $invoice = InvoiceFactory::createOne([
+            'client' => $this->customer,
+            'company' => $this->company,
+            'archived' => null,
+            'subject' => 'Kitchen fitted',
+        ]);
+
+        $page = $this->client->request('GET', '/invoices/view/' . $invoice->getId());
+        $form = $this->client->click($page->filter('#invoice-add-photos')->link())->filter('button.btn-save')->form();
+        self::assertSame('Kitchen fitted', $form->getPhpValues()['intervention']['title']);
+
+        $this->client->request('POST', $form->getUri(), $form->getPhpValues(), ['intervention' => ['newPhotos' => [
+            ['name' => 'IMG_1.jpg', 'type' => 'image/jpeg', 'tmp_name' => $this->photo(), 'error' => 0, 'size' => 1],
+        ]]]);
+        self::assertTrue($this->client->getResponse()->isRedirect('/invoices/view/' . $invoice->getId()));
+
+        $page = $this->client->followRedirect();
+        self::assertStringContainsString('one photo', $page->filter('#invoice-interventions')->text());
+
+        // And more, to the same intervention.
+        $form = $this->client->click($page->filter('#invoice-interventions a.btn')->link())->filter('button.btn-save')->form();
+        $this->client->submit($form);
+        self::assertTrue($this->client->getResponse()->isRedirect('/invoices/view/' . $invoice->getId()));
+        self::assertSame(1, $this->entityManager()->getRepository(Intervention::class)->count());
+    }
+
+    public function testAnotherClientsInvoiceIsNotTaken(): void
+    {
+        $other = ClientFactory::createOne(['company' => $this->company]);
+        $invoice = InvoiceFactory::createOne(['client' => $other, 'company' => $this->company, 'archived' => null, 'subject' => 'Secret work']);
+
+        $page = $this->client->request('GET', '/clients/' . $this->customer->getId() . '/interventions/add?invoice=' . $invoice->getId());
+
+        self::assertSame('', $page->filter('button.btn-save')->form()->getPhpValues()['intervention']['title']);
+    }
+
+    /**
+     * A field that takes several pictures opens the gallery alone on some
+     * phones (app-test, 29/12/2026): the camera has its own.
+     */
+    public function testAPhoneIsOfferedItsCamera(): void
+    {
+        $page = $this->client->request('GET', '/clients/' . $this->customer->getId() . '/interventions/add');
+
+        $camera = $page->filter('input[type="file"][capture="environment"]');
+        self::assertCount(1, $camera);
+        self::assertNull($camera->attr('multiple'));
+        self::assertNull($camera->attr('name'), 'Its photographs are sent with the others.');
     }
 
     public function testATitleAndADateAreAskedFor(): void

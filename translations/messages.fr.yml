@@ -1354,15 +1354,24 @@ client:
         add: 'Nouvelle intervention'
         edit: 'Modifier l''intervention'
         edit_short: Modifier
+        add_photos: 'Ajouter des photos'
         bill: Facturer
         billed: Facturée
         not_billed: 'À facturer'
+        all: Toutes
+        choose_client: 'Chez quel client ?'
+        continue: Continuer
+        no_client: 'Une intervention se fait chez un client. Créez d''abord sa fiche.'
+        grid:
+            client: Client
         see_invoice: 'Voir la facture'
         internal: 'Interne : votre client ne voit ni le texte ni les photos.'
         photo_count: '{0}aucune photo|{1}une photo|]1,Inf[%count% photos'
         empty:
             title: 'Aucune intervention'
             description: 'Notez le travail fait chez ce client, avec des photos avant et après.'
+            description_all: 'Notez le travail fait chez vos clients, avec des photos avant et après.'
+            nothing_to_bill: 'Toutes les interventions sont facturées'
         delete:
             label: Supprimer
             message: 'Supprimer cette intervention et ses photos ? Une facture déjà faite ne change pas.'
@@ -1379,6 +1388,8 @@ client:
             invoice: Facture
         photo:
             alt: 'Photo de l''intervention'
+            take: 'Prendre une photo'
+            remove: 'Retirer cette photo'
             preparing: 'Préparation des photos…'
             ready: 'Photos prêtes à envoyer : %count%'
             too_many: 'Une intervention accepte %max% photos au maximum.'
