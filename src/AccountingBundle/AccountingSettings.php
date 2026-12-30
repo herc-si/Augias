@@ -120,6 +120,9 @@ final class AccountingSettings
     /** Aide aux créateurs et repreneurs d'entreprise — a reduced contribution rate. */
     final public const string FR_ACRE = 'accounting/fr_micro/acre';
 
+    /** The yearly amount short lets owe nothing up to was already gone past, an earlier year. */
+    final public const string FR_HOLIDAY_LET_AFFILIATED = 'accounting/fr_micro/holiday_let_affiliated';
+
     /** SSI or CIPAV; they charge different rates on the same BNC turnover. */
     final public const string FR_PENSION_FUND = 'accounting/fr_micro/pension_fund';
 
@@ -143,6 +146,7 @@ final class AccountingSettings
             'income_tax_option' => self::FR_INCOME_TAX_OPTION,
             'acre' => self::FR_ACRE,
             'pension_fund' => self::FR_PENSION_FUND,
+            'holiday_let_affiliated' => self::FR_HOLIDAY_LET_AFFILIATED,
         ];
     }
 }

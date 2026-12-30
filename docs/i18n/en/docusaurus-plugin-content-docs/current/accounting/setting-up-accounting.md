@@ -31,7 +31,9 @@ As a micro-entrepreneur, choose `Classified holiday let` or `Unclassified holida
 | `Regime ceiling` | €83,600 | €15,000 |
 | Contributions computed | 6% | none |
 
-- Social contributions are only due above €23,000 of short-let receipts in the year. Augias warns you as you get close; below that, disregard the amount computed.
+- Classified let: nothing is owed to Urssaf up to €23,000 of receipts in the year. The year you exceed it, only the part above is declared: €10,000 in the first quarter then €15,000 in the second make €2,000 to declare. Augias works this out and warns you as you get close.
+- The years after, all the receipts count. Tick `Short lets: threshold already exceeded in an earlier year` in the accounting settings.
+- Urssaf measures this threshold over the whole tax household, long lets included. Augias only knows this company's short-let receipts: add the others yourself.
 - Since 2026, an unclassified let no longer has access to the micro-social scheme. Above €15,000 it falls under the furnished letting regime on actual profit (depreciation, full tax return), which Augias does not keep.
 - Record the rent **before** the platform's commission, and the commission as a purchase.
 - If you offer hotel-like services (breakfast, regular cleaning, linen, reception), VAT may apply: Augias does not watch that threshold for lets. Ask an accountant.

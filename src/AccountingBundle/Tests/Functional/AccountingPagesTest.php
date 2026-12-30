@@ -113,6 +113,21 @@ final class AccountingPagesTest extends WebTestCase
         self::assertCount(1, $crawler->filter('input[name="settings[lock_date]"]'), 'Once, not also among the others.');
     }
 
+    /** The box on short lets means nothing to anybody else: folded, unless letting is the main activity. */
+    public function testTheShortLetBoxIsInSightOnlyForALet(): void
+    {
+        $box = 'input[name="settings[fr_micro][holiday_let_affiliated]"]';
+        $crawler = $this->client->request('GET', '/settings?section=accounting');
+        self::assertCount(1, $crawler->filter('details.settings-advanced ' . $box));
+        self::assertCount(1, $crawler->filter($box));
+
+        self::getContainer()->get(SystemConfig::class)->set(AccountingSettings::PRIMARY_ACTIVITY, ActivityNature::ClassifiedLet->value);
+
+        $crawler = $this->client->request('GET', '/settings?section=accounting');
+        self::assertCount(0, $crawler->filter('details.settings-advanced ' . $box));
+        self::assertCount(1, $crawler->filter($box));
+    }
+
     public function testTheHomePageShowsTheYearsTurnoverOnceThereIsSome(): void
     {
         $this->configureRegime();

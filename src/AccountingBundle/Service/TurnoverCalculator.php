@@ -92,11 +92,22 @@ final readonly class TurnoverCalculator
      */
     public function forPeriod(AccountingPeriod $period, string $currencyCode): TurnoverSummary
     {
-        return $this->forRange(
-            $period->getCompany(),
-            $currencyCode,
-            $period->getStartDate(),
-            $period->getEndDate(),
+        $company = $period->getCompany();
+        $from = $period->getStartDate();
+        $own = $this->forRange($company, $currencyCode, $from, $period->getEndDate());
+        $newYear = $from->setDate((int) $from->format('Y'), 1, 1);
+
+        if ($newYear->format('Y-m-d') === $from->format('Y-m-d')) {
+            return $own;
+        }
+
+        return new TurnoverSummary(
+            from: $own->from,
+            to: $own->to,
+            currencyCode: $own->currencyCode,
+            byNature: $own->byNature,
+            foreignCurrencies: $own->foreignCurrencies,
+            earlierInYear: $this->yearToDate($company, $currencyCode, $from->modify('-1 day')),
         );
     }
 

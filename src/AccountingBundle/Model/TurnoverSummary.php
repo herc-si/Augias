@@ -33,6 +33,7 @@ final readonly class TurnoverSummary
     /**
      * @param array<string, BigInteger> $byNature minor units, keyed by {@see ActivityNature::$value}
      * @param list<string>              $foreignCurrencies currency codes found but not included
+     * @param self|null                 $earlierInYear what the calendar year held before {@see $from}, for what is only due past a yearly amount
      */
     public function __construct(
         public DateTimeImmutable $from,
@@ -40,12 +41,19 @@ final readonly class TurnoverSummary
         public string $currencyCode,
         public array $byNature = [],
         public array $foreignCurrencies = [],
+        public ?self $earlierInYear = null,
     ) {
     }
 
     public function forNature(ActivityNature $nature): BigInteger
     {
         return $this->byNature[$nature->value] ?? BigInteger::zero();
+    }
+
+    /** Short lets, classified or not: they share one yearly amount. */
+    public function holidayLets(): BigInteger
+    {
+        return $this->forNature(ActivityNature::ClassifiedLet)->plus($this->forNature(ActivityNature::UnclassifiedLet));
     }
 
     public function total(): BigInteger

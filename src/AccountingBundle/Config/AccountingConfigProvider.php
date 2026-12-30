@@ -152,6 +152,13 @@ final class AccountingConfigProvider implements ProviderInterface
                 ['label' => 'accounting.settings.acre.label'],
             ),
             new Config(
+                AccountingSettings::FR_HOLIDAY_LET_AFFILIATED,
+                '0',
+                'accounting.settings.holiday_let_affiliated.description',
+                CheckboxType::class,
+                ['label' => 'accounting.settings.holiday_let_affiliated.label'],
+            ),
+            new Config(
                 AccountingSettings::FR_PENSION_FUND,
                 null,
                 'accounting.settings.pension_fund.description',
