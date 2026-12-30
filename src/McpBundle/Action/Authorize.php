@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -97,11 +98,13 @@ final readonly class Authorize
         // gated tenants (whose plan does not include `mcp_access`) get a
         // friendly error instead of an OAuth-protocol error string. Single
         // pass over the user's companies — if none have the feature we deny.
-        $companies = $this->reachableCompanies->withMcpAccess($companies);
+        $reachable = $this->reachableCompanies->withMcpAccess($companies);
 
-        if ($companies === []) {
-            return $this->renderUpgradeRequired();
+        if ($reachable === []) {
+            return $this->renderUpgradeRequired($this->reachableCompanies->onPlanWithMcp($companies));
         }
+
+        $companies = $reachable;
 
         $server = $this->serverFactory->createAuthorizationServer();
 
@@ -363,10 +366,11 @@ final readonly class Authorize
         );
     }
 
-    private function renderUpgradeRequired(): Response
+    private function renderUpgradeRequired(bool $paidOnly): Response
     {
         return new Response(
             $this->twig->render('@AugiasMcp/Authorize/upgrade_required.html.twig', [
+                'paid_only' => $paidOnly,
                 'banner' => $this->upgradePromptProvider->prompt('mcp_access'),
                 'plan_label' => $this->upgradePromptProvider->menuLabel('mcp_access'),
             ]),

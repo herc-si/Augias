@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -18,6 +19,7 @@ use Augias\CoreBundle\Contracts\PaidSubscriptionGateInterface;
 use Augias\CoreBundle\Entity\Company;
 use Augias\UserBundle\Entity\User;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
+use function array_any;
 use function array_filter;
 use function array_values;
 use function count;
@@ -63,6 +65,17 @@ final readonly class ReachableCompanies
             fn (Company $company): bool => $this->featureGate->isEnabled('mcp_access', $company)
                 && $this->paidSubscriptionGate->isPaid($company),
         ));
+    }
+
+    /**
+     * Whether the plan of one of them includes MCP, paid for or still on trial:
+     * a customer on trial is told to subscribe, not to take the plan they have.
+     *
+     * @param list<Company> $companies
+     */
+    public function onPlanWithMcp(array $companies): bool
+    {
+        return array_any($companies, fn (Company $company): bool => $this->featureGate->isEnabled('mcp_access', $company));
     }
 
     /**
