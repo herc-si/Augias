@@ -342,7 +342,7 @@ accounting:
         view_title: 'Déclaration %period%'
         warning:
             foreign_currency: 'Certaines écritures sont enregistrées dans une autre devise et ne sont pas comprises dans ces totaux.'
-            holiday_let: 'Location de courte durée : les cotisations ne sont dues que si vos recettes de l''année dépassent 23 000 €. En dessous, rien n''est à verser à l''Urssaf à ce titre.'
+            holiday_let: "Location de courte durée : rien n'est dû à l'Urssaf jusqu'à 23 000 € de recettes dans l'année. L'année où vous les dépassez, seule la partie au-dessus compte, et c'est elle que vous déclarez. Les années suivantes, tout compte : cochez-le dans Paramètres › Comptabilité."
             unclassified_let: 'Un meublé non classé ne relève plus du régime micro-social depuis le 1er janvier 2026 : au-delà de 23 000 €, Augias ne calcule pas ses cotisations. Voyez un comptable ou l''Urssaf.'
             mixed_activity: 'Vous avez du chiffre d''affaires sur plusieurs activités. Une activité mixte est aussi plafonnée globalement, ce qui n''est pas vérifié ici.'
             rates_unverified: 'Ces taux n''ont pas été vérifiés auprès d''une source officielle. Contrôlez-les avant de déclarer.'
@@ -508,6 +508,9 @@ accounting:
         lock_date:
             description: "Facultatif. Les paiements et écritures des périodes terminées jusqu'à cette date ne pourront plus être corrigés ni supprimés ; les nouveaux s'enregistrent toujours. Inutile si vous clôturez chaque période après l'avoir déclarée : la clôture protège déjà ce qui a été déclaré. Utile surtout à un comptable qui veut figer des chiffres sans clôturer."
             label: "Interdire les corrections jusqu'au"
+        holiday_let_affiliated:
+            description: "Pour un meublé de tourisme classé. Les 23 000 € de recettes sans cotisations ne se déduisent qu'une fois, l'année où vous les dépassez. Cochez les années suivantes : les cotisations portent alors sur toutes les recettes."
+            label: "Location de courte durée : seuil déjà dépassé une année précédente"
         income_tax_option:
             description: 'Payer l''impôt sur le revenu en pourcentage du chiffre d''affaires en même temps que les cotisations, plutôt qu''à la déclaration annuelle.'
             label: 'Option pour le versement libératoire'

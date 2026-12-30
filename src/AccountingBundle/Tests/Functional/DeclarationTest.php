@@ -136,7 +136,7 @@ final class DeclarationTest extends WebTestCase
      * Contributions on short lets are only due past a yearly amount the
      * period's own figures do not show: the page says so.
      */
-    #[TestWith([ActivityNature::ClassifiedLet, '6%', '€600.00', false])]
+    #[TestWith([ActivityNature::ClassifiedLet, '6%', '€0.00', false])]
     #[TestWith([ActivityNature::UnclassifiedLet, '0%', '€0.00', true])]
     public function testAHolidayLetIsToldWhenContributionsAreDue(ActivityNature $nature, string $rate, string $due, bool $outOfScheme): void
     {
@@ -149,8 +149,24 @@ final class DeclarationTest extends WebTestCase
         self::assertStringContainsString($due, $crawler->filter('.card-table')->text());
 
         $text = $crawler->filter('body')->text();
-        self::assertStringContainsString('exceed €23,000', $text);
+        self::assertStringContainsString('up to €23,000', $text);
         self::assertSame($outOfScheme, str_contains($text, 'no longer under the micro-social scheme'));
+    }
+
+    /** The quarters before count: the amount free of contributions is a yearly one. */
+    public function testAHolidayLetDeclaresWhatGoesPastTheYearlyAmount(): void
+    {
+        $this->entry(ActivityNature::ClassifiedLet, '2026-10-05', 1_500_000);
+        $this->entry(ActivityNature::ClassifiedLet, '2026-02-10', 1_000_000);
+        $builder = self::getContainer()->get(DeclarationBuilder::class);
+        $period = self::getContainer()->get(AccountingPeriodRepository::class)->findOneBy(['startDate' => new DateTimeImmutable('2026-10-01')]);
+        self::assertInstanceOf(AccountingPeriod::class, $period);
+
+        self::assertSame('12000', (string) $builder->compute($period)->totalDue());
+
+        self::getContainer()->get(SystemConfig::class)->set(AccountingSettings::FR_HOLIDAY_LET_AFFILIATED, '1');
+
+        self::assertSame('90000', (string) $builder->compute($period)->totalDue());
     }
 
     public function testAnOpenPeriodProducesADraftAndOffersNoFilingForm(): void
@@ -283,14 +299,14 @@ final class DeclarationTest extends WebTestCase
         self::assertStringContainsString('Filed', $text, 'The nil quarter is a filed row now, not a gap.');
     }
 
-    private function entry(ActivityNature $nature = ActivityNature::ServicesBnc): void
+    private function entry(ActivityNature $nature = ActivityNature::ServicesBnc, string $date = 'today', int $amount = self::TURNOVER): void
     {
         $entry = new LedgerEntry()
             ->setBook(LedgerBook::Revenue)
-            ->setEntryDate(new DateTimeImmutable('today'))
+            ->setEntryDate(new DateTimeImmutable($date))
             ->setLabel('Consulting work')
             ->setCounterpartyName('Johnston PLC')
-            ->setAmount(BigInteger::of(self::TURNOVER))
+            ->setAmount(BigInteger::of($amount))
             ->setCurrencyCode('EUR')
             ->setActivityNature($nature);
 

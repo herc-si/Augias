@@ -25,6 +25,7 @@ use Augias\AccountingBundle\Regime\Fr\MicroContributionCalculator;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use function array_column;
 use function array_filter;
@@ -274,16 +275,42 @@ final class MicroContributionCalculatorTest extends TestCase
         self::assertContains('accounting.declaration.warning.foreign_currency', $result->warnings);
     }
 
-    public function testAClassifiedLetPaysSixPercent(): void
+    public function testAClassifiedLetPaysSixPercentOnceAffiliated(): void
     {
         $result = $this->calculate(
             $this->turnover([ActivityNature::ClassifiedLet->value => self::TEN_THOUSAND_EUROS]),
-            $this->profile(['income_tax_option' => '1']),
+            $this->profile(['income_tax_option' => '1', 'holiday_let_affiliated' => '1']),
         );
 
         self::assertSame(['social.classified_let', 'income_tax.classified_let'], array_column($result->lines, 'key'));
         self::assertSame('60000', (string) $this->line($result, 'social.classified_let')->amount);
         self::assertSame('17000', (string) $this->line($result, 'income_tax.classified_let')->amount);
+    }
+
+    /**
+     * Nothing up to 23 000 € in the year, then only what goes past it. The
+     * second case is Urssaf's own example.
+     *
+     * @param array<string, int> $before receipts of the year, in cents
+     * @param array<string, int> $now
+     */
+    #[TestWith([[], ['classified_let' => 2_300_000], '0'], 'up to the amount')]
+    #[TestWith([['classified_let' => 1_000_000], ['classified_let' => 1_500_000], '200000'], 'past it this quarter')]
+    #[TestWith([['classified_let' => 2_500_000], ['classified_let' => 1_000_000], '1000000'], 'past it already')]
+    #[TestWith([['unclassified_let' => 2_000_000], ['classified_let' => 1_000_000], '700000'], 'both kinds share it')]
+    #[TestWith([['classified_let' => 2_000_000], ['classified_let' => 100_000, 'unclassified_let' => 900_000], '100000'], 'no more than its own receipts')]
+    #[TestWith([['classified_let' => 1_000_000], ['classified_let' => -100_000], '0'], 'a refund below it')]
+    #[TestWith([['classified_let' => 2_500_000], ['classified_let' => -500_000], '-200000'], 'a refund back under it')]
+    #[TestWith([['services_bic' => 5_000_000], ['classified_let' => 1_000_000], '0'], 'other work does not count')]
+    public function testAClassifiedLetDeclaresWhatGoesPastTheYearlyAmount(array $before, array $now, string $base): void
+    {
+        $current = $this->turnover($now);
+        $result = $this->calculate(
+            new TurnoverSummary($current->from, $current->to, 'EUR', $current->byNature, earlierInYear: $this->turnover($before)),
+            $this->profile(),
+        );
+
+        self::assertSame($base, (string) $this->line($result, 'social.classified_let')->base);
     }
 
     /**

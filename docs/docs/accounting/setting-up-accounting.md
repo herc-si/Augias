@@ -31,7 +31,9 @@ En micro-entreprise, choisissez `Meublé de tourisme classé` ou `Meublé de tou
 | `Plafond du régime` | 83 600 € | 15 000 € |
 | Cotisations calculées | 6 % | aucune |
 
-- Les cotisations sociales ne sont dues qu'au-delà de 23 000 € de recettes de courte durée dans l'année. Augias vous prévient à l'approche de ce seuil ; en dessous, ne tenez pas compte du montant calculé.
+- Meublé classé : rien n'est dû à l'Urssaf jusqu'à 23 000 € de recettes dans l'année. L'année où vous dépassez ce seuil, seule la partie au-dessus est à déclarer : 10 000 € au premier trimestre puis 15 000 € au deuxième donnent 2 000 € à déclarer. Augias fait ce calcul et vous prévient à l'approche du seuil.
+- Les années suivantes, toutes les recettes comptent. Cochez alors `Location de courte durée : seuil déjà dépassé une année précédente` dans les réglages de comptabilité.
+- L'Urssaf apprécie ce seuil pour tout le foyer fiscal, locations de longue durée comprises. Augias ne connaît que les recettes de courte durée de cette entreprise : ajoutez les autres de votre côté.
 - Depuis 2026, un meublé non classé n'a plus accès au régime micro-social. Au-delà de 15 000 €, il relève du régime réel de la location meublée (amortissements, liasse fiscale), qu'Augias ne tient pas.
 - Enregistrez le loyer **avant** la commission de la plateforme, et la commission comme un achat.
 - Si vous proposez des services hôteliers (petit-déjeuner, ménage régulier, linge, accueil), la TVA peut s'appliquer : Augias ne suit pas ce seuil pour les meublés. Voyez un comptable.

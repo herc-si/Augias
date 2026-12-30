@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Augias\AccountingBundle\Regime\Fr;
 
 use Augias\AccountingBundle\Entity\AccountingPeriod;
+use Augias\AccountingBundle\Enum\ActivityNature;
 use Augias\AccountingBundle\Enum\PensionFund;
 use Augias\AccountingBundle\Model\AccountingProfile;
 use Augias\AccountingBundle\Model\DeclarationLine;
@@ -21,6 +22,7 @@ use Augias\AccountingBundle\Model\DeclarationResult;
 use Augias\AccountingBundle\Model\TurnoverSummary;
 use Augias\AccountingBundle\Regime\ContributionCalculatorInterface;
 use Brick\Math\BigDecimal;
+use Brick\Math\BigInteger;
 use Brick\Math\RoundingMode;
 use DateTimeImmutable;
 use function count;
@@ -65,7 +67,9 @@ final readonly class MicroContributionCalculator implements ContributionCalculat
         $lines = [];
 
         foreach ($turnover->activeNatures() as $nature) {
-            $base = $turnover->forNature($nature);
+            $base = $nature === ActivityNature::ClassifiedLet
+                ? $this->classifiedLetBase($turnover, $profile, $on)
+                : $turnover->forNature($nature);
 
             $socialRate = $this->rates->socialRate($nature, $on, $pensionFund);
 
@@ -121,6 +125,32 @@ final readonly class MicroContributionCalculator implements ContributionCalculat
             rateVersion: $this->rates->contributionVersion($on),
             warnings: $this->warnings($turnover, $on),
         );
+    }
+
+    /**
+     * Short lets owe nothing up to a yearly amount, and that amount is taken
+     * off once, the year they first go past it: 10 000 € then 15 000 € declare
+     * 2 000 € in the second quarter (urssaf.fr, « La location de logement
+     * meublé de courte durée », read through a search engine on 30/12/2026).
+     * The years after, everything is declared: only the owner knows that an
+     * earlier year went past it, hence the setting.
+     */
+    private function classifiedLetBase(TurnoverSummary $turnover, AccountingProfile $profile, DateTimeImmutable $on): BigInteger
+    {
+        $received = $turnover->forNature(ActivityNature::ClassifiedLet);
+        $threshold = $this->rates->holidayLetSocialThreshold($on);
+
+        if ($threshold->isZero() || $profile->boolOption('holiday_let_affiliated')) {
+            return $received;
+        }
+
+        $before = $turnover->earlierInYear?->holidayLets() ?? BigInteger::zero();
+        $past = static fn (BigInteger $receipts): BigInteger => BigInteger::max($receipts->minus($threshold), 0);
+        $due = $past($before->plus($turnover->holidayLets()))->minus($past($before));
+
+        // An unclassified let uses the amount up too, and declares nothing here:
+        // never more than what this let received, nor more than it gave back.
+        return BigInteger::max(BigInteger::min($due, BigInteger::max($received, 0)), BigInteger::min($received, 0));
     }
 
     /**

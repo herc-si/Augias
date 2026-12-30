@@ -342,7 +342,7 @@ accounting:
         view_title: '%period% declaration'
         warning:
             foreign_currency: 'Some entries are booked in another currency and are not included in these totals.'
-            holiday_let: 'Short lets: contributions are only due once your receipts for the year exceed €23,000. Below that, nothing is owed to Urssaf for them.'
+            holiday_let: "Short lets: nothing is owed to Urssaf up to €23,000 of receipts in the year. The year you exceed €23,000, only the part above counts, and that is what you declare. The years after, everything counts: tick it in Settings › Accounting."
             unclassified_let: 'Since 1 January 2026, an unclassified let is no longer under the micro-social scheme: above €23,000, Augias does not compute its contributions. Ask an accountant or Urssaf.'
             mixed_activity: 'You have turnover in more than one activity. Mixed activities are also capped by a combined ceiling, which is not checked here.'
             rates_unverified: 'These rates have not been verified against an official source. Check them before filing.'
@@ -508,6 +508,9 @@ accounting:
         lock_date:
             description: "Optional. Payments and entries in periods ended by this date can no longer be corrected or deleted; new ones are still recorded. Not needed if you close each period once declared: closing already protects what was declared. Mostly of use to an accountant who wants to freeze figures without closing."
             label: "No corrections up to"
+        holiday_let_affiliated:
+            description: "For a classified holiday let. The first €23,000 of receipts, free of contributions, are only deducted once, the year you exceed them. Tick this the years after: contributions then apply to all the receipts."
+            label: "Short lets: threshold already exceeded in an earlier year"
         income_tax_option:
             description: 'Pay income tax as a percentage of turnover alongside your contributions, instead of on your annual return.'
             label: 'Flat-rate income tax option'
