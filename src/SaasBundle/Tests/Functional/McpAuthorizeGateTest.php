@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -74,7 +75,7 @@ final class McpAuthorizeGateTest extends WebTestCase
     public function testRendersUpgradePageWhenSubscriptionNotPaidEvenWithMcpAccessFeature(): void
     {
         // The plan includes mcp_access, but the tenant is not on a paid subscription
-        // (e.g. a trial). MCP must still be gated behind the upgrade page.
+        // (e.g. a trial). MCP must still be closed, and the page asks for a subscription.
         $featureGate = $this->createStub(FeatureGate::class);
         $featureGate->method('isEnabled')
             ->willReturn(true);
@@ -104,7 +105,10 @@ final class McpAuthorizeGateTest extends WebTestCase
         ]);
 
         self::assertSame(Response::HTTP_FORBIDDEN, $client->getResponse()->getStatusCode());
-        self::assertStringContainsString('MCP locked', (string) $client->getResponse()->getContent());
+        // The banner names a plan to move to: the tenant is already on one that has it.
+        $body = (string) $client->getResponse()->getContent();
+        self::assertStringContainsString('it opens with a paid subscription', $body);
+        self::assertStringNotContainsString('MCP locked', $body);
     }
 
     private function seedOAuthClient(): OAuthClient

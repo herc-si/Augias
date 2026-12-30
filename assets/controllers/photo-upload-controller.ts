@@ -55,6 +55,10 @@ export default class PhotoUpload extends Controller<HTMLFormElement> {
     connect(): void {
         // A computer would only open its files a second time.
         this.cameraTarget.classList.toggle('d-none', !window.matchMedia('(pointer: coarse)').matches);
+
+        // Refused, the form comes back from its top: on a phone the reason was
+        // below the screen, as if nothing had happened.
+        this.element.querySelector('.invalid-feedback')?.scrollIntoView({ block: 'center' });
     }
 
     add(event: Event): void {

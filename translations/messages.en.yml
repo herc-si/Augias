@@ -3689,7 +3689,7 @@ mcp:
             tool: "Tool"
         connect:
             address: "MCP server address"
-            consent: "The assistant then opens Augias to ask for your agreement: you choose what it may do. A single connection is enough for all your companies. Depending on your plan, MCP access may not be included."
+            consent: "The assistant then opens Augias to ask for your agreement: you choose what it may do. A single connection is enough for all your companies. On the hosted service, a paid subscription is needed: access is not open during the trial."
             help: "In your assistant's settings (Claude, Cursor, Codex…), add a custom connector and paste this address. No key is needed."
             title: "Link an AI assistant"
         empty: "You haven't connected any AI agents yet."
