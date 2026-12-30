@@ -81,7 +81,7 @@ final class LoadPlanFeatures extends Fixture implements DependentFixtureInterfac
             Feature::TeamSeats->value => 5,
             Feature::Companies->value => 1,
             Feature::AssistantQuestionsPerMonth->value => 500,
-            Feature::PhotoStorage->value => 2000,
+            Feature::PhotoStorage->value => 4000,
             Feature::Quotes->value => true,
             Feature::OnlinePayments->value => true,
             Feature::RecurringInvoices->value => true,
