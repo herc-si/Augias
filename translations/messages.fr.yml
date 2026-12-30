@@ -1415,6 +1415,12 @@ client:
             ready: 'Photos prêtes à envoyer : %count%'
             too_many: 'Une intervention accepte %max% photos au maximum.'
             unreadable: 'Une photo n''a pas pu être lue. Envoyez-la en JPEG, PNG ou WebP. Aucune photo n''a été ajoutée.'
+            no_room: 'Il ne reste pas assez de place pour ces photos : %used% Mo utilisés sur %limit% Mo. Supprimez des photos ou changez d''offre. Aucune photo n''a été ajoutée.'
+        room:
+            full: 'Plus de place pour de nouvelles photos'
+            nearly_full: 'Bientôt plus de place pour les photos'
+            usage: '%used% Mo utilisés sur %limit% Mo. Supprimez des photos dont vous n''avez plus besoin, ou passez à une offre qui en garde davantage.'
+            see_plans: 'Voir les offres'
         flash:
             created: 'L''intervention a été enregistrée.'
             updated: 'L''intervention a été modifiée.'
@@ -4947,6 +4953,8 @@ saas:
         einvoicing: 'Facturation électronique'
         einvoicing_outside_trial: '(hors période d''essai)'
         assistant_during_trial: '(%count% offertes pendant l''essai)'
+        megabytes: '%size% Mo'
+        gigabytes: '%size% Go'
         feature:
             assistant_questions_per_month: 'Assistant IA (questions par mois)'
             automated_reminders: 'Relances automatiques'
@@ -4959,6 +4967,7 @@ saas:
             mcp_access: 'Accès pour les agents IA (MCP)'
             multi_currency: 'Plusieurs devises'
             online_payments: 'Paiement en ligne'
+            photo_storage_mb: 'Place pour les photos'
             quotes: 'Devis'
             recurring_invoices: 'Factures récurrentes'
             rest_api_access: 'API REST'

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -18,6 +19,7 @@ use Augias\ClientBundle\Entity\Client;
 use Augias\ClientBundle\Entity\Intervention;
 use Augias\ClientBundle\Form\Type\InterventionType;
 use Augias\ClientBundle\Intervention\InterventionFormHandler;
+use Augias\ClientBundle\Intervention\PhotoRoom;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Augias\InvoiceBundle\Entity\Line;
 use Augias\InvoiceBundle\Repository\InvoiceRepository;
@@ -42,6 +44,7 @@ final class Add extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly InterventionFormHandler $handler,
         private readonly ProductRepository $products,
+        private readonly PhotoRoom $photoRoom,
         private readonly ClockInterface $clock,
         private readonly InvoiceRepository $invoices,
     ) {
@@ -78,6 +81,7 @@ final class Add extends AbstractController
             'intervention' => null,
             'timeSpent' => $this->products->findForTimeSpent(),
             'products' => $this->products->findActiveForPicker(),
+            'photoUsage' => $this->photoRoom->of($client->getCompany()),
             'back' => $invoice,
         ]);
     }

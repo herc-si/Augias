@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -17,6 +18,7 @@ use Augias\CatalogBundle\Repository\ProductRepository;
 use Augias\ClientBundle\Entity\Intervention;
 use Augias\ClientBundle\Form\Type\InterventionType;
 use Augias\ClientBundle\Intervention\InterventionFormHandler;
+use Augias\ClientBundle\Intervention\PhotoRoom;
 use Augias\InvoiceBundle\Entity\Invoice;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -29,6 +31,7 @@ final class Edit extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly InterventionFormHandler $handler,
         private readonly ProductRepository $products,
+        private readonly PhotoRoom $photoRoom,
     ) {
     }
 
@@ -54,6 +57,7 @@ final class Edit extends AbstractController
             'intervention' => $intervention,
             'timeSpent' => $this->products->findForTimeSpent(),
             'products' => $this->products->findActiveForPicker(),
+            'photoUsage' => $this->photoRoom->of($intervention->getCompany()),
             'back' => $back,
         ]);
     }

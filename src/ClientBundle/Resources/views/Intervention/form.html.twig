@@ -57,6 +57,7 @@
                         <div class="form-field">{{ form_row(form.performedBy) }}</div>
                         <div class="form-field form-field-wide">{{ form_row(form.description) }}</div>
                         <div class="form-field form-field-wide">
+                            {{ include('@AugiasClient/Intervention/_photo_room.html.twig', {usage: photoUsage}, with_context = false) }}
                             {# Its own field: one that takes several pictures opens the
                                gallery alone on some phones. Shown on touch screens. #}
                             <label class="btn btn-primary w-100 mb-3 d-none" data-photo-upload-target="camera">

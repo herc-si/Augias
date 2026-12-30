@@ -1415,6 +1415,12 @@ client:
             ready: 'Photos ready to send: %count%'
             too_many: 'An intervention takes %max% photos at most.'
             unreadable: 'A photo could not be read. Send it as JPEG, PNG or WebP. No photo was added.'
+            no_room: 'There is not enough room left for these photos: %used% MB used out of %limit% MB. Delete some photos or change plan. No photo was added.'
+        room:
+            full: 'No room left for new photos'
+            nearly_full: 'Room for photos is running short'
+            usage: '%used% MB used out of %limit% MB. Delete photos you no longer need, or move to a plan that keeps more.'
+            see_plans: 'See the plans'
         flash:
             created: 'The intervention has been saved.'
             updated: 'The intervention has been changed.'
@@ -4948,6 +4954,8 @@ saas:
         einvoicing: 'E-invoicing'
         einvoicing_outside_trial: '(outside the trial)'
         assistant_during_trial: '(%count% with the trial)'
+        megabytes: '%size% MB'
+        gigabytes: '%size% GB'
         feature:
             assistant_questions_per_month: 'AI assistant (questions per month)'
             automated_reminders: 'Automated reminders'
@@ -4960,6 +4968,7 @@ saas:
             mcp_access: 'Access for AI agents (MCP)'
             multi_currency: 'Multiple currencies'
             online_payments: 'Online payments'
+            photo_storage_mb: 'Room for photos'
             quotes: 'Quotes'
             recurring_invoices: 'Recurring invoices'
             rest_api_access: 'REST API'

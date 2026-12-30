@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -40,6 +41,7 @@ final class LoadPlanFeatures extends Fixture implements DependentFixtureInterfac
             Feature::TeamSeats->value => 1,
             Feature::Companies->value => 1,
             Feature::AssistantQuestionsPerMonth->value => 0,
+            Feature::PhotoStorage->value => 500,
             Feature::Quotes->value => false,
             Feature::OnlinePayments->value => false,
             Feature::RecurringInvoices->value => false,
@@ -59,6 +61,7 @@ final class LoadPlanFeatures extends Fixture implements DependentFixtureInterfac
             Feature::TeamSeats->value => 1,
             Feature::Companies->value => 1,
             Feature::AssistantQuestionsPerMonth->value => 200,
+            Feature::PhotoStorage->value => 2000,
             Feature::Quotes->value => true,
             Feature::OnlinePayments->value => true,
             Feature::RecurringInvoices->value => true,
@@ -78,6 +81,7 @@ final class LoadPlanFeatures extends Fixture implements DependentFixtureInterfac
             Feature::TeamSeats->value => 5,
             Feature::Companies->value => 1,
             Feature::AssistantQuestionsPerMonth->value => 500,
+            Feature::PhotoStorage->value => 4000,
             Feature::Quotes->value => true,
             Feature::OnlinePayments->value => true,
             Feature::RecurringInvoices->value => true,
@@ -97,6 +101,7 @@ final class LoadPlanFeatures extends Fixture implements DependentFixtureInterfac
             Feature::TeamSeats->value => -1,
             Feature::Companies->value => 5,
             Feature::AssistantQuestionsPerMonth->value => 1500,
+            Feature::PhotoStorage->value => 5000,
             Feature::Quotes->value => true,
             Feature::OnlinePayments->value => true,
             Feature::RecurringInvoices->value => true,

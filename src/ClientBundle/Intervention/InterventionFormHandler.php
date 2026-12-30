@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -40,11 +41,14 @@ final readonly class InterventionFormHandler
     public function apply(FormInterface $form, Intervention $intervention): bool
     {
         $removed = [];
+        $freed = 0;
 
         foreach ($form->get('photos') as $row) {
             // A checkbox hands over "1" here, not true.
             if ((bool) $row->get('remove')->getData()) {
-                $removed[] = $row->getData();
+                $photo = $row->getData();
+                $removed[] = $photo;
+                $freed += $photo->getSize();
             }
         }
 
@@ -56,9 +60,14 @@ final readonly class InterventionFormHandler
         }
 
         try {
-            $this->photos->add($intervention, $files);
+            $this->photos->add($intervention, $files, $freed);
         } catch (UnreadablePhoto) {
             return $this->refuse($form, 'client.intervention.photo.unreadable');
+        } catch (NoRoomForPhotos $refused) {
+            return $this->refuse($form, 'client.intervention.photo.no_room', [
+                '%used%' => $refused->usage->usedMegabytes(),
+                '%limit%' => $refused->usage->limitMegabytes(),
+            ]);
         }
 
         foreach ($removed as $photo) {
@@ -70,10 +79,11 @@ final readonly class InterventionFormHandler
 
     /**
      * @param FormInterface<covariant Intervention|null> $form
+     * @param array<string, int>                         $parameters
      */
-    private function refuse(FormInterface $form, string $message): bool
+    private function refuse(FormInterface $form, string $message, array $parameters = []): bool
     {
-        $form->get('newPhotos')->addError(new FormError($this->translator->trans($message, ['%max%' => Intervention::MAX_PHOTOS])));
+        $form->get('newPhotos')->addError(new FormError($this->translator->trans($message, ['%max%' => Intervention::MAX_PHOTOS] + $parameters)));
 
         return false;
     }

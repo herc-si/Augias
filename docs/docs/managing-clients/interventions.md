@@ -37,6 +37,7 @@ Sur un téléphone, `Prendre une photo` ouvre l'appareil photo. Recommencez pour
 Les photos s'affichent sous le champ ; la croix en retire une avant l'enregistrement.
 
 - 30 photos au maximum par intervention, 10 Mo au maximum par photo.
+- Sur le service hébergé, la place totale dépend de votre offre : 500 Mo avec Découverte, 2 Go avec Solo, 4 Go avec Entreprise, 5 Go avec Agence, à partager entre les sociétés couvertes. Augias vous prévient quand il en reste peu. Une fois la place prise, les photos déjà là restent ; pour en ajouter, supprimez-en ou changez d'offre.
 - Augias garde une copie réduite de chaque photo, à l'endroit. L'original n'est pas conservé.
 - Le lieu et l'heure de prise de vue, que le téléphone écrit dans le fichier, sont effacés.
 

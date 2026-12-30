@@ -6,6 +6,7 @@ declare(strict_types=1);
  * This file is part of Augias project.
  *
  * (c) Pierre du Plessis <open-source@solidworx.co>
+ * (c) HERC SI <opensource@herc-si.fr>
  *
  * This source file is subject to the MIT license that is bundled
  * with this source code in the file LICENSE.
@@ -42,6 +43,7 @@ enum Feature: string
     case SupportAccess = 'support_access';
     case Companies = 'companies';
     case AssistantQuestionsPerMonth = 'assistant_questions_per_month';
+    case PhotoStorage = 'photo_storage_mb';
 
     public function getType(): FeatureType
     {
@@ -50,7 +52,8 @@ enum Feature: string
             self::InvoicesPerMonth,
             self::TeamSeats,
             self::Companies,
-            self::AssistantQuestionsPerMonth => FeatureType::INTEGER,
+            self::AssistantQuestionsPerMonth,
+            self::PhotoStorage => FeatureType::INTEGER,
             self::Quotes,
             self::OnlinePayments,
             self::RecurringInvoices,

@@ -1,0 +1,23 @@
+{#
+ # This file is part of Augias package.
+ #
+ # (c) HERC SI <opensource@herc-si.fr>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{# usage: PhotoUsage|null — said only once the room runs short. #}
+{% if usage and usage.nearlyFull %}
+    <div class="alert alert-{{ usage.full ? 'danger' : 'warning' }}" role="alert" data-test="photo-room">
+        <div class="alert-icon">{{ ux_icon('tabler:photo', {width: 24, height: 24}) }}</div>
+        <div>
+            <h4 class="alert-title">{{ (usage.full ? 'client.intervention.room.full' : 'client.intervention.room.nearly_full')|trans }}</h4>
+            <div>{{ 'client.intervention.room.usage'|trans({'%used%': usage.usedMegabytes|format_number, '%limit%': usage.limitMegabytes|format_number}) }}</div>
+            {% set plans_url = optional_path('saas_subscription_plans') %}
+            {% if plans_url and route_allowed('saas_subscription_plans') %}
+                <a href="{{ plans_url }}" class="alert-link">{{ 'client.intervention.room.see_plans'|trans }}</a>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
