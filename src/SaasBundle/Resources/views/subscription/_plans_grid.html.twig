@@ -286,6 +286,9 @@
     {% elseif value == 0 %}
         {# A quota of none is a right the plan does not have: shown as a boolean that is off. #}
         <span class="text-subtle">{{ label }}</span>
+    {% elseif feature.featureKey == 'photo_storage_mb' and value > 0 %}
+        {% set thousands = value >= 1000 %}
+        <strong>{{ label }}{{ 'saas.plan.value_separator'|trans }}</strong> {{ (thousands ? 'saas.plan.gigabytes' : 'saas.plan.megabytes')|trans({'%size%': (thousands ? value / 1000 : value)|format_number}) }}
     {% elseif value == -1 %}
         <strong>{{ label }}{{ 'saas.plan.value_separator'|trans }}</strong> {{ 'saas.plan.unlimited'|trans|lower }}
     {% else %}

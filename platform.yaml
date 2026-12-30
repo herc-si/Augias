@@ -102,6 +102,12 @@ saas:
             type: integer
             default: 0
             description: 'Questions to the built-in assistant per calendar month (-1 = unlimited, 0 = no assistant).'
+        # Shared by the companies the subscription covers. The least any plan
+        # gives unless the plan says more: photographs fill the server.
+        photo_storage_mb:
+            type: integer
+            default: 500
+            description: 'Room for the photographs of interventions, in megabytes, for the whole subscription (-1 = unlimited).'
 
 ui:
     templates:

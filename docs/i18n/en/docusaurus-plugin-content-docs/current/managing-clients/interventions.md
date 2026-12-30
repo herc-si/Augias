@@ -37,6 +37,7 @@ On a phone, `Take a photo` opens the camera. Do it again for each photo: they ad
 The photos show below the field; the cross removes one before you save.
 
 - 30 photos at most per intervention, 10 MB at most per photo.
+- On the hosted service, the total room depends on your plan: 500 MB with Découverte, 2 GB with Solo and Entreprise, 5 GB with Agence, shared by the companies it covers. Augias tells you when little is left. Once it is full, the photos already there stay; to add more, delete some or change plan.
 - Augias keeps a smaller copy of each photo, the right way up. The original is not kept.
 - The place and time the phone writes in the file are erased.
 

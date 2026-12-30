@@ -168,6 +168,16 @@ final readonly class FeatureCopyRegistry
                     'Processed in France, never used for training',
                 ],
             ),
+            Feature::PhotoStorage => new FeatureCopy(
+                icon: 'tabler:photo',
+                headline: 'No room left for photos',
+                description: 'Keep photographing your work. Higher plans keep more photos of your interventions.',
+                bullets: [
+                    'More room for photos',
+                    'Photos already there stay where they are',
+                    'Upgrade or downgrade anytime',
+                ],
+            ),
             Feature::McpAccess => new FeatureCopy(
                 icon: 'tabler:robot',
                 headline: 'Let AI agents work for you',
