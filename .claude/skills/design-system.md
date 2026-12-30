@@ -1,6 +1,6 @@
 # Augias Design System
 
-Guidelines for implementing consistent, modern UI. **All UI changes MUST follow these guidelines.**
+Guidelines for a consistent UI. They apply to every UI change.
 
 ## Philosophy
 
@@ -44,9 +44,9 @@ All CSS custom properties use `--swp-` prefix. Defined in `/assets/scss/design-s
 | Help/labels   | `--swp-text-sm`   | normal/medium |
 | Table headers | `--swp-text-xs`   | semibold      |
 
-## Platform UI Components (REQUIRED)
+## Platform UI Components
 
-**Always use SolidWorx/Platform UI components when available:**
+Use SolidWorx/Platform UI components when one exists, so screens stay consistent and accessible:
 
 | Component         | Usage           |
 |-------------------|-----------------|
@@ -95,13 +95,13 @@ Docs in `vendor/solidworx/platform/src/Bundle/Ui/Docs/`
 | `btn-primary`         | Main action, form submit |
 | `btn-ghost`           | Cancel, minimal actions  |
 | `btn-outline-primary` | Secondary actions        |
-| `btn-danger`          | Destructive actions ONLY |
+| `btn-danger`          | Destructive actions only |
 
 Icon before text: `{{ ux_icon('tabler:device-floppy') }} Save`
 
-## Form Actions Pattern (CRITICAL)
+## Form Actions Pattern
 
-**Every form MUST follow:**
+Every form uses this layout, so Cancel and Save are always in the same place:
 
 ```html
 

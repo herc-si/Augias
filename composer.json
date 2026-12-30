@@ -225,9 +225,6 @@
         "rector/rector": "^2.5",
         "roave/security-advisories": "dev-latest",
         "spatie/phpunit-snapshot-assertions": "^5.4",
-        "symfony/ai-mate": "^0.12",
-        "symfony/ai-monolog-mate-extension": "^0.12",
-        "symfony/ai-symfony-mate-extension": "^0.12",
         "symfony/debug-bundle": "^8.1",
         "symfony/maker-bundle": "^1.67",
         "symfony/panther": "^2.4",
@@ -269,7 +266,6 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "App\\Mate\\": "mate/src/",
             "Augias\\Test\\": "tests/Test"
         },
         "classmap": [
@@ -283,7 +279,6 @@
             "ergebnis/composer-normalize": true,
             "php-http/discovery": true,
             "phpstan/extension-installer": true,
-            "symfony/ai-mate-composer-plugin": true,
             "symfony/flex": true,
             "symfony/runtime": true
         },
@@ -294,15 +289,6 @@
         "sort-packages": true
     },
     "extra": {
-        "ai-mate": {
-            "extension": false,
-            "includes": [
-                "mate/config.php"
-            ],
-            "scan-dirs": [
-                "mate/src"
-            ]
-        },
         "symfony": {
             "allow-contrib": true,
             "require": "^8.1"

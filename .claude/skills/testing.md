@@ -22,7 +22,9 @@ src/BundleNameBundle/Tests/
 ## Commands
 
 ```bash
-bin/phpunit                              # All tests
+bin/phpunit                              # Default suite, without the two groups below
+bin/phpunit --group=installation         # Installer, needs a real browser
+bin/phpunit --group=saas-kernel          # SaaS kernel
 bin/phpunit src/InvoiceBundle/Tests      # Specific bundle
 bin/phpunit path/to/TestFile.php         # Specific file
 bin/phpunit --filter testMethodName      # Specific test
@@ -34,17 +36,15 @@ bin/phpunit --coverage-html coverage     # With coverage
 ### Unit Tests
 
 - Test classes in isolation
-- Use Mockery for mocking
+- Use PHPUnit's own doubles (`createMock`, `createStub`) in new tests. Older tests still use Mockery; convert a file when you change it for another reason
 - Fast, no database
 
 ```php
-use Mockery as m;
-
 class InvoiceManagerTest extends TestCase
 {
     public function testCreateInvoice(): void
     {
-        $repository = m::mock(InvoiceRepository::class);
+        $repository = $this->createMock(InvoiceRepository::class);
         // ...
     }
 }

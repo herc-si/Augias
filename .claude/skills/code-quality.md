@@ -122,7 +122,8 @@ bin/rector process            # Apply
 ## CI/CD Checks
 
 Every PR triggers:
-- Unit tests (PHP 8.4/8.5, MySQL 8.0)
+- Unit tests (PHP 8.4/8.5)
+- Database tests (`db-tests.yml`: MySQL, MariaDB, PostgreSQL)
 - ECS + Super-Linter
-- PHPStan + Qodana
+- PHPStan
 - Security checks (Composer, CodeQL)

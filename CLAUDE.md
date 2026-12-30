@@ -2,9 +2,9 @@
 
 Open-source invoicing application for small businesses/freelancers. Features: client management, quotes, invoices (recurring), payments (Payum), tax/discounts, REST API, notifications.
 
-**Version:** 4.0.0 | **License:** MIT | **Author:** Pierre du Plessis
+**Version:** see `composer.json` | **License:** MIT | **Author:** Pierre du Plessis
 
-**Current Status:** UI rewrite from AdminLTE (Bootstrap 4) to Tabler (Bootstrap 5.3). All frontend changes must follow Tabler design system.
+**UI:** Tabler (Bootstrap 5.3). All frontend changes follow the Tabler design system.
 
 ---
 
@@ -27,14 +27,14 @@ Open-source invoicing application for small businesses/freelancers. Features: cl
 ├── bin/             # Executables (console, phpunit)
 ├── config/          # Symfony config (packages/, routes/, services.php)
 ├── migrations/      # Database migrations
-├── src/             # 20 bundles (see below)
+├── src/             # Bundles (see below)
 ├── templates/       # Twig template overrides
 ├── tests/           # Test bootstrap
 ```
 
 ### Bundles (src/)
 
-**Business:** InvoiceBundle, QuoteBundle, ClientBundle, PaymentBundle, TaxBundle
+**Business:** InvoiceBundle, QuoteBundle, ClientBundle, PaymentBundle, TaxBundle, AccountingBundle, BillBundle, CatalogBundle, ElectronicInvoicingBundle, SupplierBundle
 
 **User/Security:** UserBundle
 
@@ -67,7 +67,7 @@ BundleNameBundle/
 HTTP entry points are single-responsibility Action classes, not controllers:
 
 ```php
-class CreateAction {
+final class Create {
     public function __invoke(Request $request): Response { /* ... */ }
 }
 ```
@@ -126,7 +126,7 @@ bin/rector process --dry-run  # Preview refactoring suggestions
 | Entity     | Singular          | `Invoice`, `Client`          |
 | Repository | Entity+Repository | `InvoiceRepository`          |
 | Form       | Name+Type         | `InvoiceType`                |
-| Action     | Verb              | `CreateAction`, `EditAction` |
+| Action     | Verb, no suffix   | `Create`, `Edit`             |
 | Manager    | Entity+Manager    | `InvoiceManager`             |
 
 ### PHP Standards
@@ -171,11 +171,11 @@ private Ulid $id;
 
 API Platform 5.0+. Auth: `X-API-TOKEN` header.
 
-Endpoints: `/api/invoices`, `/api/quotes`, `/api/clients`, `/api/contacts`, `/api/payments`, `/api/tax`
+Endpoints: `/api/invoices`, `/api/quotes`, `/api/clients`, `/api/clients/{clientId}/contacts`, `/api/payments`, `/api/taxes`
 
 Formats: JSON-LD (default), JSON, JSON:API, XML
 
-Custom normalizers: `MoneyNormalizer`, `CreditNormalizer`, `DiscountNormalizer`
+Custom normalizers: `BigIntegerNormalizer`, `CreditNormalizer`, `DiscountNormalizer`
 
 ---
 
@@ -240,7 +240,7 @@ Detailed guides extracted to skills:
 
 ## External Docs
 
-- [Symfony 7.1](https://symfony.com/doc/7.1/index.html)
+- [Symfony](https://symfony.com/doc/current/index.html)
 - [Doctrine ORM](https://www.doctrine-project.org/projects/doctrine-orm/en/latest/)
 - [API Platform](https://api-platform.com/docs/symfony/)
 - [Payum](https://payum.gitbook.io/payum/)
