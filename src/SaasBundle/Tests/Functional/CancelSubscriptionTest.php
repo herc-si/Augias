@@ -61,7 +61,8 @@ final class CancelSubscriptionTest extends WebTestCase
 {
     use DoctrineTestTrait;
 
-    private const int PERIOD_END = 1_798_592_000;
+    // 1 January 2100: a period still running whenever the test is.
+    private const int PERIOD_END = 4_102_444_800;
 
     /** @var list<array{call: string, body: array<string, mixed>}> */
     private array $requests = [];
